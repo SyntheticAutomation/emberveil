@@ -1,0 +1,188 @@
+'use strict';
+/* =====================================================================
+   EMBERVEIL — guided intro tutorial
+   Each step highlights a target and either waits for the player to do
+   the thing (wait) or offers a Next button. Timed jobs started during
+   the tutorial are shortened so the tour keeps moving.
+   ===================================================================== */
+const Tut = (() => {
+  const el = s => document.querySelector(s);
+  let scrolledFor = -1;
+  const vis = s => {
+    const e = el(s); if (!e) return null; let r = e.getBoundingClientRect(); if (!r.width || !r.height) return null;
+    if ((r.top < 90 || r.bottom > innerHeight - 10) && scrolledFor !== (tour || 'x') + cur) { scrolledFor = (tour || 'x') + cur; e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    return r;
+  };
+  const mapPt = (x, y, rad = 46) => { const [sx, sy] = w2s(x, y); return { left: sx - rad, top: sy - rad, width: rad * 2, height: rad * 2, right: sx + rad, bottom: sy + rad }; };
+  const hurry = (qk, s = 4) => { for (const k of qk === 'build' ? BUILD_Q : [qk]) { const q = G.q[k]; if (q && q.end - G.t > s) q.end = G.t + s; } };
+  const nearestCamp = () => { const p = player(); let b = null, bd = Infinity; for (const c of G.camps) { const d = dist(c.x, c.y, p.x, p.y); if (d < bd) { bd = d; b = c; } } return b; };
+  const city = () => window.City3D && City3D.active, space = () => window.Starmap && Starmap.active;
+
+  const INTRO = [
+    { title: 'Welcome, Sovereign', text: 'The Ashen Reach is yours to shape: grow <b>Aurelholt</b>, raise armies, bargain with rival realms, then take to the stars. This tour shows you the essentials in about five minutes. Use <b>‹ Back</b> to revisit a step and <b>Skip step</b> to move on. More tours (the city, research, realms, commanders) wait in the <b>?</b> menu.', next: 'Begin the tour', skip: true },
+    { title: 'Your treasury', target: () => vis('#resbar'), text: 'Grain, Timber, Stone and Gold. Every building upgrade, troop and ship costs some mix of these. The small green numbers show how much you earn per minute.' },
+    { title: 'Aurelholt', enter: () => { const p = player(); R.cam.tx = p.x; R.cam.ty = p.y; R.cam.tz = 1.4; }, target: () => { const p = player(); return mapPt(p.x, p.y, 54); }, text: 'This is your city on the realm map. Drag to pan, scroll to zoom, and press <b>H</b> any time to fly home.' },
+    { title: 'Grow the economy', enter: () => setTab('city'), target: () => vis('#tabBody [data-act=build][data-id=farm]'), text: 'Your farms feed everything else. Press <b>Upgrade</b> on <b>Sunfields</b> to queue your first construction.', wait: () => !!G.q.build || G.b.farm > 1, done: () => hurry('build') },
+    { title: 'Time and speed', target: () => vis('#speedChip'), text: 'Construction, training and research take time. The progress bar shows in the City tab. Click this chip to run the game faster. (For the tour, the Crown has hurried your builders.)' },
+    { title: 'Raise an army', target: () => vis('.tabs [data-tab=army]'), text: 'Open the <b>Army</b> tab.', wait: () => UI.tab === 'army' },
+    { title: 'Train Lancers', target: () => vis('#tabBody [data-act=train][data-id=spear]'), text: 'Lancers beat Outriders, Outriders beat Longbows, Longbows beat Lancers. Press <b>Train</b> on Lancers.', wait: () => !!G.q.train, done: () => hurry('train') },
+    { title: 'Marauders nearby', enter: () => { const c = nearestCamp(); if (c) { R.cam.tx = c.x; R.cam.ty = c.y; R.cam.tz = 1.6; } }, target: () => { const c = nearestCamp(); return c ? mapPt(c.x, c.y, 40) : null; }, text: 'A marauder camp sits close to home. <b>Click it</b> to inspect it.', wait: () => UI.sel && UI.sel.kind === 'camp' },
+    { title: 'Prepare the attack', target: () => vis('#inspect [data-act=attack]'), text: 'Press <b>Attack</b> to open the dispatch screen.', wait: () => !!UI.march || G.marches.some(m => m.owner === 'you') },
+    { title: 'The Oracle', target: () => vis('#modalCard'), text: 'Pick a hero and troops. The <b>Oracle</b> simulates the battle 150 times and shows your odds before you commit. When you\'re happy, press <b>March to War</b>.', wait: () => G.marches.some(m => m.owner === 'you') },
+    { title: 'Friends and rivals', target: () => vis('.tabs [data-tab=realms]'), text: 'Four rival realms share the Reach. Open the <b>Realms</b> tab.', wait: () => UI.tab === 'realms' },
+    { title: 'Diplomacy', target: () => vis('#tabBody'), text: 'Send gifts to raise relations, then trade, sign pacts or form an alliance. Each button shows your <b>accord score</b> against what that realm needs. Envoys will arrive with offers too. Allies defend you, speed up your queues and answer your Call to Arms.' },
+    { title: 'Walk into your city', enter: () => setTab('city'), target: () => vis('#tabBody [data-act=enterCity]'), text: 'Press <b>Walk In</b> to see Aurelholt up close. You can also double-click your castle on the map.', wait: city },
+    { title: 'Edit the layout', target: () => vis('#cEdit'), text: 'Everything here can be rearranged. Press <b>Edit Layout</b> (or <b>B</b>).', wait: () => city() && City3D._debug().edit },
+    { title: 'Move a building', target: () => vis('#cityBar'), text: '<b>Drag any building</b> to move it. It snaps to the grid: green means it fits, red means something\'s in the way. <b>R</b> rotates and <b>Ctrl+Z</b> undoes. The bar above adds roads, trees, statues and more.', wait: () => city() && City3D._debug().undo > 0, next: 'Skip this step' },
+    { title: 'Back to the realm', target: () => vis('#cityBar [data-c=exit]'), text: 'Press <b>↩ Realm</b> (or <b>M</b>) to return to the map.', wait: () => !city() },
+    { title: 'Reach for the stars', enter: () => setTab('fleet'), target: () => vis('#tabBody [data-act=build][data-id=spaceport]') || vis('.tabs [data-tab=fleet]'), text: 'The <b>Fleet</b> tab is where your space empire begins. Build the <b>Astral Spaceport</b>. If the builders are still busy, it unlocks in a moment.', wait: () => G.b.spaceport > 0 || (G.q.build && G.q.build.id === 'spaceport'), done: () => hurry('build', 3) },
+    { title: 'Raising the Spaceport', target: () => vis('#tabBody .card'), text: 'The Spaceport is under construction. Higher levels unlock bigger hulls, up to the Supercarrier and Bulk Carrier.', wait: () => { hurry('build', 3); return G.b.spaceport > 0; } },
+    { title: 'Your first ship', enter: () => setTab('fleet'), target: () => vis('#tabBody [data-act=buildShip][data-id=shuttle]'), text: 'Build a <b>Shuttle</b>. It\'s a light courier with a cargo hold, perfect for mining <span class="metal">◈</span> starmetal, the material bigger hulls need.', wait: () => !!G.q.ship || G.space.ships.length > 0, done: () => hurry('ship', 3) },
+    { title: 'Launch', target: () => vis('#tabBody .card'), text: 'Your shuttle is on the slipway. Once it launches, you can fit it with modules using <b>⚙ Fit</b>.', wait: () => { hurry('ship', 3); return G.space.ships.length > 0; } },
+    { title: 'The star map', target: () => vis('#starBtn'), text: 'Press <b>Star Map</b>.', wait: space },
+    { title: 'The Ashen Expanse', target: () => vis('#spaceCard'), text: 'Seven star systems, only one charted. <b>Left-drag</b> to turn, <b>right-drag</b> to pan, <b>scroll</b> to zoom, and click stars, worlds or labels to select them. Gold lanes show jumps your fleet can make.' },
+    { title: 'Start a mining run', enter: () => window.Starmap && Starmap.select('body', 'aurelbelt'), target: () => vis('#spaceCard [data-sa=mine]') || vis('#spaceCard'), text: '<b>The Goldwrack</b> belt is selected and your shuttle is picked. Press <b>⛏ Mining Run</b>: it will mine until full, haul the ore home and repeat.', wait: () => G.space.ships.some(s => s.status === 'travel' || s.status === 'mining') },
+    { title: 'Take the helm', target: () => vis('#spaceBar [data-s=cockpit]'), text: 'Press <b>◉ Cockpit</b> (or <b>C</b>) to ride along in your ship. Esc leaves the cockpit.', wait: () => window.Starmap && !!Starmap.cockpit, next: 'Skip this step' },
+    { title: 'The realm awaits', text: 'That\'s the tour. Explore further systems to earn <b>discovery bounties</b>. Fit <b>Warp Coils</b> to reach farther stars, and escort haulers with warships through dangerous space. The <b>?</b> button opens the tour library: separate tours cover city planning, the Research Atlas, the living realms and the Commander Studio. They are also offered the first time you open each one.', next: 'Finish', final: true },
+  ];
+  // helpers for the feature tours
+  const card = (s, up = '.card') => { const e = el(s); if (!e) return null; const c = e.closest(up) || e; const r = c.getBoundingClientRect(); return r.width ? vis2(c) : null; };
+  const vis2 = c => { let r = c.getBoundingClientRect(); if ((r.top < 90 || r.bottom > innerHeight - 10) && scrolledFor !== key()) { scrolledFor = key(); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return r; };
+  const key = () => (tour || 'x') + cur;
+  const realm = sub => () => { setTab('realms'); UI.wsub = sub; renderPanel(true); };
+  const studioOpen = () => { if (!el('#cstudio') && G.cmds.length) openStudio(G.cmds[0].id); };
+  const studioPane = p => () => { studioOpen(); if (typeof CS !== 'undefined' && CS.pane !== p) { const b = el(`#cstudio [data-cs=pane][data-id=${p}]`); if (b) b.click(); } };
+
+  const CITY = [
+    { title: 'The City, reimagined', enter: () => { closeModal(); setTab('city'); }, target: () => card('.cityhero'), text: 'Aurelholt grows through seven <b>Ages</b>, from the Founding Era to the Age of Legacy. The bar shows your progress through this Age, and the chips list the buildings the Keep needs to enter the next one.' },
+    { title: 'The roadmap', target: () => vis('[data-ci=roadmap]'), text: '<b>Roadmap</b> shows every Age: what it opens and what its gate requires. Press <b>Make this my objective</b> on an Age and every construction step it needs is planned for you.' },
+    { title: 'The treasury', target: () => vis('[data-ci=treasury]'), text: '<b>Treasury</b> shows income per resource, what your plan will spend over the next day, your balance afterwards, trends and the best-value upgrades. When something holds you back, a <b>Bottleneck</b> warning appears on this card with advice.' },
+    { title: 'A building up close', target: () => card('.cbcard'), text: 'Every building has a class, a purpose and a level. Below the name you see its current effect and its next <b>milestone</b>. Click any building card to open its <b>inspector</b>.' },
+    { title: 'The inspector', enter: () => inspectBuilding('mill'), target: () => vis('#modalCard'), text: 'The inspector renders the building\'s 3D model at your level. It shows exactly what the next level adds (now versus after, per hour and per day), how long the upgrade takes to pay for itself, what it unlocks, and which Ages depend on it.' },
+    { title: 'Specializations', target: () => card('#modalCard .cispecs', '.cisec'), text: 'At level 25 every building chooses one of <b>three paths</b>. Each has a strength and a drawback. Specialize three buildings the same way and Aurelholt gains an <b>identity</b>, such as Industrial Powerhouse, with a bonus of its own.' },
+    { title: 'Plan, then let it run', enter: () => closeModal(), target: () => card('[data-ci=nextage]'), text: 'The <b>construction plan</b> holds long targets such as "Timberworks to 40". Prerequisites are added automatically, and each step starts as soon as a builder and the resources are free, even while you\'re offline. Reorder or pause it here.' },
+    { title: 'The royal administrator', target: () => card('[data-ci=admin]'), text: 'Appoint the <b>administrator</b> to keep idle builders busy when the plan has nothing ready. Pick a policy (balanced, economic, military…) and a <b>reserve</b> so troops and research always have resources left.' },
+    { title: 'Your city is ready', text: 'That\'s city development. Your builders never need to sit idle: plan a few Ages ahead, appoint the administrator, and check the treasury when a bottleneck appears.', final: true },
+  ];
+  const ATLAS = [
+    { title: 'The Research Atlas', enter: () => { closeModal(); openAtlas(); }, target: () => vis('#atlas .at-view'), text: 'Every technology in the realm on one map. <b>Columns</b> are the seven Ages and <b>rows</b> the twelve disciplines. Lines show prerequisites, often across disciplines. <b>Drag</b> to pan and <b>scroll</b> to zoom.' },
+    { title: 'Reading a technology', target: () => vis('#atlas .at-node.open') || vis('#atlas .at-node'), text: 'A glowing frame means you can <b>research it now</b>. Dimmed ones need prerequisites or a later Age. <b>Gold frames are breakthroughs</b>: more scholars and builders, earlier troop tiers, Realm Points. Dashed frames are five-rank <b>Masteries</b>.' },
+    { title: 'Details and paths', enter: () => { const t = TECHS.find(x => x.id === 'med_collegium'); AT.sel = t.id; renderAtlas(); atCenter(t.id); }, target: () => vis('#atlas .at-right'), text: 'Select any technology to see what it grants, what it requires and what it leads to. Its whole prerequisite chain lights up. <b>Plan path</b> queues everything needed in the right order.' },
+    { title: 'Search and filter', target: () => vis('#atlas .at-search'), text: 'Search by name or effect ("builder", "gold", "Tier III"), or filter by discipline with the icons below.' },
+    { title: 'Scholars and the plan', target: () => vis('#atlas .at-left'), text: 'Your <b>scholars</b> work one project each: one at first, three after the Collegium and the University. The <b>research plan</b> runs in order, skipping projects that must wait for their Age, and continues while you\'re away.' },
+    { title: 'When the plan runs out', target: () => vis('#atlas .at-pols'), text: 'Choose what scholars study when the plan is empty: nothing, the cheapest open project, or a focus such as Economy, Military, Growth or Horizons.' },
+    { title: 'Done', enter: () => { AT.sel = null; renderAtlas(); }, target: () => vis('#atlas .at-tools'), text: 'Press <b>Now</b> to jump back to your current Age, and <b>?</b> to replay this tour. Close the Atlas with ✕ or Esc. The Academy panel in the <b>Lore</b> tab shows your scholars at a glance.', final: true },
+  ];
+  const REALMS = [
+    { title: 'A living Reach', enter: realm('court'), target: () => vis('#lensbar'), text: 'The Reach is divided into provinces, and every crown has its own economy, armies, generals and ambitions. These <b>map lenses</b> recolour the map by sovereignty, diplomacy, military strength, economy, trade, culture, disputes or your intelligence.' },
+    { title: 'Your Court', target: () => card('#tabBody .wsub', '#tabBody') && vis('#tabBody .card'), text: 'The <b>Court</b> is your royal dashboard: your standing, <b>since you last looked</b> (wars, sieges, successions while you were away), and <b>Crown Decisions</b>, the only things that truly need you.' },
+    { title: 'National doctrine', target: () => vis('#tabBody .wdocs'), text: 'Your <b>doctrine</b> sets how the world treats you: Isolationism, Armed Neutrality, Commercial Expansion, Collective Security or Imperial Expansion. You can change it once a day. Your steward handles routine envoys and contracts in its spirit.' },
+    { title: 'Rival dossiers', enter: realm('realms'), target: () => vis('#tabBody .card'), text: 'Each realm has a ruler and heir, generals, an economy and an ambition. What you can see depends on your <b>intelligence</b>: ✓ marks confirmed figures and "est." marks estimates. Standing has many sides: trust, respect, affinity, ties, tension and grievance.' },
+    { title: 'The Web of Crowns', enter: realm('intel'), target: () => vis('#tabBody'), text: 'Alliances, wars, trade and vassals, drawn on real geography. Buy <b>agents</b> for better intelligence, follow hosts in the field, and study the generals. A foreign general can become your rival, or your recruit if exiled.' },
+    { title: 'Markets', enter: realm('markets'), target: () => vis('#tabBody'), text: 'Three regional <b>exchanges</b> with their own prices. War, famine, seasons and caravans move them. Buy and sell, take supply contracts, or embargo a rival.' },
+    { title: 'The Chronicle', enter: realm('chron'), target: () => vis('#tabBody'), text: 'Everything that happens in the Reach is recorded here by date: treaties, sieges, coups, rebellions, silver strikes. Filter by type. The world keeps moving while you\'re away, but it never attacks your provinces while you\'re offline.', final: true },
+  ];
+  const STUDIO = [
+    { title: 'The Commander Studio', enter: () => { closeModal(); studioOpen(); }, target: () => vis('#cstudio .cs-view'), text: 'Each commander walks one or more <b>talent roads</b>: journeys of acts with stat nodes, crossroads where you choose between paths, and keystones that change how they fight.' },
+    { title: 'Talents', target: () => vis('#cstudio .cs-right') || vis('#cstudio'), text: 'Select a node to read exactly what it does. Then <b>Learn</b> it with talent points (one per level, more for rarer commanders). Undo and redo work while you plan.' },
+    { title: 'Plan ahead', target: () => vis('#cstudio [data-cs=plan]') || vis('#cstudio'), text: '<b>Plan</b> mode lets you design a build for a future level without spending anything. Save builds in the <b>Library</b>, and share them by export and import.' },
+    { title: 'Simulate before you commit', enter: studioPane('sim'), target: () => vis('#cstudio .cs-right') || vis('#cstudio'), text: 'The <b>simulator</b> fights your build against standard opponents hundreds of times. <b>Compare</b> two builds side by side and check the <b>Balance</b> report.' },
+    { title: 'Arms and training', enter: studioPane('gear'), target: () => vis('#cstudio .cs-right') || vis('#cstudio'), text: 'Equip forged <b>gear</b> and train commanders in the drill yards while you\'re away. <b>Pairings</b> show which partners suit this commander, and the <b>Saga</b> tells the story of their battles.' },
+    { title: 'Your own commanders', enter: studioPane('library'), target: () => vis('#cstudio [data-cs=creator]') || vis('#cstudio'), text: 'The <b>Commander Creator</b> lets you design a commander of your own: portrait, road and title. Close the Studio with ✕.', final: true, done: () => { if (typeof closeStudio === 'function') closeStudio(); } },
+  ];
+  const PROGRESS = [
+    { title: 'Your guide', enter: () => setTab('guide'), target: () => vis('#tabBody .steward') || vis('#tabBody'), text: 'The <b>Guide</b> tab: the Steward recommends what to do next for your chosen focus. Daily and weekly tasks pay Ember Sigils. They are optional and never expire in a way that punishes you.' },
+    { title: 'Chapters', target: () => vis('#tabBody'), text: '<b>Chapters</b> are milestones across every system, each paying sigils and sometimes Realm Points. The tour library is here too.' },
+    { title: 'Realm talents', enter: () => { setTab('research'); UI.rsub = 'realm'; renderPanel(true); }, target: () => vis('#tabBody'), text: 'Realm Points (3 per City Level, plus chapters, events, Governance research and Ascension) buy permanent bonuses across Economy, Military, Construction, Diplomacy and Astral. You get one free respec per day.' },
+    { title: 'Events and the Legacy', enter: () => { UI.rsub = 'academy'; setTab('legacy'); }, target: () => vis('#tabBody'), text: 'Seasonal <b>events</b> bring festivals and rewards. From City Level 60 the <b>Legacy</b> opens Rift Sieges, Wonders and the Starborne Campaign. At City Level 100 comes Ascension. The road is long: about three years for a steady player, with something new in every Age.', final: true },
+  ];
+  const TOURS = {
+    intro: { name: 'First steps', icon: '✦', desc: 'Economy, army, battle, diplomacy, your 3D city and the stars.', steps: INTRO },
+    city: { name: 'Building a civilization', icon: '♜', desc: 'Ages, the building inspector, specializations, planning and the administrator.', steps: CITY, when: () => UI.tab === 'city' && !city() && G.b.keep >= 2 },
+    atlas: { name: 'The Research Atlas', icon: '✦', desc: 'Disciplines, breakthroughs, research plans and scholars.', steps: ATLAS, when: () => !!el('#atlas') },
+    realms: { name: 'The living Reach', icon: '⚑', desc: 'Lenses, the Court, doctrine, dossiers, intelligence, markets and the Chronicle.', steps: REALMS, when: () => UI.tab === 'realms' },
+    studio: { name: 'The Commander Studio', icon: '⚔', desc: 'Talent roads, planning, simulation, gear and the Creator.', steps: STUDIO, when: () => !!el('#cstudio') },
+    progress: { name: 'Long-term progress', icon: '❦', desc: 'Guide, chapters, realm talents, events and the Legacy.', steps: PROGRESS, when: () => UI.tab === 'guide' },
+  };
+
+  /* ---------- engine: tours, back / skip, resume, first-visit offers ---------- */
+  let tour = null, cur = -1, entered = -1, timer = 0, back = false;
+  const steps = () => (TOURS[tour] || {}).steps || [];
+  function st() {
+    G.tut ||= {};
+    if (!G.tut.tours) { const old = G.tut; G.tut = { tours: { intro: { done: !!old.done, at: old.stopped != null ? old.stopped : old.i || 0 } }, offered: {} }; }
+    G.tut.offered ||= {}; return G.tut;
+  }
+  const rec = id => (st().tours[id] ||= { done: false, at: 0 });
+  function save() { if (tour) { rec(tour).at = cur; st().cur = { id: tour, i: cur }; } }
+  function show(i) {
+    const S = steps(); cur = i; save();
+    const s = S[i]; if (!s) return finish();
+    if (entered !== i) { entered = i; try { s.enter && s.enter(); } catch (e) { } }
+    el('#tut').classList.remove('hidden'); hideOffer();
+    const waiting = s.wait && !back, T = TOURS[tour];
+    const dots = S.length <= 14 ? `<div class="tdots">${S.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('')}</div>` : '';
+    el('#tutCard').innerHTML = `<div class="row sp"><span class="step">${T.icon} ${T.name} · ${i + 1} / ${S.length}</span><button class="btn ghost xs" data-t="end" title="End this tour (you can resume later)">✕</button></div>
+      <div class="h mt">${s.title}</div><p class="small">${s.text}</p>${waiting ? '<div class="wait">Waiting for you… or skip this step</div>' : ''}${dots}
+      <div class="row sp mt" style="gap:6px"><span>${i > 0 ? '<button class="btn ghost sm" data-t="back">‹ Back</button>' : (tour === 'intro' && i === 0 ? '<button class="btn ghost sm" data-t="end">Skip tour</button>' : '')}</span>
+      <span class="row" style="gap:6px">${waiting ? '<button class="btn ghost sm" data-t="next">Skip step ›</button>' : `<button class="btn sm" data-t="next">${s.final ? 'Finish' : s.next && !s.wait ? s.next : 'Next ›'}</button>`}</span></div>`;
+    position();
+  }
+  function position() {
+    const s = steps()[cur]; if (!s) return;
+    let r = null; try { r = s.target ? s.target() : null; } catch (e) { r = null; }
+    const spot = el('#tutSpot'), cardEl = el('#tutCard'), cw = 340, ch = cardEl.offsetHeight || 180, pad = 8;
+    if (!r) { spot.className = 'none'; Object.assign(spot.style, { left: innerWidth / 2 + 'px', top: innerHeight / 2 + 'px' }); cardEl.style.left = (innerWidth - cw) / 2 + 'px'; cardEl.style.top = (innerHeight - ch) / 2 + 'px'; return; }
+    const big = r.width * r.height > innerWidth * innerHeight * .2;
+    spot.className = big ? 'soft' : '';
+    Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    let x, y;
+    if (big) { x = r.left > innerWidth / 2 ? 16 : innerWidth - cw - 16; y = 84; if (r.left < 300 && r.right > innerWidth - 300) { x = (innerWidth - cw) / 2; y = innerHeight - ch - 20; } }
+    else if (r.width > innerWidth * .45) { x = clamp(r.left + r.width / 2 - cw / 2, 12, innerWidth - cw - 12); y = r.bottom + 18; if (y + ch > innerHeight - 12) y = r.top - ch - 18; }
+    else { x = r.left > innerWidth / 2 ? r.left - cw - 24 : r.right + 24; if (x < 12 || x + cw > innerWidth - 12) x = clamp(r.left + r.width / 2 - cw / 2, 12, innerWidth - cw - 12); y = clamp(r.top + r.height / 2 - ch / 2, 80, innerHeight - ch - 12); }
+    if (y < 12) y = 12;
+    cardEl.style.left = x + 'px'; cardEl.style.top = y + 'px';
+  }
+  function advance() { const s = steps()[cur]; try { s && s.done && s.done(); } catch (e) { } back = false; if (s && s.final) return finish(); show(cur + 1); }
+  function goBack() { if (cur <= 0) return; back = true; entered = -1; show(cur - 1); }
+  function stop() { el('#tut').classList.add('hidden'); clearInterval(timer); timer = 0; cur = -1; tour = null; st().cur = null; }
+  function finish() { const id = tour, s = steps()[cur]; try { s && s.done && s.done(); } catch (e) { } rec(id).done = true; rec(id).at = 0; stop(); notify(id === 'intro' ? 'Tutorial complete. The Reach is yours. More tours wait under ?' : `Tour complete: ${TOURS[id].name}`, 'season'); }
+  function end() { const id = tour, at = cur; stop(); if (id) { rec(id).at = at; if (id === 'intro') rec(id).done = true; } notify(`Tour paused. Press ? to resume ${TOURS[id] ? TOURS[id].name : 'it'} or start another.`); }
+  function startTour(id, from = 0) {
+    if (!TOURS[id]) return; if (tour) stop(); closeOffer(); tour = id; entered = -1; back = false; st().offered[id] = 1;
+    if (timer) clearInterval(timer); timer = setInterval(tick, 150); show(clamp(from, 0, TOURS[id].steps.length - 1));
+  }
+  function tick() {
+    if (cur < 0 || !tour) return; const s = steps()[cur];
+    if (s.wait && !back) { let ok = false; try { ok = s.wait(); } catch (e) { } if (ok) return advance(); }
+    position();
+  }
+  function start(force) { startTour('intro', force ? 0 : rec('intro').at || 0); }
+  function boot() { const T = st(); if (T.tours.intro && T.tours.intro.done) return; startTour('intro', rec('intro').at || 0); }
+  // the ? button: the tour library
+  function menuHTML() {
+    const T = st();
+    return `<div class="tlib">${Object.entries(TOURS).map(([id, t]) => { const r = T.tours[id] || {}; const mid = !r.done && r.at > 0; return `<div class="tl ${r.done ? 'done' : ''}"><div class="tli">${t.icon}</div><div class="grow"><b>${t.name}</b> <span class="dim small">· ${t.steps.length} steps${r.done ? ' · ✓ done' : mid ? ` · stopped at ${r.at + 1}` : ''}</span><div class="dim small">${t.desc}</div></div>
+      <span class="row" style="gap:4px">${mid ? `<button class="btn sm grn" data-tm="${id}" data-at="${r.at}">Resume</button>` : ''}<button class="btn sm ${mid ? 'ghost' : ''}" data-tm="${id}" data-at="0">${r.done || mid ? 'Restart' : 'Start'}</button></span></div>`; }).join('')}</div>`;
+  }
+  function menu() { if (tour) end(); openModal(`<div class="h big" style="font-size:22px">Tours</div><p class="small mute">Every tour can be paused, resumed, stepped back and replayed. New features come with their own tour.</p>${menuHTML()}<div class="row end mt"><button class="btn ghost" data-act="close">Close</button></div>`); }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tm]'); if (!b) return; if (!$('#modal').classList.contains('hidden') && b.closest('#modalCard')) closeModal(); startTour(b.dataset.tm, +b.dataset.at || 0); });
+  document.addEventListener('click', e => { const b = e.target.closest('#tutCard [data-t]'); if (!b) return; ({ next: advance, back: goBack, end, skip: end })[b.dataset.t](); });
+  // first-visit offers: a small card, never a blocking modal
+  let offerId = null;
+  function hideOffer() { const o = el('#tutOffer'); if (o) o.remove(); }
+  function closeOffer() { hideOffer(); offerId = null; }
+  function offer(id) {
+    offerId = id; const t = TOURS[id]; let o = el('#tutOffer'); if (!o) { o = document.createElement('div'); o.id = 'tutOffer'; o.className = 'glass'; document.body.appendChild(o); }
+    o.innerHTML = `<div class="row"><div class="tli">${t.icon}</div><div class="grow"><b>New here? ${t.name}</b><div class="dim small">${t.desc} (${t.steps.length} steps)</div></div></div><div class="row end mt" style="gap:6px"><button class="btn ghost sm" data-to="never">Don't offer</button><button class="btn ghost sm" data-to="later">Later</button><button class="btn sm grn" data-to="go">Take the tour</button></div>`;
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('#tutOffer [data-to]'); if (!b) return; const id = offerId, a = b.dataset.to; closeOffer(); if (a === 'go') startTour(id); else if (a === 'never') st().offered[id] = 2; else st().offered[id] = 0, st().later = { ...(st().later || {}), [id]: Date.now() }; });
+  setInterval(() => {
+    if (!G || !G.prog || tour || offerId || document.hidden) return; const T = st(); if (!(T.tours.intro && T.tours.intro.done)) return;
+    const full = el('#atlas') ? 'atlas' : el('#cstudio') ? 'studio' : (window.City3D && City3D.active) || (window.Starmap && Starmap.active) ? 'scene' : null;   // never offer one tour on top of another full-screen view
+    for (const [id, t] of Object.entries(TOURS)) { if (!t.when || T.offered[id] || (T.tours[id] && T.tours[id].done)) continue; if (full && id !== full) continue; if ((T.later || {})[id] && Date.now() - T.later[id] < 36e5) continue; let ok = false; try { ok = t.when(); } catch (e) { } if (ok) { offer(id); break; } }
+  }, 1500);
+  return { start, boot, skip: end, menu, startTour, menuHTML, get step() { return cur; }, get tour() { return tour; }, TOURS, STEPS: INTRO };
+})();
+// the Guide lists every tour
+if (typeof guideTab === 'function') { const _gt = TABS.guide; TABS.guide = function () { return _gt() + `<div class="sect">Tours</div>${Tut.menuHTML()}`; }; }

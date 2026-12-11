@@ -1,0 +1,749 @@
+'use strict';
+/* =====================================================================
+   EMBERVEIL — game state, economy, combat, marches, rival AI
+   ===================================================================== */
+const DAY = 360, SEASON_LEN = DAY * 2, FOG = 150, SAVE_KEY = 'emberveil.save.v1';
+const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+const SEASON_COL = ['#9be37a', '#ffd166', '#ff9a4a', '#bfe3ff'];
+const RES = ['food', 'wood', 'stone', 'gold'];
+const RES_NAME = { food: 'Grain', wood: 'Timber', stone: 'Stone', gold: 'Gold' };
+
+const TROOPS = {
+  spear: { name: 'Lancers', atk: 10, def: 12, hp: 12, load: 10, spd: 1, cost: { food: 20, wood: 20 }, time: .12, desc: 'Steadfast pikes. Break Outrider charges.' },
+  archer: { name: 'Longbows', atk: 13, def: 8, hp: 10, load: 8, spd: 1, cost: { food: 15, wood: 30 }, time: .12, desc: 'Volley fire. Shred Lancer lines.' },
+  rider: { name: 'Outriders', atk: 12, def: 10, hp: 14, load: 12, spd: 1.3, cost: { food: 30, stone: 15, gold: 2 }, time: .16, desc: 'Swift cavalry. Run down Longbows.' },
+  siege: { name: 'Emberthrowers', atk: 18, def: 5, hp: 9, load: 20, spd: .7, cost: { wood: 40, stone: 30, gold: 4 }, time: .25, desc: 'Fire engines. Double damage vs cities.' },
+};
+// five tiers per line; tier n unlocks with the City Level that opens its Era
+const TIER_NAMES = {
+  spear: ['Lancers', 'Halberdiers', 'Ember Guard', 'Bastion Knights', 'Ashborn Paladins'],
+  archer: ['Longbows', 'Crossbows', 'Starglass Archers', 'Storm Volley', 'Sunpiercers'],
+  rider: ['Outriders', 'Lancer Riders', 'Gryphon Riders', 'Emberchargers', 'Skylords'],
+  siege: ['Emberthrowers', 'Trebuchets', 'Fire Cannons', 'Rune Mortars', 'Starfall Engines'],
+};
+const TIER_UNLOCK = [1, 21, 41, 61, 81];
+for (const line of ['spear', 'archer', 'rider', 'siege']) {
+  const b = TROOPS[line]; b.line = line; b.tier = 1;
+  for (let t = 2; t <= 5; t++) {
+    const m = Math.pow(1.5, t - 1), cm = Math.pow(1.75, t - 1), cost = {};
+    for (const k in b.cost) cost[k] = Math.round(b.cost[k] * cm);
+    if (t >= 3) cost.gold = Math.round((b.cost.gold || 2) * cm);
+    TROOPS[line + t] = { name: TIER_NAMES[line][t - 1], atk: Math.round(b.atk * m), def: Math.round(b.def * m), hp: Math.round(b.hp * m), load: Math.round(b.load * (1 + .25 * (t - 1))), spd: +(b.spd * (1 + .04 * (t - 1))).toFixed(2), cost, time: +(b.time * (1 + .35 * (t - 1))).toFixed(3), desc: b.desc, line, tier: t };
+  }
+}
+const TT = Object.keys(TROOPS);
+const LINES = ['spear', 'archer', 'rider', 'siege'];
+const tierLv = t => TIER_UNLOCK[t - 1] - (typeof atlasTierEarly === 'function' ? atlasTierEarly(t) : 0);
+const tierUnlocked = type => G.b.keep >= tierLv(TROOPS[type].tier);
+const COUNTER = { spear: { rider: 1.35 }, rider: { archer: 1.35 }, archer: { spear: 1.35 } };
+
+const BUILDINGS = {
+  keep: { name: 'Ember Keep', icon: '♜', desc: 'Heart of the realm. Caps every other building.', base: { wood: 300, stone: 300 }, t: 20 },
+  farm: { name: 'Sunfields', icon: '❦', desc: 'Grows grain.', base: { wood: 120 }, t: 8, prod: 'food', rate: 2.2 },
+  mill: { name: 'Timberworks', icon: '♣', desc: 'Fells timber.', base: { food: 120 }, t: 8, prod: 'wood', rate: 1.8 },
+  quarry: { name: 'Stonecut', icon: '◆', desc: 'Hews stone.', base: { food: 100, wood: 100 }, t: 10, prod: 'stone', rate: 1.1 },
+  mint: { name: 'Gilded Mint', icon: '◎', desc: 'Strikes gold.', base: { wood: 150, stone: 150 }, t: 14, prod: 'gold', rate: .45 },
+  barracks: { name: 'War Hall', icon: '⚔', desc: 'Trains troops. Larger batches, faster drills.', base: { food: 150, wood: 200 }, t: 12 },
+  academy: { name: 'Starglass Academy', icon: '✦', desc: 'Unlocks and speeds research.', base: { wood: 250, stone: 150 }, t: 15 },
+  watchtower: { name: 'Skywatch Spire', icon: '☉', desc: 'Reveals rival intent on the map and widens your sight.', base: { wood: 200, stone: 250 }, t: 15 },
+  wall: { name: 'Bastion Walls', icon: '▦', desc: '+5% defense per level when your city is attacked.', base: { stone: 250 }, t: 12 },
+  infirmary: { name: 'Healing Halls', icon: '⚕', desc: 'Most troops who fall in battle are wounded, not killed, and recover here. Levels add beds and speed up healing.', base: { food: 160, wood: 180 }, t: 12 },
+  spaceport: { name: 'Astral Spaceport', icon: '⟁', desc: 'Builds and berths starships. Higher levels unlock larger hulls.', base: { wood: 400, stone: 600, gold: 150 }, t: 20 },
+};
+const BIDS = Object.keys(BUILDINGS);
+const MAX_LV = 100;
+const ERAS = [
+  { n: 'I', name: 'Ashen Hold', from: 1, to: 20, look: 'Timber and fieldstone', col: '#c9a27a' },
+  { n: 'II', name: 'Kingdom', from: 21, to: 40, look: 'Dressed stone and banners', col: '#d8c08a' },
+  { n: 'III', name: 'Dominion', from: 41, to: 60, look: 'Marble and gilt', col: '#f0e0b0' },
+  { n: 'IV', name: 'Ember Age', from: 61, to: 80, look: 'Ember-glass towers', col: '#ff9a52' },
+  { n: 'V', name: 'Starborne', from: 81, to: 100, look: 'Orbital spires', col: '#9ad0ff' },
+];
+const eraOf = L => ERAS.find(e => L >= e.from && L <= e.to) || ERAS[0];
+// the Keep needs its walls and War Hall close behind it
+const KEEP_PREREQ = [['wall', 1], ['barracks', 1], ['farm', 3], ['academy', 6]];
+function keepBlocker() { const L = G.b.keep; if (L < 4) return null; for (const [id, lag] of KEEP_PREREQ) if (G.b[id] < L - lag) return `${BUILDINGS[id].name} Lv ${L - lag}`; return null; }
+const atlasCap = k => typeof atlasHas === 'function' && atlasHas(k);
+const builderSlots = () => 2 + (G.b.keep >= (atlasCap('masons3') ? 26 : 30) ? 1 : 0) + (G.b.keep >= (atlasCap('works4') ? 52 : 60) ? 1 : 0);
+const BUILD_Q = ['build', 'build2', 'build3', 'build4'];
+const buildQueues = () => BUILD_Q.slice(0, builderSlots()).map(k => G.q[k] ? { ...G.q[k], qk: k } : null).filter(Boolean);
+const freeBuilder = () => BUILD_Q.slice(0, builderSlots()).find(k => !G.q[k]);
+const isBuilding = id => BUILD_Q.some(k => G.q[k] && G.q[k].id === id);
+
+const TECH = {
+  plows: { name: 'Iron Plows', desc: '+12% grain per level', max: 5, base: { food: 400, wood: 300 }, t: 20 },
+  saws: { name: 'Ribbon Saws', desc: '+12% timber per level', max: 5, base: { food: 300, wood: 400 }, t: 20 },
+  masonry: { name: 'Deep Masonry', desc: '+12% stone per level', max: 5, base: { wood: 400, stone: 300 }, t: 24 },
+  ledgers: { name: 'Gilded Ledgers', desc: '+12% gold per level', max: 5, base: { stone: 400, gold: 150 }, t: 28 },
+  banners: { name: 'Swift Banners', desc: '+10% march speed per level', max: 5, base: { food: 500, gold: 120 }, t: 26 },
+  steel: { name: 'Tempered Steel', desc: '+6% troop attack per level', max: 5, base: { wood: 500, stone: 500, gold: 150 }, t: 32 },
+  aegis: { name: 'Aegis Drills', desc: '+6% troop defense per level', max: 5, base: { food: 500, stone: 500, gold: 150 }, t: 32 },
+  drill: { name: 'Drill Yards', desc: '+15% training speed per level', max: 5, base: { food: 600, wood: 400 }, t: 24 },
+  carto: { name: 'Starmap Cartography', desc: '+15% gathering speed, wider sight', max: 5, base: { wood: 300, gold: 200 }, t: 22 },
+};
+
+const COMMANDERS = [
+  { id: 'ysolde', name: 'Ysolde Ashveil', title: 'The Ember Warden', spec: 'spear', color: '#ff8a3d', light: '#ffd3a8', glyph: 'flame', bonus: 'Lancers +15% atk/def', lore: 'She walked out of the burning archive carrying its last lantern.' },
+  { id: 'corvin', name: 'Corvin Hale', title: 'The Stormrider', spec: 'rider', color: '#5fb8ff', light: '#d2ecff', glyph: 'bolt', bonus: 'Outriders +15% · march +15%', lore: 'His horse has never once been rained on. Nobody knows why.' },
+  { id: 'maren', name: 'Maren Thistlewood', title: 'The Greenbow', spec: 'archer', color: '#6fd672', light: '#d7ffd2', glyph: 'leaf', bonus: 'Longbows +15% · gathering +30%', lore: 'Speaks to the old groves, and occasionally they answer.' },
+  { id: 'oskar', name: 'Oskar Brann', title: 'The Iron Mason', spec: 'siege', color: '#c39bff', light: '#efe2ff', glyph: 'hammer', bonus: 'Emberthrowers +15% · +25% vs cities', lore: 'Built the Bastion Walls, then built the engines to break them.' },
+];
+
+const SEASON_FX = [
+  { food: 1.1, wood: 1, stone: 1, gold: 1, march: 1 },
+  { food: 1.25, wood: 1.05, stone: 1.05, gold: 1, march: 1.05 },
+  { food: 1, wood: 1.2, stone: 1, gold: 1.1, march: 1 },
+  { food: .6, wood: .8, stone: .9, gold: 1, march: .8 },
+];
+const WEATHER = {
+  clear: { name: 'Clear Skies', icon: '☀', march: 1 },
+  rain: { name: 'Rain', icon: '☂', march: .9, food: 1.15 },
+  storm: { name: 'Thunderstorm', icon: 'ϟ', march: .75, prod: .85 },
+  snow: { name: 'Snowfall', icon: '❄', march: .7, prod: .9 },
+  fog: { name: 'Rolling Mist', icon: '≋', march: .95 },
+};
+const WEATHER_ODDS = [
+  [['clear', .5], ['rain', .32], ['fog', .12], ['storm', .06]],
+  [['clear', .6], ['storm', .2], ['rain', .14], ['fog', .06]],
+  [['clear', .36], ['rain', .3], ['fog', .24], ['storm', .1]],
+  [['snow', .5], ['clear', .3], ['fog', .2]],
+];
+const AI_DEFS = [
+  { id: 'vharr', name: 'Vharr Dominion', short: 'Vharr', color: '#ff5a4f', warlord: 'Warlord Kesh Vharr', aggr: 1.15, trait: 'warlike' },
+  { id: 'sylv', name: 'Sylvan Concord', short: 'Sylvan', color: '#35d0ba', warlord: 'Warden Ilyra Fenn', aggr: .9, trait: 'mercantile' },
+  { id: 'dusk', name: 'Duskmere Covenant', short: 'Duskmere', color: '#c084fc', warlord: 'High Seer Oriel Vane', aggr: 1, trait: 'cunning' },
+  { id: 'iron', name: 'Ironhollow Holds', short: 'Ironhollow', color: '#7fb2e5', warlord: 'Thane Borga Ironhand', aggr: .85, trait: 'honorable' },
+];
+
+/* City layout (walk-in city) */
+const CITY_GRID = 26;
+const CITY_FOOT = { keep: [4, 4], farm: [4, 3], mill: [3, 3], quarry: [3, 3], mint: [2, 2], barracks: [4, 3], academy: [3, 3], watchtower: [2, 2], spaceport: [5, 5], infirmary: [3, 3] };
+const DECOR = {
+  road: { name: 'Cobbled Road', icon: '▤', foot: [1, 1], cost: { stone: 20 } },
+  tree: { name: 'Oak Tree', icon: '♠', foot: [1, 1], cost: { wood: 30 } },
+  lantern: { name: 'Ember Lantern', icon: '✧', foot: [1, 1], cost: { gold: 15 } },
+  banner: { name: 'Crown Banner', icon: '⚑', foot: [1, 1], cost: { gold: 20 } },
+  statue: { name: 'Hero Statue', icon: '♞', foot: [1, 1], cost: { stone: 120, gold: 40 } },
+  garden: { name: 'Rose Garden', icon: '✿', foot: [2, 2], cost: { food: 80, wood: 40 } },
+  fountain: { name: 'Starwell Fountain', icon: '❂', foot: [2, 2], cost: { stone: 200, gold: 60 } },
+};
+function itemFoot(it, rot = it.rot) { const f = it.kind === 'bld' ? CITY_FOOT[it.id] : DECOR[it.type].foot; return rot % 2 ? [f[1], f[0]] : [f[0], f[1]]; }
+function cityCanPlace(it, x, y, rot) {
+  const [w, d] = itemFoot(it, rot);
+  if (x < 0 || y < 0 || x + w > CITY_GRID || y + d > CITY_GRID) return false;
+  for (const o of G.city.items) {
+    if (o.uid === it.uid) continue;
+    const [ow, od] = itemFoot(o);
+    if (x < o.x + ow && x + w > o.x && y < o.y + od && y + d > o.y) return false;
+  }
+  return true;
+}
+function ensureCityLayout() {
+  if (G.city) return;
+  G.city = { uid: 1, items: [] };
+  const add = o => { o.uid = G.city.uid++; o.rot = o.rot || 0; G.city.items.push(o); };
+  for (const [id, x, y] of [['keep', 11, 11], ['farm', 3, 3], ['mill', 19, 3], ['quarry', 3, 19], ['mint', 20, 20], ['barracks', 18, 12], ['academy', 4, 11], ['watchtower', 12, 4]]) add({ kind: 'bld', id, x, y });
+  for (let y = 15; y < CITY_GRID; y++) { add({ kind: 'decor', type: 'road', x: 12, y }); add({ kind: 'decor', type: 'road', x: 13, y }); }
+  for (const [type, x, y] of [['tree', 8, 7], ['tree', 16, 7], ['tree', 8, 18], ['tree', 17, 18], ['lantern', 11, 16], ['lantern', 14, 16], ['fountain', 16, 15], ['garden', 8, 15], ['banner', 11, 20], ['banner', 14, 20]]) add({ kind: 'decor', type, x, y });
+}
+const NODE_NAME = { food: 'Sunwheat Field', wood: 'Old-Growth Grove', stone: 'Granite Outcrop', gold: 'Gold Vein' };
+
+let G = null, fogDirty = true;
+
+/* ---------- helpers ---------- */
+const sum = o => { let s = 0; for (const k in o) s += o[k] || 0; return s; };
+function fmt(n) { n = Math.floor(n); const a = Math.abs(n); if (a >= 1e9) return (n / 1e9).toFixed(2) + 'B'; if (a >= 1e6) return (n / 1e6).toFixed(a >= 1e7 ? 1 : 2) + 'M'; if (a >= 1e4) return (n / 1e3).toFixed(1) + 'K'; return n.toLocaleString('en-US'); }
+function fmtT(s) { if (!Number.isFinite(s)) return '∞'; s = Math.max(0, Math.ceil(s)); if (s >= 172800) { const d = s / 86400 | 0, hh = (s % 86400) / 3600 | 0; return `${d}d ${hh}h`; } const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = s % 60; return h ? `${h}h ${m}m` : m ? `${m}m ${x}s` : `${x}s`; }
+const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
+const pick = a => a[(Math.random() * a.length) | 0];
+const season = () => Math.floor(G.t / SEASON_LEN) % 4;
+const hour = () => (G.t % DAY) / DAY * 24;
+const dayNum = () => Math.floor(G.t / DAY) + 1;
+const tech = id => G.tech[id] || 0;
+const cmdDef = id => COMMANDERS.find(c => c.id === id);
+const cmdState = id => G.cmds.find(c => c.id === id);
+const kingdomById = id => G.kingdoms.find(k => k.id === id);
+const player = () => G.kingdoms[0];
+const ownerColor = id => id === 'you' ? '#f2c14e' : (kingdomById(id) || {}).color || '#ff5a4f';
+const ownerName = id => id === 'you' ? player().name : id === 'camp' ? 'Marauders' : (kingdomById(id) || {}).name;
+function afford(c) { for (const k in c) if (G.res[k] < c[k]) return false; return true; }
+function pay(c) { for (const k in c) G.res[k] -= c[k]; }
+function scaleCost(base, mul, L) { const o = {}; for (const k in base) o[k] = Math.round(base[k] * Math.pow(mul, L) / 10) * 10; return o; }
+// City 1-100 curves: costs grow ~L^2.45, times ~L^1.9 (a late Keep level is about a day and a half)
+const RM = k => (typeof realmMod === 'function' ? realmMod(k) : 0);
+// early Keep levels are cheaper (40% off at City Level 1, fading out by Level 9) so the opening moves quickly
+const earlyKeep = (id, L) => id === 'keep' && L < 9 ? .55 + .05 * L : 1;
+function bCost(id, L) { const o = {}, raw = cityCostRaw(id, L), f = 1 - RM('bcost'); for (const k in raw) o[k] = Math.round(raw[k] * f / 10) * 10; return o; }
+// the late game slows on purpose: City Level 100 is a long road (about 460 days of Keep construction)
+const bTime = (id, L) => cityBuildTime(id, L) / (1 + RM('bspeed'));   // pacing lives in city.js (Ages)
+const tCost = (id, L) => scaleCost(TECH[id].base, 1.8, L);
+const tTime = (id, L) => TECH[id].t * Math.pow(1.55, L) / (1 + .1 * G.b.academy) / (1 + RM('rspeed'));
+const xpNeed = L => Math.round(100 * Math.pow(L, 1.5));
+function troopPower(t) { let p = 0; for (const k in t) { const d = TROOPS[k]; if (d) p += (t[k] || 0) * (d.atk + d.def + d.hp) / 10; } return p; }
+function realmPower() { let p = troopPower(G.troops); for (const m of G.marches) if (m.owner === 'you') p += troopPower(m.troops); for (const id of BIDS) p += G.b[id] * G.b[id] * 25; for (const c of G.cmds) p += c.level * 40; return p + spacePower(); }
+function findTarget(kind, id) { return kind === 'camp' ? G.camps.find(c => c.id === id) : kind === 'node' ? G.nodes.find(n => n.id === id) : kind === 'city' ? kingdomById(id) : null; }
+
+function prodRate(r) {
+  const bid = { food: 'farm', wood: 'mill', stone: 'quarry', gold: 'mint' }[r], tid = { food: 'plows', wood: 'saws', stone: 'masonry', gold: 'ledgers' }[r];
+  const L = G.b[bid], w = WEATHER[G.weather.type];
+  let v = BUILDINGS[bid].rate * Math.pow(L, 1.25) + (r === 'gold' ? .2 : 1);
+  v *= (1 + .12 * tech(tid)) * SEASON_FX[season()][r] * (w.prod || 1) * (w[r] || 1);
+  v *= 1 + .06 * G.kingdoms.filter(k => k.trade).length;
+  v *= 1 + RM('prod') + RM('prod_' + r) + (typeof eventProdBonus === 'function' ? eventProdBonus(r) : 0);
+  return v;
+}
+const batchMax = () => 200 + G.b.barracks * 150;
+const trainTime = (type, n) => n * TROOPS[type].time / (1 + .1 * G.b.barracks) / (1 + .15 * tech('drill')) / (1 + RM('tspeed'));
+// promote lower-tier troops in place: pay the difference plus 10%, takes 60% of the training time
+function promoteCost(from, to, n) { const a = TROOPS[from].cost, b = TROOPS[to].cost, c = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const v = Math.max(0, (b[k] || 0) - (a[k] || 0)) * 1.1 * n; if (v > 0) c[k] = Math.ceil(v); } return c; }
+function startPromote(from, to, n) {
+  n = Math.floor(n); if (n <= 0) return 'Choose an amount.'; if (G.q.train) return 'The War Hall is busy.';
+  if (TROOPS[from].line !== TROOPS[to].line || TROOPS[to].tier <= TROOPS[from].tier) return 'Pick a higher tier of the same line.';
+  if (!tierUnlocked(to)) return `${TROOPS[to].name} unlock at City Level ${TIER_UNLOCK[TROOPS[to].tier - 1]}.`;
+  if ((G.troops[from] || 0) < n) return 'Not enough troops to promote.';
+  const c = promoteCost(from, to, n); if (!afford(c)) return 'Not enough resources.';
+  pay(c); G.troops[from] -= n; const d = G.dev.instant ? 0 : trainTime(to, n) * .6;
+  G.q.train = { type: to, n, start: G.t, end: G.t + d, promote: from }; return null;
+}
+function marchSpeed(troops, cmd, owner) {
+  let s = Infinity; for (const k in troops) if (troops[k] > 0) s = Math.min(s, TROOPS[k].spd);
+  if (!isFinite(s)) s = 1;
+  let v = 16 * s * SEASON_FX[season()].march * WEATHER[G.weather.type].march;
+  if (owner === 'you') v *= (1 + .1 * tech('banners')) * (1 + RM('march') + (typeof cmdMarchBonus === 'function' && cmd && cmd !== 'ai' ? cmdMarchBonus(cmd) : 0));
+  if (cmd === 'corvin') v *= 1.15;
+  return v;
+}
+// every multiplier on carry load (commander, research, realm talents): shown per unit on the gathering screen
+function loadMult(cmd) { return (cmd === 'maren' ? 1.3 : 1) * (1 + RM('load') + (typeof cmdLoadBonus === 'function' && cmd && cmd !== 'ai' ? cmdLoadBonus(cmd) : 0)); }
+/* ---------- Healing Halls: wounded troops recover instead of dying ---------- */
+const WOUND_SHARE = { defend: .9, attack: .75 };   // share of the fallen who are only wounded
+const woundCap = (L = G.b.infirmary || 0) => L <= 0 ? 0 : Math.round(900 + 700 * L + 55 * L * L);
+const healRate = (L = G.b.infirmary || 0) => L <= 0 ? 0 : (.8 + .45 * L) * (1 + RM('tspeed'));   // troops per second
+const woundedTotal = () => { let n = 0; for (const k in G.wounded || {}) n += G.wounded[k] || 0; return n; };
+// lost: { type: count }. Returns { wounded, died } after filling free beds; the rest of the fallen die
+function woundTroops(lost, share) {
+  G.wounded ||= {}; const free = Math.max(0, woundCap() - woundedTotal()); let want = 0;
+  for (const k in lost) want += Math.floor((lost[k] || 0) * share);
+  const f = want > free ? free / Math.max(1, want) : 1; let wounded = 0, died = 0;
+  for (const k in lost) { const n = lost[k] || 0; if (n <= 0) continue; const w = Math.floor(n * share * f); G.wounded[k] = (G.wounded[k] || 0) + w; wounded += w; died += n - w; }
+  return { wounded, died, overflow: want > free };
+}
+function healTick(dt) {
+  const tot = woundedTotal(); if (!tot) return;
+  G.healAcc = (G.healAcc || 0) + healRate() * dt; let n = Math.floor(G.healAcc); if (n <= 0) return; G.healAcc -= n;
+  for (const k of TT) { if (n <= 0) break; const h = Math.min(n, G.wounded[k] || 0); if (h > 0) { G.wounded[k] -= h; G.troops[k] = (G.troops[k] || 0) + h; n -= h; } }
+  if (!woundedTotal()) { G.healAcc = 0; notify('The Healing Halls are empty: every wounded soldier is back in the ranks.', 'good'); }
+}
+// pay to heal everyone right now: 30% of what training them would cost
+function healCost() { const c = {}; for (const k of TT) { const n = (G.wounded || {})[k] || 0; if (!n) continue; for (const r in TROOPS[k].cost) c[r] = (c[r] || 0) + Math.ceil(TROOPS[k].cost[r] * n * .3); } return c; }
+function healNow() { if (!woundedTotal()) return 'No one is wounded.'; const c = healCost(); if (!afford(c)) return 'Not enough resources.'; pay(c); for (const k of TT) { G.troops[k] = (G.troops[k] || 0) + (G.wounded[k] || 0); G.wounded[k] = 0; } G.healAcc = 0; return null; }
+function capacity(troops, cmd) { let c = 0; for (const k in troops) c += (troops[k] || 0) * (TROOPS[k] ? TROOPS[k].load : 0); return c * (cmd === 'maren' ? 1.3 : 1) * (1 + RM('load') + (typeof cmdLoadBonus === 'function' && cmd && cmd !== 'ai' ? cmdLoadBonus(cmd) : 0)); }
+function gatherRate(troops, cmd) { return (30 + capacity(troops, cmd) / 40) * (1 + .15 * tech('carto')) * (cmd === 'maren' ? 1.3 : 1) * (1 + RM('gather') + (typeof cmdGatherBonus === 'function' ? cmdGatherBonus(cmd) : 0)); }
+
+/* ---------- world setup ---------- */
+function findLand(test, opts = {}) {
+  const { emin = .03, emax = .42, cx, cy, rad, tries = 3000 } = opts;
+  for (let i = 0; i < tries; i++) {
+    let x, y;
+    if (cx != null) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * rad; x = cx + Math.cos(a) * d; y = cy + Math.sin(a) * d; }
+    else { x = 50 + Math.random() * (WORLD - 100); y = 50 + Math.random() * (WORLD - 100); }
+    if (x < 30 || y < 30 || x > WORLD - 30 || y > WORLD - 30) continue;
+    const e = Terrain.elev(x, y);
+    if (e < emin || e > emax) continue;
+    if (Terrain.elev(x + 10, y) < .01 || Terrain.elev(x - 10, y) < .01 || Terrain.elev(x, y + 10) < .01) continue;
+    if (test && !test(x, y)) continue;
+    return { x, y };
+  }
+  return null;
+}
+function clearOf(x, y, d1 = 46, d2 = 90) {
+  for (const c of G.camps) if (dist(x, y, c.x, c.y) < d1) return false;
+  for (const n of G.nodes) if (dist(x, y, n.x, n.y) < d1) return false;
+  for (const k of G.kingdoms) if (dist(x, y, k.x, k.y) < d2) return false;
+  return true;
+}
+// camps field their lines at a tier that grows with camp level (T1 up to Lv 6, then T2, ...)
+const fullTroops = (o = {}) => { for (const k of TT) o[k] = o[k] || 0; return o; };
+function campTroops(lvl) {
+  const n = Math.round(70 * Math.pow(lvl, 1.55)), w = LINES.map(() => .3 + Math.random()), ws = w.reduce((a, b) => a + b);
+  const tier = Math.min(5, 1 + Math.floor(Math.max(0, lvl - 6) / 6)), t = fullTroops();
+  LINES.forEach((l, i) => { const k = tier === 1 ? l : l + tier; t[k] = Math.round(n * w[i] / ws / Math.pow(1.5, tier - 1)); }); return t;
+}
+// always leave a few camps near home that your army can actually beat (about half your power or less)
+function fairCampLvl() { const pw = troopPower(G.troops) * .5; let L = 1; for (let l = 2; l <= 40; l++) { if (troopPower(campTroops(l)) > pw) break; L = l; } return L; }
+function keepNearCamps() {
+  const me = player(); if (!me) return; const L = fairCampLvl(), pw = troopPower(G.troops);
+  const near = G.camps.filter(c => dist(c.x, c.y, me.x, me.y) < 260 && troopPower(c.troops) < pw * .75 && !c.wonder);
+  if (near.length >= 3) return;
+  const p = findLand((x, y) => clearOf(x, y, 40, 60), { cx: me.x, cy: me.y, rad: 230 }); if (p) spawnCamp(Math.max(1, L - (Math.random() < .5 ? 1 : 0)), p);
+}
+function spawnCamp(lvl, at) {
+  const p = at || findLand((x, y) => clearOf(x, y)); if (!p) return null;
+  const me = player(), d = dist(p.x, p.y, me.x, me.y);
+  const top = 10 + Math.floor(G.b.keep * .3); lvl = lvl || clamp(Math.round(1 + d / 85 * (top / 10) + (Math.random() * 2 - 1)), 1, top);
+  const c = { kind: 'camp', id: G.nextId++, x: p.x, y: p.y, lvl, troops: campTroops(lvl) };
+  G.camps.push(c); return c;
+}
+function spawnNode(type, at) {
+  const p = at || findLand((x, y) => clearOf(x, y)); if (!p) return null;
+  type = type || (Math.random() < .14 ? 'gold' : pick(['food', 'wood', 'stone']));
+  const max = Math.round((type === 'gold' ? 9000 : 24000) * (.8 + Math.random() * .8) / 100) * 100;
+  const n = { kind: 'node', id: G.nextId++, x: p.x, y: p.y, type, amount: max, max, occupied: null };
+  G.nodes.push(n); return n;
+}
+
+function newGame(seed) {
+  G = {
+    v: 1, seed, t: DAY * .3, speed: 1, paused: false, nextId: 1,
+    res: { food: 6000, wood: 6000, stone: 3500, gold: 1200 },
+    b: { keep: 2, farm: 1, mill: 1, quarry: 1, mint: 1, barracks: 1, academy: 0, watchtower: 0, wall: 1, spaceport: 0, infirmary: 1 },
+    tech: {}, q: { build: null, train: null, research: null, ship: null },
+    troops: fullTroops({ spear: 600, archer: 400, rider: 250, siege: 0 }),
+    cmds: COMMANDERS.filter(c => c.starter).map(c => ({ id: c.id, level: 1, xp: 0, busy: false, stars: 1 })),
+    kingdoms: [], camps: [], nodes: [], marches: [], reports: [], intents: {},
+    weather: { type: 'clear', until: 160 }, dev: { instant: false, god: false, reveal: false, aiPaused: false },
+    explored: new Uint8Array(FOG * FOG), nextCamp: 0, nextNode: 0,
+  };
+  const home = findLand(null, { cx: 600, cy: 600, rad: 220, emin: .06, emax: .3 }) || findLand(null, { emin: .05, emax: .35 });
+  G.kingdoms.push({ kind: 'city', id: 'you', name: 'Aurelholt', short: 'You', color: '#f2c14e', x: home.x, y: home.y });
+  for (const d of AI_DEFS) addKingdom(d);
+  for (let i = 0; i < 26; i++) spawnCamp();
+  for (let i = 0; i < 30; i++) spawnNode();
+  // guarantee a few easy camps nearby
+  G.camps = G.camps.filter(c => dist(c.x, c.y, home.x, home.y) > 110);
+  for (let i = 0; i < 2; i++) { const p = findLand((x, y) => clearOf(x, y, 50, 80), { cx: home.x, cy: home.y, rad: 190 }); if (p) spawnCamp(1 + i, p); }
+  revealHome();
+  ensureDiplomacy(); ensureCityLayout(); ensureSpace(); ensureProgression();
+}
+function addKingdom(d) {
+  let p = null;
+  for (const [dd, a, b] of [[420, .05, .32], [330, .04, .38], [240, .03, .42], [160, .03, .45]]) {
+    p = findLand((x, y) => G.kingdoms.every(k => dist(x, y, k.x, k.y) > dd), { emin: a, emax: b }); if (p) break;
+  }
+  if (!p) return;
+  G.kingdoms.push({ kind: 'city', id: d.id, name: d.name, short: d.short, color: d.color, warlord: d.warlord, aggr: d.aggr, trait: d.trait, x: p.x, y: p.y, lvl: 2,
+    troops: fullTroops({ spear: 700, archer: 550, rider: 300, siege: 60 }), res: { food: 8000, wood: 8000, stone: 5000, gold: 2000 }, grow: 0, think: 60 });
+  G.camps = G.camps.filter(c => dist(c.x, c.y, p.x, p.y) > 70);
+  G.nodes = G.nodes.filter(n => n.occupied || dist(n.x, n.y, p.x, p.y) > 60);
+}
+const sightRadius = () => 210 + G.b.watchtower * 35 + tech('carto') * 20;
+function revealHome() { const p = player(); reveal(p.x, p.y, sightRadius()); }
+function reveal(x, y, r) {
+  const cs = WORLD / FOG, cx = x / cs, cy = y / cs, cr = r / cs;
+  for (let j = Math.max(0, Math.floor(cy - cr)); j <= Math.min(FOG - 1, Math.ceil(cy + cr)); j++)
+    for (let i = Math.max(0, Math.floor(cx - cr)); i <= Math.min(FOG - 1, Math.ceil(cx + cr)); i++) {
+      const k = j * FOG + i;
+      if (!G.explored[k] && (i + .5 - cx) ** 2 + (j + .5 - cy) ** 2 <= cr * cr) { G.explored[k] = 1; fogDirty = true; }
+    }
+}
+
+/* ---------- queues ---------- */
+function startBuild(id) {
+  const L = G.b[id], slot = freeBuilder();
+  if (isBuilding(id)) return 'Already under construction.';
+  if (!slot) return builderSlots() < 4 ? 'All builders are busy. More builders join at City Level 30 and 60.' : 'All builders are busy.';
+  if (id !== 'keep' && L >= G.b.keep) return 'Upgrade the Ember Keep first.';
+  if (L >= MAX_LV) return 'Already at max level.';
+  if (id === 'keep') { const b = keepBlocker(); if (b) return `The Keep needs ${b} first.`; }
+  const c = bCost(id, L); if (!afford(c)) return 'Not enough resources.';
+  pay(c); const d = G.dev.instant ? 0 : bTime(id, L);
+  G.q[slot] = { id, start: G.t, end: G.t + d }; return null;
+}
+function startTrain(type, n) {
+  n = Math.floor(n); if (n <= 0) return 'Choose an amount.';
+  if (G.q.train) return 'The War Hall is busy.';
+  if (!tierUnlocked(type)) return `${TROOPS[type].name} unlock at City Level ${TIER_UNLOCK[TROOPS[type].tier - 1]}.`;
+  const c = {}; for (const k in TROOPS[type].cost) c[k] = TROOPS[type].cost[k] * n;
+  if (!afford(c)) return 'Not enough resources.';
+  pay(c); const d = G.dev.instant ? 0 : trainTime(type, n);
+  G.q.train = { type, n, start: G.t, end: G.t + d }; return null;
+}
+function startResearch(id) {
+  if (G.b.academy < 1) return 'Build the Starglass Academy first.';
+  if (G.q.research) return 'Scholars are busy.';
+  const L = tech(id); if (L >= TECH[id].max) return 'Fully researched.';
+  const c = tCost(id, L); if (!afford(c)) return 'Not enough resources.';
+  pay(c); const d = G.dev.instant ? 0 : tTime(id, L);
+  G.q.research = { id, start: G.t, end: G.t + d }; return null;
+}
+function processQueues() {
+  const q = G.q;
+  for (const k of BUILD_Q) if (q[k] && G.t >= q[k].end) { const id = q[k].id; G.b[id]++; q[k] = null; notify(`${BUILDINGS[id].name} reached level ${G.b[id]}`, 'good'); if (id === 'watchtower') revealHome(); emit('build', { id, level: G.b[id] }); }
+  if (q.train && G.t >= q.train.end) { G.troops[q.train.type] = (G.troops[q.train.type] || 0) + q.train.n; notify(`${fmt(q.train.n)} ${TROOPS[q.train.type].name} have joined your ranks`, 'good'); emit(q.train.promote ? 'promote' : 'train', { type: q.train.type, n: q.train.n }); q.train = null; }
+  if (q.research && G.t >= q.research.end) { const id = q.research.id; G.tech[id] = tech(id) + 1; q.research = null; emit('research', { id }); notify(`${TECH[id].name} mastered (Lv ${tech(id)})`, 'good'); if (id === 'carto') revealHome(); }
+}
+
+/* ---------- combat ---------- */
+function makeSide(owner, troops, cmd, cmd2) {
+  const S = { owner, troops, cmd, cmd2: cmd2 && cmd2 !== cmd ? cmd2 : null, atk: 1, def: 1, hp: 1, typeAtk: {}, typeDef: {}, siegeBonus: 1, god: false, isCity: false };
+  if (owner === 'you') {
+    S.atk += .06 * tech('steel') + RM('atk'); S.def += .06 * tech('aegis') + RM('def'); S.hp += RM('hp'); S.god = G.dev.god;
+    for (const l of LINES) { S.typeAtk[l] = 1 + RM(l + '_atk'); S.typeDef[l] = 1 + RM(l + '_def'); }
+    if (typeof ascendBonus === 'function') ascendBonus(S);
+  }
+  else if (owner !== 'camp') { const a = 1 + Math.min(G.t / 3000, .4) + (typeof aiSeasonBoost === 'function' ? aiSeasonBoost() : 0); S.atk *= a; S.def *= a; }
+  if (cmd && cmd !== 'ai') {
+    if (typeof applyCommander === 'function') { applyCommander(S, cmd, true); if (cmd2 && cmd2 !== cmd) applyCommander(S, cmd2, false); }
+    else { const c = cmdState(cmd), d = cmdDef(cmd); S.atk *= 1 + c.level * .01; S.def *= 1 + c.level * .008; S.typeAtk[d.spec] = (S.typeAtk[d.spec] || 1) * 1.15; S.typeDef[d.spec] = (S.typeDef[d.spec] || 1) * 1.15; }
+    if (cmd === 'oskar') S.siegeBonus = 1.25;
+    if (S.cmd2 && typeof doctrineOf === 'function') {
+      if (S.pair) { const k2 = cmdKeys(S.cmd2, false), f = S.pair / .6; const extra = {}; for (const k in k2) if (!k.startsWith('ks_') && k !== 'cd' && k !== 'early') extra[k] = k2[k] * f; applyKeys(S, extra); }
+      const D = doctrineOf(cmd, S.cmd2); S.doctrine = D; if (D.stat) applyKeys(S, D.stat); if (D.city) S.siegeBonus *= 1 + D.city;
+      const cb = comradeBonus(cmd, S.cmd2); if (cb) { S.atk *= 1 + cb; S.def *= 1 + cb; S.comrades = cb; }
+    }
+    S.abil = sideAbilities(cmd, cmd2);
+  } else if (cmd === 'ai') { S.atk *= 1.08; const k = kingdomById(owner); S.abil = warlordAbilities(k ? k.warlord || k.short : 'The warlord', k ? k.lvl : 3); }
+  return S;
+}
+function kills(src, dst, S, T) {
+  const k = {}, td = sum(dst); if (td <= 0) return k;
+  for (const i of TT) {
+    const n = src[i]; if (!(n > 0)) continue; const ti = TROOPS[i];
+    for (const j of TT) {
+      const m = dst[j]; if (!(m > 0)) continue; const tj = TROOPS[j];
+      let dmg = n * ti.atk * S.atk * (S.typeAtk[ti.line] || 1) * ((COUNTER[ti.line] && COUNTER[ti.line][tj.line]) || 1) * (m / td) * .12 * (.92 + Math.random() * .16);
+      if (ti.line === 'siege' && T.isCity) dmg *= 2 * S.siegeBonus;
+      k[j] = (k[j] || 0) + dmg / (tj.hp * (T.hp || 1) * (1 + tj.def * T.def * (T.typeDef[tj.line] || 1) / 25));
+    }
+  }
+  return k;
+}
+// talent effects that change round by round: opening strike, second wind, last stand, outnumbered
+function roundMods(S, r, mine, theirs, start) {
+  const n = sum(mine), atk = 1 + (r < 3 ? S.opener || 0 : 0) + (r >= 6 ? S.secondwind || 0 : 0), def = 1 + (n < start * .5 ? S.laststand || 0 : 0) + (sum(theirs) > n ? S.outnum || 0 : 0);
+  return [atk, def];
+}
+// a march's side, with the effects that depend on the target and the troop mix
+function marchSide(owner, troops, cmd, cmd2, tKind, terrain) {
+  const S = makeSide(owner, troops, cmd, cmd2); S.terrain = terrain || null;
+  if (S.mixed) { const lines = LINES.filter(l => TT.some(t => TROOPS[t].line === l && troops[t] > 0)).length; S.atk *= 1 + S.mixed * Math.max(0, lines - 1); }
+  if (S.camp && tKind === 'camp') S.atk *= 1 + S.camp;
+  return S;
+}
+// your best idle commander leads the defense of Aurelholt
+function wardCommander() {
+  let best = null, bv = -1;
+  for (const c of G.cmds) if (!c.busy) { const k = cmdKeys(c.id), v = (k.def || 0) + (k.hp || 0) + (k.atk || 0) * .5 + (k.ward || 0) * 1.5; if (v > bv) { bv = v; best = c.id; } }
+  return best;
+}
+/* ---------- the battlefield: terrain, morale, fatigue, keystones ---------- */
+const TERRAIN_NAME = { plains: 'open plains', hills: 'rolling hills', highland: 'the highlands' };
+function terrainAt(x, y) { if (typeof Terrain === 'undefined' || x == null) return 'plains'; const e = Terrain.elev(x, y); return e < .22 ? 'plains' : e < .5 ? 'hills' : 'highland'; }
+const linesOf = tr => LINES.filter(l => TT.some(t => TROOPS[t].line === l && (tr[t] || 0) > 0)).length;
+const ksOf = S => Object.keys(S).filter(k => k.startsWith('ks_') && S[k]);
+// effects that hold for the whole battle
+function fieldMods(S, O, siege, attacker, terrain) {
+  let atk = 1, def = 1;
+  if (terrain && S[terrain]) { atk += S[terrain]; def += S[terrain]; }
+  if (siege && S.fort) { if (attacker) atk += S.fort; else def += S.fort; }
+  if (S.flank && linesOf(S.troops) > linesOf(O.troops)) atk += S.flank;
+  if (S.solo && S.cmd && !S.cmd2) { atk += S.solo; def += S.solo; }
+  if (S.ks_siege && siege && attacker) atk += .3;
+  for (const k of ksOf(S)) { const d = KEYSTONE_DRAWBACK[k] || {}; atk += d.atk || 0; def += d.def || 0; if (d.field && !siege) atk += d.field; }
+  return [Math.max(.3, atk), Math.max(.3, def)];
+}
+// effects that change round by round
+function stateRound(S, B, r, me, them, start, log, side) {
+  let atk = 1, guard = 0; const n = sum(me), frac = n / Math.max(1, start), outnum = sum(them) > n;
+  const noFatigue = S.ks_longwar || S.ks_supply || (S.doctrine && S.doctrine.supply);
+  if (r >= 10 && !noFatigue) { atk -= Math.min(.2, (r - 9) * .012); if (r === 10 && !S.god) log.push({ r, side, by: 'The host', name: 'Fatigue', fx: 'field', text: 'arms grow heavy: attack falls a little every round' }); }
+  if (B.morale < 40) { atk -= .1; guard -= .08; }
+  if (S.vengeance) atk += S.vengeance * Math.min(4, Math.floor((1 - frac) * 10));
+  if (S.ks_vengeful) atk += Math.min(.4, .05 * Math.floor((1 - frac) * 10));
+  if (S.ks_fortress && r < 3) { guard += .35; if (r === 0) log.push({ r, side, by: 'Keystone', name: 'Immovable Fortress', fx: 'keystone', text: 'the first blows break on the shields (damage taken −35% for 3 rounds)' }); }
+  if (S.ks_longwar && r >= 4) atk += Math.min(.3, .025 * (r - 3));
+  if (S.ks_hammer && r === 0) { atk += 1; log.push({ r, side, by: 'Keystone', name: 'Hammerfall', fx: 'keystone', text: 'the opening blow lands with double force' }); }
+  if (S.doctrine && S.doctrine.first1 && r === 0) atk += S.doctrine.first1;
+  if (S.ks_ghost && outnum) guard += .25;
+  if (S.ks_laststand && frac < .25) { atk += .6; guard += .3; if (!B.lsLog) { B.lsLog = true; log.push({ r, side, by: 'Keystone', name: 'The Last Stand', fx: 'keystone', text: 'at the brink, the host burns brightest (attack +60%, damage taken −30%)' }); } }
+  for (const k of ksOf(S)) { const d = KEYSTONE_DRAWBACK[k] || {}; if (d.earlyAtk && r < 3) atk += d.earlyAtk; if (d.bigAtk && n > sum(them)) atk += d.bigAtk; if (d.healthyAtk && frac > .5) atk += d.healthyAtk; }
+  if (B.unbrokenUntil > r) guard += .3;
+  if (S.formation && frac > .6) guard += Math.min(.25, S.formation);
+  if (S.counter && B.counterAt === r) { atk += S.counter; if (!B.counterLog) { B.counterLog = true; log.push({ r, side, by: 'The host', name: 'Counterattack', fx: 'field', text: `answers the enemy's move (attack +${Math.round(S.counter * 100)}% this round)` }); } }
+  return { atk: Math.max(.2, atk), guard };
+}
+// morale: falls with casualties, recovers a little each round; at zero the host routs
+function moraleStep(S, B, lostFrac, enemyLostFrac, outnum, log, side, r) {
+  if (S.god) return false;
+  let loss = lostFrac * 135 * (1 - Math.min(.6, S.morale || 0)); if (S.ks_ghost && outnum) loss *= .5;
+  B.morale = Math.min(100, B.morale + 1 + (enemyLostFrac > lostFrac ? 1.5 : 0) - loss);
+  if (!B.waver && B.morale < 40) { B.waver = true; log.push({ r, side, by: 'The host', name: 'Morale wavers', fx: 'morale', text: 'the ranks waver (attack −10%, damage taken +8%)' }); }
+  if (B.morale <= 0) {
+    if (S.ks_unbroken && !B.unbroken) { B.unbroken = true; B.morale = 50; B.waver = false; B.unbrokenUntil = r + 3; log.push({ r, side, by: 'Keystone', name: 'The Unbroken', fx: 'keystone', text: 'the line should break, and does not (morale back to 50, damage taken −30% for 2 rounds)' }); return false; }
+    log.push({ r, side, by: 'The host', name: 'Rout', fx: 'morale', text: 'breaks and flees the field' }); return true;
+  }
+  return false;
+}
+function battle(A, D) {
+  const a = {}, d = {}; for (const k of TT) { a[k] = A.troops[k] || 0; d[k] = D.troops[k] || 0; }
+  const a0 = { ...a }, d0 = { ...d }, A0 = sum(a), D0 = sum(d), tl = [[A0, D0]], log = [], mtl = [[100, 100]];
+  const mkB = t0 => ({ used: new Set(), cool: new Map(), buf: [], echo: [], t0, morale: 100 });
+  const BA = mkB(a0), BD = mkB(d0); BA.other = BD; BD.other = BA;
+  const terrain = A.terrain || D.terrain || null, siege = !!D.isCity;
+  const sa = fieldMods(A, D, siege, true, terrain), sd = fieldMods(D, A, siege, false, terrain);
+  let lostA = 0, lostD = 0, r = 0, routed = null;
+  if (D0 > 0 && A0 > 0) for (; r < 60; r++) {
+    const ma = roundMods(A, r, a, d, A0), md = roundMods(D, r, d, a, D0);
+    const l0 = log.length, xa = abilityRound(A, BA, r, a, d, A0, D0, lostA, log, 'A'), xd = abilityRound(D, BD, r, d, a, D0, A0, lostD, log, 'D');
+    for (let j = l0; j < log.length; j++) { const e = log[j]; if (e.fx === 'burst' || e.fx === 'weaken' || e.fx === 'rally') (e.side === 'A' ? BD : BA).counterAt = r + 1; }
+    const ya = stateRound(A, BA, r, a, d, A0, log, 'A'), yd = stateRound(D, BD, r, d, a, D0, log, 'D');
+    ma[0] *= xa.atk * ya.atk * sa[0]; ma[1] *= sa[1]; md[0] *= xd.atk * yd.atk * sd[0]; md[1] *= sd[1];
+    const ga = Math.max(-.2, Math.min(.8, xa.guard + ya.guard)), gd = Math.max(-.2, Math.min(.8, xd.guard + yd.guard));
+    A.atk *= ma[0]; A.def *= ma[1]; D.atk *= md[0]; D.def *= md[1];
+    const kd = kills(a, d, A, D), ka = kills(d, a, D, A);
+    A.atk /= ma[0]; A.def /= ma[1]; D.atk /= md[0]; D.def /= md[1];
+    const pa = sum(a), pd = sum(d);
+    for (const k of TT) { if (!D.god) d[k] = Math.max(0, d[k] - (kd[k] || 0) * (1 - gd)); if (!A.god) a[k] = Math.max(0, a[k] - (ka[k] || 0) * (1 - ga)); }
+    // reinforcements and supply lines
+    for (const [S, me, B, side] of [[A, a, BA, 'A'], [D, d, BD, 'D']]) {
+      if (S.reinforce && r === 4) { let n = 0; for (const k of TT) { const b = Math.floor(((B.t0[k] || 0) - me[k]) * Math.min(.5, S.reinforce)); if (b > 0) { me[k] += b; n += b; } } if (n) log.push({ r, side, by: 'Reinforcements', name: 'Fresh companies', fx: 'field', text: `${fmt(n)} stragglers and reserves rejoin the line` }); }
+      const sup = (S.ks_supply ? .015 : 0) + (S.doctrine && S.doctrine.supply || 0);
+      if (sup) for (const k of TT) me[k] += Math.max(0, ((B.t0[k] || 0) - me[k]) * sup);
+    }
+    const ta = sum(a), td = sum(d); tl.push([ta, td]); lostA = Math.max(0, pa - ta); lostD = Math.max(0, pd - td); log.push({ r, round: true, la: Math.round(lostA), ld: Math.round(lostD) });
+    const fa = lostA / Math.max(1, A0), fd = lostD / Math.max(1, D0);
+    const rA = moraleStep(A, BA, fa, fd, td > ta, log, 'A', r), rD = moraleStep(D, BD, fd, fa, ta > td, log, 'D', r);
+    mtl.push([Math.max(0, BA.morale), Math.max(0, BD.morale)]);
+    if (rA || rD) {
+      routed = rA && rD ? (ta / A0 < td / D0 ? 'A' : 'D') : rA ? 'A' : 'D';
+      const loser = routed === 'A' ? a : d; for (const k of TT) loser[k] *= .92;   // the pursuit
+      tl.push([sum(a), sum(d)]); break;
+    }
+    if (ta <= A0 * .06 || td <= D0 * .06) break;
+  }
+  const win = routed ? routed === 'D' : D0 <= 0 || (A0 > 0 && sum(a) / A0 > sum(d) / D0);
+  for (const k of TT) { a[k] = Math.round(a[k]); d[k] = Math.round(d[k]); }
+  return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: r, log, routed, terrain, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name] };
+}
+function oracle(mkA, mkD, n = 120) {
+  let w = 0, surv = 0;
+  for (let i = 0; i < n; i++) { const A = mkA(), D = mkD(), r = battle(A, D); if (r.win) w++; surv += sum(r.a1) / Math.max(1, sum(r.a0)); }
+  return { p: w / n, surv: surv / n };
+}
+// mentoring: whenever a commander earns XP, everyone else on the roster learns 15% of it
+function gainXP(id, xp, mentor = true) {
+  const c = cmdState(id); if (!c) return; xp *= (1 + (typeof cmdKeys === 'function' ? cmdKeys(id).xp || 0 : 0)) * (typeof RARITY_EDGE !== 'undefined' && cmdDef(id) ? RARITY_EDGE[cmdDef(id).rarity].xp : 1); c.xp += xp;
+  if (mentor) for (const o of G.cmds) if (o.id !== id) gainXP(o.id, xp * .15, false);
+  const capL = typeof levelCap === 'function' ? levelCap(c) : 60;
+  while (c.level < capL && c.xp >= xpNeed(c.level)) { c.xp -= xpNeed(c.level); c.level++; if (mentor) notify(`${cmdDef(id).name} rose to level ${c.level}`, 'good'); emit('cmdLevel', { id, level: c.level }); }
+  if (c.level >= capL) c.xp = Math.min(c.xp, xpNeed(c.level));
+}
+
+/* ---------- marches ---------- */
+function bez(m, p) { const u = 1 - p; return [u * u * m.x0 + 2 * u * p * m.cx + p * p * m.x1, u * u * m.y0 + 2 * u * p * m.cy + p * p * m.y1]; }
+function createMarch(owner, cmd, troops, from, target, kind) {
+  const x0 = from.x, y0 = from.y, x1 = target.x, y1 = target.y, dx = x1 - x0, dy = y1 - y0, L = Math.max(1, Math.hypot(dx, dy));
+  const bend = (Math.random() < .5 ? -1 : 1) * .12 * L;
+  const m = { id: G.nextId++, owner, cmd, troops, kind, tKind: target.kind, tId: target.id, x0, y0, x1, y1,
+    cx: (x0 + x1) / 2 - dy / L * bend, cy: (y0 + y1) / 2 + dx / L * bend, len: L * 1.03, p: 0, phase: 'out', loot: {} };
+  G.marches.push(m); return m;
+}
+function marchETA(m) {
+  const v = marchSpeed(m.troops, m.cmd, m.owner) / m.len;
+  if (m.phase === 'out') return (1 - m.p) / v;
+  if (m.phase === 'back') return m.p / v;
+  return m.gEnd - G.t;
+}
+function recall(m) {
+  if (m.owner !== 'you') return;
+  if (m.phase === 'out') m.phase = 'back';
+  else if (m.phase === 'gather') {
+    const n = findTarget('node', m.tId), got = Math.floor((G.t - m.gStart) * m.gRate);
+    if (n) { n.amount -= got; n.occupied = null; m.loot[n.type] = got; }
+    m.phase = 'back';
+  }
+}
+function updateMarches(dt) {
+  for (const m of G.marches.slice()) {
+    const v = marchSpeed(m.troops, m.cmd, m.owner) / m.len;
+    if (m.phase === 'out') { m.p += v * dt; if (m.p >= 1) { m.p = 1; arrive(m); } }
+    else if (m.phase === 'gather') { if (G.t >= m.gEnd) finishGather(m); }
+    else if (m.phase === 'back') { m.p -= v * dt; if (m.p <= 0) homecoming(m); }
+    if (m.owner === 'you') { const [x, y] = bez(m, m.p); reveal(x, y, 70); }
+  }
+}
+function arrive(m) {
+  const t = findTarget(m.tKind, m.tId);
+  if (!t) { m.phase = 'back'; if (m.owner === 'you') notify('Target vanished — your army turns home.'); return; }
+  if (m.kind === 'gather') {
+    if (t.occupied && t.occupied !== m.id) { m.phase = 'back'; if (m.owner === 'you') notify(`${NODE_NAME[t.type]} is already occupied.`, 'bad'); return; }
+    m.gRate = gatherRate(m.troops, m.cmd);
+    const amt = Math.min(capacity(m.troops, m.cmd), t.amount);
+    m.gStart = G.t; m.gEnd = G.t + amt / m.gRate; m.gAmt = amt; t.occupied = m.id; m.phase = 'gather'; return;
+  }
+  const A = marchSide(m.owner, m.troops, m.cmd, m.cmd2, t.kind, terrainAt(t.x, t.y));
+  let D;
+  const isYou = t.kind === 'city' && t.id === 'you', helpers = [];
+  if (t.kind === 'camp') { D = makeSide('camp', t.troops, null); D.abil = campAbilities(t.lvl); }
+  else {
+    let dt = t.troops;
+    if (isYou) {
+      dt = { ...G.troops };
+      for (const a of allies()) { const c = {}; for (const k of TT) { c[k] = Math.floor(a.troops[k] * .25); dt[k] += c[k]; } helpers.push([a, c]); }
+      const atk = kingdomById(m.owner);
+      if (atk && atk.stance !== 'war') { setStance(atk, 'war'); addRel(atk, -30); annal(`${atk.name} attacked Aurelholt. War is declared.`, '#ff6b5e'); }
+    }
+    const ward = isYou ? wardCommander() : null; m._ward = ward;
+    D = makeSide(t.id, dt, ward); D.isCity = true; if (!isYou) D.abil = cityAbilities(t.lvl); if (ward && D.ward) D.def *= 1 + D.ward;
+    D.def *= isYou ? 1 + .05 * G.b.wall : 1 + .06 * t.lvl;
+  }
+  const res = battle(A, D);
+  if (typeof recordBattle === 'function') { if (m.owner === 'you' && m.cmd && m.cmd !== 'ai') { recordBattle(m.cmd, m.cmd2, res, { side: 'A', kind: t.kind }); if (m.cmd2) recordBattle(m.cmd2, m.cmd, res, { side: 'A', kind: t.kind }); } if (isYou && m._ward) recordBattle(m._ward, null, res, { side: 'D', kind: 'defend' }); }
+  m.troops = res.a1;
+  if (m.owner === 'you') { const lost = {}; for (const k of TT) lost[k] = (res.a0[k] || 0) - (res.a1[k] || 0); m._wound = woundTroops(lost, Math.min(.95, WOUND_SHARE.attack + (A.mend || 0))); }
+  if (isYou) {
+    const surv = {}; for (const k of TT) surv[k] = res.d0[k] > 0 ? res.d1[k] / res.d0[k] : 1;
+    const lost = {}; for (const k of TT) { const left = Math.round(G.troops[k] * surv[k]); lost[k] = G.troops[k] - left; G.troops[k] = left; }
+    m._wound = woundTroops(lost, Math.min(.97, WOUND_SHARE.defend + (D.mend || 0)));
+    if (m._ward) gainXP(m._ward, res.win ? 120 : 400);
+    for (const [a, c] of helpers) for (const k of TT) a.troops[k] = Math.max(0, a.troops[k] - (c[k] - Math.round(c[k] * surv[k])));
+    if (helpers.length) notify(`${helpers.map(h => h[0].short).join(' & ')} rode to Aurelholt's defense!`, 'good');
+  } else if (t.kind === 'city' && m.owner !== 'you') {
+    const atk = kingdomById(m.owner);
+    if (atk && atk.aiRel) setAiRel(atk.id, t.id, aiRelOf(atk.id, t.id) - 10);
+    if (res.win && atk) annal(`${atk.name} sacked the outskirts of ${t.name}.`, atk.color);
+  }
+  const loot = {};
+  if (t.kind === 'camp') {
+    t.troops = res.d1;
+    if (res.win) {
+      G.camps.splice(G.camps.indexOf(t), 1);
+      for (const r of RES) loot[r] = Math.round(260 * t.lvl * (.6 + Math.random() * .8) * (r === 'gold' ? .3 : 1) * (1 + (A.loot || 0)));
+      if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, 140 * t.lvl); if (m.cmd2) gainXP(m.cmd2, 90 * t.lvl); }
+      if (m.owner === 'you') emit('campWin', { lvl: t.lvl, camp: t });
+    } else if (m.cmd && m.cmd !== 'ai') gainXP(m.cmd, 30 * t.lvl);
+    if (m.owner === 'you' && typeof onCampHit === 'function') onCampHit(t, res, m);
+  } else {
+    if (!isYou) t.troops = res.d1;
+    if (res.win) {
+      const pool = isYou ? G.res : t.res, cap = capacity(m.troops, m.cmd), want = {}; let tot = 0;
+      for (const r of RES) { want[r] = pool[r] * .15; tot += want[r]; }
+      const f = tot > cap ? cap / tot : 1;
+      for (const r of RES) { loot[r] = Math.min(pool[r], Math.floor(want[r] * f * (1 + (A.loot || 0)))); pool[r] -= loot[r]; }
+    }
+    if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, res.win ? 900 : 250); if (m.cmd2) gainXP(m.cmd2, res.win ? 600 : 150); }
+    if (m.owner === 'you') emit('cityAttack', { win: res.win, id: t.id });
+    if (isYou) emit('defend', { win: !res.win, by: m.owner });
+  }
+  m.loot = loot;
+  if (m.owner === 'you' || isYou) makeReport(m, t, res, loot, helpers);
+  if (isYou) {
+    notify(res.win ? `${ownerName(m.owner)} breached Aurelholt and seized supplies!` : `Aurelholt repelled the ${kingdomById(m.owner).short} assault!`, res.win ? 'bad' : 'good');
+    if (m._wound && (m._wound.wounded || m._wound.died)) notify(`${fmt(m._wound.wounded)} wounded are recovering in the Healing Halls${m._wound.died ? `, ${fmt(m._wound.died)} fell` : ''}${m._wound.overflow ? ' (the Halls are full: build more beds)' : ''}.`, m._wound.overflow ? 'bad' : '');
+    R.flash = res.win ? .6 : 0;
+  }
+  m.phase = sum(m.troops) > 0 ? 'back' : 'dead';
+  if (m.phase === 'dead') { G.marches.splice(G.marches.indexOf(m), 1); if (m.owner === 'you') { if (m.cmd) cmdState(m.cmd).busy = false; if (m.cmd2 && cmdState(m.cmd2)) cmdState(m.cmd2).busy = false; } }
+}
+function finishGather(m) {
+  const n = findTarget('node', m.tId);
+  if (n) { n.amount -= m.gAmt; n.occupied = null; m.loot[n.type] = Math.floor(m.gAmt); if (n.amount < 200) G.nodes.splice(G.nodes.indexOf(n), 1); }
+  if (m.owner === 'you' && m.cmd) gainXP(m.cmd, 60);
+  if (m.owner === 'you' && n) emit('gather', { type: n.type, amt: Math.floor(m.gAmt) });
+  m.phase = 'back';
+}
+function homecoming(m) {
+  G.marches.splice(G.marches.indexOf(m), 1);
+  if (m.owner === 'you') {
+    for (const k of TT) G.troops[k] += m.troops[k] || 0;
+    for (const r of RES) G.res[r] += m.loot[r] || 0;
+    if (m.cmd) cmdState(m.cmd).busy = false; if (m.cmd2 && cmdState(m.cmd2)) cmdState(m.cmd2).busy = false;
+    const got = RES.filter(r => m.loot[r] > 0).map(r => `${fmt(m.loot[r])} ${RES_NAME[r]}`).join(', ');
+    notify(`Army returned${got ? ' with ' + got : ''}`, 'good');
+  } else {
+    const k = kingdomById(m.owner); if (!k) return;
+    for (const t of TT) k.troops[t] += m.troops[t] || 0;
+    for (const r of RES) k.res[r] += m.loot[r] || 0;
+  }
+}
+function makeReport(m, t, res, loot, helpers = []) {
+  const youAtk = m.owner === 'you';
+  const rep = {
+    id: G.nextId++, t: G.t, win: youAtk ? res.win : !res.win, youAtk,
+    title: youAtk ? `${t.kind === 'camp' ? `Marauder Camp Lv ${t.lvl}` : t.name}` : `Defense of Aurelholt`,
+    att: { name: ownerName(m.owner), color: ownerColor(m.owner), cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, warlord: m.cmd === 'ai' ? kingdomById(m.owner).warlord : null, t0: res.a0, t1: res.a1 },
+    def: { cmd: m._ward || null, name: t.kind === 'camp' ? `Marauders (Lv ${t.lvl})` : t.name + (helpers.length ? ' + ' + helpers.map(h => h[0].short).join(', ') : ''), color: t.kind === 'camp' ? '#ff7a6b' : t.color, t0: res.d0, t1: res.d1 },
+    loot, tl: res.tl, rounds: res.rounds, wound: m._wound || null, log: res.log, mtl: res.mtl || null, routed: res.routed || null, terrain: res.terrain || null, doctrine: res.doctrine || null,
+  };
+  G.reports.unshift(rep); if (G.reports.length > 40) G.reports.pop();
+  if (UI.onReport) UI.onReport(rep);
+}
+
+/* ---------- AI rivals ---------- */
+function aiUpdate(dt) {
+  for (const k of G.kingdoms) {
+    if (k.id === 'you') continue;
+    k.lvl = clamp(2 + Math.floor(G.t / 700), 2, 12);
+    k.grow += dt * (.9 + G.t / 600) * k.aggr;
+    while (k.grow >= 4) { k.grow -= 4; const r = Math.random(); k.troops[r < .35 ? 'spear' : r < .65 ? 'archer' : r < .9 ? 'rider' : 'siege'] += 4; }
+    for (const r of RES) k.res[r] += dt * (4 + G.t / 200) * (r === 'gold' ? .3 : 1);
+    if (G.dev.aiPaused) continue;
+    const it = G.intents[k.id], out = G.marches.some(m => m.owner === k.id);
+    if (!it && !out && G.t >= k.think) { k.think = G.t + 45 + Math.random() * 45; planAI(k); }
+    if (it && G.t >= it.at) { delete G.intents[k.id]; launchAI(k, it); }
+  }
+}
+// Newcomer's Peace: rivals leave Aurelholt alone until City Level 5, unless you declared war on them yourself
+const PEACE_KEEP = 5;
+const newcomerPeace = k => G.b.keep < PEACE_KEEP && !(k && k.provoked);
+function planAI(k, force) {
+  const pow = troopPower(k.troops) * .6, me = player();
+  const pDef = troopPower(G.troops) * (1 + .05 * G.b.wall);
+  let tKind = null, tId = null;
+  const st = k.stance, canYou = !newcomerPeace(k) && (st === 'war' || (st === 'neutral' && k.rel < 15));
+  const enemies = G.kingdoms.filter(o => o.id !== 'you' && o.id !== k.id && aiStance(k.id, o.id) === 'war');
+  if (force === 'you' || (canYou && G.t > DAY * .9 && G.t >= (k.youCd || 0) && Math.random() < (st === 'war' ? .35 : .12) && pow > pDef * (st === 'war' ? .8 : 1.05))) { tKind = 'city'; tId = 'you'; k.youCd = G.t + 600; }
+  else if (enemies.length && G.t >= (k.warCd || 0) && Math.random() < .12) { tKind = 'city'; tId = pick(enemies).id; k.warCd = G.t + 900; }
+  else {
+    const c = G.camps.filter(c => troopPower(c.troops) < pow * .6).sort((a, b) => dist(a.x, a.y, k.x, k.y) - dist(b.x, b.y, k.x, k.y)).slice(0, 3);
+    if (c.length) { tKind = 'camp'; tId = pick(c).id; }
+  }
+  if (!tKind) return;
+  G.intents[k.id] = { tKind, tId, at: G.t + (force ? 8 : 18 + Math.random() * 25), force: !!force };
+  if (tId === 'you' && G.b.watchtower >= 1) notify(`Skywatch: ${k.name} is massing troops against Aurelholt!`, 'bad');
+}
+function launchAI(k, it) {
+  const tg = findTarget(it.tKind, it.tId); if (!tg) return;
+  if (it.tId === 'you' && !it.force && newcomerPeace(k)) return;
+  const troops = {}; for (const t of TT) { troops[t] = Math.floor(k.troops[t] * .6); k.troops[t] -= troops[t]; }
+  if (sum(troops) <= 0) return;
+  const m = createMarch(k.id, 'ai', troops, k, tg, 'attack');
+  if (it.tId === 'you') notify(`${k.name} marches on Aurelholt! ETA ${fmtT(marchETA(m))}`, 'bad');
+}
+
+/* ---------- weather / main update ---------- */
+function rollWeather(force) {
+  let type = 'clear';
+  if (force) type = force;
+  else { let r = Math.random(); for (const [k, p] of WEATHER_ODDS[season()]) if ((r -= p) <= 0) { type = k; break; } }
+  G.weather = { type, until: G.t + 70 + Math.random() * 110 };
+}
+function step(dt) {
+  const ps = season();
+  G.t += dt;
+  if (season() !== ps) { Terrain.paint(season()); notify(`${SEASONS[season()]} settles over the Reach`, 'season'); if (G.weather.type === 'snow' && season() !== 3) rollWeather(); if (season() === 3) rollWeather('snow'); }
+  if (G.t >= G.weather.until) rollWeather();
+  for (const r of RES) G.res[r] += prodRate(r) * dt;
+  processQueues();
+  updateMarches(dt);
+  aiUpdate(dt);
+  dipUpdate(dt);
+  spaceUpdate(dt);
+  progTick(dt); healTick(dt); if (typeof trainTick === 'function') trainTick();
+  if (G.camps.length < 26 && G.t >= G.nextCamp) { spawnCamp(); G.nextCamp = G.t + 25; }
+  if (G.t >= (G.nextNearCamp || 0)) { G.nextNearCamp = G.t + 20; keepNearCamps(); }
+  if (G.nodes.length < 30 && G.t >= G.nextNode) { spawnNode(); G.nextNode = G.t + 30; }
+}
+function update(dt) {
+  if (G.paused) return;
+  let left = dt * G.speed;
+  while (left > 0) { const s = Math.min(left, .5); step(s); left -= s; }
+}
+
+/* ---------- persistence ---------- */
+function saveGame(reason) { return Saves.save(reason); }
+function loadGame(o) {
+  o.explored = Uint8Array.from(o.explored.split(''), Number);
+  G = o; fogDirty = true;
+  ensureDiplomacy(); ensureCityLayout(); ensureSpace(); ensureProgression(); window.__offline = offlineCatchUp();
+}

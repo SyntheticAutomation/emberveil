@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Cache-Control" content="no-store">
+<script>window.BUILD = "20261214d"; console.info("Emberveil build " + window.BUILD);</script>
+<meta charset="utf-8">
+<title>Emberveil — Crowns of the Ashen Reach</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261214d">
+</head>
+<body>
+<canvas id="world"></canvas>
+
+<div id="loading">
+  <div id="embers"></div>
+  <div class="crown">✦</div>
+  <div class="title">EMBERVEIL</div>
+  <div class="sub">Crowns of the Ashen Reach</div>
+  <div class="bar"><i id="loadbar"></i></div>
+  <div id="loadtext">Raising mountains…</div>
+</div>
+
+<header id="topbar" class="glass">
+  <div class="brand">EMBERVEIL</div>
+  <div class="res" id="resbar"></div>
+  <div class="chips">
+    <div class="chip" id="clockChip"></div>
+    <div class="chip" id="seasonChip"></div>
+    <div class="chip" id="weatherChip"></div>
+    <div class="chip" id="powerChip"></div>
+    <button class="chip" id="speedChip" title="Game speed (click to cycle)"></button>
+    <button class="chip" id="saveChip" title="Saves and settings">☰ Menu</button>
+    <button class="chip" id="tutBtn" title="Tutorial">?</button>
+    <button class="chip dev" id="devBtn" title="Dev console ( ` )">⌘ DEV</button>
+  </div>
+</header>
+
+<aside id="panel" class="glass">
+  <nav class="tabs">
+    <button data-tab="city" class="on">City</button>
+    <button data-tab="army">Army</button>
+    <button data-tab="cmd">Heroes</button>
+    <button data-tab="research">Lore</button>
+    <button data-tab="realms">Realms</button>
+    <button data-tab="fleet">Fleet</button>
+    <button data-tab="reports">Annals</button>
+    <button data-tab="guide">Guide</button>
+    <button data-tab="events">Events</button>
+    <button data-tab="legacy">Legacy</button>
+  </nav>
+  <div id="tabBody"></div>
+</aside>
+
+<div id="minimapWrap" class="glass"><canvas id="minimap" width="400" height="400"></canvas><div id="mapLegend"><span style="color:#f2c14e">❦ grain</span><span style="color:#5fd07a">♣ timber</span><span style="color:#a9c1e0">◆ stone</span><span style="color:#ffd54a">◎ gold</span><span style="color:#9be37a">☠ easy</span><span style="color:#ffd166">☠ risky</span><span style="color:#ff7a6b">☠ too strong</span></div></div>
+<div id="hint">Drag to pan · Scroll to zoom · <b>H</b> home · <b>P</b> pause · <b>`</b> dev console · <span style="opacity:.5">build 20261214d</span></div>
+<div id="inspect" class="glass hidden"></div>
+<div id="modal" class="hidden"><div class="modal-card glass" id="modalCard"></div></div>
+<div id="toasts"></div>
+<div id="flash"></div>
+
+<div id="console" class="hidden">
+  <div class="con-head"><span>⌘ MASTER CONSOLE</span><span class="dim">type <b>help</b> · Esc to close</span></div>
+  <div id="conOut"></div>
+  <div class="con-in"><span>›</span><input id="conInput" spellcheck="false" autocomplete="off"></div>
+</div>
+
+<canvas id="city3d" class="hidden"></canvas>
+<div id="cityUI" class="hidden">
+  <div id="cityBar" class="glass">
+    <button class="cbtn" data-c="exit" title="Return to the realm map (M)">↩ Realm</button>
+    <span class="csep"></span>
+    <button class="cbtn" data-c="edit" id="cEdit" title="Rearrange buildings (B)">✥ Edit Layout</button>
+    <button class="cbtn" data-c="rotate" title="Rotate selection (R)">↻ Rotate</button>
+    <button class="cbtn" data-c="remove" title="Remove decoration (Del)">✕ Remove</button>
+    <button class="cbtn" data-c="undo" title="Undo (Ctrl+Z)">⟲ Undo</button>
+    <button class="cbtn" data-c="redo" title="Redo (Ctrl+Y)">⟳ Redo</button>
+    <span class="csep"></span>
+    <button class="cbtn" data-c="camL" title="Turn view (Q)">◜</button>
+    <button class="cbtn" data-c="camR" title="Turn view (E)">◝</button>
+  </div>
+  <div id="decorBar" class="glass hidden"></div>
+  <div id="cityHint"></div>
+  <div id="cityTip" class="glass hidden"></div>
+  <div id="cityProg" class="hidden"><span></span><div class="prog"><i></i></div></div>
+</div>
+<canvas id="space3d" class="hidden"></canvas>
+<div id="spaceUI" class="hidden">
+  <div id="spaceLabels"></div>
+  <div id="spaceCard" class="glass"></div>
+  <div id="spaceBar" class="glass">
+    <button class="cbtn" data-s="exit" title="Return to the realm map (M)">↩ Realm</button>
+    <span class="csep"></span>
+    <button class="cbtn" data-s="home" title="Focus Aurel (H)">⌂ Aurel</button>
+    <button class="cbtn" data-s="sector" title="Whole sector (G)">✦ Sector</button>
+    <button class="cbtn" data-s="cockpit" title="Ride along in a ship under way (C)">◉ Cockpit</button>
+  </div>
+  <div id="cockpit" class="hidden"><div class="ck-frame"></div><div class="ck-ret"></div><div id="ckHud"></div><div class="ck-cap"><img id="ckCap" alt=""><small id="ckCapName"></small></div><button class="btn ghost sm" id="ckExit">Leave Cockpit (Esc)</button></div>
+</div>
+<div id="tut" class="hidden"><div id="tutSpot"></div><div id="tutCard" class="glass"></div></div>
+<div id="fader"></div>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+<script src="perf.js?v=20261214d"></script>
+<script src="portrait2d.js?v=20261214d"></script>
+<script src="engine.js?v=20261214d"></script>
+<script src="game.js?v=20261214d"></script>
+<script src="commanders.js?v=20261214d"></script>
+<script src="progression.js?v=20261214d"></script>
+<script src="talents.js?v=20261214d"></script>
+<script src="abilities.js?v=20261214d"></script>
+<script src="saves.js?v=20261214d"></script>
+<script src="diplomacy.js?v=20261214d"></script>
+<script src="space.js?v=20261214d"></script>
+<script src="ui.js?v=20261214d"></script>
+<script src="ui_prog.js?v=20261214d"></script>
+<script src="studio.js?v=20261214d"></script>
+<script src="gear.js?v=20261214d"></script>
+<script src="world.js?v=20261214d"></script>
+<script src="world_ui.js?v=20261214d"></script>
+<script src="city.js?v=20261214d"></script>
+<script src="city_ui.js?v=20261214d"></script>
+<script src="atlas.js?v=20261214d"></script>
+<script src="atlas_ui.js?v=20261214d"></script>
+<script src="avatar2d.js?v=20261214d"></script>
+<script src="tutorial.js?v=20261214d"></script>
+<script src="audio.js?v=20261214d"></script>
+<script src="qa.js?v=20261214d"></script>
+<script type="module" src="city3d.js?v=20261214d"></script>
+<script type="module" src="starmap.js?v=20261214d"></script>
+</body>
+</html>
