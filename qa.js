@@ -94,6 +94,81 @@ const QA = (() => {
   test('UI', 'Tab switches are fast', () => { let worst = 0, wt = ''; for (const t of Object.keys(TABS)) { const a = performance.now(); setTab(t); const d = performance.now() - a; if (d > worst) { worst = d; wt = t; } } setTab('city'); if (worst > 25) throw `${wt} took ${worst.toFixed(1)} ms`; return `slowest ${wt} ${worst.toFixed(1)} ms`; });
   test('UI', 'Tab content appears immediately', () => { for (const t of Object.keys(TABS)) { setTab(t); if (document.getElementById('tabBody').innerHTML.length < 40) throw t + ' panel empty after switching'; } setTab('city'); });
   test('UI', 'Panel patching keeps nodes stable', () => { setTab('army'); renderPanel(true); const n = document.querySelector('#tabBody > *'); renderPanel(true); if (document.querySelector('#tabBody > *') !== n) throw 'panel rebuilt with no change'; setTab('city'); });
+  /* ----- save protection ----- */
+  const S_ = () => Saves._, qaId = () => 'qa' + Math.random().toString(36).slice(2, 10);
+  const liveP = () => JSON.stringify({ ...G, explored: Array.from(G.explored).join(''), schema: Saves.SCHEMA });
+  const wipeSlot = id => { for (const k of [S_().SLOT(id), S_().GEN(id, 'a'), S_().GEN(id, 'b'), S_().LOCK(id)]) localStorage.removeItem(k); };
+  const wipeBackups = async id => Saves.Backups.del((await Saves.Backups.list(id)).map(r => r.k));
+  test('Saves', 'Checksummed saves round-trip and catch damage', () => {
+    const { wrap, unwrap } = S_(), P = liveP(), raw = wrap(P);
+    if (unwrap(raw).data.b.keep !== G.b.keep) throw 'round-trip changed the City Level';
+    try { unwrap(raw.slice(0, -40)); throw 'truncated save accepted'; } catch (e) { if (!/cut short/.test(e.message || e)) throw e; }
+    const i = raw.indexOf('"t":') + 4, bad = raw.slice(0, i) + (raw[i] === '9' ? '8' : '9') + raw.slice(i + 1);
+    try { unwrap(bad); throw 'edited save accepted'; } catch (e) { if (!/checksum/.test(e.message || e)) throw e; }
+    const legacy = JSON.parse(P); delete legacy.schema; if (unwrap(JSON.stringify(legacy)).data.schema !== Saves.SCHEMA) throw 'old save not migrated';
+  });
+  test('Saves', 'Newer formats and broken data are refused', () => {
+    const { migrate, validate } = S_();
+    try { migrate({ schema: Saves.SCHEMA + 1 }); throw 'newer save accepted'; } catch (e) { if (!/newer version/.test(e.message || e)) throw e; }
+    const d = JSON.parse(liveP()); if (validate(d).length) throw 'live game fails validation: ' + validate(d);
+    d.res.food = null; d.explored = '01'; d.b.keep = 0; const p = validate(d).join();
+    for (const w of ['resources', 'map exploration', 'City Level']) if (!p.includes(w)) throw 'missed ' + w;
+  });
+  test('Saves', 'Two copies: a failed or damaged write keeps the last good save', () => {
+    const { wrap, writeSlot, readSlot, GEN } = S_(), id = qaId(), P = liveP(), r1 = wrap(P), sp = Storage.prototype.setItem;
+    try {
+      writeSlot(id, r1); const r2 = wrap(P, { n: 2 }); writeSlot(id, r2);
+      if (readSlot(id).all.length !== 1) throw 'old copy not removed';
+      Storage.prototype.setItem = function (k, v) { if (k.includes(id)) throw new Error('QuotaExceededError'); return sp.call(this, k, v); };
+      let threw = false; try { writeSlot(id, wrap(P)); } catch (e) { threw = true; } Storage.prototype.setItem = sp;
+      if (!threw || readSlot(id).best.raw !== r2) throw 'failed write lost the save';
+      const other = readSlot(id).all[0].g === 'a' ? 'b' : 'a', dmg = wrap(P); localStorage.setItem(GEN(id, other), dmg.slice(0, -100));
+      const R = readSlot(id); if (!R.best || R.best.raw !== r2 || !R.all.some(x => x.err)) throw 'damaged newer copy was preferred';
+    } finally { Storage.prototype.setItem = sp; wipeSlot(id); }
+  });
+  test('Saves', 'Backups rotate, compress and restore exactly', async () => {
+    const B = Saves.Backups; if (!B.ok()) return 'no IndexedDB (skipped)'; const id = qaId(), raw = S_().wrap(liveP());
+    try {
+      for (let i = 0; i < B.KEEP.roll + 3; i++) await B.put(id, 'roll', raw, { title: 'QA', day: 1, keep: 1 }, 'b' + String(i).padStart(3, '0'));
+      const l = await B.list(id); if (l.length !== B.KEEP.roll) throw `kept ${l.length}, wanted ${B.KEEP.roll}`;
+      const g = await B.get(l[0].k); if (g.raw !== raw) throw 'backup content changed';
+      delete B._lastRoll[id]; if (!await B.rotate(id, raw, {})) throw 'rotation did not run'; if (await B.rotate(id, raw, {})) throw 'rotation not throttled';
+      const kinds = new Set((await B.list(id)).map(r => r.kind)); for (const k of ['roll', 'hour', 'day']) if (!kinds.has(k)) throw 'no ' + k + ' backup';
+    } finally { await wipeBackups(id); }
+  });
+  test('Saves', 'Export files are verified on import', () => {
+    const { wrap, fileFor } = S_(), raw = wrap(liveP()), f = fileFor(raw, 'QA realm');
+    if (!/^qa-realm-day\d+-\d{4}-\d\d-\d\d\.emberveil\.json$/.test(f.name)) throw 'file name ' + f.name;
+    const p = Saves.parseImport(f.text); if (p.title !== 'QA realm' || p.data.b.keep !== G.b.keep) throw 'import changed the game';
+    const j = f.text.indexOf('\\"t\\":'); const bad = f.text.slice(0, j + 6) + (f.text[j + 6] === '9' ? '8' : '9') + f.text.slice(j + 7);
+    try { Saves.parseImport(bad); throw 'tampered file accepted'; } catch (e) { if (!/checksum|readable/.test(e.message || e)) throw e; }
+    try { Saves.parseImport('{"format":"something-else"}'); throw 'foreign file accepted'; } catch (e) { if (!/not an Emberveil/.test(e.message || e)) throw e; }
+  });
+  test('Saves', 'Only one tab saves a game', () => {
+    const { LOCK, lockHolder } = S_(), id = qaId();
+    try { localStorage.setItem(LOCK(id), JSON.stringify({ tab: 'other', at: Date.now() })); if (!lockHolder(id)) throw 'lock ignored';
+      localStorage.setItem(LOCK(id), JSON.stringify({ tab: 'other', at: Date.now() - 60000 })); if (lockHolder(id)) throw 'stale lock honoured'; } finally { localStorage.removeItem(LOCK(id)); }
+  });
+  test('Saves', 'Recovery screen lists backups and keeps the damaged copy', async () => {
+    const { wrap, GEN } = S_(), B = Saves.Backups, id = qaId(), raw = wrap(liveP());
+    try {
+      localStorage.setItem(GEN(id, 'a'), raw.slice(0, -50)); await B.put(id, 'day', raw, { title: 'QA', day: 1, keep: G.b.keep }, '2026-01-01');
+      Saves.recover(id, ['QA']);
+      let el = null; for (let i = 0; i < 60 && !(el = document.querySelector('#recovery .rclist')); i++) await new Promise(r => setTimeout(r, 50));
+      if (!el) throw 'no recovery screen'; if (!el.querySelector('[data-rc=restore]')) throw 'no restore button';
+      if (!document.querySelector('#recovery [data-rc=damaged]')) throw 'no damaged download';
+      if (!(await B.list(id)).some(r => r.kind === 'damaged')) throw 'damaged copy not kept';
+    } finally { const r = document.querySelector('#recovery'); if (r) r.remove(); wipeSlot(id); await wipeBackups(id); }
+  });
+  test('Saves', 'Disk copies round-trip through the local server', async () => {
+    const D = Saves.Disk; if (!await D.probe()) return 'server without the disk API (skipped)'; const id = qaId(), raw = S_().wrap(liveP());
+    try {
+      if (!await D.put(id, raw, 'manual')) throw 'write failed: ' + D.err;
+      const l = (await D.list(id)).map(f => f.name); if (!l.includes('latest.json') || !l.some(n => n.startsWith('daily/')) || !l.some(n => n.startsWith('manual/'))) throw 'files: ' + l;
+      if (await D.get(id, 'latest.json') !== raw) throw 'disk copy differs';
+      const r = await fetch('/api/ping'); if (r.status !== 403) throw 'API answered without its header';
+    } finally { await D.remove(id); }
+  });
   test('UI', 'Menu opens with saves and settings', () => { openSaves(); const ok = document.querySelector('[data-set=quality]') && document.querySelector('.slots'); closeModal(); if (!ok) throw 'menu incomplete'; });
   test('UI', 'Tutorial steps resolve', () => { for (const s of Tut.STEPS) { if (!s.title || !s.text) throw 'step missing text'; try { s.target && s.target(); } catch (e) { throw `${s.title}: ${e.message || e}`; } } });
   test('UI', 'Dev console commands run', () => { for (const c of ['help', 'give all 1000', 'weather clear', 'speed 1']) { Con.run ? Con.run(c) : null; } });

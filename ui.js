@@ -704,6 +704,10 @@ function openSaves(mode) {
         <div class="mute small">Day ${s.day}${s.keep ? ' · Keep ' + s.keep : ''}${s.power ? ' · ⚜ ' + fmt(s.power) : ''}${s.captain ? ' · ' + esc(s.captain) : ''} · ${s.auto ? 'autosaved' : 'saved'} ${ago(s.savedAt)}</div></div>
       <div class="row">${UI.saves === 'rename:' + s.id ? `<button class="btn grn sm" data-sv="dorename" data-id="${s.id}">OK</button>` : `<button class="btn ghost sm" data-sv="rename" data-id="${s.id}" title="Rename">✎</button>`}
         ${s.id !== cur ? `<button class="btn sm" data-sv="load" data-id="${s.id}">Load</button><button class="btn ghost sm" data-sv="del" data-id="${s.id}" title="Delete">🗑</button>` : ''}</div></div></div>`).join('') || '<div class="mute small">No saved games yet.</div>'}</div>`;
+  const D = Saves.Disk;
+  h += `<div class="sect">Protection</div><div class="card svprot"><div class="small">✓ Every save is checksummed and written to a second copy before the first is replaced. <span id="svBkInfo" class="mute">Counting backups…</span></div>
+    <div class="small mt svdisk">${D.ok ? `<label><input type="checkbox" data-set="disk" ${D.enabled() ? 'checked' : ''}> Also keep copies on this computer's disk</label><div class="mute">${esc(D.dir)}${D.last ? ' · last copy ' + ago(D.last) : ''}${D.err ? ' · <span style="color:var(--bad,#e66)">' + esc(D.err) + '</span>' : ''}</div>` : '<span class="mute">Disk copies: available when the game runs from its own server (serve.py).</span>'}</div>
+    <div class="row mt" style="flex-wrap:wrap;gap:6px"><button class="btn sm" data-sv="export">⇩ Export this game</button><button class="btn sm" data-sv="import">⇧ Import a save file…</button><button class="btn sm" data-sv="backups">⟲ Backups…</button></div></div>`;
   const A = window.Sound ? Sound.settings : null, vol = (k, n) => `<label class="vrow"><span>${n}</span><input type="range" min="0" max="1" step="0.05" value="${A[k]}" data-set="vol" data-k="${k}"></label>`;
   h += `<div class="sect">Settings</div><div class="card"><div class="row sp"><span class="h">Graphics</span><select class="winput" style="width:auto" data-set="quality">${Object.entries(Perf.PRESETS).map(([k, p]) => `<option value="${k}" ${Perf.mode === k ? 'selected' : ''}>${p.name}</option>`).join('')}</select></div>
     <div class="mute small mt">Auto lowers the render resolution when the frame rate drops and raises it again when there is headroom.</div>
@@ -711,6 +715,29 @@ function openSaves(mode) {
     ${A ? `<div class="card mt"><div class="row sp"><span class="h">Sound</span><label class="small"><input type="checkbox" data-set="mute" ${A.mute ? 'checked' : ''}> Mute all</label></div>${vol('master', 'Master')}${vol('music', 'Music')}${vol('sfx', 'Effects')}${vol('amb', 'Ambience')}<div class="row sp mt"><span class="small">♪ Now playing: <b>${window.Sound && Sound.track ? Sound.track.name : '(click anywhere to start the music)'}</b> <span class="dim">${window.Sound && Sound.track ? '· ' + Sound.moodName(Sound.track.mood) : ''}</span></span><button class="btn ghost sm" data-act="skiptrack">Next track ⟶</button></div><div class="dim small">${window.Sound ? Sound.tracks().length : 0} original tracks, chosen by where you are: the realm, war, the city, night, the stars, your quarters, the Hall of Heroes and battle.</div></div>` : ''}`;
   openModal(h); $('#modalCard').classList.add('wide');
   const t = $('#svTitle') || $('#svRename'); if (t) { t.focus(); t.select(); }
+  const cur0 = Saves.current();
+  if (cur0) Saves.Backups.count(cur0).then(c => { const e = $('#svBkInfo'); if (e) e.textContent = c.n ? `${c.n} backups of this game are kept in this browser (newest ${ago(c.last)}): every 5 minutes, hourly and daily.` : 'Backups start with the next save.'; }).catch(() => { const e = $('#svBkInfo'); if (e) e.textContent = 'Backups are not available in this browser.'; });
+}
+// every backup this browser holds (and the disk copies), with restore and download
+async function openBackups() {
+  UI.saves = 'backups';
+  const cur = Saves.current(), B = Saves.Backups, slots = Saves.list(), title = id => (slots.find(s => s.id === id) || {}).title;
+  let all = []; try { all = await B.list(); } catch (e) { }
+  const mine = all.filter(r => r.slot === cur), others = all.filter(r => r.slot !== cur);
+  const row = r => `<div class="rcrow"><div class="grow"><b>${B.LABEL[r.kind] || r.kind}</b> · ${new Date(r.at).toLocaleString()}<div class="small mute">Day ${r.day || '?'} · City Level ${r.keep || '?'}${r.why ? ' · ' + esc(r.why) : ''} · build ${esc(r.build || '?')}</div></div>
+    <button class="btn ghost sm" data-sv="bkdown" data-k="${esc(r.k)}" title="Download as a save file">⇩</button>${r.kind === 'damaged' ? '' : `<button class="btn sm" data-sv="bkrestore" data-k="${esc(r.k)}">Restore</button>`}</div>`;
+  const groups = {}; for (const r of others) (groups[r.slot] ||= []).push(r);
+  let disk = []; if (cur && Saves.Disk.ok) disk = await Saves.Disk.list(cur);
+  let h = `<div class="row sp"><div><div class="h big" style="font-size:22px">Backups</div><div class="mute small">Kept in this browser: every 5 minutes (last ${B.KEEP.roll}), hourly (${B.KEEP.hour}), daily (${B.KEEP.day}), manual saves (${B.KEEP.manual}) and safety copies. Restoring makes a safety copy of the game you are playing first.</div></div><button class="btn ghost sm" data-sv="back">↩</button></div>
+    <div class="sect">This game</div><div class="rclist">${mine.map(row).join('') || '<div class="small mute">No backups yet. The first one is made at the next save.</div>'}</div>`;
+  if (disk.length) h += `<div class="sect">On disk</div><div class="small mute">${esc(Saves.Disk.dir)}</div><div class="rclist">${disk.map(f => `<div class="rcrow"><div class="grow"><b>${esc(f.name)}</b> · ${new Date(f.mtime * 1000).toLocaleString()}<div class="small mute">${Math.round(f.size / 1024)} KB</div></div><button class="btn sm" data-sv="diskrestore" data-n="${esc(f.name)}">Restore</button></div>`).join('')}</div>`;
+  for (const [id, rs] of Object.entries(groups)) h += `<div class="sect">${esc(title(id) || rs[0].title || 'Deleted game')}${title(id) ? '' : ' <span class="tag">deleted</span>'}</div><div class="rclist">${rs.map(row).join('')}</div>`;
+  openModal(h); $('#modalCard').classList.add('wide');
+}
+async function restoreFrom(fn, what) {
+  if (!confirm(`Restore ${what}? The game you are playing is backed up first, then the page reloads.`)) return;
+  try { const r = await fn(); if (r.newSlot) { notify('Restored as a new game in your save list', 'good'); return openSaves(); } window.__noSave = true; location.reload(); }
+  catch (e) { notify('Restore failed: ' + e.message, 'bad'); }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-sv]'); if (!b) return;
@@ -724,6 +751,13 @@ document.addEventListener('click', e => {
   if (a === 'rename') return openSaves('rename:' + id);
   if (a === 'dorename') { Saves.rename(id, $('#svRename').value.trim() || 'Untitled realm'); return openSaves(); }
   if (a === 'load') { if (confirm('Load this game? Your current game is saved first.')) Saves.load(id); return; }
+  if (a === 'export') { const n = Saves.exportCurrent(); notify('Exported ' + n, 'good'); return; }
+  if (a === 'import') return Saves.pickImport(r => { if (r.err) return notify('That file cannot be used: ' + r.err, 'bad'); notify(`Imported “${r.title}” (Day ${r.day}, City Level ${r.keep}) as a new game`, 'good'); openSaves(); });
+  if (a === 'backups') return openBackups();
+  if (a === 'back') return openSaves();
+  if (a === 'bkdown') { Saves.exportBackup(b.dataset.k).then(n => notify('Downloaded ' + n, 'good')).catch(e => notify(e.message, 'bad')); return; }
+  if (a === 'bkrestore') return restoreFrom(() => Saves.restore(b.dataset.k), 'this backup');
+  if (a === 'diskrestore') return restoreFrom(async () => { const cur = Saves.current(), raw = await Saves.Disk.get(cur, b.dataset.n); const k = await Saves.Backups.put(cur, 'safety', raw, { title: (Saves.currentMeta() || {}).title, why: 'copied from disk' }); return Saves.restore(k); }, b.dataset.n);
   if (a === 'del') { const s = Saves.list().find(x => x.id === id); if (s && confirm(`Delete “${s.title}” (Day ${s.day})? This cannot be undone.`)) { Saves.remove(id); openSaves(); } return; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'svTitle' || e.target.id === 'svRename')) { const b = document.querySelector('[data-sv^=confirm],[data-sv=dorename]'); if (b) b.click(); } });
@@ -732,6 +766,7 @@ document.addEventListener('input', e => { const d = e.target.dataset; if (!d.set
   if (d.set === 'vol') Sound.set(d.k, +e.target.value);
   if (d.set === 'mute') Sound.set('mute', e.target.checked);
   if (d.set === 'quality') Perf.set(e.target.value);
+  if (d.set === 'disk') { Saves.Disk.setEnabled(e.target.checked); notify(e.target.checked ? 'Disk copies on' : 'Disk copies off: saves stay in this browser only'); }
   if (d.set === 'fps') { e.target.checked ? localStorage.setItem('emberveil.fps', '1') : localStorage.removeItem('emberveil.fps'); }
 });
 setInterval(() => { let el = document.getElementById('fpsMeter'); const on = localStorage.getItem('emberveil.fps'); if (!on) { if (el) el.remove(); return; } if (!el) { el = document.createElement('div'); el.id = 'fpsMeter'; document.body.appendChild(el); } el.textContent = `${Perf.fps} fps · ${Math.round(Perf.ratio() * 100) / 100}×`; }, 500);
@@ -760,11 +795,11 @@ function loop(now) {
 }
 async function boot() {
   initEmbers(); initRender(); initWeatherParts();
-  const saved = Saves.loadCurrent();
+  const saved = await Saves.boot();   // a damaged save opens the recovery screen instead of returning
   const seed = saved ? saved.seed : (Math.random() * 1e9) | 0;
   await Terrain.generate(seed, setLoad);
   setLoad(.9, 'Seeding forests…'); await nextFrame();
-  if (saved) loadGame(saved); else newGame(seed);
+  if (saved) { try { loadGame(saved); } catch (e) { console.error(e); await Saves.recover(Saves.current(), ['the save opened, but the game could not start from it (' + e.message + ')']); } } else newGame(seed);
   Terrain.paint(season());
   setLoad(1, 'The realm awakens…');
   initTopbar(); initInput(); setTab('city'); updateTopbar();

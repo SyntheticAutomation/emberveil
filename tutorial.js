@@ -96,12 +96,22 @@ const Tut = (() => {
     { title: 'Realm talents', enter: () => { setTab('research'); UI.rsub = 'realm'; renderPanel(true); }, target: () => vis('#tabBody'), text: 'Realm Points (3 per City Level, plus chapters, events, Governance research and Ascension) buy permanent bonuses across Economy, Military, Construction, Diplomacy and Astral. You get one free respec per day.' },
     { title: 'Events and the Legacy', enter: () => { UI.rsub = 'academy'; setTab('legacy'); }, target: () => vis('#tabBody'), text: 'Seasonal <b>events</b> bring festivals and rewards. From City Level 60 the <b>Legacy</b> opens Rift Sieges, Wonders and the Starborne Campaign. At City Level 100 comes Ascension. The road is long: about three years for a steady player, with something new in every Age.', final: true },
   ];
+  const svOpen = () => { if (!el('#modalCard .svprot')) openSaves(); };
+  const SAVES = [
+    { title: 'Your saves are protected', enter: svOpen, target: () => card('#modalCard .svprot'), text: 'Open this menu with <b>☰ Menu</b> at the top. Every save carries a <b>checksum</b>, so a save that is cut short or damaged is caught instead of loaded. Each game keeps <b>two copies</b>: a new save is written and checked before the older copy is removed, so a crash mid-save cannot cost you your realm.' },
+    { title: 'Backups', enter: svOpen, target: () => vis('#modalCard [data-sv=backups]'), text: 'This browser also keeps rotating <b>backups</b>: one every 5 minutes (the last 12), hourly (24), daily (30), your manual saves, and the last state of any game you delete. <b>Backups…</b> lists them with a Restore button. Restoring makes a safety copy of your current game first.' },
+    { title: 'Export', enter: svOpen, target: () => vis('#modalCard [data-sv=export]'), text: '<b>Export</b> downloads this game as a single file. Keep one somewhere safe from time to time: it survives clearing your browser, and it moves your realm to another computer.' },
+    { title: 'Import', enter: svOpen, target: () => vis('#modalCard [data-sv=import]'), text: '<b>Import</b> reads an exported file, checks it, and adds it as a <b>new game</b> in your list. It never overwrites a game you already have.' },
+    { title: 'Copies on disk', enter: svOpen, target: () => card('#modalCard .svdisk', '.svdisk'), text: 'When the game runs from its own server, a copy also goes to a folder on your computer, outside the game folder: the newest save, one per day (30 kept) and your manual saves. The tick box turns it off.' },
+    { title: 'If something goes wrong', enter: svOpen, target: () => vis('#modalCard'), text: 'If a save ever cannot be opened, the game shows a <b>recovery screen</b> listing every backup it can find, newest first, and keeps the damaged copy for you to download. Only one browser tab saves a game at a time, so a forgotten second tab cannot overwrite your progress.', final: true, done: () => closeModal() },
+  ];
   const TOURS = {
     intro: { name: 'First steps', icon: '✦', desc: 'Economy, army, battle, diplomacy, your 3D city and the stars.', steps: INTRO },
     city: { name: 'Building a civilization', icon: '♜', desc: 'Ages, the building inspector, specializations, planning and the administrator.', steps: CITY, when: () => UI.tab === 'city' && !city() && G.b.keep >= 2 },
     atlas: { name: 'The Research Atlas', icon: '✦', desc: 'Disciplines, breakthroughs, research plans and scholars.', steps: ATLAS, when: () => !!el('#atlas') },
     realms: { name: 'The living Reach', icon: '⚑', desc: 'Lenses, the Court, doctrine, dossiers, intelligence, markets and the Chronicle.', steps: REALMS, when: () => UI.tab === 'realms' },
     studio: { name: 'The Commander Studio', icon: '⚔', desc: 'Talent roads, planning, simulation, gear and the Creator.', steps: STUDIO, when: () => !!el('#cstudio') },
+    saves: { name: 'Keeping your realm safe', icon: '💾', desc: 'Checksums, backups, export and import, disk copies and recovery.', steps: SAVES, when: () => !!el('#modalCard .svprot') },
     progress: { name: 'Long-term progress', icon: '❦', desc: 'Guide, chapters, realm talents, events and the Legacy.', steps: PROGRESS, when: () => UI.tab === 'guide' },
   };
 
