@@ -107,6 +107,11 @@ const Tut = (() => {
     { title: 'The garrison report', target: () => card('.cgarrison'), text: 'Your troops at home by line, what they are <b>strong</b> and <b>weak</b> against (Infantry beat cavalry, cavalry beat archers, archers beat infantry), who leads the defense and how many beds are free.' },
     { title: 'Ask the Oracle', target: () => card('.cgarrison'), text: 'When an army marches on Aurelholt it appears here with its arrival time and the Oracle\'s odds that your walls hold, plus which troops would answer it. Click any march on the realm map to see its commanders and troops.', final: true },
   ];
+  const DISTRICTS_T = [
+    { title: 'Buildings that open as you grow', enter: () => { closeModal(); setTab('city'); }, target: () => card('.dlocked') || card('.cityhero'), text: 'Twelve more buildings open as your <b>City Level</b> rises, from the <b>Grand Market</b> at Level 5 to <b>The Colossus</b> at Level 88. The next two to open are shown here with a lock and the level they need.' },
+    { title: 'A lot appears in the city', target: () => card('.cityhero'), text: 'When one unlocks you get a message, and an empty lot with scaffolding appears in the 3D city. Build its first level like any other building; the Keep still caps its level.' },
+    { title: 'What each one does', target: () => card('.dlocked') || card('.cityhero'), text: 'Each level gives a steady bonus (the Stables strengthen cavalry, the Observatory speeds research, the Foundry sharpens every blade), plus milestones at 10, 40 and 70 and a choice of two specializations at 25. The <b>Roadmap</b> lists them by Age.', final: true },
+  ];
   const LEDGER = [
     { title: 'The War Ledger', enter: () => { closeModal(); UI.wl.view = 'ledger'; setTab('reports'); }, target: () => card('.wltrend') || card('[data-wlv]'), text: 'Every fight against a marauder camp, by hand or on autopilot, is logged here: the last 250 of them. The top card sums up your <b>recent fights</b>: wins, average losses and which commanders did best.' },
     { title: 'Keeps happening', target: () => card('.wltrend') || card('[data-wlv]'), text: 'When the same problem shows up again and again (fatigue, routs, one troop line bleeding, being out-moved) it is listed here with the <b>talent, keystone or army change</b> that fixes it.' },
@@ -146,6 +151,7 @@ const Tut = (() => {
     realms: { name: 'The living Reach', icon: '⚑', desc: 'Lenses, the Court, doctrine, dossiers, intelligence, markets and the Chronicle.', steps: REALMS, when: () => UI.tab === 'realms' },
     studio: { name: 'The Commander Studio', icon: '⚔', desc: 'Talent roads, planning, simulation, gear and the Creator.', steps: STUDIO, when: () => !!el('#cstudio') },
     muster: { name: 'Auto-training and the garrison', icon: '⚒', desc: 'The Muster, reserves, answering threats, and your garrison\'s strengths and weaknesses.', steps: MUSTER, when: () => UI.tab === 'army' && !!el('.cmuster') },
+    districts: { name: 'New buildings by City Level', icon: '⚖', desc: 'Twelve buildings that open as your city grows, and what each one does.', steps: DISTRICTS_T, when: () => UI.tab === 'city' },
     ledger: { name: 'The War Ledger', icon: '⚔', desc: 'Every marauder fight, what decided it, and which talents would help.', steps: LEDGER, when: () => UI.tab === 'reports' },
     nation: { name: 'Your nation', icon: '⚑', desc: 'Strengths, weaknesses, power curves, reputation and your founding commander.', steps: NATION, when: () => UI.tab === 'city' && !city() },
     defense: { name: 'Defending Aurelholt', icon: '⛁', desc: 'Newcomer\'s Peace, raid protection, the Royal Vault and the wounded.', steps: DEFENSE, when: () => UI.tab === 'city' && !city() && !!el('.cvault') && G.b.keep >= 3 },

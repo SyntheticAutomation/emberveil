@@ -82,6 +82,7 @@ function cityTabP() {
   h += `<div class="sect">Buildings</div>`;
   const free = !!freeBuilder();
   for (const id of BIDS) {
+    if (!(typeof bldOpen !== 'function' || bldOpen(id))) continue;
     const L2 = G.b[id], b = BUILDINGS[id], c = bCost(id, L2), capped = id !== 'keep' && L2 >= G.b.keep, max = L2 >= MAX_LV, busy = isBuilding(id), kb = id === 'keep' && blk;
     const can = free && !busy && !capped && !max && !kb && afford(c);
     h += `<div class="card"><div class="row"><div class="bicon">${b.icon}</div><div class="grow"><div class="row sp"><span class="h">${b.name}</span><span class="lvl">Lv ${L2}</span></div>

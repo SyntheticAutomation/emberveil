@@ -729,7 +729,7 @@ function planAI(k, force) {
   const pow = troopPower(k.troops) * .6, me = player();
   const pDef = troopPower(G.troops) * wallMult();
   let tKind = null, tId = null;
-  const st = k.stance, canYou = !newcomerPeace(k) && (st === 'war' || (st === 'neutral' && k.rel < 15));
+  const st = k.stance, canYou = !newcomerPeace(k) && !(typeof inTruce === 'function' && inTruce(k)) && (st === 'war' || (st === 'neutral' && k.rel < 15));
   const enemies = G.kingdoms.filter(o => o.id !== 'you' && o.id !== k.id && aiStance(k.id, o.id) === 'war');
   if (force === 'you' || (canYou && G.t > DAY * .9 && G.t >= (k.youCd || 0) && Math.random() < (st === 'war' ? .35 : .12) && pow > pDef * (st === 'war' ? .8 : 1.05))) { tKind = 'city'; tId = 'you'; k.youCd = G.t + 600; }
   else if (enemies.length && G.t >= (k.warCd || 0) && Math.random() < .12) { tKind = 'city'; tId = pick(enemies).id; k.warCd = G.t + 900; }
@@ -743,7 +743,7 @@ function planAI(k, force) {
 }
 function launchAI(k, it) {
   const tg = findTarget(it.tKind, it.tId); if (!tg) return;
-  if (it.tId === 'you' && !it.force && newcomerPeace(k)) return;
+  if (it.tId === 'you' && !it.force && (newcomerPeace(k) || (typeof inTruce === 'function' && inTruce(k)))) return;
   const troops = {}; for (const t of TT) { troops[t] = Math.floor(k.troops[t] * .6); k.troops[t] -= troops[t]; }
   if (sum(troops) <= 0) return;
   const m = createMarch(k.id, 'ai', troops, k, tg, 'attack');

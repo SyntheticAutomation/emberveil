@@ -167,6 +167,8 @@ const BCAT = {
       { id: 'harbour', name: 'Star Harbour', tag: 'explore', desc: 'Cargo and trade.', mods: { shipcargo: .15, shipspeed: .05 }, cons: 'Weaker warships.' },
       { id: 'observatory', name: 'Astral Observatory', tag: 'science', desc: 'Science from orbit.', mods: { rspeed: .05, metal: .08 }, cons: 'No fleet bonus.' } ] },
 };
+// the administrator weighs buildings that open with City Level below the core twelve, so they never starve the Keep
+const DIST_W = .25;
 const CLS = { civic: { name: 'Civic', col: '#f2c14e' }, economy: { name: 'Economy', col: '#8fd6a4' }, military: { name: 'Military', col: '#ff8a6a' }, science: { name: 'Science', col: '#9ac8ff' } };
 const IDENTITY = {
   industry: { name: 'Industrial Powerhouse', desc: 'Saws and galleries run day and night.', mods: { prod_wood: .05, prod_stone: .05 } },
@@ -312,9 +314,9 @@ function nextProject() {
   if (!C.admin.on) return null;
   const P = POLICIES[C.admin.policy] || POLICIES.balanced, k = G.b.keep, cands = [];
   for (const id of BIDS) {
-    if (isBuilding(id) || G.b[id] >= MAX_LV) continue;
+    if (isBuilding(id) || G.b[id] >= MAX_LV || !(typeof bldOpen !== 'function' || bldOpen(id))) continue;
     if (id !== 'keep' && G.b[id] >= k) continue;
-    let u = P.w[id] || .5;
+    let u = P.w[id] || (BUILDINGS[id].district ? DIST_W : .5);
     if (id === 'keep') { if (keepLocked() || keepBlocker()) continue; if (C.admin.keepFirst) u *= 2; }
     else { u *= 1 + (k - G.b[id]) / 6; for (const [g, lv] of ageGateFor(k)) if (g === id && G.b[id] < lv) u *= 3; const blk = keepBlocker(); if (blk && blk.startsWith(BUILDINGS[id].name)) u *= 4; }
     if (id === 'spaceport' && G.b.keep < 20) continue;
@@ -430,8 +432,8 @@ function citySim(profile = 'idle', days = 1200, marks = [1, 7, 30, 90, 180, 365,
   const pick = () => {
     const W = POLICIES[P.policy].w, c = [];
     for (const id of BIDS) {
-      if (q.some(x => x.id === id) || b[id] >= 100) continue; if (id !== 'keep' && b[id] >= b.keep) continue;
-      let u = W[id] || .5;
+      if (q.some(x => x.id === id) || b[id] >= 100 || (typeof bldOpenAt === 'function' && !bldOpenAt(id, b.keep))) continue; if (id !== 'keep' && b[id] >= b.keep) continue;
+      let u = W[id] || (BUILDINGS[id].district ? DIST_W : .5);
       if (id === 'keep') { if (!gateOK()) continue; u *= 2; }
       else { u *= 1 + (b.keep - b[id]) / 6; for (const [g, lv] of ageGateFor(b.keep)) if (g === id && b[id] < lv) u *= 3; for (const g of ['wall', 'barracks']) if (g === id && b[id] < b.keep - 12) u *= 4; }
       if (id === 'spaceport' && b.keep < 20) continue;

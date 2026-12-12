@@ -3,7 +3,7 @@
    EMBERVEIL — the living world, on the map and in the Realms command centre
    ===================================================================== */
 const LENS = { none: ['◌', 'Plain map'], sovereignty: ['⚑', 'Sovereignty'], diplomacy: ['✦', 'Diplomacy'], military: ['⚔', 'Military'], economy: ['❦', 'Economy'], trade: ['⚖', 'Trade'], culture: ['❂', 'Culture'], disputes: ['⚠', 'Disputes'], intel: ['◉', 'Intelligence'] };
-const CAT_ICON = { war: '⚔', siege: '♜', politics: '✦', succession: '♛', rebellion: '⚠', economy: '⚖', you: '◈' };
+const CAT_ICON = { war: '⚔', siege: '♜', politics: '✦', succession: '♛', rebellion: '⚠', economy: '⚖', you: '◈', steward: '✉' };
 
 /* ---------- marching squares: smooth borders from the province grid ---------- */
 function msq(test) {
@@ -250,7 +250,7 @@ function marketsTab() {
 }
 function chronTab() {
   const W = G.world; W.look = W.clock;
-  const cats = { all: 'All', you: 'Aurelholt', war: 'Wars', siege: 'Sieges', politics: 'Politics', succession: 'Rulers', rebellion: 'Crises', economy: 'Trade' };
+  const cats = { all: 'All', you: 'Aurelholt', steward: 'Steward', war: 'Wars', siege: 'Sieges', politics: 'Politics', succession: 'Rulers', rebellion: 'Crises', economy: 'Trade' };
   const list = W.chron.filter(e => UI.wcf === 'all' ? e.imp >= 1 : e.cat === UI.wcf).slice(0, 70);
   const S = W.stats;
   return `<div class="wcfil">${Object.entries(cats).map(([c, n]) => `<button class="btn sm ${UI.wcf === c ? '' : 'ghost'}" data-w="cf" data-v="${c}">${n}</button>`).join('')}</div>

@@ -466,7 +466,7 @@ function recommendations() {
   const free = BUILD_Q.slice(0, builderSlots()).filter(k => !G.q[k]).length;
   if (free) {
     const blk = keepBlocker();
-    const cands = BIDS.filter(id => !isBuilding(id) && G.b[id] < MAX_LV && (id === 'keep' || G.b[id] < G.b.keep) && !(id === 'keep' && blk));
+    const cands = BIDS.filter(id => (typeof bldOpen !== 'function' || bldOpen(id)) && !isBuilding(id) && G.b[id] < MAX_LV && (id === 'keep' || G.b[id] < G.b.keep) && !(id === 'keep' && blk));
     const rank = id => (id === 'keep' ? 3 : 0) + (W[BUILD_ROLE[id]] || 1.2) * 2 - G.b[id] / Math.max(1, G.b.keep) + (blk && blk.startsWith(BUILDINGS[id].name) ? 4 : 0);
     const best = cands.sort((a, b) => rank(b) - rank(a))[0];
     if (best) add(95, BUILD_ROLE[best] === 'core' ? 'eco' : BUILD_ROLE[best], `Upgrade ${BUILDINGS[best].name} to Lv ${G.b[best] + 1}`, `${free} builder${free > 1 ? 's are' : ' is'} idle.${best === 'keep' ? ' The Keep raises every cap and unlocks the next Era.' : blk && blk.startsWith(BUILDINGS[best].name) ? ' The Keep is waiting on this.' : ''}`, { tab: 'city', id: best });

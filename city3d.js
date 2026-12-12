@@ -305,6 +305,58 @@ function plot(w, d) {
   for (let i = 0; i < 3; i++) g.add(Bx(.5, .3, .5, M.stoneP, -w * .3 + i * .55, .18, d * .3));
   g.userData.h = 3.2; g.userData.plot = true; return g;
 }
+/* ---------- buildings that open with City Level (districts.js) ---------- */
+// one small helper per idea: a plinth, a hall with a gable roof, and the detail that says what the building is
+const DW = { '3,3': [5.6, 5.6], '4,3': [7.6, 5.6], '4,4': [7.6, 7.6] };
+function dSize(id) { const f = (typeof CITY_FOOT !== 'undefined' && CITY_FOOT[id]) || [3, 3]; return DW[f.join(',')] || [f[0] * 1.9, f[1] * 1.9]; }
+function dHall(g, w, h, d, wall, roof, x = 0, z = 0) { g.add(Bx(w, h, d, wall, x, .3, z)); windows(g, w, d, .3 + h * .5, Math.max(2, Math.round(w)), x, z); g.add(Gable(w + .3, h * .55, d + .3, roof, x, .3 + h, z)); }
+const DBUILD = {
+  market(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .25, D, M.cobble));
+    const n = 2 + Math.min(4, Math.floor(Lh(L) / 6)); for (let i = 0; i < n; i++) { const x = -W / 2 + 1 + (i % 3) * (W - 2) / 2, z = i < 3 ? -1.2 : 1.2;
+      for (const [dx, dz] of [[-.6, -.5], [.6, -.5], [-.6, .5], [.6, .5]]) g.add(Cy(.05, .05, 1.3, M.woodDark, x + dx, .25, z + dz, 6));
+      const aw = Bx(1.5, .1, 1.3, i % 2 ? M.clothR : M.clothG, x, 1.55, z); aw.rotation.z = .08; g.add(aw); g.add(Bx(1.1, .5, .8, M.wood, x, .25, z)); }
+    g.add(Cy(.1, .1, 2.4, M.bronze, 0, .25, 0, 8)); g.add(Bx(1.4, .08, .08, M.bronze, 0, 2.5, 0)); g.userData.h = 3.2; return g; },
+  stables(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .25, D, M.dirt)); dHall(g, W * .7, 1.6, D * .45, M.timber, M.roof, -W * .1, -D * .22);
+    for (let i = 0; i < 4; i++) g.add(Bx(.08, .7, D * .4, M.woodDark, -W / 2 + .4 + i * (W - .8) / 3, .25, D * .22)); g.add(Bx(W - .6, .08, .08, M.woodDark, 0, .75, D * .42));
+    for (let i = 0; i < 2 + (L >= 40); i++) { const hs = new THREE.Group(); hs.add(Bx(.9, .45, .3, M.woodDark, 0, .55, 0)); hs.add(Bx(.25, .45, .22, M.woodDark, .45, .85, 0)); for (const x of [-.35, .3]) hs.add(Cy(.05, .05, .55, M.woodDark, x, 0, 0, 5)); hs.position.set(-1.5 + i * 1.5, .25, D * .2); hs.rotation.y = i * .9; g.add(hs); }
+    g.userData.h = 3; return g; },
+  range(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .2, D, M.field)); dHall(g, 2.2, 1.3, 1.8, M.timber, M.roof, -W / 2 + 1.4, 0);
+    for (let i = 0; i < 3; i++) { const t = Cy(.42, .42, .1, M.hay, W / 2 - 1, .9, -1.5 + i * 1.5, 16); t.rotation.z = Math.PI / 2; g.add(t); const c = Cy(.2, .2, .12, M.clothR, W / 2 - 1.05, .9, -1.5 + i * 1.5, 12); c.rotation.z = Math.PI / 2; g.add(c); g.add(Cy(.05, .05, .7, M.woodDark, W / 2 - 1, .2, -1.5 + i * 1.5, 5)); }
+    for (let i = 0; i < 3; i++) g.add(Bx(W - 3.6, .02, .05, M.hedge, .6, .21, -1.5 + i * 1.5)); flag(g, -W / 2 + .4, 1.8, D / 2 - .4, M.clothG, .8); g.userData.h = 3; return g; },
+  guild(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .3, D, M.stoneP)); const h = 2 + Math.min(1.6, Lh(L) * .06); dHall(g, W * .75, h, D * .6, M.stone, M.slate, 0, -.4);
+    g.add(Cy(.08, .1, h + 2.4, M.woodDark, W * .38, .3, D * .3, 6)); const jib = Bx(2.2, .1, .1, M.woodDark, W * .38 - 1, h + 2.6, D * .3); g.add(jib); g.add(Bx(.4, .4, .4, M.stone, W * .38 - 1.9, h + 1.2, D * .3));
+    for (let i = 0; i < 3; i++) g.add(Bx(.6, .4, .6, M.stoneP, -W / 2 + .6 + i * .7, .3, D / 2 - .5)); g.userData.h = h + 3; return g; },
+  tavern(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .25, D, M.cobble)); dHall(g, W * .8, 1.5, D * .55, M.plaster, M.roof, 0, -.5); g.add(Bx(W * .5, 1.1, D * .4, M.timber, -W * .15, 1.8, -.5)); g.add(Gable(W * .55, .6, D * .45, M.roof, -W * .15, 2.9, -.5));
+    const sg = Bx(.6, .45, .06, M.gold, W * .3, 1.4, D * .05); g.add(sg); g.add(Bx(.06, .06, .5, M.woodDark, W * .3, 1.75, -.1));
+    for (const x of [-1.2, .4]) { g.add(Bx(.9, .06, .5, M.wood, x, .65, D / 2 - .6)); g.add(Cy(.18, .18, .4, M.wood, x + .6, .25, D / 2 - .6, 8)); } const l = Sp(.14, M.lamp, -W * .4, 1.6, D * .05); l.castShadow = false; g.add(l); g.userData.h = 3.6; return g; },
+  workshop(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .25, D, M.dirt)); dHall(g, W * .5, 2, D * .7, M.timber, M.roof, -W * .22, 0);
+    const tb = new THREE.Group(); tb.add(Bx(1.6, .25, 1, M.woodDark, 0, .3, 0)); for (const s of [-1, 1]) { const a = Bx(.12, 2.2, .12, M.woodDark, 0, .4, s * .4); a.rotation.x = s * .25; tb.add(a); } const arm = Bx(.1, .1, 3, M.wood, 0, 2.4, 0); arm.rotation.x = -.5; tb.add(arm); tb.add(Bx(.5, .5, .5, M.stone, 0, 1.3, -1.2)); tb.position.set(W * .25, .25, 0); tb.rotation.y = .4; g.add(tb);
+    for (let i = 0; i < 3; i++) { const lg = Cy(.15, .15, 2, M.trunk, W * .25 - .6 + i * .35, .45, D / 2 - .5, 8); lg.rotation.z = Math.PI / 2; g.add(lg); } g.userData.h = 4; return g; },
+  temple(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .4, D, M.stoneP)); g.add(Bx(W - .8, .3, D - .8, M.stoneP, 0, .4, 0)); const h = 2.2 + Math.min(1.4, Lh(L) * .05);
+    for (let i = 0; i < 6; i++) for (const z of [-1, 1]) g.add(Cy(.18, .2, h, M.plaster, -W / 2 + .9 + i * (W - 1.8) / 5, .7, z * (D / 2 - .9), 10));
+    g.add(Bx(W - 1.2, .3, D - 1.2, M.stoneP, 0, .7 + h, 0)); g.add(Gable(W - 1.2, .9, D - 1.2, M.gold, 0, 1 + h, 0)); g.add(Cy(.5, .6, .5, M.bronze, 0, .7, 0, 12));
+    const fl = Sp(.35, M.flame, 0, 1.5, 0); fl.castShadow = false; fl.userData.tick = t => { const s = 1 + Math.sin(t * 11) * .15; fl.scale.set(s, s * 1.3, s); }; anim.push(fl); g.add(fl); g.userData.h = h + 2.4; return g; },
+  observatory(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .3, D, M.stoneP)); const th = 3 + Lh(L) * .1; g.add(Cy(1.5, 1.7, th, M.stone, 0, .3, 0, 20));
+    const dome = mesh(new THREE.SphereGeometry(1.55, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), M.bronze, 0, .3 + th, 0); g.add(dome); g.add(Bx(.4, 1.6, .2, M.stoneDark, 0, .3 + th, 1.35));
+    const tel = Cy(.18, .26, 2.2, M.bronze, 0, .3 + th + .8, .6, 10); tel.rotation.x = -.9; g.add(tel); dome.userData.tick = t => { dome.rotation.y = t * .1; }; anim.push(dome); g.userData.h = th + 2.6; return g; },
+  caravan(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .25, D, M.sand)); for (const [w, d, x, z] of [[W, .5, 0, -D / 2 + .25], [W, .5, 0, D / 2 - .25], [.5, D, -W / 2 + .25, 0], [.5, D, W / 2 - .25, 0]]) if (z !== D / 2 - .25) g.add(Bx(w, 1.6, d, M.plaster, x, .25, z)); else { g.add(Bx(W * .35, 1.6, d, M.plaster, -W * .32, .25, z)); g.add(Bx(W * .35, 1.6, d, M.plaster, W * .32, .25, z)); }
+    g.add(Bx(W * .3, .3, .6, M.plaster, 0, 1.6, D / 2 - .25)); g.add(Cy(.6, .6, .5, M.stone, 0, .25, 0, 14)); const wt = Cy(.5, .5, .1, M.water, 0, .7, 0, 14); wt.castShadow = false; g.add(wt);
+    for (const [x, z, c] of [[-2, -1.6, M.clothR], [2, -1.6, M.clothG], [-2, 1.4, M.clothG]]) g.add(Co(.9, 1.2, c, x, .25, z, 4)); g.userData.h = 2.6; return g; },
+  foundry(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .3, D, M.stoneDark)); dHall(g, W * .75, 1.8, D * .6, M.stone, M.slate, -.2, -.4);
+    for (const x of [-1, 1.2]) { g.add(Cy(.35, .45, 3.4 + Math.min(2, Lh(L) * .08), M.stoneDark, x, .3, -1.4, 10)); const sm = Sp(.3, M.flame, x, 3.9 + Math.min(2, Lh(L) * .08), -1.4); sm.castShadow = false; sm.userData.tick = t => { sm.scale.setScalar(.8 + Math.sin(t * 9 + x) * .2); }; anim.push(sm); g.add(sm); }
+    g.add(Bx(.9, .5, .6, M.stoneDark, 1.6, .3, D / 2 - .7)); const glow = Bx(.5, .2, .4, M.flame, 1.6, .8, D / 2 - .7); glow.castShadow = false; g.add(glow); g.userData.h = 5; return g; },
+  gardens(L, W, D) { const g = new THREE.Group(); const tiers = 3 + (L >= 40); for (let i = 0; i < tiers; i++) { const s = 1 - i * .2; g.add(Bx(W * s, .7, D * s, M.stone, 0, i * .7, 0)); g.add(Bx(W * s - .3, .15, D * s - .3, M.hedge, 0, i * .7 + .7, 0));
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + .6; g.add(Sp(.35, i % 2 ? M.flowers : M.leaf, Math.cos(a) * W * s * .38, i * .7 + 1, Math.sin(a) * D * s * .38)); } }
+    const fw = Cy(.3, .3, .6, M.water, 0, tiers * .7, 0, 10); fw.castShadow = false; g.add(fw); g.userData.h = tiers * .7 + 1.4; return g; },
+  colossus(L, W, D) { const g = new THREE.Group(); g.add(Bx(W, .5, D, M.stoneP)); g.add(Bx(2.4, 1.6, 2.4, M.stone, 0, .5, 0)); const s = 1 + Math.min(.8, Lh(L) * .03), mat = L >= 40 ? M.gold : M.bronze, b = 2.1;
+    g.add(Bx(.9 * s, 1.6 * s, .5 * s, mat, 0, b + .9 * s, 0)); for (const x of [-.25, .25]) g.add(Bx(.3 * s, .9 * s, .35 * s, mat, x * s, b, 0)); g.add(Sp(.32 * s, mat, 0, b + 2.8 * s, 0));
+    const arm = Bx(.22 * s, 1.3 * s, .22 * s, mat, .6 * s, b + 2 * s, 0); arm.rotation.z = -.4; g.add(arm); const tch = Sp(.22 * s, M.flame, .95 * s, b + 3.4 * s, 0); tch.castShadow = false; g.add(tch);
+    for (let i = 0; i < 5; i++) g.add(Co(.08 * s, .3 * s, M.gold, (i - 2) * .12 * s, b + 3 * s, 0, 4)); g.userData.h = b + 4 * s; return g; },
+};
+for (const id in DBUILD) BUILD[id] = L => { const [W, D] = dSize(id); return L === 0 ? plot(W, D) : DBUILD[id](L, W, D); };
+// any other building without a model of its own still draws as a plain hall rather than breaking the city
+const BUILD_FALLBACK = id => L => { const [W, D] = dSize(id); if (L === 0) return plot(W, D); const g = new THREE.Group(); g.add(Bx(W, .3, D, M.stoneP)); dHall(g, W * .7, 1.8, D * .6, M.plaster, M.roof); g.userData.h = 3.4; return g; };
+for (const id of Object.keys(typeof BUILDINGS !== 'undefined' ? BUILDINGS : {})) if (!BUILD[id]) BUILD[id] = BUILD_FALLBACK(id);
 const DECO = {
   road() { const g = new THREE.Group(); const r = mesh(new THREE.BoxGeometry(2, .07, 2), M.cobble, 0, .035, 0); r.castShadow = false; g.add(r); g.userData.h = 1; return g; },
   tree() { const g = new THREE.Group(); oak(g, 0, 0, 1.05); g.userData.h = 3; return g; },

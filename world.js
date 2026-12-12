@@ -61,8 +61,8 @@ const DOCTRINE = {
   collective: { name: 'Collective Security', icon: '✦', desc: 'Stand with your allies. Trust grows faster, coalitions gather around you, and you answer calls to arms.', threat: .9, trade: 1, intel: 5, respect: 5, tension: 0, trust: 1.5 },
   imperial: { name: 'Imperial Expansion', icon: '♛', desc: 'Claim the free lands and press old claims. Cheaper conquests and more respect, but neighbours grow tense.', threat: 1.25, trade: 1, intel: 0, respect: 10, tension: 14 },
 };
-const NOTIF_CATS = { you: 'Threats to Aurelholt', war: 'Wars and peace', siege: 'Sieges and conquests', politics: 'Treaties and alliances', succession: 'Rulers and successions', rebellion: 'Rebellions and crises', economy: 'Markets and trade' };
-const NOTIF_DEF = { you: 'toast', war: 'toast', siege: 'annals', politics: 'annals', succession: 'toast', rebellion: 'annals', economy: 'off' };
+const NOTIF_CATS = { you: 'Threats to Aurelholt', steward: 'Your steward\'s routine envoy business', war: 'Wars between other realms', siege: 'Sieges and conquests', politics: 'Treaties and alliances', succession: 'Rulers and successions', rebellion: 'Rebellions and crises', economy: 'Markets and trade' };
+const NOTIF_DEF = { you: 'toast', steward: 'annals', war: 'annals', siege: 'annals', politics: 'annals', succession: 'toast', rebellion: 'annals', economy: 'off' };
 const MRES = ['food', 'wood', 'stone'];
 
 /* ---------- seeded randomness: the world replays the same way from the same save ---------- */
@@ -105,7 +105,7 @@ function wlog(cat, msg, col = '#d9cfb8', imp = 1, who = []) {
   if (W.chron.length > 400) W.chron.length = 400;
   if (imp >= 2) W.lastMajor = W.clock;
   if (W.offline || W.quiet) return;
-  const you = who.includes('you'), mode = you ? 'toast' : W.notif[cat] || 'annals';
+  const you = who.includes('you') && cat !== 'steward', mode = you ? 'toast' : W.notif[cat] || 'annals';
   if (mode === 'off' || (imp < 2 && !you)) return;
   annal(msg, col);
   if (mode === 'toast') notify(msg, you && /#ff6b5e|#ff9f5e/.test(col) ? 'bad' : 'info');
@@ -215,7 +215,7 @@ function ensureWorld() {
   if (fresh) { G.world = { rs: (G.seed ^ 0x5bd1e995) | 0 || 7 }; seeded(() => { genWorld(); for (const k of G.kingdoms) ensureCiv(k); initTies(); }); wlog('politics', `The chronicle of the Reach begins. ${ais().length} crowns contend for ${G.world.provs.length} provinces.`, '#e8d9a8', 1); }
   const W = G.world; buildGrid();
   seeded(() => { for (const k of G.kingdoms) ensureCiv(k); });
-  W.notif = { ...NOTIF_DEF, ...W.notif }; W.deleg = { envoys: true, contracts: false, decisions: true, ...W.deleg };
+  W.notif = { ...NOTIF_DEF, ...W.notif }; if (!W.notifV) { W.notifV = 2; W.notif.war = 'annals'; W.notif.steward = 'annals'; }   // wars between rivals were too noisy as pop-ups W.deleg = { envoys: true, contracts: false, decisions: true, ...W.deleg };
   for (const o of W.recruits) if (!COMMANDERS.some(d => d.id === o.id) && typeof customDef === 'function') COMMANDERS.push(customDef(o));
   W.mapDirty = true;
 }
@@ -328,6 +328,7 @@ function act(k, g) {
 }
 function declareWar(a, b, why) {
   const W = G.world; if (atWar(a, b)) return;
+  if (b === 'you' && typeof inTruce === 'function' && inTruce(kingdomById(a))) return;   // a fresh treaty holds
   const A = kingdomById(a), t = tieOf(a, b);
   if (b === 'you') { const was = A.stance; setStance(A, 'war'); addRel(A, -20); if (was === 'pact' || was === 'alliance') wlog('you', `${A.name} breaks its oath to you.`, '#ff6b5e', 3, [a, b]); }
   if (a === 'you') { const B = kingdomById(b); if (B.stance !== 'war') DIP.war(b); }
@@ -740,7 +741,7 @@ function decisionStep() {
     if (W.offline && ['join', 'hire', 'crown', 'pretender', 'ransom', 'annex'].includes(ch)) ch = DEC[d.kind].safe;   // never spend or start wars while you are away
     const label = (DEC[d.kind].opts(d.data).find(o => o[0] === ch) || [, ch])[1];
     if (decide(d.id, ch, true)) { W.dec.splice(W.dec.indexOf(d), 1); continue; }
-    wlog('you', `Your steward settles “${DEC[d.kind].title(d.data)}”: ${label.split(' · ')[0].toLowerCase()}.`, '#d9cfb8', 1, ['you']);
+    wlog('steward', `Your steward settles “${DEC[d.kind].title(d.data)}”: ${label.split(' · ')[0].toLowerCase()}.`, '#d9cfb8', 1, ['you']);
   }
 }
 function recruitGeneral(g) {
@@ -764,7 +765,7 @@ function stewardTick() {
     const exceptional = e.type === 'demand' || e.type === 'arms', ripe = exceptional ? G.t > e.at - 8 : G.t > e.at - 60;
     if (!ripe) continue;
     const yes = stewardSays(e); resolveEnvoy(e.id, yes);
-    wlog('you', `Your steward ${yes ? 'accepts' : 'declines'} ${k.short}'s envoy: ${envoyText(e).replace(/<[^>]+>/g, '').slice(0, 90)}`, '#d9cfb8', 1, ['you', k.id]);
+    wlog(e.type === 'demand' || e.type === 'arms' ? 'you' : 'steward', `Your steward ${yes ? 'accepts' : 'declines'} ${k.short}'s envoy: ${envoyText(e).replace(/<[^>]+>/g, '').slice(0, 90)}`, '#d9cfb8', 1, ['you', k.id]);
   }
   if (W.deleg.contracts) for (const c of W.contracts.slice()) if (G.res[c.res] >= c.amt * 4) fulfil(c.id, true);
 }

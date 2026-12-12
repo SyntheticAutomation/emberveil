@@ -52,7 +52,18 @@ function ensureDiplomacy() {
   }
   for (const a of list) for (const b of list) if (a !== b && a.aiRel[b.id] == null) setAiRel(a.id, b.id, Math.round(Math.random() * 60 - 30));
 }
-function setStance(k, s) { k.stance = s; if (s === 'war') { k.trade = false; delete G.intents[k.id]; } }
+// a treaty means something: armies marching on Aurelholt turn back, and a truce holds for two days
+const TRUCE = DAY * 2;
+function setStance(k, s) {
+  const was = k.stance; k.stance = s;
+  if (s === 'war') { k.trade = false; delete G.intents[k.id]; return; }
+  if (was === 'war' || s === 'pact' || s === 'alliance') {
+    k.truce = Math.max(k.truce || 0, G.t + TRUCE);
+    if (G.intents[k.id] && G.intents[k.id].tId === 'you') delete G.intents[k.id];
+    for (const m of G.marches) if (m.owner === k.id && m.tId === 'you' && m.phase === 'out') m.phase = 'back';
+  }
+}
+const inTruce = k => !!(k && k.truce && G.t < k.truce);
 function joinAlliance(k) {
   setStance(k, 'alliance'); addRel(k, 10);
   if (!G.alliance) G.alliance = { name: 'The Ember Accord', founded: G.t };
@@ -156,7 +167,7 @@ function spawnEnvoy(onlyFrom) {
     if (k.stance === 'neutral' && dipScore(k, 'pact') >= DIP_NEED.pact) opts.push([k, 'offerPact']);
     if (k.stance === 'pact' && dipScore(k, 'alliance') >= DIP_NEED.alliance) opts.push([k, 'offerAlliance']);
     if (!k.trade && k.stance !== 'war' && dipScore(k, 'trade') >= DIP_NEED.trade + 5) opts.push([k, 'offerTrade']);
-    if (k.trait === 'warlike' && (k.stance === 'neutral' || k.stance === 'war') && pt <= -8) opts.push([k, 'demand']);
+    if (k.trait === 'warlike' && k.stance === 'neutral' && !inTruce(k) && pt <= -8) opts.push([k, 'demand']);   // a realm already at war with you takes, it does not ask
     if ((k.trait === 'mercantile' || k.trade) && k.stance !== 'war') opts.push([k, 'deal']);
     if (k.stance === 'war' && (k.rel > -55 || pt > 6)) opts.push([k, 'peace']);
     if (k.stance === 'alliance') {
@@ -175,7 +186,7 @@ function spawnEnvoy(onlyFrom) {
   if (type === 'aid') { e.res = pick(['food', 'wood', 'stone']); e.amt = Math.round((800 + G.t * .8) / 100) * 100; }
   if (type === 'arms') e.enemy = en.id;
   G.envoys.push(e);
-  notify(`An envoy from ${k.name} awaits you in Realms`, 'info');
+  if (!(G.world && G.world.deleg && G.world.deleg.envoys)) notify(`An envoy from ${k.name} awaits you in Realms`, 'info');   // the steward handles it otherwise
   return e;
 }
 function envoyText(e) {
@@ -196,7 +207,7 @@ function resolveEnvoy(id, accept) {
   const i = G.envoys.findIndex(e => e.id === id); if (i < 0) return;
   const e = G.envoys[i]; G.envoys.splice(i, 1); emit('envoy', { accept });
   const k = kingdomById(e.from); if (!k) return;
-  const refuseWar = () => { setStance(k, 'war'); addRel(k, -20); annal(`${k.name} declares war after Aurelholt refused tribute.`, '#ff6b5e'); notify(`${k.name} declares war!`, 'bad'); };
+  const refuseWar = () => { if (k.stance === 'war' || inTruce(k)) { addRel(k, -10); return; } setStance(k, 'war'); addRel(k, -20); annal(`${k.name} declares war after Aurelholt refused tribute.`, '#ff6b5e'); notify(`${k.name} declares war!`, 'bad'); };
   if (!accept) {
     if (e.type === 'demand') return refuseWar();
     addRel(k, { aid: -10, arms: -12 }[e.type] ?? -3); return;

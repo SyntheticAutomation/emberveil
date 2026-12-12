@@ -94,6 +94,7 @@ function cityTab() {
   h += q ? `<div class="card"><div class="row sp"><span class="h">${BUILDINGS[q.id].name} → Lv ${G.b[q.id] + 1}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn('build')}</div>` : `<div class="card idle">The builders await your command.</div>`;
   h += `<div class="sect">Buildings</div>`;
   for (const id of BIDS) {
+    if (!(typeof bldOpen !== 'function' || bldOpen(id))) continue;
     const L = G.b[id], b = BUILDINGS[id], c = bCost(id, L), capped = id !== 'keep' && L >= G.b.keep, max = L >= 25;
     const can = !q && !capped && !max && afford(c);
     h += `<div class="card"><div class="row"><div class="bicon">${b.icon}</div><div class="grow"><div class="row sp"><span class="h">${b.name}</span><span class="lvl">Lv ${L}</span></div>
