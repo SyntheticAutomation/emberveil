@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const TILE = 2, GRID = CITY_GRID, HALF = GRID * TILE / 2;
+const TILE = 2; let GRID = cityGrid(), HALF = GRID * TILE / 2, plaza = null, roadOut = null;   // the grid grows every 10 City Levels
 const q = s => document.querySelector(s);
 let renderer, scene, camera, composer, bloom, sun, moon, hemi, sky, ground, gridLines, plate, plateEdge, raycaster, wallGroup, outerTrees;
 let inited = false, active = false, last = 0, edit = false, sel = null, drag = null, pan = null, orbit = null, placing = null, hoverUid = null;
@@ -262,6 +262,20 @@ BUILD.infirmary = function (L) {
   for (const x of [-2.4, 2.4]) { g.add(Cy(.05, .05, 1.2, M.woodDark || M.stoneP, x, .3, .9, 6)); const l = Sp(.14, M.lamp, x, 1.55, .9); l.castShadow = false; g.add(l); }
   g.userData.h = 4; return g;
 };
+// Royal Vault: a squat strongroom under a dome, gilded door, iron bands; cracks and scaffolding when breached
+BUILD.vault = function (L) {
+  if (L === 0) return plot(5.6, 5.6);
+  const g = new THREE.Group(), iron = std({ color: 0x3a3d44, metalness: .8, roughness: .45 }), h = 1.8 + Math.min(1.6, Lh(L) * .06);
+  g.add(Bx(5.4, .3, 5.4, M.stoneDark));
+  g.add(Bx(4.4, h, 4.4, M.stone, 0, .3, 0));
+  for (const y of [.3 + h * .35, .3 + h * .75]) g.add(Bx(4.5, .14, 4.5, iron, 0, y, 0));          // iron bands
+  const dome = mesh(new THREE.SphereGeometry(1.9, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), L >= 40 ? M.gold : M.roof, 0, .3 + h, 0); g.add(dome);
+  g.add(Cy(.18, .18, .8, M.gold, 0, .3 + h + 1.8, 0, 8)); g.add(Sp(.22, M.gold, 0, .3 + h + 2.7, 0));
+  g.add(Bx(1.3, 1.5, .12, M.gold, 0, .3, 2.23)); const wheel = Cy(.22, .22, .1, iron, 0, .95, 2.3, 16); wheel.rotation.x = Math.PI / 2; g.add(wheel);   // the great door and its wheel
+  for (const x of [-1.6, 1.6]) { g.add(Cy(.32, .36, h + .3, M.stone, x, .3, 2.1, 10)); const l = Sp(.14, M.lamp, x, .3 + h + .55, 2.1); l.castShadow = false; g.add(l); }
+  if (G.vault && G.vault.breached) { const crack = Bx(.12, h * .7, .05, iron, .9, .5, 2.22); crack.rotation.z = .5; g.add(crack); g.add(scaffold(4.6, 4.6, h)); }
+  g.userData.h = h + 3.2; return g;
+};
 BUILD.spaceport = function (L) {
   if (L === 0) return plot(9.4, 9.4);
   const g = new THREE.Group(), metal = std({ color: 0xdfe3ea, metalness: .7, roughness: .3 }), glass = std({ color: 0x9fd8ff, emissive: 0x3aa8ff, emissiveIntensity: .6, roughness: .1, metalness: .3, transparent: true, opacity: .85 });
@@ -343,29 +357,16 @@ function buildWorld() {
   scene.add(sky);
   ground = new THREE.Mesh(new THREE.CircleGeometry(700, 64), std({ color: 0x9dbd5a, roughness: 1, map: T.grass }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const plaza = new THREE.Mesh(new THREE.PlaneGeometry(GRID * TILE + 1, GRID * TILE + 1), std({ color: 0x9a8c70, roughness: 1, map: T.plaza }));
-  plaza.rotation.x = -Math.PI / 2; plaza.position.y = .015; plaza.receiveShadow = true; scene.add(plaza);
-  // grid
-  gridLines = new THREE.GridHelper(GRID * TILE, GRID, 0xffffff, 0xffffff);
-  gridLines.material.transparent = true; gridLines.material.opacity = .22; gridLines.position.y = .05; gridLines.visible = false; scene.add(gridLines);
+  buildGrounds();
   plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x72e3a6, transparent: true, opacity: .4, depthWrite: false }));
   plate.rotation.x = -Math.PI / 2; plate.position.y = .08; plate.visible = false; plate.renderOrder = 2; scene.add(plate);
   plateEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ color: 0x72e3a6 }));
   plateEdge.rotation.x = -Math.PI / 2; plateEdge.position.y = .09; plateEdge.visible = false; scene.add(plateEdge);
   // distant scenery
-  outerTrees = new THREE.Group(); const r2 = mulberry32(42);
-  for (let i = 0; i < 170; i++) {
-    const a = r2() * Math.PI * 2, d = 36 + r2() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d;
-    if (z > 20 && Math.abs(x) < 8) continue;
-    r2() < .55 ? pine(outerTrees, x, z, 1.4 + r2() * 1.4) : oak(outerTrees, x, z, 1.3 + r2() * 1.2);
-  }
-  scene.add(outerTrees);
   const hillMat = std({ color: 0x6f8f52, roughness: 1, flatShading: true }), rockMat = std({ color: 0x8a8a92, roughness: 1, flatShading: true }), snow = std({ color: 0xf4f7fb, roughness: .9, flatShading: true });
   for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + .2, d = 220 + (i % 3) * 40, h = mesh(new THREE.SphereGeometry(60 + (i % 4) * 18, 10, 6), hillMat, Math.cos(a) * d, -20, Math.sin(a) * d); h.scale.y = .45; h.castShadow = false; scene.add(h); }
   for (let i = 0; i < 9; i++) { const a = -2.2 + i * .28, d = 360 + (i % 2) * 50, hgt = 140 + (i % 3) * 60, m = mesh(new THREE.ConeGeometry(70 + (i % 3) * 20, hgt, 7), rockMat, Math.cos(a) * d, hgt / 2 - 10, Math.sin(a) * d); m.castShadow = false; scene.add(m); const cap = mesh(new THREE.ConeGeometry((70 + (i % 3) * 20) * .38, hgt * .38, 7), snow, m.position.x, hgt * .81 - 10 + 1, m.position.z); cap.castShadow = false; scene.add(cap); }
   // road out of the gate
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(4, 120), std({ color: 0xd8d0c4, roughness: .95, map: T.cobble.clone() }));
-  road.material.map.repeat.set(2, 60); road.material.map.needsUpdate = true; road.rotation.x = -Math.PI / 2; road.position.set(0, .02, HALF + 61); road.receiveShadow = true; scene.add(road);
   // villagers
   for (let i = 0; i < 18; i++) {
     const v = new THREE.Group();
@@ -376,6 +377,32 @@ function buildWorld() {
   }
   // smoke sprites
   for (let i = 0; i < 70; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.soft, color: 0xdedad2, transparent: true, opacity: 0, depthWrite: false })); s.userData.life = 0; scene.add(s); smoke.push(s); }
+}
+// plaza, grid, outer woods and the gate road: everything whose size follows the city grid
+function buildGrounds() {
+  GRID = cityGrid(); HALF = GRID * TILE / 2;
+  for (const o of [plaza, gridLines, outerTrees, roadOut]) if (o) scene.remove(o);
+  plaza = new THREE.Mesh(new THREE.PlaneGeometry(GRID * TILE + 1, GRID * TILE + 1), std({ color: 0x9a8c70, roughness: 1, map: T.plaza }));
+  plaza.material.map.repeat && plaza.material.map.repeat.set(GRID / 26, GRID / 26);
+  plaza.rotation.x = -Math.PI / 2; plaza.position.y = .015; plaza.receiveShadow = true; scene.add(plaza);
+  gridLines = new THREE.GridHelper(GRID * TILE, GRID, 0xffffff, 0xffffff);
+  gridLines.material.transparent = true; gridLines.material.opacity = .22; gridLines.position.y = .05; gridLines.visible = !!edit; scene.add(gridLines);
+  outerTrees = new THREE.Group(); const r2 = mulberry32(42);
+  for (let i = 0; i < 170; i++) {
+    const a = r2() * Math.PI * 2, d = HALF + 10 + r2() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (z > 20 && Math.abs(x) < 8) continue;
+    r2() < .55 ? pine(outerTrees, x, z, 1.4 + r2() * 1.4) : oak(outerTrees, x, z, 1.3 + r2() * 1.2);
+  }
+  scene.add(outerTrees);
+  roadOut = new THREE.Mesh(new THREE.PlaneGeometry(4, 120), std({ color: 0xd8d0c4, roughness: .95, map: T.cobble.clone() }));
+  roadOut.material.map.repeat.set(2, 60); roadOut.material.map.needsUpdate = true; roadOut.rotation.x = -Math.PI / 2; roadOut.position.set(0, .02, HALF + 61); roadOut.receiveShadow = true; scene.add(roadOut);
+}
+// when the city grows: new ground, walls on the new line, every building slides to its new place
+function regrid() {
+  if (typeof ensureCityGrid === 'function') ensureCityGrid();
+  if (cityGrid() === GRID) return false;
+  buildGrounds(); buildWalls(); for (const it of G.city.items) { const g = groups.get(it.uid); if (g) { const [cx, cz] = itemCenter(it); g.position.set(cx, g.position.y, cz); if (g.userData.target) Object.assign(g.userData.target, { x: cx, z: cz }); } }
+  return true;
 }
 function buildWalls() {
   const L = G.b.wall; builtWall = L;
@@ -398,7 +425,7 @@ function buildWalls() {
 
 /* ---------------- items ---------------- */
 function itemCenter(it, x = it.x, y = it.y, rot = it.rot) { const [w, d] = itemFoot(it, rot); return [(x + w / 2 - GRID / 2) * TILE, (y + d / 2 - GRID / 2) * TILE]; }
-function itemSig(it) { return it.kind === 'bld' ? `${it.id}:${G.b[it.id]}:${isBuilding(it.id) ? 1 : 0}:${builtSeason}` : `${it.type}:${builtSeason}`; }
+function itemSig(it) { return it.kind === 'bld' ? `${it.id}:${G.b[it.id]}:${isBuilding(it.id) ? 1 : 0}:${builtSeason}:${it.id === 'vault' && G.vault && G.vault.breached ? 'x' : ''}` : `${it.type}:${builtSeason}`; }
 function buildItem(it) {
   const old = groups.get(it.uid);
   if (old) { scene.remove(old); old.traverse(o => { if (o.userData.tick) { const i = anim.indexOf(o); if (i >= 0) anim.splice(i, 1); } }); }
@@ -421,6 +448,7 @@ function removeItemMesh(uid) { const g = groups.get(uid); if (!g) return; scene.
 function retarget(it) { const g = groups.get(it.uid); if (!g) return; const [cx, cz] = itemCenter(it); Object.assign(g.userData.target, { x: cx, z: cz, r: -it.rot * Math.PI / 2 }); }
 function rebuildAll() { for (const uid of [...groups.keys()]) removeItemMesh(uid); for (const it of G.city.items) buildItem(it); }
 function sync() {
+  regrid();
   if (season() !== builtSeason || eraOf(G.b.keep) !== builtEra) { builtEra = eraOf(G.b.keep); applySeason(); }
   if (G.b.wall !== builtWall) buildWalls();
   const ids = new Set(G.city.items.map(i => i.uid));
@@ -552,16 +580,24 @@ function updateTip() {
   if (key !== tipKey) { tipKey = key; tip.innerHTML = tipHTML(sel); }
   tip.classList.remove('hidden');
 }
+// one floating timer per builder at work (the old single bar only showed the build that finished first)
 function updateProg() {
-  const el = q('#cityProg'), b = buildQueues().sort((x, y) => x.end - y.end)[0];
-  if (!b) { el.classList.add('hidden'); return; }
-  const it = G.city.items.find(i => i.kind === 'bld' && i.id === b.id), g = it && groups.get(it.uid);
-  if (!g) { el.classList.add('hidden'); return; }
-  const v = new THREE.Vector3(g.position.x, (g.userData.h || 3) + .2, g.position.z).project(camera), r = renderer.domElement.getBoundingClientRect();
-  el.style.left = ((v.x + 1) / 2 * r.width) + 'px'; el.style.top = ((1 - v.y) / 2 * r.height) + 'px';
-  el.querySelector('span').textContent = `${BUILDINGS[b.id].name} → Lv ${G.b[b.id] + 1} · ${fmtT(b.end - G.t)}`;
-  el.querySelector('i').style.width = (b.end <= b.start ? 100 : clamp((G.t - b.start) / (b.end - b.start) * 100, 0, 100)) + '%';
-  el.classList.toggle('hidden', !!(sel && sel.id === b.id && !q('#cityTip').classList.contains('hidden')));
+  const host = q('#cityProg').parentNode, live = new Set();
+  for (const b of buildQueues()) {
+    const it = G.city.items.find(i => i.kind === 'bld' && i.id === b.id), g = it && groups.get(it.uid);
+    let el = q('#cityProg_' + b.qk);
+    if (!el) { el = document.createElement('div'); el.id = 'cityProg_' + b.qk; el.className = 'cityProgB'; el.innerHTML = '<span></span><div class="prog"><i></i></div>'; host.appendChild(el); }
+    live.add(el.id);
+    const v = g ? new THREE.Vector3(g.position.x, (g.userData.h || 3) + .2, g.position.z).project(camera) : b.id === 'wall' ? new THREE.Vector3(0, 5, HALF + 1).project(camera) : null;   // the walls have no plot: their timer sits over the gate
+    const hideTip = sel && sel.id === b.id && !q('#cityTip').classList.contains('hidden');
+    if (!v || v.z > 1 || hideTip) { el.classList.add('hidden'); continue; }
+    const r = renderer.domElement.getBoundingClientRect();
+    el.style.left = ((v.x + 1) / 2 * r.width) + 'px'; el.style.top = ((1 - v.y) / 2 * r.height) + 'px';
+    el.querySelector('span').textContent = `${BUILDINGS[b.id].name} → Lv ${G.b[b.id] + 1} · ${fmtT(b.end - G.t)}`;
+    el.querySelector('i').style.width = (b.end <= b.start ? 100 : clamp((G.t - b.start) / (b.end - b.start) * 100, 0, 100)) + '%';
+    el.classList.remove('hidden');
+  }
+  for (const el of [...host.querySelectorAll('.cityProgB')]) if (!live.has(el.id)) el.remove();
 }
 function refreshBar() {
   q('#cEdit').classList.toggle('on', edit);
@@ -809,7 +845,7 @@ function enter() {
   const fader = q('#fader'); fader.classList.add('on');
   setTimeout(() => {
     if (!inited) init();
-    rebuildAll(); applySeason();
+    regrid(); rebuildAll(); applySeason();
     q('#city3d').classList.remove('hidden'); q('#cityUI').classList.remove('hidden'); document.body.classList.add('incity');
     active = true; UI.inCity = true; UI.sel = null;
     cam.x = cam.tx = 0; cam.z = cam.tz = 4; cam.dist = 170; cam.tdist = 46; cam.pitch = .55; cam.tpitch = .9; cam.yaw = cam.tyaw + .9;
@@ -864,4 +900,4 @@ function snapshot(id, L, w = 420, h = 260) {
     return url;
   } catch (e) { console.warn('snapshot failed', e); return null; }
 }
-window.City3D = { snapshot, enter, exit, get active() { return active; }, _debug: () => ({ groups: groups.size, edit, sel: sel && sel.uid, undo: undoS.length, cam }) };
+window.City3D = { snapshot, enter, exit, get active() { return active; }, _debug: () => ({ groups: groups.size, edit, sel: sel && sel.uid, undo: undoS.length, cam, grid: GRID }), _step: () => { sync(); camera.updateMatrixWorld(); updateProg(); } };

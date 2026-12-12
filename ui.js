@@ -34,15 +34,51 @@ function notify(msg, kind = 'info') {
 }
 
 /* ---------- top bar ---------- */
+/* ---------- the resource bar: every resource, with a hover card (sources, income per hour, uses, protection) ---------- */
+ICON.metal = `<svg viewBox="0 0 24 24"><defs><linearGradient id="gM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f4ff"/><stop offset="1" stop-color="#5a7cae"/></linearGradient></defs><path d="M12 2.5l7.5 4.5v9L12 21.5 4.5 16V7z" fill="url(#gM)" stroke="#2c3e5e" stroke-width=".8"/><path d="M12 2.5v19M4.5 7l15 9M19.5 7l-15 9" stroke="#ffffff" stroke-opacity=".35" stroke-width=".6"/></svg>`;
+ICON.esig = `<svg viewBox="0 0 24 24"><defs><radialGradient id="gE"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ff9a3d"/><stop offset="1" stop-color="#a8381c"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#gE)" stroke="#6b2410" stroke-width=".8"/><path d="M12 6.5c1.6 2.2 3 3.4 3 5.6a3 3 0 0 1-6 0c0-1.2.6-2 1.2-2.6.1 1 .6 1.6 1.2 1.8-.4-1.8.2-3.4.6-4.8z" fill="#fff6d8"/></svg>`;
+const XRES = [
+  { id: 'food', name: 'Grain', get: () => G.res.food, rate: () => prodRate('food') * 3600, src: 'Sunfields, plus gathering, camp spoils, raids, trade and events.', use: 'Training troops, healing the wounded, drills, Timberworks and Stonecut upgrades.' },
+  { id: 'wood', name: 'Timber', get: () => G.res.wood, rate: () => prodRate('wood') * 3600, src: 'Timberworks, plus gathering, camp spoils, raids and trade.', use: 'Most building upgrades, troops, siege engines and ship hulls.' },
+  { id: 'stone', name: 'Stone', get: () => G.res.stone, rate: () => prodRate('stone') * 3600, src: 'Stonecut, plus gathering, camp spoils, raids and trade.', use: 'Walls, the Keep, the Royal Vault, ship hulls and city decor.' },
+  { id: 'gold', name: 'Gold', get: () => G.res.gold, rate: () => prodRate('gold') * 3600 + (typeof vaultInterestPerHour === 'function' ? vaultInterestPerHour() : 0), src: 'Gilded Mint, Royal Vault interest, gathering gold veins, raids and trade.', use: 'Research, elite troops, drills, gifts and treaties, ship modules.' },
+  { id: 'metal', name: 'Starmetal', get: () => (G.space && G.space.metal) || 0, src: 'Mining runs in the star map, discovery bounties for charting systems, and the Starborne Campaign.', use: 'Larger starship hulls and higher-mark ship modules.' },
+  { id: 'esig', name: 'Ember Sigils', get: () => (G.prog && G.prog.esig) || 0, src: 'City Levels, chapters, daily and weekly tasks, events, the Eternal Ladder and campaigns.', use: 'Recruiting commanders at the Ember Altar and buying commander sigils (stars).' },
+];
+// resources without a steady production rate: income is measured from what actually arrived over the last hour
+function xresSample() {
+  const L = (G.resLog ||= []), now = Date.now(); L.push({ t: now, metal: XRES[4].get(), esig: XRES[5].get() });
+  while (L.length > 2 && now - L[0].t > 3600e3) L.shift();
+}
+function xresEarned(k) { const L = G.resLog || []; let n = 0; for (let i = 1; i < L.length; i++) n += Math.max(0, L[i][k] - L[i - 1][k]); const span = L.length > 1 ? (L[L.length - 1].t - L[0].t) / 3600e3 : 0; return span > .05 ? n / span : null; }
+function resTipHTML(id) {
+  const X = XRES.find(x => x.id === id), base = RES.includes(id);
+  let h = `<div class="h">${ic(id, true)} ${X.name}</div><div class="rtrow"><span>In store</span><b>${fmt(X.get())}</b></div>`;
+  if (base) {
+    h += `<div class="rtrow"><span>Income</span><b style="color:#8fd6a4">+${fmt(X.rate())} / hour</b></div>`;
+    if (typeof prodBreakdown === 'function') { const rows = prodBreakdown(id); h += `<div class="rtsub">${rows.map(([n, v, abs]) => abs ? `<div class="rtrow"><span>${n}</span><b>${fmt(v * 3600)}/h</b></div>` : Math.abs(v) > .001 ? `<div class="rtrow"><span>${n}</span><b style="color:${v < 0 ? '#ff9a8a' : '#8fd6a4'}">${v > 0 ? '+' : ''}${Math.round(v * 100)}%</b></div>` : '').join('')}</div>`; }
+    if (id === 'gold' && typeof vaultInterestPerHour === 'function' && vaultInterestPerHour() > 0) h += `<div class="rtrow"><span>Vault interest</span><b>+${fmt(vaultInterestPerHour())}/h</b></div>`;
+    if (typeof protectedRes === 'function') { const p = protectedRes(id); h += `<div class="rtrow"><span>Safe from raids</span><b>${fmt(p.total)}${p.breached ? ' <span style="color:#ff7a6a">(Vault breached)</span>' : ''}</b></div>`; }
+  } else { const e = xresEarned(id); h += `<div class="rtrow"><span>Income</span><b style="color:#8fd6a4">${e == null ? 'measuring…' : '+' + fmt(e) + ' / hour'}</b></div><div class="dim small">Measured from what arrived over the last hour: it comes in batches, not a steady flow.</div>`; }
+  return h + `<div class="rtsec">Comes from</div><div class="small">${X.src}</div><div class="rtsec">Used for</div><div class="small">${X.use}</div>`;
+}
 function initTopbar() {
-  $('#resbar').innerHTML = RES.map(r => `<div class="rchip" title="${RES_NAME[r]}">${ic(r, true)}<div><b id="r_${r}">0</b><small id="rr_${r}"></small></div></div>`).join('');
+  $('#resbar').innerHTML = XRES.map(x => `<div class="rchip" data-res="${x.id}">${ic(x.id, true)}<div><b id="r_${x.id}">0</b><small id="rr_${x.id}"></small></div></div>`).join('');
+  let tip = $('#resTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'resTip'; tip.className = 'glass hidden'; document.body.appendChild(tip); }
+  let cur = null;
+  const show = el => { cur = el.dataset.res; tip.innerHTML = resTipHTML(cur); const r = el.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - 300, Math.max(8, r.left)) + 'px'; tip.style.top = (r.bottom + 8) + 'px'; tip.classList.remove('hidden'); };
+  $('#resbar').addEventListener('mouseover', e => { const el = e.target.closest('[data-res]'); if (el && el.dataset.res !== cur) show(el); });
+  $('#resbar').addEventListener('mouseleave', () => { cur = null; tip.classList.add('hidden'); });
+  setInterval(() => { if (cur) tip.innerHTML = resTipHTML(cur); }, 1000);
+  xresSample(); setInterval(xresSample, 30000);
   $('#speedChip').onclick = () => { const s = [1, 2, 5, 20]; G.speed = s[(s.indexOf(G.speed) + 1) % s.length] || 1; G.paused = false; };
   $('#devBtn').onclick = () => Con.toggle();
 }
 function updateTopbar() {
-  for (const r of RES) { $('#r_' + r).textContent = fmt(G.res[r]); $('#rr_' + r).textContent = `+${fmt(prodRate(r) * 60)}/min`; }
-  const h = hour(), hh = String(h | 0).padStart(2, '0'), mm = String((h % 1) * 60 | 0).padStart(2, '0'), isDay = h >= 6 && h < 19.5;
-  $('#clockChip').innerHTML = `<span style="color:${isDay ? '#ffd166' : '#9fb4ff'}">${isDay ? '☀' : '☾'}</span> Day ${dayNum()} · ${hh}:${mm}`;
+  for (const x of XRES) { $('#r_' + x.id).textContent = fmt(x.get()); const e = x.rate ? x.rate() : xresEarned(x.id); $('#rr_' + x.id).textContent = e == null ? '' : `+${fmt(e)}/h`; }
+  const h = hour(), isDay = h >= 6 && h < 19.5, now = new Date();
+  $('#clockChip').innerHTML = `<span style="color:${isDay ? '#ffd166' : '#9fb4ff'}">${isDay ? '☀' : '☾'}</span> ${now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })} · ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  $('#clockChip').title = `Local time (${Intl.DateTimeFormat().resolvedOptions().timeZone}). Daily tasks reset at midnight, weekly events and the Eternal Ladder on Monday at midnight.`;
   const s = season(); $('#seasonChip').innerHTML = `<span class="dot" style="color:${SEASON_COL[s]}"></span>${SEASONS[s]}`;
   const w = WEATHER[G.weather.type]; $('#weatherChip').innerHTML = `${w.icon} ${w.name}`; $('#weatherChip').title = `March speed ×${w.march}`;
   $('#powerChip').innerHTML = `<span style="color:var(--gold)">⚜</span> ${fmt(realmPower())}`;
@@ -124,7 +160,7 @@ function researchTab() {
 function reportsTab() {
   if (!G.reports.length) return `<div class="card idle" style="margin-top:10px">No battles recorded yet. Strike a Marauder camp to begin your chronicle.</div>`;
   return `<div class="sect">Battle Chronicle</div>` + G.reports.map(r => `<div class="card rep" data-act="report" data-id="${r.id}"><div class="badge ${r.win ? 'win' : 'loss'}">${r.win ? 'V' : 'D'}</div>
-    <div class="grow"><div class="h">${r.title}</div><div class="mute small">${r.youAtk ? 'Assault' : 'Defense'} · Day ${Math.floor(r.t / DAY) + 1} · ${r.rounds} rounds</div></div><span class="dim">›</span></div>`).join('');
+    <div class="grow"><div class="h">${r.title}</div><div class="mute small">${r.youAtk ? 'Assault' : 'Defense'} · ${fmtWhen(r.at || wallAt(r.t))} · ${r.rounds} rounds</div></div><span class="dim">›</span></div>`).join('');
 }
 function dipBtn(k, act, label, score, need, cls = 'ghost') {
   const ok = score == null || score >= need;
@@ -135,7 +171,7 @@ function realmsTab() {
   const al = allies(), tp = tradePartners(), hc = G.honor >= 20 ? 'var(--green)' : G.honor <= -10 ? 'var(--red)' : 'var(--ink)';
   let h = `<div class="card hero"><div class="row"><div class="bicon" style="width:48px;height:48px;font-size:22px;color:#72e3a6;border-color:rgba(114,227,166,.4)">✦</div>
     <div class="grow"><div class="row sp"><span class="h big">${G.alliance ? G.alliance.name : 'No Alliance'}</span>${G.alliance ? '<button class="btn ghost sm" data-act="renameAlliance" title="Rename">✎</button>' : ''}</div>
-    <div class="mute small">${al.length ? `${al.length} sworn realm${al.length > 1 ? 's' : ''} · founded Day ${Math.floor(G.alliance.founded / DAY) + 1}` : 'Swear a pact, then an alliance, to found your coalition.'}</div></div></div>
+    <div class="mute small">${al.length ? `${al.length} sworn realm${al.length > 1 ? 's' : ''} · founded ${fmtWhen(wallAt(G.alliance.founded))}` : 'Swear a pact, then an alliance, to found your coalition.'}</div></div></div>
     <div class="kv"><div><small>Honor</small><b style="color:${hc}">${Math.round(G.honor)} · ${honorTitle(G.honor)}</b></div><div><small>Trade</small><b>${tp} route${tp === 1 ? '' : 's'} · +${tp * 6}%</b></div><div><small>Allies</small><b>${al.length}</b></div></div>
     ${al.length ? `<div class="mute small">Perks: shared sight · 25% of allied garrisons defend Aurelholt · Alliance Help on queues · Call to Arms on marches</div>` : ''}</div>`;
   h += `<div class="sect">The Web of Crowns</div><canvas id="politics" width="704" height="330"></canvas>
@@ -169,7 +205,7 @@ function realmsTab() {
       <div class="row sp small"><span class="mute">Relations <b style="color:${rel >= 0 ? 'var(--green)' : 'var(--red)'}">${rel > 0 ? '+' : ''}${rel}</b></span><span class="mute">Power ${fmt(kingdomPower(k))} · balance <b style="color:${pt >= 0 ? 'var(--green)' : 'var(--red)'}">${pt > 0 ? '+' : ''}${pt}</b></span></div>
       <div class="dipbtns">${b}</div></div>`;
   }
-  if (G.annals.length) h += `<div class="sect">World Annals</div><div class="card annals">${G.annals.slice(0, 8).map(a => `<div><span class="dim">Day ${Math.floor(a.t / DAY) + 1}</span> <span style="color:${a.col}">${a.msg}</span></div>`).join('')}</div>`;
+  if (G.annals.length) h += `<div class="sect">World Annals</div><div class="card annals">${G.annals.slice(0, 8).map(a => `<div><span class="dim">${fmtWhen(a.at || wallAt(a.t))}</span> <span style="color:${a.col}">${a.msg}</span></div>`).join('')}</div>`;
   return h;
 }
 function drawPolitics() {
@@ -385,7 +421,7 @@ function openReport(id) {
       <table class="tt"><tr><th>Unit</th><th>Start</th><th>Lost</th><th>Left</th></tr>${rows || '<tr><td colspan=4 class="dim">No troops</td></tr>'}</table></div>`;
   };
   const loot = RES.filter(k => r.loot[k] > 0);
-  openModal(`<div class="row sp"><span class="mute small">${r.youAtk ? 'Assault' : 'Defense'} · Day ${Math.floor(r.t / DAY) + 1}</span><button class="btn ghost sm" data-act="close">✕</button></div>
+  openModal(`<div class="row sp"><span class="mute small">${r.youAtk ? 'Assault' : 'Defense'} · ${fmtWhen(r.at || wallAt(r.t))}</span><button class="btn ghost sm" data-act="close">✕</button></div>
     <div class="banner ${r.win ? 'win' : 'loss'}">${r.win ? 'VICTORY' : 'DEFEAT'}</div>
     <div class="h" style="text-align:center;font-size:15px">${r.title}</div>
     <div class="sides">${side(r.att, true)}${side(r.def, false)}</div>
@@ -501,8 +537,8 @@ const DEV = {
   speed([x]) { G.speed = clamp(Number(x) || 1, .25, 200); G.paused = false; return `Time flows at ${G.speed}×`; },
   pause() { G.paused = true; return 'Time stands still.'; },
   resume() { G.paused = false; return 'Time resumes.'; },
-  time([h]) { h = clamp(Number(h) || 0, 0, 23.99); G.t = Math.floor(G.t / DAY) * DAY + h / 24 * DAY; return `It is now ${h}:00`; },
-  season([s]) { const i = SEASONS.findIndex(x => x.toLowerCase() === (s || '').toLowerCase()); if (i < 0) throw Error('spring|summer|autumn|winter'); const yr = Math.floor(G.t / (SEASON_LEN * 4)); G.t = yr * SEASON_LEN * 4 + i * SEASON_LEN + (G.t % DAY); Terrain.paint(i); if (i === 3) rollWeather('snow'); else if (G.weather.type === 'snow') rollWeather('clear'); return `${SEASONS[i]} arrives at your command.`; },
+  time([h]) { if (h === 'real' || h == null) { G.dev.hour = null; return 'Back to real local time'; } h = clamp(Number(h) || 0, 0, 23.99); G.dev.hour = h; return `It is now ${h}:00 (time real: back to the real clock)`; },
+  season([s]) { if (s === 'real') { G.dev.season = null; Terrain.paint(season()); return 'Back to the real season'; } const i = SEASONS.findIndex(x => x.toLowerCase() === (s || '').toLowerCase()); if (i < 0) throw Error('spring|summer|autumn|winter|real'); G.dev.season = i; Terrain.paint(i); if (i === 3) rollWeather('snow'); else if (G.weather.type === 'snow') rollWeather('clear'); return `${SEASONS[i]} arrives at your command.`; },
   weather([w]) { if (!WEATHER[w]) throw Error(Object.keys(WEATHER).join('|')); rollWeather(w); G.weather.until = G.t + 240; return `The sky obeys: ${WEATHER[w].name}`; },
   instant([v]) { G.dev.instant = onoff(v, G.dev.instant); if (G.dev.instant) for (const k in G.q) if (G.q[k]) G.q[k].end = G.t; return `Instant build/train/research: ${G.dev.instant ? 'ON' : 'OFF'}`; },
   god([v]) { G.dev.god = onoff(v, G.dev.god); return `God mode (your troops never fall): ${G.dev.god ? 'ON' : 'OFF'}`; },
@@ -545,7 +581,7 @@ const DEV = {
     const mxh = Math.max(...hist), lines = hist.map((h, i) => `  ${String(i * 10).padStart(3)}–${String(i * 10 + 10).padEnd(3)}% lost │${'█'.repeat(Math.round(h / mxh * 30))} ${h}`);
     return `Simulated ${n} battles vs Camp Lv ${lvl} in ${(performance.now() - t0).toFixed(0)}ms\n  Win rate: ${(wins / n * 100).toFixed(1)}%   avg rounds: ${(rounds / n).toFixed(1)}\n  Casualty distribution:\n${lines.join('\n')}`;
   },
-  stats() { return `Day ${dayNum()} · ${SEASONS[season()]} · ${WEATHER[G.weather.type].name}\nPower ${fmt(realmPower())} · Troops ${fmt(sum(G.troops))} home\nCamps ${G.camps.length} · Nodes ${G.nodes.length} · Marches ${G.marches.length}\n` + G.kingdoms.filter(k => k.id !== 'you').map(k => `${k.name}: ${fmt(sum(k.troops))} troops, power ${fmt(troopPower(k.troops))}${G.intents[k.id] ? ' — planning ' + G.intents[k.id].tKind : ''}`).join('\n'); },
+  stats() { return `${new Date().toLocaleString()} · ${SEASONS[season()]} · ${WEATHER[G.weather.type].name}\nPower ${fmt(realmPower())} · Troops ${fmt(sum(G.troops))} home\nCamps ${G.camps.length} · Nodes ${G.nodes.length} · Marches ${G.marches.length}\n` + G.kingdoms.filter(k => k.id !== 'you').map(k => `${k.name}: ${fmt(sum(k.troops))} troops, power ${fmt(troopPower(k.troops))}${G.intents[k.id] ? ' — planning ' + G.intents[k.id].tKind : ''}`).join('\n'); },
   rel([id, n]) { const k = kingdomById(id); if (!k || k.id === 'you') throw Error('rel <vharr|sylv|dusk|iron> <-100..100>'); k.rel = clamp(Number(n) || 0, -100, 100); return `${k.name} relations → ${k.rel}`; },
   stance([id, s]) { const k = kingdomById(id); if (!k || k.id === 'you' || !STANCE[s]) throw Error('stance <realm> <war|neutral|pact|alliance>'); if (s === 'alliance') joinAlliance(k); else setStance(k, s); return `${k.name} → ${STANCE[s].name}`; },
   envoy([id]) { const e = spawnEnvoy(id); return e ? `Envoy from ${kingdomById(e.from).name}: ${envoyText(e)}` : 'No realm has anything to say right now.'; },
@@ -701,7 +737,7 @@ function openSaves(mode) {
   }
   h += `<div class="sect">Your games</div><div class="slots">${list.map(s => `<div class="card slot ${s.id === cur ? 'cur' : ''}">
       <div class="row sp"><div class="grow">${UI.saves === 'rename:' + s.id ? `<input class="winput" id="svRename" maxlength="40" value="${esc(s.title)}">` : `<div class="h">${esc(s.title)}${s.id === cur ? ' <span class="tag">playing</span>' : ''}</div>`}
-        <div class="mute small">Day ${s.day}${s.keep ? ' · Keep ' + s.keep : ''}${s.power ? ' · ⚜ ' + fmt(s.power) : ''}${s.captain ? ' · ' + esc(s.captain) : ''} · ${s.auto ? 'autosaved' : 'saved'} ${ago(s.savedAt)}</div></div>
+        <div class="mute small">${s.keep ? 'City Level ' + s.keep : 'New realm'}${s.power ? ' · ⚜ ' + fmt(s.power) : ''}${s.captain ? ' · ' + esc(s.captain) : ''} · ${s.auto ? 'autosaved' : 'saved'} ${ago(s.savedAt)}</div></div>
       <div class="row">${UI.saves === 'rename:' + s.id ? `<button class="btn grn sm" data-sv="dorename" data-id="${s.id}">OK</button>` : `<button class="btn ghost sm" data-sv="rename" data-id="${s.id}" title="Rename">✎</button>`}
         ${s.id !== cur ? `<button class="btn sm" data-sv="load" data-id="${s.id}">Load</button><button class="btn ghost sm" data-sv="del" data-id="${s.id}" title="Delete">🗑</button>` : ''}</div></div></div>`).join('') || '<div class="mute small">No saved games yet.</div>'}</div>`;
   const D = Saves.Disk;
@@ -724,7 +760,7 @@ async function openBackups() {
   const cur = Saves.current(), B = Saves.Backups, slots = Saves.list(), title = id => (slots.find(s => s.id === id) || {}).title;
   let all = []; try { all = await B.list(); } catch (e) { }
   const mine = all.filter(r => r.slot === cur), others = all.filter(r => r.slot !== cur);
-  const row = r => `<div class="rcrow"><div class="grow"><b>${B.LABEL[r.kind] || r.kind}</b> · ${new Date(r.at).toLocaleString()}<div class="small mute">Day ${r.day || '?'} · City Level ${r.keep || '?'}${r.why ? ' · ' + esc(r.why) : ''} · build ${esc(r.build || '?')}</div></div>
+  const row = r => `<div class="rcrow"><div class="grow"><b>${B.LABEL[r.kind] || r.kind}</b> · ${new Date(r.at).toLocaleString()}<div class="small mute">City Level ${r.keep || '?'}${r.why ? ' · ' + esc(r.why) : ''} · build ${esc(r.build || '?')}</div></div>
     <button class="btn ghost sm" data-sv="bkdown" data-k="${esc(r.k)}" title="Download as a save file">⇩</button>${r.kind === 'damaged' ? '' : `<button class="btn sm" data-sv="bkrestore" data-k="${esc(r.k)}">Restore</button>`}</div>`;
   const groups = {}; for (const r of others) (groups[r.slot] ||= []).push(r);
   let disk = []; if (cur && Saves.Disk.ok) disk = await Saves.Disk.list(cur);
@@ -758,7 +794,7 @@ document.addEventListener('click', e => {
   if (a === 'bkdown') { Saves.exportBackup(b.dataset.k).then(n => notify('Downloaded ' + n, 'good')).catch(e => notify(e.message, 'bad')); return; }
   if (a === 'bkrestore') return restoreFrom(() => Saves.restore(b.dataset.k), 'this backup');
   if (a === 'diskrestore') return restoreFrom(async () => { const cur = Saves.current(), raw = await Saves.Disk.get(cur, b.dataset.n); const k = await Saves.Backups.put(cur, 'safety', raw, { title: (Saves.currentMeta() || {}).title, why: 'copied from disk' }); return Saves.restore(k); }, b.dataset.n);
-  if (a === 'del') { const s = Saves.list().find(x => x.id === id); if (s && confirm(`Delete “${s.title}” (Day ${s.day})? This cannot be undone.`)) { Saves.remove(id); openSaves(); } return; }
+  if (a === 'del') { const s = Saves.list().find(x => x.id === id); if (s && confirm(`Delete “${s.title}” (City Level ${s.keep || 1})? This cannot be undone.`)) { Saves.remove(id); openSaves(); } return; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'svTitle' || e.target.id === 'svRename')) { const b = document.querySelector('[data-sv^=confirm],[data-sv=dorename]'); if (b) b.click(); } });
 

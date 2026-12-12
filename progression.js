@@ -31,8 +31,19 @@ function emit(evt, data = {}) {
 }
 
 /* ================= state ================= */
-const todayKey = () => new Date().toISOString().slice(0, 10);
-const weekKey = () => { const d = new Date(), j = new Date(Date.UTC(d.getUTCFullYear(), 0, 1)); return d.getUTCFullYear() + 'w' + Math.ceil(((d - j) / 864e5 + j.getUTCDay() + 1) / 7); };
+// daily things reset at local midnight, weekly things on Monday at local midnight
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const todayKey = () => ymd(new Date());
+const weekStart = (d = new Date()) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+const weekKey = () => 'w' + ymd(weekStart());
+const nextWeekAt = () => { const x = weekStart(); x.setDate(x.getDate() + 7); return x.getTime(); };
+const weekIndex = () => Math.round(weekStart().getTime() / 6048e5);
+function migrateWeekKeys() {
+  const P = G.prog, wk = weekKey(), old = k => typeof k === 'string' && !k.includes('-');
+  if (P.ladder && old(P.ladder.week)) P.ladder.week = wk;
+  if (P.weekly && old(P.weekly.week)) P.weekly.week = wk;
+  if (P.events && P.events.week && old(P.events.week.key)) P.events.week.key = wk;
+}
 function ensureProgression() {
   const P = G.prog ||= {};
   // Healing Halls arrive already built (Lv 1) in every save, placed in the city layout
@@ -43,6 +54,9 @@ function ensureProgression() {
   P.tutSeen ??= {}; P.events ??= {}; P.tokens ??= 0; P.festDone ??= {}; P.outfits ??= []; P.asc ??= { shards: 0, lines: { spear: 0, archer: 0, rider: 0, siege: 0 } };
   P.wonders ??= {}; P.campaign ??= 0; P.ladder ??= { week: weekKey(), start: 0, paid: {} }; P.legends ??= {}; P.quests ??= {}; P.seasons ??= 0; P.lastSeason ??= season();
   P.history ??= []; P.titles ??= [];
+  G.founded ??= P.created; migrateWeekKeys();
+  if (G.b.vault == null) G.b.vault = 0;
+  if (G.city && !G.city.items.some(i => i.kind === 'bld' && i.id === 'vault') && typeof citySpotFor === 'function') { const it = { kind: 'bld', id: 'vault', x: 0, y: 0, rot: 0, uid: G.city.uid++ }; const s = citySpotFor(it, 8, 20); if (s) { it.x = s.x; it.y = s.y; G.city.items.push(it); } }
   // every save gets the full troop table and its commanders get star/talent fields
   fullTroops(G.troops); for (const k of G.kingdoms) if (k.troops) fullTroops(k.troops); for (const c of G.camps) if (c.troops) fullTroops(c.troops);
   for (const m of G.marches) if (m.troops) fullTroops(m.troops);
@@ -195,7 +209,6 @@ function giveSigils(n, why) { n = Math.round(n * (1 + realmMod('esig'))); G.prog
 function giveRP(n) { G.prog.rpBonus += Math.round(n * (1 + catchup())); }
 function onKeepLevel(L) {
   const P = G.prog; giveSigils(5, `City Level ${L}`);
-  if (L === PEACE_KEEP) { notify("Newcomer's Peace has ended. Rival kingdoms may now march on Aurelholt: keep your walls and army ready.", 'bad'); annal("Newcomer's Peace ends. The realm now sees Aurelholt as a rival.", '#ff9a3d'); }
   const prevEra = eraOf(P.keepSeen || 1); P.keepSeen = L;
   const era = eraOf(L);
   if (era !== prevEra) { annal(`Aurelholt enters Era ${era.n}: the ${era.name}.`, era.col); stewardTip('era' + era.n, `Era ${era.n}: ${era.name}`, `Your city takes on a new look (${era.look.toLowerCase()}). Tier ${ERAS.indexOf(era) + 1} troops are now available in the War Hall, and older troops can be promoted.`); }
@@ -295,7 +308,7 @@ const WEEKLY = [
   { id: 'siege', name: 'Siege Week', how: 'Points for battles against rival cities, win or lose.', evt: 'cityAttack', pts: d => d.win ? 40 : 15 },
 ];
 const WEEK_MILESTONES = [40, 120, 250, 400, 600];
-const currentWeekly = () => { const w = +weekKey().split('w')[1]; return WEEKLY[w % WEEKLY.length]; };
+const currentWeekly = () => WEEKLY[((weekIndex() % WEEKLY.length) + WEEKLY.length) % WEEKLY.length];
 function eventState() {
   const P = G.prog, f = currentFestival(), w = currentWeekly(), yr = new Date().getFullYear();
   const fk = f.id + yr; if (!P.events.fest || P.events.fest.key !== fk) P.events.fest = { key: fk, id: f.id, points: 0, claimed: [], attempts: {}, round: 0, nextWave: G.t + 240 };
@@ -345,7 +358,7 @@ function festivalTick(dt) {
   if (f.id === 'autumn' && G.camps.filter(c => c.lantern).length < 4 && Math.random() < dt / 60) { const c = spawnCamp(Math.max(1, Math.floor(G.b.keep / 4))); if (c) { c.lantern = true; c.label = 'Lantern Camp'; } }
   if (f.id === 'winter' && G.t >= E.nextWave) {
     E.nextWave = G.t + 240 + Math.random() * 120;
-    if (G.b.keep < PEACE_KEEP) return; // no raider waves during Newcomer's Peace
+    if (peaceActive()) return; // no raider waves during Newcomer's Peace
     const pw = Math.max(1500, troopPower(G.troops) * (.18 + .02 * Math.min(10, E.round))), foe = {}; const tier = Math.min(5, 1 + Math.floor(G.b.keep / 20));
     for (const l of LINES) { const k = tier === 1 ? l : l + tier; foe[k] = Math.round(pw / 4 / ((TROOPS[k].atk + TROOPS[k].def + TROOPS[k].hp) / 10)); }
     const D = makeSide('you', G.troops, null); D.isCity = true; D.def *= 1 + .05 * G.b.wall;
@@ -361,7 +374,13 @@ const aiSeasonBoost = () => Math.min(1, (G.prog ? G.prog.seasons : 0) * .02);
 function ladderRows() { const rows = [{ id: 'you', name: 'Aurelholt (you)', p: realmPower(), col: '#f2c14e' }]; for (const k of G.kingdoms) if (k.id !== 'you') rows.push({ id: k.id, name: k.name, p: kingdomPower(k), col: k.color }); return rows.sort((a, b) => b.p - a.p); }
 function ladderTick() {
   const L = G.prog.ladder, wk = weekKey();
-  if (L.week !== wk) { const rank = ladderRows().findIndex(r => r.id === 'you') + 1, reward = [0, 80, 50, 35, 25, 15][rank] || 10; giveSigils(reward, `Eternal Ladder rank ${rank}`); if (rank === 1) giveRP(2); notify(`Eternal Ladder week ended: rank ${rank}, +${reward} Ember Sigils`, 'season'); L.week = wk; }
+  if (L.week !== wk) {
+    // a realm founded less than two days before the week closed is not ranked for it
+    const founded = G.founded || G.prog.created || 0;
+    if (founded && weekStart().getTime() - founded < 2 * 864e5) { if (founded < weekStart().getTime()) notify('Your first full Eternal Ladder week begins: rankings close on Monday at midnight.', 'season'); }
+    else { const rank = ladderRows().findIndex(r => r.id === 'you') + 1, reward = [0, 80, 50, 35, 25, 15][rank] || 10; giveSigils(reward, `Eternal Ladder rank ${rank}`); if (rank === 1) giveRP(2); notify(`The Eternal Ladder week closed: rank ${rank}, +${reward} Ember Sigils`, 'season'); }
+    L.week = wk;
+  }
 }
 
 /* ================= endgame ================= */

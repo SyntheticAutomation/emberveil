@@ -69,7 +69,8 @@ const MRES = ['food', 'wood', 'stone'];
 function wRand() { const W = G.world; let a = (W.rs = (W.rs + 0x6D2B79F5) | 0), t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const wPick = a => a[Math.floor(wRand() * a.length)];
 function seeded(fn) { const mr = Math.random; Math.random = wRand; try { return fn(); } finally { Math.random = mr; } }
-function wDate(c = G.world.clock) { return `Year ${Math.floor(c / YEAR) + 1}, ${SEASON_WORD[Math.floor(c % YEAR / SEASON_LEN)]}`; }
+// world events are dated by the real calendar (the world's own clock advances with play time)
+function wDate(c = G.world.clock) { return fmtWhen(Date.now() - (G.world.clock - c) * 1000); }
 const hash01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h >>> 0) % 10000) / 10000; };
 
 /* ---------- names and lookups ---------- */
@@ -566,7 +567,7 @@ function historyStep(dt) {
   const W = G.world;
   for (const k of ais()) {
     const c = k.civ;
-    c.ruler.age += dt / YEAR; if (c.heir) c.heir.age += dt / YEAR;
+    c.ruler.age += dt / (365 * 86400); if (c.heir) c.heir.age += dt / (365 * 86400);   // rulers age with the real calendar
     const hz = .18 + Math.max(0, c.ruler.age - 52) * .04 + (c.stab < 25 ? .4 : 0);
     if (wRand() < hz * dt / YEAR) succession(k, c.stab < 25 && wRand() < .6 ? 'is overthrown in a palace coup' : wPick(DEATHS));
     if (c.civil) civilStep(k);

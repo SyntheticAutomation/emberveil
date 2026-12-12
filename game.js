@@ -48,6 +48,7 @@ const BUILDINGS = {
   watchtower: { name: 'Skywatch Spire', icon: '☉', desc: 'Reveals rival intent on the map and widens your sight.', base: { wood: 200, stone: 250 }, t: 15 },
   wall: { name: 'Bastion Walls', icon: '▦', desc: '+5% defense per level when your city is attacked.', base: { stone: 250 }, t: 12 },
   infirmary: { name: 'Healing Halls', icon: '⚕', desc: 'Most troops who fall in battle are wounded, not killed, and recover here. Levels add beds and speed up healing.', base: { food: 160, wood: 180 }, t: 12 },
+  vault: { name: 'Royal Vault', icon: '⛁', desc: 'Shelters part of every resource from raiders, pays interest on the gold it guards, and must be breached before its stores can be taken.', base: { stone: 260, gold: 120 }, t: 13 },
   spaceport: { name: 'Astral Spaceport', icon: '⟁', desc: 'Builds and berths starships. Higher levels unlock larger hulls.', base: { wood: 400, stone: 600, gold: 150 }, t: 20 },
 };
 const BIDS = Object.keys(BUILDINGS);
@@ -116,8 +117,17 @@ const AI_DEFS = [
 ];
 
 /* City layout (walk-in city) */
-const CITY_GRID = 26;
-const CITY_FOOT = { keep: [4, 4], farm: [4, 3], mill: [3, 3], quarry: [3, 3], mint: [2, 2], barracks: [4, 3], academy: [3, 3], watchtower: [2, 2], spaceport: [5, 5], infirmary: [3, 3] };
+const CITY_GRID = 26;   // the founding city; it grows by 4 tiles (2 on each side) every 10 City Levels
+const cityGridFor = L => CITY_GRID + 4 * Math.floor(Math.min(MAX_LV, L) / 10);
+const cityGrid = () => (typeof G !== 'undefined' && G && G.city && G.city.grid) || CITY_GRID;
+function ensureCityGrid() {
+  const C = G.city; if (!C) return false; C.grid ||= CITY_GRID; const want = cityGridFor(G.b.keep); if (want <= C.grid) return false;
+  const old = C.grid, off = (want - old) / 2, roads = C.items.filter(i => i.kind === 'decor' && i.type === 'road' && i.y === old - 1);
+  for (const it of C.items) { it.x += off; it.y += off; }
+  for (const r of roads) for (let y = r.y + 1; y < want; y++) C.items.push({ kind: 'decor', type: 'road', x: r.x, y, rot: 0, uid: C.uid++ });   // the high road still reaches the gate
+  C.grid = want; return true;
+}
+const CITY_FOOT = { keep: [4, 4], farm: [4, 3], mill: [3, 3], quarry: [3, 3], mint: [2, 2], barracks: [4, 3], academy: [3, 3], watchtower: [2, 2], spaceport: [5, 5], infirmary: [3, 3], vault: [3, 3] };
 const DECOR = {
   road: { name: 'Cobbled Road', icon: '▤', foot: [1, 1], cost: { stone: 20 } },
   tree: { name: 'Oak Tree', icon: '♠', foot: [1, 1], cost: { wood: 30 } },
@@ -130,7 +140,7 @@ const DECOR = {
 function itemFoot(it, rot = it.rot) { const f = it.kind === 'bld' ? CITY_FOOT[it.id] : DECOR[it.type].foot; return rot % 2 ? [f[1], f[0]] : [f[0], f[1]]; }
 function cityCanPlace(it, x, y, rot) {
   const [w, d] = itemFoot(it, rot);
-  if (x < 0 || y < 0 || x + w > CITY_GRID || y + d > CITY_GRID) return false;
+  const N = cityGrid(); if (x < 0 || y < 0 || x + w > N || y + d > N) return false;
   for (const o of G.city.items) {
     if (o.uid === it.uid) continue;
     const [ow, od] = itemFoot(o);
@@ -156,8 +166,18 @@ function fmt(n) { n = Math.floor(n); const a = Math.abs(n); if (a >= 1e9) return
 function fmtT(s) { if (!Number.isFinite(s)) return '∞'; s = Math.max(0, Math.ceil(s)); if (s >= 172800) { const d = s / 86400 | 0, hh = (s % 86400) / 3600 | 0; return `${d}d ${hh}h`; } const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = s % 60; return h ? `${h}h ${m}m` : m ? `${m}m ${x}s` : `${x}s`; }
 const dist = (a, b, c, d) => Math.hypot(a - c, b - d);
 const pick = a => a[(Math.random() * a.length) | 0];
-const season = () => Math.floor(G.t / SEASON_LEN) % 4;
-const hour = () => (G.t % DAY) / DAY * 24;
+// the realm keeps the real calendar: local time of day, and the season of the real month (northern hemisphere)
+const REAL_SEASON = m => m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 2 : 3;
+const season = () => (typeof G !== 'undefined' && G && G.dev && G.dev.season != null) ? G.dev.season : REAL_SEASON(new Date().getMonth());
+const hour = () => { if (typeof G !== 'undefined' && G && G.dev && G.dev.hour != null) return G.dev.hour; const d = new Date(); return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600; };
+// wall-clock time of a moment on the game clock (G.t runs in real seconds at 1× speed)
+const wallAt = t => Date.now() - (G.t - t) * 1000;
+function fmtWhen(ms) {
+  const d = new Date(ms), now = new Date(), tm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (d.toDateString() === now.toDateString()) return 'Today ' + tm;
+  const y = new Date(now); y.setDate(y.getDate() - 1); if (d.toDateString() === y.toDateString()) return 'Yesterday ' + tm;
+  return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' }) + ' ' + tm;
+}
 const dayNum = () => Math.floor(G.t / DAY) + 1;
 const tech = id => G.tech[id] || 0;
 const cmdDef = id => COMMANDERS.find(c => c.id === id);
@@ -216,7 +236,7 @@ function marchSpeed(troops, cmd, owner) {
 // every multiplier on carry load (commander, research, realm talents): shown per unit on the gathering screen
 function loadMult(cmd) { return (cmd === 'maren' ? 1.3 : 1) * (1 + RM('load') + (typeof cmdLoadBonus === 'function' && cmd && cmd !== 'ai' ? cmdLoadBonus(cmd) : 0)); }
 /* ---------- Healing Halls: wounded troops recover instead of dying ---------- */
-const WOUND_SHARE = { defend: .9, attack: .75 };   // share of the fallen who are only wounded
+const WOUND_SHARE = { defend: 1, attack: .75 };   // share of the fallen who are only wounded (defenders: all of them, while beds last)
 const woundCap = (L = G.b.infirmary || 0) => L <= 0 ? 0 : Math.round(900 + 700 * L + 55 * L * L);
 const healRate = (L = G.b.infirmary || 0) => L <= 0 ? 0 : (.8 + .45 * L) * (1 + RM('tspeed'));   // troops per second
 const woundedTotal = () => { let n = 0; for (const k in G.wounded || {}) n += G.wounded[k] || 0; return n; };
@@ -294,9 +314,9 @@ function spawnNode(type, at) {
 
 function newGame(seed) {
   G = {
-    v: 1, seed, t: DAY * .3, speed: 1, paused: false, nextId: 1,
+    v: 1, seed, t: DAY * .3, speed: 1, founded: Date.now(), paused: false, nextId: 1,
     res: { food: 6000, wood: 6000, stone: 3500, gold: 1200 },
-    b: { keep: 2, farm: 1, mill: 1, quarry: 1, mint: 1, barracks: 1, academy: 0, watchtower: 0, wall: 1, spaceport: 0, infirmary: 1 },
+    b: { keep: 1, farm: 1, mill: 1, quarry: 1, mint: 1, barracks: 1, academy: 0, watchtower: 0, wall: 1, spaceport: 0, infirmary: 1, vault: 0 },
     tech: {}, q: { build: null, train: null, research: null, ship: null },
     troops: fullTroops({ spear: 600, archer: 400, rider: 250, siege: 0 }),
     cmds: COMMANDERS.filter(c => c.starter).map(c => ({ id: c.id, level: 1, xp: 0, busy: false, stars: 1 })),
@@ -594,7 +614,7 @@ function arrive(m) {
   if (isYou) {
     const surv = {}; for (const k of TT) surv[k] = res.d0[k] > 0 ? res.d1[k] / res.d0[k] : 1;
     const lost = {}; for (const k of TT) { const left = Math.round(G.troops[k] * surv[k]); lost[k] = G.troops[k] - left; G.troops[k] = left; }
-    m._wound = woundTroops(lost, Math.min(.97, WOUND_SHARE.defend + (D.mend || 0)));
+    m._wound = woundTroops(lost, Math.min(1, WOUND_SHARE.defend + (D.mend || 0)));
     if (m._ward) gainXP(m._ward, res.win ? 120 : 400);
     for (const [a, c] of helpers) for (const k of TT) a.troops[k] = Math.max(0, a.troops[k] - (c[k] - Math.round(c[k] * surv[k])));
     if (helpers.length) notify(`${helpers.map(h => h[0].short).join(' & ')} rode to Aurelholt's defense!`, 'good');
@@ -616,8 +636,10 @@ function arrive(m) {
   } else {
     if (!isYou) t.troops = res.d1;
     if (res.win) {
+      if (isYou && typeof vaultSiege === 'function') m._vault = vaultSiege(m, res);
       const pool = isYou ? G.res : t.res, cap = capacity(m.troops, m.cmd), want = {}; let tot = 0;
-      for (const r of RES) { want[r] = pool[r] * .15; tot += want[r]; }
+      const prot = r => typeof protectedRes === 'function' ? (isYou ? protectedRes(r).total : protectedAI(t, r)) : 0;
+      for (const r of RES) { want[r] = Math.max(0, pool[r] - prot(r)) * .2; tot += want[r]; }
       const f = tot > cap ? cap / tot : 1;
       for (const r of RES) { loot[r] = Math.min(pool[r], Math.floor(want[r] * f * (1 + (A.loot || 0)))); pool[r] -= loot[r]; }
     }
@@ -659,7 +681,7 @@ function homecoming(m) {
 function makeReport(m, t, res, loot, helpers = []) {
   const youAtk = m.owner === 'you';
   const rep = {
-    id: G.nextId++, t: G.t, win: youAtk ? res.win : !res.win, youAtk,
+    id: G.nextId++, t: G.t, at: Date.now(), win: youAtk ? res.win : !res.win, youAtk,
     title: youAtk ? `${t.kind === 'camp' ? `Marauder Camp Lv ${t.lvl}` : t.name}` : `Defense of Aurelholt`,
     att: { name: ownerName(m.owner), color: ownerColor(m.owner), cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, warlord: m.cmd === 'ai' ? kingdomById(m.owner).warlord : null, t0: res.a0, t1: res.a1 },
     def: { cmd: m._ward || null, name: t.kind === 'camp' ? `Marauders (Lv ${t.lvl})` : t.name + (helpers.length ? ' + ' + helpers.map(h => h[0].short).join(', ') : ''), color: t.kind === 'camp' ? '#ff7a6b' : t.color, t0: res.d0, t1: res.d1 },
@@ -684,8 +706,19 @@ function aiUpdate(dt) {
   }
 }
 // Newcomer's Peace: rivals leave Aurelholt alone until City Level 5, unless you declared war on them yourself
-const PEACE_KEEP = 5;
-const newcomerPeace = k => G.b.keep < PEACE_KEEP && !(k && k.provoked);
+// Newcomer's Peace: no rival marches on Aurelholt through the whole Founding Era (until City Level 11)
+// and for at least three real days after founding, so a new realm can build, research and train first.
+// Attacking a realm provokes it; lifting the peace early is the player's choice.
+const PEACE_KEEP = 11, PEACE_DAYS = 3;
+const peaceEndsAt = () => (G.founded || (G.prog && G.prog.created) || 0) + PEACE_DAYS * 864e5;
+const peaceActive = () => !G.peaceLifted && (G.b.keep < PEACE_KEEP || Date.now() < peaceEndsAt());
+const newcomerPeace = k => peaceActive() && !(k && k.provoked);
+function peaceText() {
+  if (!peaceActive()) return '';
+  const lvl = G.b.keep < PEACE_KEEP, time = Date.now() < peaceEndsAt();
+  const why = lvl && time ? `until City Level ${PEACE_KEEP} and at least ${fmtWhen(peaceEndsAt())}` : lvl ? `until City Level ${PEACE_KEEP}` : `until ${fmtWhen(peaceEndsAt())}`;
+  return `🛡 Newcomer's Peace: rival kingdoms won't attack ${why} (unless you attack them first).`;
+}
 function planAI(k, force) {
   const pow = troopPower(k.troops) * .6, me = player();
   const pDef = troopPower(G.troops) * (1 + .05 * G.b.wall);

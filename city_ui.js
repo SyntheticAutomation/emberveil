@@ -31,8 +31,8 @@ function cityTabC() {
       <div class="dim small"><i>${A.motto}</i></div></div></div>
     <div class="prog era"><i style="width:${pctAge}%;background:${A.col}"></i></div>
     <div class="row sp small"><span class="dim">${next ? `${next.name} at City Level ${next.from}` : 'The final Age'}</span><button class="btn ghost sm" data-ci="roadmap">🗺 Roadmap</button></div>
-    ${next && next.gate.length ? `<div class="cgate">${next.gate.map(([id, lv]) => `<span class="${G.b[id] >= lv ? 'ok' : ''}">${G.b[id] >= lv ? '✓' : '○'} ${BUILDINGS[id].name} ${lv}</span>`).join('')}</div>` : ''}
-    ${L < PEACE_KEEP ? `<div class="small mt" style="color:#8fd6a4">🛡 Newcomer's Peace: rival kingdoms won't attack until City Level ${PEACE_KEEP} (unless you declare war on them).</div>` : ''}
+    ${next && next.gate.length ? `<div class="dim small mt">To enter ${next.name}, the Keep needs:</div><div class="cgate">${next.gate.map(([id, lv]) => `<span class="${G.b[id] >= lv ? 'ok' : ''}" title="${BUILDINGS[id].name} is level ${G.b[id]}; it must reach level ${lv}">${G.b[id] >= lv ? '✓' : '○'} ${BUILDINGS[id].name} ${Math.min(G.b[id], lv)}/${lv}</span>`).join('')}</div>` : ''}
+    ${peaceActive() ? `<div class="small mt row sp" style="color:#8fd6a4"><span>${peaceText()}</span><button class="btn ghost xs" data-peace="lift" title="End the peace now: rivals may attack, and raider waves begin">Lift early</button></div>` : ''}
     <div class="prodgrid">${RES.map(r => `<div>${ic(r)}<b>${fmt(prodRate(r) * 3600)}</b><small>per hour</small></div>`).join('')}</div>
     <div class="row sp mt small">${idn ? `<span class="cid" title="${idn.desc}">★ ${idn.name} <span class="dim">(${modTxt(idn.mods)})</span></span>` : `<span class="dim">Specialize 3 buildings in one direction to give Aurelholt an identity.</span>`}<button class="btn ghost sm" data-ci="treasury">⚖ Treasury</button></div>
     ${bn ? `<div class="cwarn">Bottleneck: <b>${RES_NAME[bn.r]}</b>. Your next works wait ${fmtT(bn.t)} for it. ${advice(bn.r)}</div>` : ''}</div>`;
@@ -55,7 +55,8 @@ function cityTabC() {
     <div class="cpol">${Object.entries(POLICIES).map(([k, p]) => `<button class="tchip ${k === C.admin.policy ? 'on' : ''}" data-ci="policy" data-v="${k}" title="${p.desc}">${p.name}</button>`).join('')}</div>
     <div class="dim small">${P.desc}</div>
     <div class="row sp mt small"><span>Reserve <span class="dim">(kept back for troops and research)</span></span><span>${[0, .2, .5, 1].map(v => `<button class="tchip ${C.admin.reserve === v ? 'on' : ''}" data-ci="reserve" data-v="${v}">${v ? Math.round(v * 4) + 'h' : 'none'}</button>`).join('')}</span></div>
-    <label class="small mt" style="display:block"><input type="checkbox" data-ci="keepfirst" ${C.admin.keepFirst ? 'checked' : ''}> Keep first whenever its next level is possible</label>
+    <label class="small mt ckeeplock" style="display:block"><input type="checkbox" data-ci="keeplock" ${C.admin.keepLock || P.noKeep ? 'checked' : ''} ${P.noKeep ? 'disabled' : ''}> 🔒 <b>Never upgrade the Keep</b> <span class="dim">· I raise it myself. Applies to every policy, the plan's prerequisites and offline building.</span></label>
+    ${C.admin.keepLock || P.noKeep ? '' : `<label class="small" style="display:block"><input type="checkbox" data-ci="keepfirst" ${C.admin.keepFirst ? 'checked' : ''}> Keep first whenever its next level is possible</label>`}
     ${C.log.length ? `<div class="clog">${C.log.slice(0, 4).map(l => `<div style="color:${l.col || '#bdb49e'}">${l.text}</div>`).join('')}</div>` : ''}</div>`;
   // buildings by class
   for (const cls of Object.keys(CLS)) {
@@ -171,7 +172,7 @@ function cspark(v) { if (v.length < 2) return '<span class="dim">—</span>'; co
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-ci]'); if (!el || el.disabled || !G || !G.city) return;
   if ((el.classList.contains('cbcard') || el.classList.contains('cq')) && e.target.closest('button,input,select')) return;   // a button inside a card
-  if (el.tagName === 'INPUT' && el.type === 'checkbox') { G.city.admin.keepFirst = el.checked; return; }
+  if (el.tagName === 'INPUT' && el.type === 'checkbox') { if (el.dataset.ci === 'keeplock') { G.city.admin.keepLock = el.checked; cityLog(el.checked ? 'Keep locked: builders will never raise it on their own' : 'Keep unlocked for the administrator', '#9ac8ff'); renderPanel(true); } else G.city.admin.keepFirst = el.checked; return; }
   const C = G.city, a = el.dataset.ci, id = el.dataset.id, v = el.dataset.v, i = +el.dataset.i; let err = null, reopen = false;
   switch (a) {
     case 'inspect': inspectBuilding(id); return;

@@ -74,7 +74,7 @@ function cityTabP() {
   const L = G.b.keep, era = eraOf(L), eraPct = (L - era.from) / (era.to - era.from + 1) * 100, slots = builderSlots(), qs = buildQueues(), blk = keepBlocker();
   let h = `<div class="card hero"><div class="row"><div class="bicon" style="width:48px;height:48px;font-size:24px">♜</div><div class="grow"><div class="h big">Aurelholt</div><div class="mute small">City Level <b style="color:var(--gold2)">${L}</b> / ${MAX_LV} · <span style="color:${era.col}">Era ${era.n}: ${era.name}</span></div></div><button class="btn sm" data-act="enterCity">Walk In ⟶</button></div>
   <div class="prog era"><i style="width:${eraPct}%;background:${era.col}"></i></div><div class="dim small">${era.look} · next Era at City Level ${Math.min(MAX_LV, era.to + 1)}</div>
-  ${L < PEACE_KEEP ? `<div class="small mt" style="color:#8fd6a4">🛡 Newcomer's Peace: rival kingdoms won't attack until City Level ${PEACE_KEEP} (unless you declare war on them).</div>` : ''}
+  ${peaceActive() ? `<div class="small mt" style="color:#8fd6a4">${peaceText()}</div>` : ''}
   <div class="prodgrid">${RES.map(r => `<div>${ic(r)}<b>${fmt(prodRate(r) * 60)}</b><small>per min</small></div>`).join('')}</div></div>`;
   h += `<div class="sect">Builders · ${qs.length} / ${slots} busy${slots < 4 ? ` <span class="dim small">(+1 at City Level ${slots === 2 ? 30 : 60})</span>` : ''}</div>`;
   for (const q of qs) h += `<div class="card"><div class="row sp"><span class="h">${BUILDINGS[q.id].name} → Lv ${G.b[q.id] + 1}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn(q.qk)}</div>`;

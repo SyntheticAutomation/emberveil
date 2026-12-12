@@ -32,7 +32,7 @@ const QA = (() => {
   /* ----- army ----- */
   test('Army', 'Training adds troops', () => { give(); G.q.train = null; const n = G.troops.spear; const e = startTrain('spear', 50); if (e) throw e; advance(G.q.train.end - G.t + 1); if (G.troops.spear !== n + 50) throw `spear ${n} → ${G.troops.spear}`; });
   test('Army', 'Troops have no upkeep and no garrison cap', () => { const r0 = RES.map(prodRate), t0 = { ...G.troops }; G.troops.spear += 5e6; const r1 = RES.map(prodRate); const f0 = G.res.food; step(1); const ok = r0.every((v, i) => Math.abs(v - r1[i]) < 1e-9) && G.res.food >= f0 && G.troops.spear >= 5e6; G.troops = t0; if (!ok) throw 'army size changed production or was capped'; });
-  test('Army', 'Fallen defenders are mostly wounded, then heal', () => { const t0 = { ...G.troops }, w0 = { ...G.wounded }; G.wounded = {}; const r = woundTroops({ spear: 100 }, WOUND_SHARE.defend); const ok1 = r.wounded === 90 && r.died === 10; const n = G.troops.spear; healTick(1000); const ok2 = G.troops.spear === n + 90 && !woundedTotal(); G.troops = t0; G.wounded = w0; if (!ok1 || !ok2) throw JSON.stringify(r); });
+  test('Army', 'Fallen defenders go to the Healing Halls while beds last, then heal', () => { const t0 = { ...G.troops }, w0 = { ...G.wounded }; G.wounded = {}; const r = woundTroops({ spear: 100 }, WOUND_SHARE.defend); const ok1 = r.wounded === 100 && r.died === 0; const n = G.troops.spear; healTick(1000); const ok2 = G.troops.spear === n + 100 && !woundedTotal(); G.wounded = { spear: woundCap() - 30 }; const r2 = woundTroops({ spear: 100 }, WOUND_SHARE.defend); G.troops = t0; G.wounded = w0; if (!ok1 || !ok2) throw JSON.stringify(r); if (r2.wounded !== 30 || r2.died !== 70) throw 'overflow: ' + JSON.stringify(r2); });
   test('Army', 'Beatable camps stay near home', () => { const me = player(); for (let i = 0; i < 4; i++) keepNearCamps(); const pw = troopPower(G.troops); const n = G.camps.filter(c => dist(c.x, c.y, me.x, me.y) < 260 && troopPower(c.troops) < pw * .75).length; if (n < 3) throw n + ' beatable nearby'; });
   test('Army', 'Best picks choose the strongest commander pair', () => { const c = G.camps[0]; UI.sel = { kind: 'camp', id: c.id }; for (const x of G.cmds) x.busy = false; openMarch('attack'); const M = UI.march, v = combatScore(cmdKeys(M.cmd), M.troops, 'camp') + (M.cmd2 ? combatScore(cmdKeys(M.cmd2, false), M.troops, 'camp') : 0); for (const a of G.cmds) if (combatScore(cmdKeys(a.id), M.troops, 'camp') > v + 1e-9) throw a.id + ' beats the pick'; closeModal(); });
   test('Army', 'Zero troops refused', () => { G.q.train = null; if (!startTrain('spear', 0)) throw 'accepted 0'; });
@@ -69,7 +69,7 @@ const QA = (() => {
   test('Tutorial', 'The tour library lists every tour', () => { const h = Tut.menuHTML(); for (const id in Tut.TOURS) if (!h.includes(`data-tm="${id}"`)) throw id; if (!/Tours/.test(TABS.guide())) throw 'not in the Guide'; });
 
   /* ----- world ----- */
-  test('World', 'Seasons turn', () => { const s = season(); advance(SEASON_LEN, 2); if (season() === s) throw 'season stuck'; });
+  test('World', 'Seasons follow the real calendar', () => { const d0 = G.dev.season; G.dev.season = null; const m = new Date().getMonth(), want = m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 2 : 3; try { if (season() !== want) throw `season ${season()} in month ${m}`; G.dev.season = 1; if (season() !== 1) throw 'dev override ignored'; const h = new Date().getHours(); G.dev.hour = null; if (Math.floor(hour()) !== h && Math.floor(hour()) !== (h + 1) % 24) throw 'hour is not local time'; } finally { G.dev.season = d0; } });
   test('World', 'Weather rolls valid types', () => { for (let i = 0; i < 30; i++) { rollWeather(); if (!WEATHER[G.weather.type]) throw G.weather.type; } });
   test('World', 'Camps and nodes respawn', () => { G.camps.splice(0, 3); G.nodes.splice(0, 3); advance(120); if (G.camps.length < 10 || G.nodes.length < 10) throw `camps ${G.camps.length} nodes ${G.nodes.length}`; });
   test('World', 'AI realms act for a day without errors', () => { advance(DAY, 1); for (const k of G.kingdoms) if (!finite(k.res || {})) throw k.name + ' has NaN resources'; });
@@ -94,6 +94,62 @@ const QA = (() => {
   test('UI', 'Tab switches are fast', () => { let worst = 0, wt = ''; for (const t of Object.keys(TABS)) { const a = performance.now(); setTab(t); const d = performance.now() - a; if (d > worst) { worst = d; wt = t; } } setTab('city'); if (worst > 25) throw `${wt} took ${worst.toFixed(1)} ms`; return `slowest ${wt} ${worst.toFixed(1)} ms`; });
   test('UI', 'Tab content appears immediately', () => { for (const t of Object.keys(TABS)) { setTab(t); if (document.getElementById('tabBody').innerHTML.length < 40) throw t + ' panel empty after switching'; } setTab('city'); });
   test('UI', 'Panel patching keeps nodes stable', () => { setTab('army'); renderPanel(true); const n = document.querySelector('#tabBody > *'); renderPanel(true); if (document.querySelector('#tabBody > *') !== n) throw 'panel rebuilt with no change'; setTab('city'); });
+  /* ----- calendar, defence, administrator, city growth, expeditions, resource bar ----- */
+  test('Realm', 'New realms start at City Level 1 with a founding date', () => { const src = newGame.toString(); if (!/keep: 1,/.test(src)) throw 'newGame does not start the Keep at 1'; if (!/founded: Date\.now\(\)/.test(src)) throw 'no founding date'; });
+  test('Realm', 'Daily and weekly resets follow the local calendar', () => {
+    const ws = weekStart(); if (ws.getDay() !== 1 || ws.getHours() !== 0) throw 'week does not start Monday 00:00 local';
+    if (todayKey() !== ymd(new Date())) throw 'day key is not local'; if (nextWeekAt() - ws.getTime() < 6.9 * 864e5) throw 'week too short';
+    const L = G.prog.ladder, w0 = L.week, f0 = G.founded, e0 = G.prog.esig;
+    try { G.founded = Date.now(); L.week = 'w1999-01-04'; ladderTick(); if (G.prog.esig !== e0) throw 'a brand-new realm was paid for a week it did not play'; if (L.week !== weekKey()) throw 'week not advanced';
+      G.founded = Date.now() - 30 * 864e5; L.week = 'w1999-01-04'; ladderTick(); if (G.prog.esig <= e0) throw 'an established realm was not paid'; } finally { L.week = w0; G.founded = f0; G.prog.esig = e0; }
+  });
+  test('Realm', 'Raids only take what is not protected; a breached Vault exposes its share', () => {
+    const k = G.kingdoms.find(x => x.id !== 'you'), snap = { res: { ...G.res }, troops: { ...G.troops }, wounded: { ...G.wounded }, reports: G.reports.slice(), annals: G.annals.slice(), marches: G.marches.slice(), stance: k.stance, rel: k.rel, vault: JSON.stringify(G.vault), vL: G.b.vault, world: worldSnapshot(), prov: k.provoked, kingdoms: JSON.stringify(G.kingdoms.map(x => [x.stance, x.rel])) };
+    try { k.stance = 'war';   // already at war, so the test raid declares nothing
+      G.b.vault = 10; G.vault = { integrity: 100, breached: false, at: 0, interest: 0, earned: 0 };
+      const p = protectedRes('food'); if (!(p.keep > 0 && p.building > 0 && p.vault > 0)) throw 'protection parts ' + JSON.stringify(p);
+      G.res.food = p.total + 1e6; for (const t of TT) G.troops[t] = 0;
+      const tr = {}; for (const t of TT) tr[t] = 0; tr.spear = 2e6; tr.siege = 5e5;
+      const m = createMarch(k.id, null, tr, k, player(), 'attack'); arrive(m); G.marches.splice(G.marches.indexOf(m), 1);
+      if (G.res.food < protectedRes('food').total - 1) throw `raid took protected grain (${fmt(G.res.food)} left)`;
+      G.vault.integrity = 5; vaultSiege({}, { a1: { siege: 1000 } }); if (!G.vault.breached) throw 'vault not breached'; if (protectedRes('food').vault !== 0) throw 'breached vault still shelters';
+      G.res.stone += 1e9; G.res.gold += 1e9; if (vaultRepair()) throw 'repair failed'; if (G.vault.breached || G.vault.integrity !== 100) throw 'repair did not seal';
+    } finally { Object.assign(G.res, snap.res); G.troops = snap.troops; G.wounded = snap.wounded; G.reports = snap.reports; G.annals = snap.annals; G.marches = snap.marches; k.stance = snap.stance; k.rel = snap.rel; G.vault = JSON.parse(snap.vault); G.b.vault = snap.vL; worldRestore(snap.world); k.provoked = snap.prov; JSON.parse(snap.kingdoms).forEach(([st, rel], i) => { G.kingdoms[i].stance = st; G.kingdoms[i].rel = rel; }); }
+  });
+  test('Realm', 'The Keep lock stops every automatic Keep upgrade', () => {
+    const C = G.city, a0 = JSON.stringify(C.admin), p0 = C.plan.slice(), b0 = { ...G.b }, r0 = { ...G.res }, q0 = { ...G.q };
+    try { for (const r of RES) G.res[r] = 1e15; for (const k of BUILD_Q) G.q[k] = null;
+      C.admin.on = true; C.admin.policy = 'balanced'; C.admin.keepLock = true; C.admin.keepFirst = true; C.plan = [];
+      for (const id of BIDS) if (id !== 'keep') G.b[id] = G.b.keep;   // only the Keep could move now
+      if (nextProject()) throw 'administrator raised the Keep: ' + nextProject().id;
+      C.plan = [{ id: 'farm', to: G.b.keep + 3 }]; const n = nextProject(); if (n && n.id === 'keep') throw 'plan prerequisite raised the Keep';
+      C.plan = [{ id: 'keep', to: G.b.keep + 1 }]; if ((nextProject() || {}).id !== 'keep') throw 'an explicit Keep plan was blocked';
+      Object.assign(G.b, b0); C.plan = []; C.admin.keepLock = false; C.admin.policy = 'maxout'; G.b.farm = 1; const m = nextProject(); if (!m || m.id === 'keep') throw 'max-out picked ' + (m && m.id);
+    } finally { C.admin = JSON.parse(a0); C.plan = p0; Object.assign(G.b, b0); Object.assign(G.res, r0); Object.assign(G.q, q0); }
+  });
+  test('Realm', 'The city grows every 10 City Levels and keeps its layout', () => {
+    const c0 = JSON.stringify(G.city), k0 = G.b.keep;
+    try { G.city.grid = CITY_GRID; const keep = G.city.items.find(i => i.id === 'keep'), x0 = keep.x; G.b.keep = 25; ensureCityGrid();
+      if (G.city.grid !== CITY_GRID + 8) throw 'grid ' + G.city.grid; if (keep.x !== x0 + 4) throw 'layout not re-centred';
+      const N = G.city.grid; for (const it of G.city.items) { const [w, d] = itemFoot(it); if (it.x < 0 || it.y < 0 || it.x + w > N || it.y + d > N) throw 'item outside the grid'; }
+      if (cityGridFor(100) !== CITY_GRID + 40) throw 'City 100 size';
+    } finally { G.city = JSON.parse(c0); G.b.keep = k0; }
+  });
+  test('Realm', 'Auto-expeditions plan winning camp marches and full gathering loads', () => {
+    const X0 = JSON.stringify(ensureExped()), t0 = { ...G.troops }, X = G.exped, busy = G.cmds.map(c => c.busy);
+    try { X.auto = true; X.keepHome = 0; X.odds = .8; for (const t of TT) if (TROOPS[t].tier === 1) G.troops[t] = 2e5;
+      let camp = G.camps.find(c => !c.wonder && c.lvl <= 3) || spawnCamp(2); X.lvMin = 1; X.lvMax = camp.lvl;
+      const p = xpPlanCamp(X.slots[0]); if (p.why) throw 'camp plan: ' + p.why; if (p.p < X.odds) throw 'odds ' + p.p; if (sum(p.tr) >= 2e5 * 3) throw 'used the whole army instead of the smallest winning force';
+      const node = G.nodes.find(n => !n.occupied) || spawnNode('food'); X.res = node.type; X.minAmt = 0;
+      const g = xpPlanGather(X.slots[0]); if (g.why) throw 'gather plan: ' + g.why; if (capacity(g.tr, g.cmd) < g.node.amount) throw 'not enough load to empty the deposit';
+      const m = xpLaunch(p, 'camps'); if (!m.auto || !G.marches.includes(m)) throw 'launch'; G.marches.splice(G.marches.indexOf(m), 1);
+    } finally { G.exped = JSON.parse(X0); G.troops = t0; G.cmds.forEach((c, i) => c.busy = busy[i]); }
+  });
+  test('Realm', 'The resource bar shows every resource with a hover card', () => {
+    const chips = document.querySelectorAll('#resbar [data-res]'); if (chips.length !== 6) throw chips.length + ' resources shown';
+    for (const x of XRES) { const h = resTipHTML(x.id); if (!/Comes from/.test(h) || !/Used for/.test(h) || !/Income/.test(h)) throw x.id + ' card incomplete'; }
+    if (!/Safe from raids/.test(resTipHTML('food'))) throw 'no protection line';
+  });
   /* ----- save protection ----- */
   const S_ = () => Saves._, qaId = () => 'qa' + Math.random().toString(36).slice(2, 10);
   const liveP = () => JSON.stringify({ ...G, explored: Array.from(G.explored).join(''), schema: Saves.SCHEMA });
@@ -191,7 +247,7 @@ const QA = (() => {
   test('Progression', 'Eras cover 1-100', () => { for (let L = 1; L <= 100; L++) if (!eraOf(L) || eraOf(L).from > L || eraOf(L).to < L) throw 'gap at ' + L; });
   test('Progression', 'Upgrades reach level 100', () => { const s = { ...G.b }; give(); clearB(); for (const id of BIDS) G.b[id] = 99; G.b.wall = 99; const r0 = { ...G.res }; for (const [r, v] of Object.entries(bCost('keep', 99))) G.res[r] = Math.max(G.res[r], v); const e = startBuild('keep'); Object.assign(G.res, r0); if (e) { Object.assign(G.b, s); throw e; } G.q[buildQueues()[0].qk].end = G.t; advance(1); const L = G.b.keep, e2 = startBuild('keep'); Object.assign(G.b, s); clearB(); if (L !== 100 || !e2) throw `keep ${L}, second: ${e2}`; });
   test('Progression', 'Offline catch-up advances queues', () => { give(); clearB(); G.q.train = null; G.b.farm = Math.min(G.b.farm, G.b.keep - 1); startBuild('farm'); const L = G.b.farm, r = G.res.food; G.prog.lastReal = Date.now() - 3 * 3600e3; const o = offlineCatchUp(); clearB(); if (!o || G.b.farm !== L + 1 || !(G.res.food > r)) throw 'nothing happened'; });
-  test('Progression', "Newcomer's Peace holds until City Level 5", () => { const k = G.kingdoms.find(x => x.id !== 'you'), kp = G.b.keep, st = k.stance, pv = k.provoked, saveT = { ...k.troops }; for (const t of TT) k.troops[t] = 1e6; G.b.keep = 3; k.stance = 'war'; k.provoked = false; let hit = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') hit++; } G.b.keep = 5; let after = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') after++; } delete G.intents[k.id]; Object.assign(k.troops, saveT); G.b.keep = kp; k.stance = st; k.provoked = pv; if (hit) throw `attacked ${hit}x before Level 5`; if (!after) throw 'never attacks after Level 5'; return `0 attacks before, ${after}/200 plans after`; });
+  test('Progression', "Newcomer's Peace holds through the Founding Era and three days", () => { const k = G.kingdoms.find(x => x.id !== 'you'), kp = G.b.keep, st = k.stance, pv = k.provoked, saveT = { ...k.troops }, f0 = G.founded, l0 = G.peaceLifted; G.peaceLifted = false; for (const t of TT) k.troops[t] = 1e6; G.b.keep = 10; G.founded = Date.now() - 10 * 864e5; k.stance = 'war'; k.provoked = false; let hit = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') hit++; } G.b.keep = 12; G.founded = Date.now(); if (!peaceActive()) throw 'peace ended inside the first three days'; G.founded = Date.now() - 4 * 864e5; let after = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') after++; } delete G.intents[k.id]; Object.assign(k.troops, saveT); G.b.keep = kp; k.stance = st; k.provoked = pv; G.founded = f0; G.peaceLifted = l0; if (hit) throw `attacked ${hit}x before City Level 11`; if (!after) throw 'never attacks after the peace'; return `0 attacks before, ${after}/200 plans after`; });
   /* ----- tiers ----- */
   test('Tiers', 'Twenty troop types in four lines', () => { if (TT.length !== 20) throw TT.length; for (const l of LINES) for (let t = 1; t <= 5; t++) { const k = t === 1 ? l : l + t; if (!TROOPS[k] || TROOPS[k].tier !== t || TROOPS[k].line !== l) throw k; } });
   test('Tiers', 'Higher tiers are stronger and pricier', () => { for (const l of LINES) for (let t = 2; t <= 5; t++) { const a = TROOPS[t === 2 ? l : l + (t - 1)], b = TROOPS[l + t]; if (!(b.atk > a.atk && b.hp > a.hp && sum(b.cost) > sum(a.cost))) throw l + t; } });

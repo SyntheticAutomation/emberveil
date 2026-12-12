@@ -1,0 +1,182 @@
+'use strict';
+/* =====================================================================
+   EMBERVEIL — auto-expeditions: farm marauder camps or gather resources
+   on a loop. The player picks the mode, how many marches, a camp level
+   range or a resource, and a duration (up to unlimited). On autopilot
+   the Oracle chooses each march's commander, troop mix and the smallest
+   force that still wins at the chosen odds; every part of that can be
+   set by hand instead. Runs while the game is open.
+   ===================================================================== */
+const XP_MIX = {   // troop mixes by line (shares); 'oracle' lets the Oracle compare them
+  balanced: { name: 'Balanced', w: { spear: 1, archer: 1, rider: 1 } },
+  spear: { name: 'Lancer-heavy', w: { spear: 3, archer: 1, rider: 1 } },
+  archer: { name: 'Longbow-heavy', w: { spear: 1, archer: 3, rider: 1 } },
+  rider: { name: 'Outrider-heavy', w: { spear: 1, archer: 1, rider: 3 } },
+  custom: { name: 'Custom shares', w: null },
+};
+const XP_DUR = [1, 2, 4, 8, 12, 24, 48, 72, 0];   // hours; 0 = unlimited (the last stop)
+const xpMaxMarches = () => Math.min(6, 2 + Math.floor(G.b.keep / 15));
+function ensureExped() {
+  G.exped ||= { on: false, mode: 'camps', marches: 2, dur: 4, until: 0, auto: true, lvMin: 1, lvMax: 5, odds: .9, spare: true, keepHome: .3, res: 'auto', minAmt: 5000, hold: true,
+    slots: [], stats: { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }, log: [] };
+  const X = G.exped; X.slots ||= []; while (X.slots.length < 6) X.slots.push({ cmd: 'auto', mix: 'oracle', size: 'oracle', n: 1000, share: { spear: 34, archer: 33, rider: 33 } });
+  return X;
+}
+const xpMine = () => G.marches.filter(m => m.owner === 'you' && m.auto);
+const xpLog = (msg, col) => { const L = ensureExped().log; L.unshift({ at: Date.now(), msg, col }); if (L.length > 12) L.length = 12; };
+const xpThreat = () => G.marches.some(m => m.owner !== 'you' && m.tId === 'you' && m.phase === 'out');
+const xpIdle = () => G.cmds.filter(c => !c.busy && !c.drill);
+// troops free for expeditions: what is home, minus the share kept back to defend Aurelholt
+function xpPool() { const X = ensureExped(), p = {}; for (const t of TT) p[t] = Math.floor((G.troops[t] || 0) * (1 - X.keepHome)); return p; }
+// a force of n troops shaped by line weights, drawn from the best tiers available
+function xpForce(pool, w, n) {
+  const out = {}; for (const t of TT) out[t] = 0; if (n <= 0) return out;
+  const lines = Object.keys(w).filter(l => w[l] > 0), wt = lines.reduce((s, l) => s + w[l], 0);
+  for (const l of lines) {
+    let want = Math.round(n * w[l] / wt);
+    for (const t of TT.filter(t => TROOPS[t].line === l).sort((a, b) => TROOPS[b].tier - TROOPS[a].tier)) { const take = Math.min(want, pool[t] || 0); out[t] += take; want -= take; if (want <= 0) break; }
+  }
+  return out;
+}
+const poolOfLines = (pool, w) => Object.keys(w).filter(l => w[l] > 0).reduce((s, l) => s + TT.filter(t => TROOPS[t].line === l).reduce((a, t) => a + (pool[t] || 0), 0), 0);
+// the Oracle's verdict for one army against one camp (quick: 30 battles)
+const xpOdds = (tr, cmd, camp, n = 30) => oracle(() => marchSide('you', tr, cmd, null, 'camp', terrainAt(camp.x, camp.y)), enemySide(camp), n);
+// the smallest force of mix w (with commander cmd) that wins at the target odds; null if even the whole pool cannot
+// with "spare my troops" on, the force must also bring home at least 85% of its soldiers
+function xpSmallest(pool, w, cmd, camp, odds) {
+  const full = poolOfLines(pool, w); if (full <= 0) return null; const ok = o => o.p >= odds && (!ensureExped().spare || o.surv >= .85);
+  const big = xpForce(pool, w, full), r = xpOdds(big, cmd, camp); if (!ok(r)) return null;
+  let lo = 0, hi = full, best = { tr: big, p: r.p, surv: r.surv };
+  for (let i = 0; i < 6; i++) { const mid = Math.round((lo + hi) / 2), tr = xpForce(pool, w, mid), o = xpOdds(tr, cmd, camp); if (ok(o)) { hi = mid; best = { tr, p: o.p, surv: o.surv }; } else lo = mid; if (hi - lo < full * .03) break; }
+  return best;
+}
+// plan one camp march: which camp, which commander, which troops
+function xpPlanCamp(slot) {
+  const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
+  const camps = G.camps.filter(c => c.lvl >= X.lvMin && c.lvl <= X.lvMax && !c.wonder && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 4);
+  if (!camps.length) return { why: `no free camps between level ${X.lvMin} and ${X.lvMax}` };
+  const idle = xpIdle().sort((a, b) => b.level - a.level);
+  const cmds = X.auto || slot.cmd === 'auto' ? [...idle.slice(0, 3).map(c => c.id), null] : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
+  if (!cmds.length) return { why: 'the chosen commander is busy' };
+  const mixes = X.auto || slot.mix === 'oracle' ? ['balanced', 'spear', 'archer', 'rider'] : [slot.mix];
+  for (const camp of camps) {
+    let best = null;
+    for (const cmd of cmds) for (const mk of mixes) {
+      const w = mk === 'custom' ? slot.share : XP_MIX[mk].w;
+      if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w))); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (!best || o.p > best.p) best = { tr, p: o.p, surv: o.surv, cmd }; continue; }
+      const s = xpSmallest(pool, w, cmd, camp, X.odds); if (s && (!best || sum(s.tr) < sum(best.tr))) best = { ...s, cmd };
+    }
+    if (best && (best.p >= X.odds || (!X.auto && slot.size === 'fixed'))) return { camp, ...best };
+  }
+  return { why: `even the full available army wins less than ${Math.round(X.odds * 100)}% of the time` };
+}
+// plan one gathering march: richest suitable deposit, enough carrying load to empty it
+function xpPlanGather(slot) {
+  const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
+  const want = X.res === 'auto' ? RES.slice().sort((a, b) => G.res[a] / Math.max(1, prodRate(a)) - G.res[b] / Math.max(1, prodRate(b))) : [X.res];
+  const nodes = G.nodes.filter(n => !n.occupied && !taken.has(n.id) && n.amount >= X.minAmt && want.includes(n.type))
+    .sort((a, b) => want.indexOf(a.type) - want.indexOf(b.type) || dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y));
+  if (!nodes.length) return { why: 'no free deposits of that kind' };
+  const node = nodes[0], idle = xpIdle();
+  let cmd = null;
+  if (X.auto || slot.cmd === 'auto') { const g = typeof gatherEdge === 'function' ? idle.map(c => ({ id: c.id, e: gatherEdge(c.id) })).sort((a, b) => b.e - a.e)[0] : null; cmd = g && g.e > 0 ? g.id : null; }
+  else if (slot.cmd !== 'none') { if (!idle.some(c => c.id === slot.cmd)) return { why: 'the chosen commander is busy' }; cmd = slot.cmd; }
+  // carriers: the units that carry the most per head first (siege engines stay home)
+  const tr = {}; for (const t of TT) tr[t] = 0; let need = node.amount;
+  if (!X.auto && slot.size === 'fixed') { const w = slot.mix === 'custom' ? slot.share : (XP_MIX[slot.mix] || XP_MIX.balanced).w || XP_MIX.balanced.w; Object.assign(tr, xpForce(pool, w, slot.n)); }
+  else for (const t of TT.filter(t => TROOPS[t].line !== 'siege').sort((a, b) => TROOPS[b].load - TROOPS[a].load)) {
+    if (need <= 0) break; const per = capacity({ [t]: 1 }, cmd); const n = Math.min(pool[t] || 0, Math.ceil(need / Math.max(1, per))); tr[t] = n; need -= n * per;
+  }
+  if (sum(tr) <= 0) return { why: 'no troops free to gather' };
+  return { node, tr, cmd };
+}
+function xpLaunch(plan, kind) {
+  const target = kind === 'gather' ? plan.node : plan.camp;
+  for (const t of TT) { plan.tr[t] = Math.min(plan.tr[t] || 0, G.troops[t] || 0); G.troops[t] -= plan.tr[t]; }
+  if (plan.cmd) cmdState(plan.cmd).busy = true;
+  const m = createMarch('you', plan.cmd, plan.tr, player(), target, kind === 'gather' ? 'gather' : 'attack'); m.auto = true;
+  ensureExped().stats.runs++;
+  xpLog(kind === 'gather' ? `⛏ ${fmt(sum(plan.tr))} troops to ${NODE_NAME[target.type]} (${fmt(target.amount)})${plan.cmd ? ' with ' + cmdDef(plan.cmd).name : ''}` : `⚔ ${fmt(sum(plan.tr))} troops${plan.cmd ? ' under ' + cmdDef(plan.cmd).name : ''} → camp Lv ${target.lvl} (Oracle ${Math.round(plan.p * 100)}%)`, '#bdb49e');
+  return m;
+}
+let _xpT = 0, _xpWhy = '';
+function expedTick(dt) {
+  _xpT += dt; if (_xpT < 3) return; _xpT = 0;
+  const X = ensureExped(); if (!X.on) return;
+  if (X.until && Date.now() > X.until) { X.on = false; xpLog('Duration over: expeditions stand down. Marches in the field come home.', '#f2c14e'); notify('Auto-expeditions finished their run', 'good'); return; }
+  if (X.hold && xpThreat()) { _xpWhy = 'holding: an enemy army is marching on Aurelholt'; return; }
+  const n = xpMine().length; if (n >= Math.min(X.marches, xpMaxMarches())) { _xpWhy = ''; return; }
+  const slot = X.slots[n] || X.slots[0], plan = X.mode === 'gather' ? xpPlanGather(slot) : xpPlanCamp(slot);
+  if (plan.why) { _xpWhy = 'waiting: ' + plan.why; return; }
+  _xpWhy = ''; xpLaunch(plan, X.mode === 'gather' ? 'gather' : 'camps');
+}
+{ const _s = step; step = function (dt) { _s(dt); expedTick(dt); }; }
+// results: battle reports and homecomings of auto marches
+{ const _mr = makeReport; makeReport = function (m, t, res, loot, helpers) { const r = _mr.apply(this, arguments); if (m.auto && m.owner === 'you') { const S = ensureExped().stats; res.win ? S.wins++ : S.losses++; S.lost += sum(res.a0) - sum(res.a1); if (!res.win) xpLog(`✗ Lost at camp Lv ${t.lvl || '?'}: the camp was stronger than foreseen`, '#ff9a8a'); } return r; }; }
+{ const _hc = homecoming; homecoming = function (m) { if (m.auto && m.owner === 'you') { const S = ensureExped().stats; for (const r of RES) if (m.loot[r] > 0) S.loot[r] = (S.loot[r] || 0) + m.loot[r]; const got = RES.filter(r => m.loot[r] > 0).map(r => `${fmt(m.loot[r])} ${RES_NAME[r]}`).join(', '); if (got) xpLog('↩ Home with ' + got, '#8fd6a4'); } return _hc.apply(this, arguments); }; }
+{ const _ep = ensureProgression; ensureProgression = function () { _ep(); ensureExped(); }; }
+
+/* ---------- the Expeditions panel ---------- */
+function expedStatus() {
+  const X = ensureExped(), n = xpMine().length;
+  if (!X.on) return '<span class="dim">Standing down</span>';
+  return `<b style="color:#8fd6a4">Running</b> · ${n} / ${Math.min(X.marches, xpMaxMarches())} marches out · ${X.until ? 'until ' + fmtWhen(X.until) : 'no time limit'}${_xpWhy ? `<div class="dim small">${_xpWhy}</div>` : ''}`;
+}
+function expedCardHTML() {
+  const X = ensureExped();
+  return `<div class="sect">Auto-expeditions</div><div class="card cexped"><div class="row sp"><span>${X.mode === 'gather' ? '⛏ Gathering' : '⚔ Marauder camps'} · ${expedStatus()}</span><button class="btn sm ${X.on ? '' : 'grn'}" data-xp="open">⚙ Set up</button></div></div>`;
+}
+function openExped() {
+  const X = ensureExped(), top = 10 + Math.floor(G.b.keep * .3), maxM = xpMaxMarches(), di = XP_DUR.indexOf(X.dur), S = X.stats;
+  const chip = (k, v, label, on) => `<button class="tchip ${on ? 'on' : ''}" data-xp="${k}" data-v="${v}">${label}</button>`;
+  const slider = (k, min, max, v, step = 1) => `<input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-xps="${k}">`;
+  const cmdOpts = sel => `<option value="auto" ${sel === 'auto' ? 'selected' : ''}>Oracle picks</option><option value="none" ${sel === 'none' ? 'selected' : ''}>No commander</option>${G.cmds.map(c => `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>${cmdDef(c.id).name} (Lv ${c.level})</option>`).join('')}`;
+  const mixOpts = sel => `<option value="oracle" ${sel === 'oracle' ? 'selected' : ''}>Oracle's best mix</option>${Object.entries(XP_MIX).map(([k, m]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${m.name}</option>`).join('')}`;
+  let h = `<div class="row sp"><div><div class="h big" style="font-size:22px">Auto-expeditions</div><div class="mute small">Marches go out on their own, again and again, while the game is open. ${expedStatus()}</div></div><button class="btn ghost sm" data-xp="close">✕</button></div>
+    <div class="sect">What to do</div><div class="cpol">${chip('mode', 'camps', '⚔ Farm marauder camps', X.mode === 'camps')}${chip('mode', 'gather', '⛏ Gather resources', X.mode === 'gather')}</div>
+    <div class="xpgrid">
+      <label>Marches at once <b>${X.marches}</b> <span class="dim small">(up to ${maxM} at City Level ${G.b.keep})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
+      <label>Duration <b>${!X.dur ? 'Unlimited' : X.dur + ' h'}</b>${slider('dur', 0, XP_DUR.length - 1, di < 0 ? 2 : di)}</label>
+      <label>Keep at home to defend <b>${Math.round(X.keepHome * 100)}%</b>${slider('keepHome', 0, 80, Math.round(X.keepHome * 100), 5)}</label>
+      ${X.mode === 'camps' ? `<label>Camp levels <b>${X.lvMin}–${X.lvMax}</b>${slider('lvMin', 1, top, X.lvMin)}${slider('lvMax', 1, top, X.lvMax)}</label>
+      <label>Only attack when the Oracle foresees at least <b>${Math.round(X.odds * 100)}%</b> victory${slider('odds', 60, 99, Math.round(X.odds * 100))}</label>`
+      : `<label>Resource</label><div class="cpol">${chip('res', 'auto', 'Whatever is lowest', X.res === 'auto')}${RES.map(r => chip('res', r, RES_NAME[r], X.res === r)).join('')}</div>
+      <label>Smallest deposit worth the trip <b>${fmt(X.minAmt)}</b>${slider('minAmt', 0, 20000, X.minAmt, 1000)}</label>`}
+    </div>
+    ${X.mode === 'camps' ? `<label class="toggle mt" data-xp="spare"><span class="sw ${X.spare ? 'on' : ''}"></span><span><b>Spare my troops</b> <span class="dim small">· send enough that about 85% come home (off: the leanest force that still wins, more wounded)</span></span></label>` : ''}
+    <label class="toggle" data-xp="hold"><span class="sw ${X.hold ? 'on' : ''}"></span><span>Hold new marches while an enemy army marches on Aurelholt</span></label>
+    <label class="toggle" data-xp="auto"><span class="sw ${X.auto ? 'on' : ''}"></span><span><b>Autopilot</b> <span class="dim small">· the Oracle picks each march's commander, troop mix and the smallest force that wins at your odds${X.mode === 'gather' ? ' (for gathering: the best gatherer and just enough carrying load)' : ''}</span></span></label>
+    ${X.auto ? '' : `<div class="sect">Each march</div><div class="xpslots">${X.slots.slice(0, X.marches).map((s, i) => `<div class="xpslot"><b>March ${i + 1}</b>
+      <select class="winput" data-xpc="cmd" data-i="${i}">${cmdOpts(s.cmd)}</select>
+      <select class="winput" data-xpc="mix" data-i="${i}">${mixOpts(s.mix)}</select>
+      <select class="winput" data-xpc="size" data-i="${i}"><option value="oracle" ${s.size === 'oracle' ? 'selected' : ''}>${X.mode === 'gather' ? 'Just enough to empty it' : 'Smallest force that wins'}</option><option value="fixed" ${s.size === 'fixed' ? 'selected' : ''}>Fixed size</option></select>
+      ${s.size === 'fixed' ? `<input class="winput" type="number" min="1" value="${s.n}" data-xpc="n" data-i="${i}" title="Troops in this march">` : ''}
+      ${s.mix === 'custom' ? `<span class="small">${['spear', 'archer', 'rider'].map(l => `${TROOPS[l].name} <input class="winput xpshare" type="number" min="0" max="100" value="${s.share[l]}" data-xpc="share" data-l="${l}" data-i="${i}">%`).join(' ')}</span>` : ''}</div>`).join('')}</div>`}
+    <div class="row mt" style="gap:8px"><button class="btn ${X.on ? 'red' : 'grn'}" data-xp="toggle">${X.on ? '■ Stop' : '▶ Start'}</button>${X.mode === 'camps' ? '<button class="btn ghost" data-xp="preview">✧ Ask the Oracle now</button>' : ''}<span id="xpPreview" class="small"></span></div>
+    <div class="sect">So far</div><div class="small">${S.runs} marches · ${S.wins} won · ${S.losses} lost · ${fmt(S.lost)} troops fallen (most were wounded, not killed) · brought home ${RES.filter(r => S.loot[r]).map(r => `${ic(r)} ${fmt(S.loot[r])}`).join(' ') || 'nothing yet'} <button class="btn ghost xs" data-xp="reset">reset</button></div>
+    ${X.log.length ? `<div class="clog">${X.log.slice(0, 8).map(l => `<div style="color:${l.col}"><span class="dim">${fmtWhen(l.at)}</span> ${l.msg}</div>`).join('')}</div>` : ''}`;
+  openModal(h); $('#modalCard').classList.add('wide'); UI.exped = true;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-xp]'); if (!b || !G) return; const X = ensureExped(), a = b.dataset.xp, v = b.dataset.v;
+  if (a === 'open') return openExped();
+  if (a === 'close') { UI.exped = false; return closeModal(); }
+  if (a === 'mode') X.mode = v; if (a === 'res') X.res = v; if (a === 'hold') X.hold = !X.hold; if (a === 'spare') X.spare = !X.spare; if (a === 'auto') X.auto = !X.auto;
+  if (a === 'reset') { X.stats = { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }; X.log = []; }
+  if (a === 'toggle') { X.on = !X.on; if (X.on) { X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; _xpT = 3; xpLog(`Expeditions begin: ${X.mode === 'gather' ? 'gathering' : `camps Lv ${X.lvMin}–${X.lvMax}`}, ${X.marches} march${X.marches > 1 ? 'es' : ''}, ${!X.dur ? 'no time limit' : X.dur + ' h'}`, '#f2c14e'); } else xpLog('Expeditions stopped. Marches in the field come home on their own.', '#f2c14e'); }
+  if (a === 'preview') { const p = xpPlanCamp(X.slots[0]); const el = $('#xpPreview'); if (el) el.innerHTML = p.why ? `<span style="color:#ff9a8a">${p.why}</span>` : `Next: camp Lv ${p.camp.lvl} with ${fmt(sum(p.tr))} troops${p.cmd ? ' under ' + cmdDef(p.cmd).name : ''} · ${Math.round(p.p * 100)}% victory, ~${Math.round(p.surv * 100)}% survive`; return; }
+  if (['mode', 'res', 'hold', 'spare', 'auto', 'reset', 'toggle'].includes(a)) { openExped(); renderPanel(true); }
+});
+document.addEventListener('input', e => {
+  const s = e.target.closest('[data-xps]'); if (!s || !G) return; const X = ensureExped(), k = s.dataset.xps, v = +s.value;
+  if (k === 'marches') X.marches = v; if (k === 'dur') { X.dur = XP_DUR[v]; if (X.on) X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; }
+  if (k === 'keepHome') X.keepHome = v / 100; if (k === 'odds') X.odds = v / 100; if (k === 'minAmt') X.minAmt = v;
+  if (k === 'lvMin') { X.lvMin = v; X.lvMax = Math.max(X.lvMax, v); } if (k === 'lvMax') { X.lvMax = v; X.lvMin = Math.min(X.lvMin, v); }
+  const lab = s.closest('label'); if (lab) { const bEl = lab.querySelector('b'); if (bEl) bEl.textContent = k === 'dur' ? (!X.dur ? 'Unlimited' : X.dur + ' h') : k === 'keepHome' || k === 'odds' ? Math.round(v) + '%' : k === 'minAmt' ? fmt(v) : k === 'lvMin' || k === 'lvMax' ? `${X.lvMin}–${X.lvMax}` : v; }
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-xpc]'); if (c && G) { const X = ensureExped(), s = X.slots[+c.dataset.i], k = c.dataset.xpc; if (k === 'share') s.share[c.dataset.l] = clamp(+c.value || 0, 0, 100); else if (k === 'n') s.n = Math.max(1, +c.value || 1); else s[k] = c.value; if (k === 'mix' || k === 'size') openExped(); return; }
+  if (e.target.closest('[data-xps="marches"]') && !ensureExped().auto) openExped();
+});
+// the card lives in the Army tab
+{ const _at = TABS.army; TABS.army = function () { return expedCardHTML() + _at(); }; }

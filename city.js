@@ -142,6 +142,14 @@ const BCAT = {
       { id: 'rings', name: 'Bastion Rings', tag: 'military', desc: 'Wall behind wall.', mods: { def: .06 }, cons: 'Nothing for the field army.' },
       { id: 'gatemarket', name: 'Gatehouse Market', tag: 'commerce', desc: 'Every gate a toll.', mods: { prod_gold: .07, trade: .08 }, cons: 'Busy gates are weaker gates (−2% defence).', neg: { def: -.02 } },
       { id: 'engines', name: 'Bulwark Engines', tag: 'industry', desc: 'Engines on the walls, crews in the field.', mods: { siege_atk: .06, siege_def: .08 }, cons: 'Smaller general defence.' } ] },
+  vault: { role: 'Treasury and protection', cls: 'civic', look: ['Strongbox cellar', 'Counting house', 'Royal treasury', 'Ember strongroom', 'Starvault'],
+    purpose: 'Keeps a share of every resource safe from raiders and earns interest on the gold it guards. A siege can breach it: until it is repaired, raiders can reach the sheltered stores.',
+    supports: ['Raid protection', 'Gold interest', 'Siege resilience'],
+    ms: [[10, 'Iron doors', 'Bars, bolts and a patient guard.', { def: .01 }], [40, 'Counting house', 'Ledgers that never sleep.', { prod_gold: .03 }], [70, 'Deep strongroom', 'Cut into the bedrock.', { def: .02 }], [90, 'Starvault', 'Sealed with ember-glass.', { prod_gold: .05 }]],
+    spec: [
+      { id: 'counting', name: 'Counting House', tag: 'commerce', desc: 'Lends the guarded gold out.', mods: { prod_gold: .04 }, cons: 'Vault interest ×2, but 25% less protection.' },
+      { id: 'strongroom', name: 'Deep Strongroom', tag: 'military', desc: 'Built to outlast any siege.', mods: { def: .02 }, cons: '+50% protection and half the siege damage, but no interest.' },
+      { id: 'granary', name: 'Sealed Granaries', tag: 'agri', desc: 'Stores that feed a city under siege.', mods: { prod_food: .05 }, cons: 'Grain and Timber protection ×2, Gold protection halved.' } ] },
   infirmary: { role: 'Medicine and recovery', cls: 'military', look: ['Herb hut', 'Hospice', 'Healing halls', 'Surgeons\' college', 'Sanctum of mending'],
     purpose: 'Most fallen troops are wounded, not killed, and recover here for free. Levels add beds and speed healing.',
     supports: ['Wounded recovery', 'Army sustainability'],
@@ -230,6 +238,7 @@ function effectsOf(id, L) {
     case 'wall': E.push({ k: 'City defence', v: .05 * L, f: v => '+' + Math.round(v * 100) + '%' }); break;
     case 'infirmary': E.push({ k: 'Hospital beds', v: woundCap(L), f: fmt }, { k: 'Healing per minute', v: healRate(L) * 60, f: fmt }); break;
     case 'spaceport': E.push({ k: 'Shipyard level', v: L, f: v => 'Lv ' + v }); break;
+    case 'vault': if (typeof vaultEffects === 'function') E.push(...vaultEffects(L)); break;
   }
   return E;
 }
@@ -244,13 +253,14 @@ function timeToAfford(c) { let t = 0; for (const r in c) { const need = c[r] - G
 
 /* ================= planner and administrator ================= */
 const POLICIES = {
-  balanced: { name: 'Balanced growth', desc: 'Keeps everything close to the Keep, Keep first.', w: { keep: 3, farm: 1, mill: 1, quarry: 1, mint: 1, barracks: 1, academy: 1, watchtower: .6, wall: 1, infirmary: .7, spaceport: .5 } },
-  economy: { name: 'Economic development', desc: 'Producers first, then what they need.', w: { keep: 2.5, farm: 2, mill: 2, quarry: 2, mint: 2, barracks: .5, academy: .8, watchtower: .3, wall: .5, infirmary: .3, spaceport: .3 } },
-  military: { name: 'Military readiness', desc: 'War Hall, Walls and Healing Halls.', w: { keep: 2.5, farm: .8, mill: .6, quarry: .6, mint: .7, barracks: 2.2, academy: .6, watchtower: .9, wall: 2, infirmary: 1.6, spaceport: .3 } },
-  fortify: { name: 'Fortification', desc: 'Walls, towers and stone.', w: { keep: 2.5, farm: .6, mill: .6, quarry: 1.6, mint: .5, barracks: 1, academy: .5, watchtower: 1.5, wall: 2.6, infirmary: 1, spaceport: .2 } },
-  science: { name: 'Research and technology', desc: 'Academy and the gold to fund it.', w: { keep: 2.5, farm: .8, mill: .8, quarry: .7, mint: 1.6, barracks: .5, academy: 2.6, watchtower: 1, wall: .5, infirmary: .4, spaceport: 1 } },
-  commerce: { name: 'Commercial development', desc: 'Mint and producers for the markets.', w: { keep: 2.5, farm: 1.2, mill: 1, quarry: 1, mint: 2.6, barracks: .4, academy: .7, watchtower: .5, wall: .6, infirmary: .3, spaceport: .8 } },
-  infra: { name: 'Infrastructure expansion', desc: 'Keep and Age gates first, everything else in step.', w: { keep: 4, farm: 1, mill: 1.2, quarry: 1.4, mint: .8, barracks: .8, academy: 1, watchtower: .6, wall: 1, infirmary: .6, spaceport: .6 } },
+  balanced: { name: 'Balanced growth', desc: 'Keeps everything close to the Keep, Keep first.', w: { keep: 3, farm: 1, mill: 1, quarry: 1, mint: 1, barracks: 1, academy: 1, watchtower: .6, wall: 1, infirmary: .7, spaceport: .5, vault: .7 } },
+  economy: { name: 'Economic development', desc: 'Producers first, then what they need.', w: { keep: 2.5, farm: 2, mill: 2, quarry: 2, mint: 2, barracks: .5, academy: .8, watchtower: .3, wall: .5, infirmary: .3, spaceport: .3, vault: .7 } },
+  military: { name: 'Military readiness', desc: 'War Hall, Walls and Healing Halls.', w: { keep: 2.5, farm: .8, mill: .6, quarry: .6, mint: .7, barracks: 2.2, academy: .6, watchtower: .9, wall: 2, infirmary: 1.6, spaceport: .3, vault: .7 } },
+  fortify: { name: 'Fortification', desc: 'Walls, towers and stone.', w: { keep: 2.5, farm: .6, mill: .6, quarry: 1.6, mint: .5, barracks: 1, academy: .5, watchtower: 1.5, wall: 2.6, infirmary: 1, spaceport: .2, vault: .7 } },
+  science: { name: 'Research and technology', desc: 'Academy and the gold to fund it.', w: { keep: 2.5, farm: .8, mill: .8, quarry: .7, mint: 1.6, barracks: .5, academy: 2.6, watchtower: 1, wall: .5, infirmary: .4, spaceport: 1, vault: .7 } },
+  commerce: { name: 'Commercial development', desc: 'Mint and producers for the markets.', w: { keep: 2.5, farm: 1.2, mill: 1, quarry: 1, mint: 2.6, barracks: .4, academy: .7, watchtower: .5, wall: .6, infirmary: .3, spaceport: .8, vault: .7 } },
+  maxout: { name: 'Max out this City Level', desc: 'Raises every building to the Keep\'s level, lowest first. Never touches the Keep.', noKeep: true, w: { keep: 0, farm: 1, mill: 1, quarry: 1, mint: 1, barracks: 1, academy: 1, watchtower: 1, wall: 1, infirmary: 1, spaceport: .6, vault: 1 } },
+  infra: { name: 'Infrastructure expansion', desc: 'Keep and Age gates first, everything else in step.', w: { keep: 4, farm: 1, mill: 1.2, quarry: 1.4, mint: .8, barracks: .8, academy: 1, watchtower: .6, wall: 1, infirmary: .6, spaceport: .6, vault: .7 } },
 };
 // expand a target into the ordered steps needed, prerequisites first (each step: one level of one building)
 function planSteps(id, to, b = { ...G.b }, out = [], depth = 0) {
@@ -290,12 +300,14 @@ function planForecast() {
 }
 function reserveOK(c) { const R = (G.city.admin.reserve || 0); for (const r in c) if (G.res[r] - c[r] < 0) return false; if (!R) return true; return true; }
 // pick the next startable step: the plan first, then (if delegated) the administrator's policy
+// the Keep lock: the administrator, the plan's prerequisites and offline building never raise the Keep
+const keepLocked = () => !!(G.city && G.city.admin && (G.city.admin.keepLock || (POLICIES[G.city.admin.policy] || {}).noKeep));
 function nextProject() {
   const C = ensureCity(), b = { ...G.b };
   for (const p of C.plan) {
     if (G.b[p.id] >= p.to) continue;
     const steps = planSteps(p.id, p.to, b);
-    for (const s of steps) { if (isBuilding(s.id)) continue; if (s.L !== G.b[s.id]) continue; if (canStart(s.id)) return { id: s.id, why: 'plan' }; break; }
+    for (const s of steps) { if (isBuilding(s.id)) continue; if (s.L !== G.b[s.id]) continue; if (s.id === 'keep' && p.id !== 'keep' && keepLocked()) break; if (canStart(s.id)) return { id: s.id, why: 'plan' }; break; }
   }
   if (!C.admin.on) return null;
   const P = POLICIES[C.admin.policy] || POLICIES.balanced, k = G.b.keep, cands = [];
@@ -303,7 +315,7 @@ function nextProject() {
     if (isBuilding(id) || G.b[id] >= MAX_LV) continue;
     if (id !== 'keep' && G.b[id] >= k) continue;
     let u = P.w[id] || .5;
-    if (id === 'keep') { if (keepBlocker()) continue; if (C.admin.keepFirst) u *= 2; }
+    if (id === 'keep') { if (keepLocked() || keepBlocker()) continue; if (C.admin.keepFirst) u *= 2; }
     else { u *= 1 + (k - G.b[id]) / 6; for (const [g, lv] of ageGateFor(k)) if (g === id && G.b[id] < lv) u *= 3; const blk = keepBlocker(); if (blk && blk.startsWith(BUILDINGS[id].name)) u *= 4; }
     if (id === 'spaceport' && G.b.keep < 20) continue;
     cands.push({ id, u });

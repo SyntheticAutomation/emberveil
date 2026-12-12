@@ -19,6 +19,16 @@ python serve.py
 
 Then open http://localhost:8793. Press the backtick key (`) for the developer console.
 
+## Time, defence and automation
+- **Real calendar.** The clock shows your local date and time. Day and night follow your local hour, and the seasons follow the real month (dev console: `time 14`, `season winter`, `time real`). Daily tasks reset at local midnight; weekly events and the Eternal Ladder close on Monday at local midnight. A realm founded less than two days before the week closes is not ranked for it. The living world's own simulation still runs at play speed; only its dates are shown on the real calendar.
+- **Newcomer's Peace** lasts through the Founding Era (until City Level 11) and at least three real days after founding. You get a day's warning before it ends, and the City tab has a Lift early button.
+- **Defenders who fall** all go to the Healing Halls while there are beds. Beyond that, the fallen die.
+- **Raid protection.** Part of each resource can never be plundered. It comes from the Keep, from that resource's own building and from the **Royal Vault** (`defense.js`). The Vault also pays interest on the gold it guards. A winning siege damages it, and at 0% it is breached: raiders can reach its share until it seals again at 60% (+4%/h, or Repair now). Its specializations are Counting House, Deep Strongroom and Sealed Granaries.
+- **Administrator.** *Never upgrade the Keep* applies to every policy, to a plan's prerequisites and to offline building. A plan you make for the Keep itself still runs. The *Max out this City Level* policy raises everything else to the Keep's level.
+- **The city grows** by 4 tiles every 10 City Levels: 26×26 at founding, 66×66 at City 100.
+- **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), camp levels, victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks commanders, troop mixes and the smallest winning force (optionally one that brings about 85% home). You can also set each march by hand. It runs while the game is open.
+- **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources, income per hour, uses and raid protection.
+
 ## Your saves
 Saves live in the browser, protected in layers (`saves.js`):
 
@@ -32,7 +42,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 139 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 146 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;

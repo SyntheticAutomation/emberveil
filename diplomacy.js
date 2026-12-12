@@ -36,7 +36,7 @@ function dipScore(k, kind) {
 const tributeNeed = k => k.trait === 'warlike' ? 20 : DIP_NEED.tribute;
 const reparations = k => Math.round((600 + kingdomPower(k) * .15) / 50) * 50;
 function honorTitle(h) { return h <= -40 ? 'Oathbreaker' : h < -10 ? 'Dubious' : h < 20 ? 'Untested' : h < 55 ? 'Respected' : 'Renowned'; }
-function annal(msg, col = '#d9cfb8') { G.annals.unshift({ t: G.t, msg, col }); if (G.annals.length > 30) G.annals.pop(); }
+function annal(msg, col = '#d9cfb8') { G.annals.unshift({ t: G.t, at: Date.now(), msg, col }); if (G.annals.length > 30) G.annals.pop(); }
 function giftGain(k, res, amt) { return Math.min(25, amt * RES_VALUE[res] / 120 * TRAITS[k.trait].gift / (1 + k.gifts * .35)); }
 const tradePartners = () => G.kingdoms.filter(k => k.trade).length;
 

@@ -94,14 +94,14 @@ function ensureSpace() {
 function citySpotFor(it, px, py) {
   let best = null, bd = Infinity;
   const [w, d] = itemFoot(it);
-  for (let y = 0; y <= CITY_GRID - d; y++) for (let x = 0; x <= CITY_GRID - w; x++) {
+  for (let y = 0; y <= cityGrid() - d; y++) for (let x = 0; x <= cityGrid() - w; x++) {
     if (!cityCanPlace(it, x, y, it.rot)) continue;
     const dd = Math.hypot(x - px, y - py); if (dd < bd) { bd = dd; best = { x, y }; }
   }
   if (!best) { // clear decor out of the way, buildings are never removed
     const blockers = G.city.items.filter(o => o.kind === 'decor' && o.x >= 18 && o.y >= 4 && o.x < 24 && o.y < 10);
     G.city.items = G.city.items.filter(o => !blockers.includes(o));
-    for (let y = 0; y <= CITY_GRID - d; y++) for (let x = 0; x <= CITY_GRID - w; x++) if (cityCanPlace(it, x, y, it.rot)) return { x, y };
+    for (let y = 0; y <= cityGrid() - d; y++) for (let x = 0; x <= cityGrid() - w; x++) if (cityCanPlace(it, x, y, it.rot)) return { x, y };
   }
   return best;
 }
