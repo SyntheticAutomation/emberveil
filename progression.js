@@ -69,12 +69,19 @@ function ensureProgression() {
 
 /* ================= commanders: altar, stars, levels ================= */
 const STAR_COST = [0, 10, 20, 40, 80, 120];               // sigils to reach 2★ … 6★
-const LEVEL_CAP = [20, 30, 40, 50, 60, 70];               // level cap at 1★ … 6★
+// Rarity sets how high a commander can ever climb; stars unlock that height step by step.
+const RARITY_MAX = [20, 30, 60, 80, 100];                  // Common, Uncommon, Rare, Epic, Legendary at 6★
+const STAR_FRAC = [.4, .55, .7, .8, .9, 1];               // share of that maximum open at 1★ … 6★ (never below 20)
+const LEVEL_CAP = [20, 30, 60, 80, 100];                   // kept for older code: the 6★ caps
+const MAX_CMD_LEVEL = 100;
 const EXCHANGE_RATE = [3, 6, 12, 25, 60];                  // Ember Sigils per commander sigil, by rarity
 const ALTAR_ODDS = [44, 30, 18, 6.5, 1.5];
 const PULL_COST = 10, PITY_EPIC = 30, PITY_LEG = 90;
 const owned = id => !!cmdState(id);
-const levelCap = c => LEVEL_CAP[Math.min(5, (c.stars || 1) - 1)];
+const levelCap = c => { const s = Math.min(6, c.stars || 1), d = cmdDef(c.id), top = RARITY_MAX[d ? d.rarity : 0]; return Math.max(Math.min(20, top), Math.round(top * STAR_FRAC[s - 1])); };
+const rarityCapText = r => `${RARITY[r].name} commanders reach level ${RARITY_MAX[r]} at 6★ (${STAR_FRAC.map(f => Math.max(Math.min(20, RARITY_MAX[r]), Math.round(RARITY_MAX[r] * f))).join(' / ')} from 1★ to 6★).`;
+// the strongest commander you field: marauders and rivals grow to meet it
+const topCmdLevel = () => G.cmds.reduce((m, c) => Math.max(m, c.level), 1);
 function festivalCmdAvailable(d) { if (!d.unlock.startsWith('festival:')) return true; return currentFestival() && currentFestival().id === d.unlock.split(':')[1]; }
 function altarPool(r) { return COMMANDERS.filter(d => d.rarity === r && festivalCmdAvailable(d)); }
 function rollRarity() {
@@ -387,12 +394,12 @@ function ladderTick() {
 const ascCost = L => Math.round(20 * Math.pow(L + 1, 1.35));
 function ascendBonus(S) { const A = G.prog.asc.lines; for (const l of LINES) { const v = (A[l] || 0) * .01; S.typeAtk[l] = (S.typeAtk[l] || 1) * (1 + v); S.typeDef[l] = (S.typeDef[l] || 1) * (1 + v); } }
 function ascendLine(l) { if (G.b.keep < MAX_LV) return 'Ascension opens at City Level 100.'; const A = G.prog.asc; if (A.lines[l] >= 50) return 'Fully ascended.'; const c = ascCost(A.lines[l]); if (A.shards < c) return `Needs ${c} Ascension Shards.`; A.shards -= c; A.lines[l]++; G.prog.rpBonus += 1; return null; }
-function ascendCmd(id) { if (G.b.keep < MAX_LV) return 'Ascension opens at City Level 100.'; const c = cmdState(id); if (c.stars < 6 || c.level < 70) return 'Needs 6★ and level 70.'; if (c.asc >= 50) return 'Fully ascended.'; const cost = ascCost(c.asc); if (G.prog.asc.shards < cost) return `Needs ${cost} Ascension Shards.`; G.prog.asc.shards -= cost; c.asc++; G.prog.rpBonus += 1; return null; }
+function ascendCmd(id) { if (G.b.keep < MAX_LV) return 'Ascension opens at City Level 100.'; const c = cmdState(id); if (c.stars < 6 || c.level < levelCap(c)) return `Needs 6★ and level ${levelCap(c)}.`; if (c.asc >= 50) return 'Fully ascended.'; const cost = ascCost(c.asc); if (G.prog.asc.shards < cost) return `Needs ${cost} Ascension Shards.`; G.prog.asc.shards -= cost; c.asc++; G.prog.rpBonus += 1; return null; }
 // Rift Sieges: a boss camp whose losses persist between attacks
 function riftTick() {
   if (G.b.keep < 60 || G.camps.some(c => c.rift)) return;
   if (G.t < (G.prog.nextRift || 0)) return; G.prog.nextRift = G.t + DAY * 2;
-  const lvl = 30 + Math.floor((G.b.keep - 60) / 2), c = spawnCamp(Math.min(40, lvl)); if (!c) return;
+  const lvl = 30 + Math.floor((G.b.keep - 60) / 2) + Math.floor(topCmdLevel() / 10), c = spawnCamp(Math.min(CAMP_MAX, lvl)); if (!c) return;
   c.rift = true; c.label = 'Rift Siege'; c.lvl = lvl; const t = campTroops(lvl); for (const k in t) t[k] *= 12; c.troops = t; c.max = sum(t);
   notify('A Rift has torn open on the realm map. Rally your armies!', 'season'); stewardTip('rift', 'Rift Siege', 'Rift bosses are too strong for one army. Their losses stay between attacks, so send several waves. Every hit earns Ascension Shards; the final blow earns far more.');
 }

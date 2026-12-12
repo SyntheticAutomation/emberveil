@@ -286,11 +286,14 @@ function clearOf(x, y, d1 = 46, d2 = 90) {
 const fullTroops = (o = {}) => { for (const k of TT) o[k] = o[k] || 0; return o; };
 function campTroops(lvl) {
   const n = Math.round(70 * Math.pow(lvl, 1.55)), w = LINES.map(() => .3 + Math.random()), ws = w.reduce((a, b) => a + b);
-  const tier = Math.min(5, 1 + Math.floor(Math.max(0, lvl - 6) / 6)), t = fullTroops();
+  const tier = Math.min(5, 1 + Math.floor(Math.max(0, lvl - 6) / 6)), t = fullTroops();   // past Lv 30 camps are all T5 and grow in numbers and in their warlord's skill
   LINES.forEach((l, i) => { const k = tier === 1 ? l : l + tier; t[k] = Math.round(n * w[i] / ws / Math.pow(1.5, tier - 1)); }); return t;
 }
+// camps go up to Lv 60; past Lv 15 a marauder warlord leads them, and grows with the camp
+const CAMP_MAX = 60;
+const campWarlord = lvl => lvl > 15 ? 1 + .012 * (lvl - 15) : 1;
 // always leave a few camps near home that your army can actually beat (about half your power or less)
-function fairCampLvl() { const pw = troopPower(G.troops) * .5; let L = 1; for (let l = 2; l <= 40; l++) { if (troopPower(campTroops(l)) > pw) break; L = l; } return L; }
+function fairCampLvl() { const pw = troopPower(G.troops) * .5; let L = 1; for (let l = 2; l <= CAMP_MAX; l++) { if (troopPower(campTroops(l)) > pw) break; L = l; } return L; }
 function keepNearCamps() {
   const me = player(); if (!me) return; const L = fairCampLvl(), pw = troopPower(G.troops);
   const near = G.camps.filter(c => dist(c.x, c.y, me.x, me.y) < 260 && troopPower(c.troops) < pw * .75 && !c.wonder);
@@ -300,7 +303,7 @@ function keepNearCamps() {
 function spawnCamp(lvl, at) {
   const p = at || findLand((x, y) => clearOf(x, y)); if (!p) return null;
   const me = player(), d = dist(p.x, p.y, me.x, me.y);
-  const top = 10 + Math.floor(G.b.keep * .3); lvl = lvl || clamp(Math.round(1 + d / 85 * (top / 10) + (Math.random() * 2 - 1)), 1, top);
+  const top = Math.min(CAMP_MAX, 10 + Math.floor(G.b.keep * .3) + (typeof topCmdLevel === 'function' ? Math.floor(Math.max(0, topCmdLevel() - 40) / 4) : 0)); lvl = lvl || clamp(Math.round(1 + d / 85 * (top / 10) + (Math.random() * 2 - 1)), 1, top);
   const c = { kind: 'camp', id: G.nextId++, x: p.x, y: p.y, lvl, troops: campTroops(lvl) };
   G.camps.push(c); return c;
 }
@@ -401,7 +404,7 @@ function makeSide(owner, troops, cmd, cmd2) {
     for (const l of LINES) { S.typeAtk[l] = 1 + RM(l + '_atk'); S.typeDef[l] = 1 + RM(l + '_def'); }
     if (typeof ascendBonus === 'function') ascendBonus(S);
   }
-  else if (owner !== 'camp') { const a = 1 + Math.min(G.t / 3000, .4) + (typeof aiSeasonBoost === 'function' ? aiSeasonBoost() : 0); S.atk *= a; S.def *= a; }
+  else if (owner !== 'camp') { const a = 1 + Math.min(G.t / 3000, .4) + (typeof aiSeasonBoost === 'function' ? aiSeasonBoost() : 0) + (typeof topCmdLevel === 'function' ? Math.max(0, topCmdLevel() - 30) * .004 : 0);   /* rival generals keep pace with yours */ S.atk *= a; S.def *= a; }
   if (cmd && cmd !== 'ai') {
     if (typeof applyCommander === 'function') { applyCommander(S, cmd, true); if (cmd2 && cmd2 !== cmd) applyCommander(S, cmd2, false); }
     else { const c = cmdState(cmd), d = cmdDef(cmd); S.atk *= 1 + c.level * .01; S.def *= 1 + c.level * .008; S.typeAtk[d.spec] = (S.typeAtk[d.spec] || 1) * 1.15; S.typeDef[d.spec] = (S.typeDef[d.spec] || 1) * 1.15; }
@@ -541,9 +544,10 @@ function oracle(mkA, mkD, n = 120) {
   return { p: w / n, surv: surv / n };
 }
 // mentoring: whenever a commander earns XP, everyone else on the roster learns 15% of it
+const CMD_XP_RATE = .5;   // commanders learn at half the original pace, so talent points come slower
 function gainXP(id, xp, mentor = true) {
-  const c = cmdState(id); if (!c) return; xp *= (1 + (typeof cmdKeys === 'function' ? cmdKeys(id).xp || 0 : 0)) * (typeof RARITY_EDGE !== 'undefined' && cmdDef(id) ? RARITY_EDGE[cmdDef(id).rarity].xp : 1); c.xp += xp;
-  if (mentor) for (const o of G.cmds) if (o.id !== id) gainXP(o.id, xp * .15, false);
+  const c = cmdState(id); if (!c) return; xp *= CMD_XP_RATE * (1 + (typeof cmdKeys === 'function' ? cmdKeys(id).xp || 0 : 0)) * (typeof RARITY_EDGE !== 'undefined' && cmdDef(id) ? RARITY_EDGE[cmdDef(id).rarity].xp : 1); c.xp += xp;
+  if (mentor) for (const o of G.cmds) if (o.id !== id) gainXP(o.id, xp * .15 / CMD_XP_RATE, false);
   const capL = typeof levelCap === 'function' ? levelCap(c) : 60;
   while (c.level < capL && c.xp >= xpNeed(c.level)) { c.xp -= xpNeed(c.level); c.level++; if (mentor) notify(`${cmdDef(id).name} rose to level ${c.level}`, 'good'); emit('cmdLevel', { id, level: c.level }); }
   if (c.level >= capL) c.xp = Math.min(c.xp, xpNeed(c.level));
@@ -594,7 +598,7 @@ function arrive(m) {
   const A = marchSide(m.owner, m.troops, m.cmd, m.cmd2, t.kind, terrainAt(t.x, t.y));
   let D;
   const isYou = t.kind === 'city' && t.id === 'you', helpers = [];
-  if (t.kind === 'camp') { D = makeSide('camp', t.troops, null); D.abil = campAbilities(t.lvl); }
+  if (t.kind === 'camp') { D = makeSide('camp', t.troops, null); D.abil = campAbilities(t.lvl); const wl = campWarlord(t.lvl); D.atk *= wl; D.def *= wl; }
   else {
     let dt = t.troops;
     if (isYou) {

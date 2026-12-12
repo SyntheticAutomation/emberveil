@@ -53,26 +53,28 @@ const titleOf = id => { const r = cmdState(id) && cmdState(id).rec; const T = r 
 /* ---------------- portrait art pipeline ----------------
    Drop painted portraits into  portraits/<commander id>.webp|png|jpg  and list them in portraits/manifest.json:
    { "ysolde": "ysolde.webp", ... }. Custom commanders from the Creator can carry their own uploaded art. */
-const ART = { map: {}, loaded: false };
-fetch('portraits/manifest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(m => { ART.map = m || {}; ART.loaded = true; }).catch(() => { ART.loaded = true; });
+// Built-in portraits: public-domain paintings from Wikimedia Commons, cropped to faces (see portraits/CREDITS.md).
+const PORTRAIT_IDS = 'darius nikephoros oktay basil arslan zuberi godric niamh hild maren ysolde sigrun thrainn bryn corvin aoife duncan meera arjun adebayo inti kenji haru akari theodora kassandra borte khulan temurek altan branwen caerwyn rhian saoirse anahita roxana eleni wynn tiberius cassia octavia eadric leofric grimur oskar emrys eirikur zawadi lumi ragna isla ailsa gwilym batu ayla saran hallveig asdis cian kaveh joan mehmed moctezuma henryv hardrada yuefei pachacuti subutai tomoe amdaseyon yisunsin sundiata cyrus belisarius scipio'.split(' ');
+const ART = { map: Object.fromEntries(PORTRAIT_IDS.map(id => [id, id + '.jpg'])), loaded: false };
+fetch('portraits/manifest.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(m => { Object.assign(ART.map, m || {}); ART.loaded = true; }).catch(() => { ART.loaded = true; });
 const artURL = id => { const d = cmdDef(id); if (d && d.art) return d.art; return ART.map[id] ? 'portraits/' + ART.map[id] : null; };
 {
   const _face = face;
   face = function (id, size = 46, opt = {}) {
     const u = artURL(id), d = cmdDef(id); if (!u || !d) return _face(id, size, opt);
-    return `<img class="face art ${opt.cls || ''}" src="${u}" width="${size}" height="${size}" alt="${d.name}" draggable="false" style="object-fit:cover;object-position:50% 20%">`;
+    const rc = RARITY[d.rarity] ? RARITY[d.rarity].col : '#888';
+    return `<img class="face art ${opt.cls || ''}" src="${u}" width="${size}" height="${size}" alt="${d.name}" draggable="false" style="object-fit:cover;object-position:50% 20%;--rc:${rc}">`;
   };
 }
 
 /* ---------------- the studio ---------------- */
 const CS = { id: null, tree: null, sel: null, zoom: .8, px: 0, py: 0, plan: null, undo: [], redo: [], pane: 'node', sim: null, partner: null, simOpt: { foe: 'camp6', size: 3000, n: 200, terrain: 'plains', army: 'line' }, compare: null, rm: false };
-const CS_STEP = 170, CS_X0 = 130, CS_H = 620;
-const csX = s => CS_X0 + s * CS_STEP, csY = s => CS_H / 2 - 30 + 70 * Math.sin(s * .9 + .3);
-const CS_W = csX(10) + 160;
+const CS_STEP = 150, CS_X0 = 130, CS_H = 660;
+const csX = s => CS_X0 + s * CS_STEP, csY = s => CS_H / 2 - 10 + 60 * Math.sin(s * .8 + .3);
+const CS_W = csX(MASTERY_STEP) + 160;
 function csNodePos(n) {
-  const sib = CMD_TREES[n.id.replace(/\d.*$/, '')] ? null : null;
   if (!n.fork) return [csX(n.step), csY(n.step)];
-  const k = 'abc'.indexOf(n.id.slice(-1)), cnt = n.evo ? 3 : 2, off = (k - (cnt - 1) / 2) * (n.evo ? 120 : 140);
+  const k = 'abc'.indexOf(n.id.slice(-1)), cnt = n.id.endsWith('c') || n.evo || CMD_TREES[n.id.replace(/\d.*$/, '')].some(x => x.step === n.step && x.id.endsWith('c')) ? 3 : 2, off = (k - (cnt - 1) / 2) * (cnt === 3 ? 135 : 150);
   return [csX(n.step), csY(n.step) + off];
 }
 const csTal = () => CS.plan ? CS.plan.tal : cmdState(CS.id).tal;
@@ -106,7 +108,7 @@ function csApplyView() {
   const w = document.querySelector('#cstudio .cs-world'); if (w) w.style.transform = `translate(${CS.px}px,${CS.py}px) scale(${CS.zoom})`;
   const v = document.querySelector('#cstudio .cs-view'), r = document.querySelector('#cstudio .cs-mini i');
   if (v && CS.id && !CS.rm) { const cx0 = (v.clientWidth / 2 - CS.px) / CS.zoom; for (const b of v.querySelectorAll('.cs-band')) b.style.setProperty('--d', Math.max(-700, Math.min(700, cx0 - +b.dataset.cx)).toFixed(0)); }
-  if (v && CS.id) { const cx = (v.clientWidth / 2 - CS.px) / CS.zoom, st = Math.round((cx - CS_X0) / CS_STEP), act = st < 3 ? 0 : st < 6 ? 1 : st < 9 ? 2 : 3, env = (JOURNEY[CS.tree].env || [])[act]; window.CS_SCENE = env && ENV[env] ? ENV[env].fx : null; }
+  if (v && CS.id) { const cx = (v.clientWidth / 2 - CS.px) / CS.zoom, st = Math.round((cx - CS_X0) / CS_STEP), act = actOf(Math.max(0, st)), env = (JOURNEY[CS.tree].env || [])[act]; window.CS_SCENE = env && ENV[env] ? ENV[env].fx : null; }
   if (v && r) { const k = 180 / CS_W; r.style.left = (-CS.px / CS.zoom * k) + 'px'; r.style.top = (-CS.py / CS.zoom * k) + 'px'; r.style.width = (v.clientWidth / CS.zoom * k) + 'px'; r.style.height = (v.clientHeight / CS.zoom * k) + 'px'; }
 }
 
@@ -123,6 +125,14 @@ function statSources(id, tal) {
   const v = c.rec ? vetRank(c.rec) * .01 : 0; if (v) for (const k of ['atk', 'def', 'hp']) add(k, 'Veterancy', v);
   if (typeof gearKeys === 'function') { const g = gearKeys(id); for (const k in g) add(k, 'Equipment', g[k]); }
   return rows;
+}
+// the road guide: what this road is for, when to pick it, and what it gives you so far
+function roadGuideHTML(road, tal, cls = 'jguide') {
+  const R = JOURNEY[road], so = roadSoFar(tal, road), sp = treeSpent(tal, road);
+  return `<div class="${cls}"><div><b>${ROLE[road] ? ROLE[road][0] : ''} ${R.title}</b> <span class="cs-role">${R.role}</span> <span class="dim small">· ${R.tagline}</span></div>
+    <div class="small">${R.pitch}</div>
+    <div class="small row" style="gap:14px;flex-wrap:wrap;margin-top:3px"><span style="color:#8fd6a4">✔ Strong for: ${R.best.join(' · ')}</span><span style="color:#ff9a86">✘ Weaker for: ${R.weak.join(' · ')}</span></div>
+    <div class="small dim" style="margin-top:3px">${sp ? `<b>${sp}</b> of 81 points to the Summit · so far: ${so.slice(0, 6).join(', ')}${so.length > 6 ? '…' : ''}` : 'Nothing learned on this road yet. Four Acts of ten stops, then the Summit (81 points).'}</div></div>`;
 }
 const keyLabel = k => TKEY[k] || KEY_NAME[k] || k;
 const fmtKey = (k, v) => k === 'cd' || k === 'early' ? `${v >= 1 ? '−' + Math.round(v) + ' round' : ''}` : k.startsWith('ks_') ? '✶' : '+' + pct(v);
@@ -145,7 +155,7 @@ function renderStudio() {
     <div class="cs-portrait" style="--rc:${rc}">${face(id, 220, { cls: 'big' })}<div class="cs-glyph">${RARITY[d.rarity].name}</div></div>
     <div class="h big" style="color:${rc};font-size:22px;margin-top:8px">${d.name}</div>
     <div class="mute">${title ? `<b style="color:#ffd166">${title}</b> · ` : ''}${d.title}</div>
-    <div class="row" style="gap:8px;margin:6px 0;flex-wrap:wrap">${starStr(c.stars)}<span class="lvl">Lv ${c.level} / ${levelCap(c)}</span><span class="dim small">${FACTIONS[d.faction].name}</span></div>
+    <div class="row" style="gap:8px;margin:6px 0;flex-wrap:wrap">${starStr(c.stars)}<span class="lvl" title="${rarityCapText(d.rarity)}">Lv ${c.level} / ${levelCap(c)}</span><span class="dim small">${FACTIONS[d.faction].name}</span></div>
     <div class="lore">“${d.lore}”</div>
     ${typeof gearPanel === 'function' ? gearPanel(id) + trainPanel(id) : ''}
     <div class="sect">Service record</div>
@@ -160,30 +170,31 @@ function renderStudio() {
     <div class="cs-stats">${statRows || '<div class="dim small">No bonuses yet.</div>'}</div>
   </div>`;
   /* ----- centre: canvas ----- */
-  const env = J.env || ['meadow', 'pass', 'gate', 'summit'];
-  const bands = [[0, 2], [3, 5], [6, 8], [9, 10]].map(([a, b], k) => { const E = ENV[env[k]] || ENV.meadow, x0 = k ? (csX(a) + csX(a - 1)) / 2 : 0, x1 = k === 3 ? CS_W : (csX(b) + csX(b + 1)) / 2;
+  const env = J.env || ['meadow', 'pass', 'gate', 'forge', 'summit'];
+  const bands = [...Array(ACTS).keys()].map(k => [k * ACT_LEN, k * ACT_LEN + ACT_LEN - 1]).concat([[SUMMIT_STEP, MASTERY_STEP]]).map(([a, b], k) => { const E = ENV[env[k]] || ENV.meadow, x0 = k ? (csX(a) + csX(a - 1)) / 2 : 0, x1 = k === ACTS ? CS_W : (csX(b) + csX(b + 1)) / 2;
     return `<div class="cs-band fx-${E.fx}" data-cx="${(x0 + x1) / 2}" style="left:${x0}px;width:${x1 - x0}px;background:linear-gradient(${E.sky[0]},${E.sky[1]} 70%)">
       <svg class="cs-hills cs-far" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 L0 ${22 + k * 2} Q15 ${10 + k * 3} 30 ${20 + k} T60 ${16 + k * 2} T100 ${18 + k} L100 40Z" fill="${E.ground}" opacity=".5"/></svg>
       <svg class="cs-hills cs-mid" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 L0 ${27 + k} Q12 ${19 + k * 2} 26 ${25} T55 ${23 + k} T100 ${24} L100 40Z" fill="${E.ground}" opacity=".75"/></svg>
       <svg class="cs-hills cs-near" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 L0 30 Q20 22 45 29 T100 27 L100 40Z" fill="${E.ground}"/></svg>
       <div class="cs-fx"></div><div class="cs-tint" style="background:${E.tint}"></div>
-      <div class="cs-actlbl"><small>${k < 3 ? 'Act ' + ['I', 'II', 'III'][k] : 'The Summit'}</small><b>${k < 3 ? J.acts[k] : J.summitName}</b></div></div>`; }).join('');
+      <div class="cs-actlbl"><small>${k < ACTS ? 'Act ' + ['I', 'II', 'III', 'IV'][k] + ' · ' + J.focus[k] : 'The Summit'}</small><b>${k < ACTS ? J.acts[k] : J.summitName}</b></div></div>`; }).join('');
   const st = n => nodeStateT(tal, CS.tree, n);
   const anchors = i => { const ns = nodes.filter(n => n.step === i), tk = ns.filter(n => (tal[CS.tree] || {})[n.id]); return (tk.length ? tk : ns).map(n => ({ p: csNodePos(n), on: !!(tal[CS.tree] || {})[n.id] })); };
   let roads = '';
-  for (let i = 1; i <= 10; i++) for (const A of anchors(i - 1)) for (const B of anchors(i)) { const [x1, y1] = A.p, [x2, y2] = B.p, mx = (x1 + x2) / 2; roads += `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" class="${A.on && B.on ? 'walked' : A.on ? 'next' : ''}"/>`; }
+  for (let i = 1; i <= MASTERY_STEP; i++) for (const A of anchors(i - 1)) for (const B of anchors(i)) { const [x1, y1] = A.p, [x2, y2] = B.p, mx = (x1 + x2) / 2; roads += `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" class="${A.on && B.on ? 'walked' : A.on ? 'next' : ''}"/>`; }
   const sel = nodes.find(n => n.id === CS.sel) || nodes[0]; CS.sel = sel.id;
   const nodeHTML = n => {
     const s = st(n), [x, y] = csNodePos(n), cls = n.cls || 'attribute', key = Object.keys(n.fx)[0];
     const state = s.closed ? 'closed' : !s.open ? 'lock' : s.r >= n.max ? 'max' : s.r ? 'has' : 'open';
     const icon = cls === 'keystone' ? '✶' : cls === 'evolution' ? '⬡' : cls === 'summit' ? '▲' : TICON[key] || '✧';
     const pips = n.max > 1 && n.max < 10 ? `<i class="pips">${Array.from({ length: n.max }, (_, k) => `<u class="${k < s.r ? 'on' : ''}"></u>`).join('')}</i>` : n.mastery ? `<i class="pips">${s.r}${masteryTitle(s.r) ? ' · ' + masteryTitle(s.r) : ''}</i>` : '';
-    return `<button class="cs-n c-${cls} ${state} ${n.id === sel.id ? 'sel' : ''} ${CS.just === n.id ? 'just' : ''}" style="left:${x}px;top:${y}px" data-cs="sel" data-id="${n.id}"><span class="cs-med">${icon}</span>${pips}<span class="cs-nl">${n.name}</span></button>`;
+    return `<button class="cs-n c-${cls} ${state} ${n.id === sel.id ? 'sel' : ''} ${CS.just === n.id ? 'just' : ''}" style="left:${x}px;top:${y}px" data-cs="sel" data-id="${n.id}"><span class="cs-med">${icon}</span>${pips}<span class="cs-nl">${n.name}${n.cls === 'evolution' || n.cls === 'keystone' || n.mastery ? '' : `<em>${fxShort(n.fx)}${n.max > 1 && !n.mastery ? ' /rank' : ''}</em>`}</span></button>`;
   };
   const mini = nodes.map(n => { const [x, y] = csNodePos(n), s = st(n), k = 180 / CS_W; return `<u class="${s.r ? 'on' : ''}" style="left:${x * k}px;top:${y * k}px"></u>`; }).join('');
   const centre = `<div class="cs-centre">
-    <div class="cs-roads">${trees.map(t => `<button class="${t === CS.tree ? 'on' : ''}" data-cs="tree" data-id="${t}">${ROLE[t] ? ROLE[t][0] : ''} ${JOURNEY[t].title} <small>${treeSpent(tal, t)}</small></button>`).join('')}
+    <div class="cs-roads">${trees.map(t => `<button class="${t === CS.tree ? 'on' : ''}" data-cs="tree" data-id="${t}" title="${JOURNEY[t].role}: ${JOURNEY[t].tagline}">${ROLE[t] ? ROLE[t][0] : ''} ${JOURNEY[t].title} <i class="cs-role">${JOURNEY[t].role}</i> <small>${treeSpent(tal, t)}</small></button>`).join('')}
       <span class="grow"></span><span class="cs-pts ${free > 0 ? 'has' : ''}">${CS.plan ? '<b class="cs-plan">PLAN</b> ' : ''}<b>${free}</b> of ${pts} points free</span></div>
+    ${roadGuideHTML(CS.tree, tal, 'cs-guide')}
     <div class="cs-view" tabindex="0"><div class="cs-world" style="width:${CS_W}px;height:${CS_H}px">${bands}
       <svg class="cs-rd" viewBox="0 0 ${CS_W} ${CS_H}" width="${CS_W}" height="${CS_H}">${roads}</svg>${nodes.map(nodeHTML).join('')}</div>
       <div class="cs-mini" data-cs="mini" style="height:${CS_H * 180 / CS_W}px">${mini}<i></i></div>
@@ -198,7 +209,7 @@ function renderStudio() {
   const bottom = `<div class="cs-bottom">
     <div class="row" style="gap:6px;flex-wrap:wrap">
       <button class="btn sm ${CS.plan ? 'grn' : 'ghost'}" data-cs="plan" title="Plan freely without spending real points">${CS.plan ? '✎ Planning' : '✎ Plan a build'}</button>
-      ${CS.plan ? `<label class="small">At level <input type="range" min="1" max="60" value="${CS.plan.level}" data-cs-in="lvl" style="width:110px;vertical-align:middle"> <b>${CS.plan.level}</b></label>
+      ${CS.plan ? `<label class="small">At level <input type="range" min="1" max="${MAX_CMD_LEVEL + 50}" value="${CS.plan.level}" data-cs-in="lvl" style="width:110px;vertical-align:middle"> <b>${CS.plan.level}</b></label>
         <button class="btn ghost sm" data-cs="undo" ${CS.undo.length ? '' : 'disabled'}>↶ Undo</button><button class="btn ghost sm" data-cs="redo" ${CS.redo.length ? '' : 'disabled'}>↷ Redo</button>
         <button class="btn ghost sm" data-cs="clear">Clear plan</button><button class="btn sm" data-cs="apply">Apply plan</button>` : `<button class="btn ghost sm" data-cs="respec" ${c.respec === todayKey() ? 'disabled' : ''}>Free respec${c.respec === todayKey() ? ' (used today)' : ''}</button>`}
       <span class="grow"></span>
@@ -233,12 +244,12 @@ function inspector(n, s, free) {
     body = `<div class="small">${s.r ? `Now: <b style="color:#8fd6a4">${talentText(n.fx, n.mastery ? masteryValue(1, s.r) : s.r)}</b><br>` : ''}${s.r < n.max ? `${s.r ? 'Next' : 'Grants'}: <b>${talentText(n.fx, n.mastery ? masteryValue(1, s.r + 1) : s.r + 1)}</b>` : ''}</div>`;
     if (n.mastery) body += `<div class="dim small">Each rank is worth a little less than the last. Titles at ${MASTERY_TITLES.map(([k, t]) => `${k} (${t})`).join(', ')}.</div>`;
   }
-  if (n.fork) { const alts = CMD_TREES[CS.tree].filter(x => x.step === n.step && x.id !== n.id); body += `<div class="cs-alt"><small>${n.evo ? 'Other evolutions' : 'The other road'}</small>${alts.map(a => `<button class="cs-altb" data-cs="sel" data-id="${a.id}"><b>${a.name}</b><span class="dim small">${a.cls === 'evolution' ? a.flavor : talentText(a.fx)}</span></button>`).join('')}</div>`; }
+  if (n.fork) { const alts = CMD_TREES[CS.tree].filter(x => x.step === n.step && x.id !== n.id); body += `<div class="cs-alt"><small>${n.evo ? 'Other evolutions' : 'The other road'}</small>${alts.map(a => `<button class="cs-altb" data-cs="sel" data-id="${a.id}"><b>${a.name}</b><span class="dim small">${a.cls === 'evolution' ? a.flavor : a.cls === 'keystone' ? KEYSTONE_TEXT[a.ks] : talentText(a.fx) + (fxWhen(a.fx) ? ' · best for ' + fxWhen(a.fx) : '')}</span></button>`).join('')}</div>`; }
   const why = s.closed ? 'You chose another option at this crossroads. Respec (or plan) to choose again.' : !s.open ? 'Walk the road before this one first.' : s.r >= n.max ? 'Mastered.' : free <= 0 ? (CS.plan ? 'No points left at this level: raise the planning level.' : 'No free points. Commanders earn one per level.') : '';
   const can = s.open && !s.closed && s.r < n.max && free > 0;
   return `<div class="cs-insp"><div class="row" style="gap:10px"><div class="cs-bigmed c-${n.cls || 'attribute'}"><span>${n.cls === 'keystone' ? '✶' : n.cls === 'evolution' ? '⬡' : n.summit ? '▲' : TICON[Object.keys(n.fx)[0]] || '✧'}</span></div>
-    <div class="grow"><div class="h" style="font-size:17px">${n.name}</div><div class="dim small">${cls.name} · ${['Act I', 'Act II', 'Act III', 'The Summit'][n.act]}${n.max > 1 ? ` · ${s.r}/${n.max}` : ''}</div></div></div>
-    <div class="dim small" style="margin:6px 0">${cls.desc}</div><div class="lore">“${n.flavor}”</div>${body}
+    <div class="grow"><div class="h" style="font-size:17px">${n.name}</div><div class="dim small">${n.cap ? n.cap + ' (Act capstone)' : cls.name} · ${n.act < ACTS ? `Act ${['I', 'II', 'III', 'IV'][n.act]}: ${JOURNEY[CS.tree].acts[n.act]}` : 'The Summit'} · stop ${n.step + 1}${n.max > 1 ? ` · ${s.r}/${n.max}` : ''}</div></div></div>
+    <div class="dim small" style="margin:6px 0">${cls.desc}</div>${n.flavor ? `<div class="lore">“${n.flavor}”</div>` : ''}${body}${fxWhen(n.fx) ? `<div class="small" style="margin-top:6px">✔ <b>Helps most in:</b> ${fxWhen(n.fx)}.</div>` : ''}
     ${why ? `<div class="dim small" style="margin-top:8px">${why}</div>` : ''}
     <button class="btn ${can ? 'grn' : 'ghost'}" style="width:100%;margin-top:10px" data-cs="learn" data-id="${n.id}" ${can ? '' : 'disabled'}>${CS.plan ? 'Plan' : 'Learn'}${n.fork && !s.r ? ' · choose this' : ''} · 1 point</button>
     <div class="sect">Abilities with this build</div>${withTal(CS.id, csTal(), () => abilitiesFor(CS.id)).map(ab => `<div class="cs-ab ${ab.evo ? 'evo' : ''}"><b>${FX_ICON[ab.fx]} ${ab.name}</b>${ab.evo ? ` <span class="dim small">evolved from ${ab.baseName}</span>` : ''}<div class="small">${abilityText(ab, withTal(CS.id, csTal(), () => abilityPower(CS.id, ab)))}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}</div></div>`).join('')}
@@ -629,12 +640,12 @@ function csFeedback(nodeId) {
 
 /* ---------------- build library: ready-made builds for each road ---------------- */
 function presetBuilds(id) {
-  const c = cmdState(id), d = cmdDef(id), roads = d.trees.slice(0, RARITY[d.rarity].trees), pts = 60 + (c.asc || 0) + RARITY_EDGE[d.rarity].start, out = [];
+  const c = cmdState(id), d = cmdDef(id), roads = d.trees.slice(0, RARITY[d.rarity].trees), pts = 70 + (c.asc || 0) + RARITY_EDGE[d.rarity].start, out = [];
   const STYLE = ['The Bold', 'The Steady', 'The Cunning'];
   for (const road of roads) for (let ch = 0; ch < 3; ch++) {
     const tal = {}, picks = [];
-    const walk = (rd, choice, stop) => { for (const step of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) { if (step > stop) break; const opts = CMD_TREES[rd].filter(n => n.step === step); const n = opts.length > 1 ? opts[Math.min(opts.length - 1, opts.length === 3 ? choice : choice % 2)] : opts[0]; for (let i = 0; i < n.max; i++) if (talentAddT(tal, id, rd, n.id, pts)) break; if (rd === road && opts.length > 1) picks.push(n.name); } };
-    walk(road, ch, 9); for (const r2 of roads) if (r2 !== road) walk(r2, 0, 9);
+    const walk = (rd, choice, stop) => { for (let step = 0; step <= SUMMIT_STEP; step++) { if (step > stop) break; const opts = CMD_TREES[rd].filter(n => n.step === step); const n = opts.length > 1 ? opts[Math.min(opts.length - 1, opts.length === 3 ? choice : choice % 2)] : opts[0]; for (let i = 0; i < n.max; i++) if (talentAddT(tal, id, rd, n.id, pts)) break; if (rd === road && opts.length > 1) picks.push(n.name); } };
+    walk(road, ch, SUMMIT_STEP); for (const r2 of roads) if (r2 !== road) walk(r2, 0, SUMMIT_STEP);
     const spent = csSpent(tal), ev = CMD_TREES[road].find(n => n.evo && (tal[road] || {})[n.id]), ks = CMD_TREES[road].find(n => n.cls === 'keystone' && (tal[road] || {})[n.id]);
     out.push({ name: `${STYLE[ch]}: ${ev ? ev.name : JOURNEY[road].title} · ${ks ? ks.name : 'no keystone'}`, road, tal, picks, level: Math.max(1, spent - (c.asc || 0) - RARITY_EDGE[d.rarity].start), spent });
   }

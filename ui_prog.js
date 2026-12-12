@@ -218,7 +218,7 @@ function renderCmd() {
   const trees = d.trees.slice(0, RARITY[d.rarity].trees), tree = trees.includes(UI.cdet.tree) ? UI.cdet.tree : trees[0], have = G.prog.csig[id] || 0, need = STAR_COST[c.stars] || 0;
   const tp = talentPoints(c), ts = talentSpent(c), keys = cmdKeys(id), sp = treeSpent(c.tal, tree);
   const h = `<div class="row" style="gap:14px">${face(id, 110, { cls: 'big' })}<div class="grow"><div class="row sp"><div class="h big" style="font-size:22px;color:${RARITY[d.rarity].col}">${d.name}</div>${UI.cdet.back === 'march' && UI.march ? '<button class="btn sm" data-pa="mback">⟵ Back to march</button>' : `<span class="row" style="gap:4px"><button class="btn sm" data-csopen="${id}">⤢ Studio</button><button class="btn ghost sm" data-act="close">✕</button></span>`}</div>
-      <div class="mute">${d.title} · ${FACTIONS[d.faction].name}</div><div class="row" style="gap:8px;margin:4px 0">${rarTag(d.rarity)}${starStr(c.stars)}<span class="lvl">Lv ${c.level} / ${levelCap(c)}</span>${c.asc ? `<span class="dim small">Ascended ${c.asc}</span>` : ''}</div>
+      <div class="mute">${d.title} · ${FACTIONS[d.faction].name}</div><div class="row" style="gap:8px;margin:4px 0">${rarTag(d.rarity)}${starStr(c.stars)}<span class="lvl" title="${rarityCapText(d.rarity)}">Lv ${c.level} / ${levelCap(c)}</span>${c.asc ? `<span class="dim small">Ascended ${c.asc}</span>` : ''}</div>
       <div class="lore">“${d.lore}”</div><div class="dim small">Name from ${FACTIONS[d.faction].lang}.</div>
       <div class="row sp mt"><span class="small">Sigils <b>${have}</b>${c.stars < 6 ? ` / ${need} for ${c.stars + 1}★` : ' · fully starred'}</span>${c.stars < 6 ? `<button class="btn sm" data-pa="star" ${have >= need ? '' : 'disabled'}>Raise to ${c.stars + 1}★</button>` : ''}</div></div></div>
     <div class="sect">Abilities <span class="dim small">· ${abilitiesFor(id).length} of 5 · grow with stars, with points on their road, and with Ability power</span></div>
@@ -241,8 +241,8 @@ function abilityCards(id) {
 }
 function journeyHTML(c, d, trees, tree) {
   const J = JOURNEY[tree], nodes = CMD_TREES[tree], tp = talentPoints(c), free = tp - talentSpent(c), tal = c.tal[tree] || {};
-  const ROW = 96, STEPS = 11, H = STEPS * ROW + 70;
-  const cx = i => 50 + 24 * Math.sin(i * .95 + .4), y = i => H - 52 - i * ROW;
+  const ROW = 78, STEPS = MASTERY_STEP + 1, H = STEPS * ROW + 70;
+  const cx = i => 50 + 22 * Math.sin(i * .8 + .4), y = i => H - 52 - i * ROW;
   const xs = n => { if (!n.fork) return cx(n.step); const k = 'abc'.indexOf(n.id.slice(-1)), cnt = nodes.filter(x => x.step === n.step).length; return Math.max(11, Math.min(89, cx(n.step) + (k - (cnt - 1) / 2) * (cnt > 2 ? 24 : 32))); };
   const st = n => nodeState(c, tree, n);
   // pick the selected node: the player's choice, else the next step on the road
@@ -257,35 +257,39 @@ function journeyHTML(c, d, trees, tree) {
     roads += `<path d="${dpath}" class="${A.on && B.on ? 'walked' : A.on ? 'next' : ''}"/>`;
   }
   const actLabel = (i, txt, sub) => { const left = cx(i) > 50; return `<div class="jact ${left ? 'l' : 'r'}" style="top:${y(i) - 6}px"><small>${sub}</small><b>${txt}</b></div>`; };
-  const acts = J.acts.map((t, k) => actLabel(k * 3, t, `Act ${ROMAN[k]}`)).join('') + actLabel(9, J.summitName, 'The Summit') + actLabel(10, 'Beyond the Summit', 'Mastery');
+  const acts = J.acts.map((t, k) => actLabel(k * ACT_LEN, t, `Act ${ROMAN[k]} · ${J.focus[k]}`)).join('') + actLabel(SUMMIT_STEP, J.summitName, 'The Summit') + actLabel(MASTERY_STEP, 'Beyond the Summit', 'Mastery');
   const nodeHTML = n => {
     const s2 = st(n), cls = ['jn', n.fork ? 'fork' : '', n.summit ? 'summit' : '', n.mastery ? 'mastery' : '', s2.closed ? 'closed' : !s2.open ? 'lock' : s2.r >= n.max ? 'max' : s2.r ? 'has' : 'open', n.id === sel.id ? 'sel' : ''].join(' ');
     const key = Object.keys(n.fx)[0], pips = n.max > 1 && n.max < 10 ? `<i class="pips">${Array.from({ length: n.max }, (_, k) => `<u class="${k < s2.r ? 'on' : ''}"></u>`).join('')}</i>` : n.mastery ? `<i class="pips">${s2.r}</i>` : '';
-    return `<button class="${cls}" style="left:${xs(n)}%;top:${y(n.step)}px" data-pa="jsel" data-id="${n.id}" title="${n.name}"><span class="med">${n.summit ? '▲' : TICON[key] || '✧'}</span>${pips}<span class="jl">${n.name}</span></button>`;
+    return `<button class="${cls}" style="left:${xs(n)}%;top:${y(n.step)}px" data-pa="jsel" data-id="${n.id}" title="${n.name}"><span class="med">${n.summit ? '▲' : TICON[key] || '✧'}</span>${pips}<span class="jl">${n.name}${n.evo || n.cls === 'keystone' || n.mastery ? '' : `<em>${fxShort(n.fx)}</em>`}</span></button>`;
   };
-  const forks = [2, 5, 8].map(i => { const a = nodes.find(n => n.step === i); return `<div class="jor" style="left:${cx(i)}%;top:${y(i)}px">or</div>`; }).join('');
+  const forks = [...new Set(nodes.filter(n => n.fork).map(n => n.step))].map(i => { const a = nodes.find(n => n.step === i); return `<div class="jor" style="left:${cx(i)}%;top:${y(i)}px">or</div>`; }).join('');
   // detail card for the selected stop
   const s3 = st(sel), nextR = Math.min(sel.max, s3.r + 1);
   const why = s3.closed ? 'You took the other road at this crossroads. A free respec (once a day) lets you choose again.' : !s3.open ? 'Walk the road below first: put at least one point into the previous stop.' : s3.r >= sel.max ? (sel.mastery ? '' : 'Mastered.') : free <= 0 ? 'No free points. Commanders earn one talent point per level.' : '';
   const can = s3.open && !s3.closed && s3.r < sel.max && free > 0;
   const detail = `<div class="jdetail">
     <div class="jmed ${sel.summit ? 'summit' : ''}">${sel.summit ? '▲' : TICON[Object.keys(sel.fx)[0]] || '✧'}</div>
-    <div class="grow"><div class="row sp"><b class="h" style="font-size:15px">${sel.name}</b><span class="dim small">${sel.fork ? '⑂ Crossroads: choose one road' : sel.summit ? 'Summit' : sel.mastery ? 'Endless' : `Waypoint · ${s3.r}/${sel.max}`}</span></div>
-      <div class="lore" style="margin:2px 0 6px">“${sel.flavor}”</div>
+    <div class="grow"><div class="row sp"><b class="h" style="font-size:15px">${sel.name}</b><span class="dim small">${sel.cap ? sel.cap + ' · ' : ''}${sel.fork ? '⑂ Crossroads: choose one' : sel.summit ? 'Summit' : sel.mastery ? 'Endless' : `Waypoint · ${s3.r}/${sel.max}`} · stop ${sel.step + 1}</span></div>
+      ${sel.flavor ? `<div class="lore" style="margin:2px 0 6px">“${sel.flavor}”</div>` : ''}${sel.cls === 'keystone' ? `<div class="small" style="color:#ffd166">✶ ${KEYSTONE_TEXT[sel.ks]} <span style="color:#ff8f7a">Drawback: ${KEYSTONE_DRAWBACK[sel.ks].text}</span></div>` : ''}${sel.evo ? `<div class="small">Transforms this road's ability. Open the Commander Studio to compare before and after.</div>` : ''}
       <div class="small">${s3.r ? `Now: <b style="color:#8fd6a4">${talentText(sel.fx, s3.r)}</b>` : ''}${s3.r < sel.max ? `${s3.r ? ' · ' : ''}${s3.r ? 'Next' : 'Grants'}: <b>${talentText(sel.fx, nextR)}</b>` : ''}</div>
+      ${fxWhen(sel.fx) ? `<div class="small" style="margin-top:3px">✔ Helps most in: ${fxWhen(sel.fx)}.</div>` : ''}
+      ${sel.fork ? `<div class="dim small" style="margin-top:3px">Other choices here: ${nodes.filter(x => x.step === sel.step && x.id !== sel.id).map(x => `<b>${x.name}</b> (${x.evo ? x.flavor : x.cls === 'keystone' ? KEYSTONE_TEXT[x.ks] : fxShort(x.fx)})`).join(' · ')}</div>` : ''}
       ${why ? `<div class="dim small" style="margin-top:4px">${why}</div>` : ''}</div>
     <button class="btn ${can ? 'grn' : 'ghost'}" data-pa="tal" data-id="${sel.id}" ${can ? '' : 'disabled'}>${sel.fork && !s3.r ? 'Take this road' : 'Learn'} · 1 pt</button></div>`;
+  if (UI.cdet.scrolled !== sel.id) { UI.cdet.scrolled = sel.id; setTimeout(() => { const b = document.getElementById('jscroll'); if (b) b.scrollTop = Math.max(0, y(sel.step) - 280); }, 0); }
   const powers = abilitiesFor(c.id).filter(ab => ab.road === tree);
   return `<div class="sect">Talent Journey · <b style="color:#8fd6a4">${free}</b> of ${tp} points free</div>
     <div class="subnav">${trees.map(t => `<button class="${t === tree ? 'on' : ''}" data-pa="tree" data-id="${t}">${ROLE[t] ? ROLE[t][0] + ' ' : ''}${JOURNEY[t].title} (${treeSpent(c.tal, t)})</button>`).join('')}</div>
     ${powers.length ? `<div class="small" style="margin-top:6px">This road powers ${powers.map(ab => `<b>${FX_ICON[ab.fx]} ${ab.name}</b>`).join(', ')}: <span style="color:#8fd6a4">+${treeSpent(c.tal, tree)}%</span> from ${treeSpent(c.tal, tree)} points walked, plus every summit's Ability power.</div>` : ''}
+    ${roadGuideHTML(tree, c.tal)}
     ${detail}
-    <div class="journey j-${tree}" style="--jc:${d.color || '#f2c14e'}"><div class="jmap" style="height:${H}px">
+    <div class="journey j-${tree}" id="jscroll" style="--jc:${d.color || '#f2c14e'};max-height:560px;overflow-y:auto"><div class="jmap" style="height:${H}px">
       <div class="jsky"></div>
       <svg class="jroads" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px">${roads}</svg>
       ${acts}${forks}${nodes.map(nodeHTML).join('')}
     </div></div>
-    <div class="dim small" style="margin-top:6px">Points: one per level, plus ${TALENT_START} to start. Benched commanders learn 15% of the XP others earn. Climb from the foot of the road to the summit. Every stop needs the one below it. At each ⑂ crossroads you pick one of two roads; the other closes until you respec.</div>
+    <div class="dim small" style="margin-top:6px">Points: one per level, plus ${TALENT_START} to start. Benched commanders learn 15% of the XP others earn. Climb from the foot of the road to the summit. Every stop needs the one below it. At each ⑂ crossroads you pick one option; the others close until you respec. Four Acts of ten stops take 81 points to reach the Summit.</div>
     <div class="row sp mt"><span class="row" style="gap:4px">${[0, 1, 2].map(i => `<button class="btn ghost sm" data-pa="bload" data-id="${i}" ${c.builds[i] ? '' : 'disabled'} title="${c.builds[i] ? c.builds[i].name : 'empty'}">Load ${i + 1}</button><button class="btn ghost sm" data-pa="bsave" data-id="${i}">Save ${i + 1}</button>`).join('')}</span>
       <button class="btn ghost sm" data-pa="respec" ${c.respec === todayKey() ? 'disabled' : ''}>Free respec${c.respec === todayKey() ? ' (used today)' : ''}</button></div>`;
 }
@@ -374,7 +378,7 @@ function legacyTab() {
   const six = G.cmds.filter(c => c.stars >= 6);
   h += `<div class="sect">Hall of Legends</div><div class="card"><div class="mute small">A 6★ commander's solo trial. Pass it for a permanent +5% attack and a title.</div>${six.length ? six.map(c => `<div class="row sp mt"><span class="row" style="gap:6px">${face(c.id, 30)}<span class="small">${cmdDef(c.id).name}</span></span>${P.legends[c.id] ? '<span class="tag idle">Mastered</span>' : `<button class="btn ghost sm" data-pa="trial" data-id="${c.id}">Enter the trial</button>`}</div>`).join('') : '<div class="dim small mt">No 6★ commanders yet.</div>'}</div>`;
   h += `<div class="sect">Ascension</div><div class="card"><div class="mute small">Push troop lines and 6★ level-70 commanders past their limits. Every ascension also grants a Realm Point.</div>${lock(MAX_LV)}${LINES.map(l => `<div class="row sp mt"><span class="small">${LINE_NAME[l]} · Ascension ${A.lines[l]} / 50 <span class="dim">(+${A.lines[l]}% atk/def)</span></span><button class="btn ghost sm" data-pa="ascLine" data-id="${l}" ${L >= MAX_LV && A.shards >= ascCost(A.lines[l]) ? '' : 'disabled'}>◆ ${ascCost(A.lines[l])}</button></div>`).join('')}
-    ${G.cmds.filter(c => c.stars >= 6 && c.level >= 70).map(c => `<div class="row sp mt"><span class="small">${cmdDef(c.id).name} · Ascension ${c.asc}</span><button class="btn ghost sm" data-pa="ascCmd" data-id="${c.id}" ${L >= MAX_LV && A.shards >= ascCost(c.asc) ? '' : 'disabled'}>◆ ${ascCost(c.asc)}</button></div>`).join('')}</div>`;
+    ${G.cmds.filter(c => c.stars >= 6 && c.level >= levelCap(c)).map(c => `<div class="row sp mt"><span class="small">${cmdDef(c.id).name} · Ascension ${c.asc}</span><button class="btn ghost sm" data-pa="ascCmd" data-id="${c.id}" ${L >= MAX_LV && A.shards >= ascCost(c.asc) ? '' : 'disabled'}>◆ ${ascCost(c.asc)}</button></div>`).join('')}</div>`;
   const byF = Object.keys(FACTIONS).map(f => { const all = COMMANDERS.filter(d => d.faction === f); return `<div class="row sp small"><span style="color:${FACTIONS[f].col}">${FACTIONS[f].name}</span><b>${all.filter(d => owned(d.id)).length} / ${all.length}</b></div>`; }).join('');
   h += `<div class="sect">Collections</div><div class="card">${byF}<div class="row sp small mt"><span>Festival outfits</span><b>${P.outfits.length} / 4</b></div><div class="row sp small"><span>Festivals completed</span><b>${Object.keys(P.festDone).length}</b></div>${P.titles.length ? `<div class="dim small mt">${P.titles.join(' · ')}</div>` : ''}</div>`;
   return h;

@@ -29,6 +29,32 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), camp levels, victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks commanders, troop mixes and the smallest winning force (optionally one that brings about 85% home). You can also set each march by hand. It runs while the game is open.
 - **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources, income per hour, uses and raid protection.
 
+## The War Ledger
+
+Annals opens on the War Ledger: every fight against a marauder camp (the newest 250), by hand or on autopilot. Each fight shows one line, and opens to up to three notes on what decided it (a troop line bleeding against its counter, a rout, fatigue, being out-moved, going in too weak, terrain), each with the talent road, keystone or army change that would help. A trends card over the last 30 fights shows the win record, average losses, which commander pairs did best, and any problem that keeps repeating. The Army tab carries a one-line summary that opens it. The full round-by-round report and replay are still a click away for the 40 newest battles.
+
+## Portraits
+
+Every built-in commander's portrait is a public-domain (or CC0) painting, print, mosaic or photograph from Wikimedia Commons, cropped to the face: Rembrandt, Titian, Dürer, Rossetti, Sandys, Ravi Varma, Gallen-Kallela, Fayum mummy portraits, Yuan court albums, Beato's samurai photographs and more. The nation founders use historical likenesses where one exists. `portraits/CREDITS.md` credits every work. Custom commanders from the Creator keep their generated portrait.
+
+## Nations
+
+A new realm chooses one of fifteen historical nations (Joseon, the Mongol Empire, Byzantium, Mali, the Song, Kamakura Japan, the Roman Republic, England, France, Ethiopia, the Aztec Empire, the Ottoman Empire, the Norse kingdoms, Achaemenid Persia and the Inca). Older saves are asked once. Each nation brings:
+
+- strengths and weaknesses drawn from the realm's real levers (production, walls, loot, terrain, morale, research…);
+- a power curve: early, mid, late or steady, which scales its strengths by City Level stage;
+- a reputation (feared, trusted or neutral) that sets rivals' starting relations;
+- an exclusive Epic founding commander from its history (Yi Sun-sin, Subutai, Belisarius, Sundiata Keita, Yue Fei, Tomoe Gozen, Scipio Africanus, Henry V, Joan of Arc, Amda Seyon, Moctezuma I, Mehmed II, Harald Hardrada, Cyrus the Great, Pachacuti).
+
+Balance: every effect has a price in one value table (`NV` in nations.js). Strengths are scaled so that strengths minus weaknesses equal the same budget for every nation, and every curve averages 1 across the four stages, so nations differ in shape and timing, not total worth. QA checks both.
+
+## Commanders, training and the background
+- **Talent roads** (`talents.js`). Nine roads, each with four Acts of ten stops, then the Summit and Mastery: 65 talents per road (585 in all) and 81 points to the Summit. Each Act ends in a capstone: Evolution, Keystone, Doctrine, Legend. Every stop shows its effect on the map and says where it helps most, and each road has a guide card (what it is for, strong for, weaker for, and what it has given so far).
+- **Commander growth.** Commanders gain XP at half the old rate (`CMD_XP_RATE`). Rarity sets each commander's highest level: Common 20, Uncommon 30, Rare 60, Epic 80, Legendary 100. Stars open that height step by step (40/55/70/80/90/100% from 1★ to 6★, never below 20). Marauder camps now go to Lv 60, with a warlord past Lv 15 and new camp abilities at Lv 20 and 35. Rival armies and the Rift grow with your strongest commander.
+- **Auto-training** (`musters.js`, Army tab). Trains the best unlocked tier toward your mix, never spending below your reserve, and can shift toward troops that counter an army marching on you. The **garrison report** shows each troop line's share, strengths and weaknesses, and the Oracle's odds that the walls hold against each incoming army.
+- **March details.** Click any march on the realm map to see its commanders, troops by line, cargo and gathering rate.
+- **Background tabs.** A Web Worker heartbeat keeps the game running on real time while the tab is in the background. Gaps over two minutes (a sleeping computer) are settled like time away from the game.
+
 ## Your saves
 Saves live in the browser, protected in layers (`saves.js`):
 
@@ -42,7 +68,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 146 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 158 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;

@@ -291,6 +291,21 @@ function setTab(t) { UI.tab = t; document.querySelectorAll('.tabs button').forEa
 
 /* ---------- inspect card ---------- */
 function entityOf(sel) { return sel.kind === 'march' ? G.marches.find(m => m.id === sel.id) : findTarget(sel.kind, sel.id); }
+// everything about a march: who leads it, what it carries, and its troops line by line
+function marchDetailHTML(m, mine) {
+  const known = mine || G.b.watchtower >= 1 || G.dev.reveal, out = [];
+  const lead = (id, role) => { if (!id || id === 'ai') return ''; const c = cmdState(id), d = cmdDef(id); if (!d) return '';
+    return `<div class="mlead">${face(id, 34)}<div class="grow"><b>${d.name}</b> <span class="dim small">${role}</span><div class="dim small">Lv ${c ? c.level : '?'}${c ? ' · ' + '★'.repeat(c.stars || 1) : ''} · ${d.title}</div></div></div>`; };
+  if (mine) { const L = lead(m.cmd, 'leads') + lead(m.cmd2, 'second'); out.push(L || '<div class="dim small">No commander: troops fight without a leader.</div>'); }
+  else if (m.owner !== 'camp') { const k = kingdomById(m.owner); if (k) out.push(`<div class="dim small">Led by ${k.warlord}${known ? '' : ' · build a Skywatch Spire to see their numbers'}</div>`); }
+  if (known) { const rows = TT.filter(t => m.troops[t] > 0).sort((a, b) => m.troops[b] - m.troops[a]);
+    out.push(`<div class="mtroops">${rows.map(t => `<span title="${TROOPS[t].desc || ''}">${TROOPS[t].name} <b>${fmt(m.troops[t])}</b></span>`).join('')}</div>`); }
+  const loot = m.loot && RES.filter(r => m.loot[r] > 0);
+  if (loot && loot.length) out.push(`<div class="small">Carrying ${loot.map(r => `${ic(r)} ${fmt(m.loot[r])}`).join(' ')}</div>`);
+  if (mine && m.phase === 'gather') out.push(`<div class="small">Gathering ${fmt(m.gAmt || 0)} at ${fmt(Math.round((m.gRate || 0) * 3600))} an hour</div>`);
+  if (mine) out.push(`<div class="dim small">${m.auto ? '⚙ Sent by Auto-expeditions · ' : ''}${{ attack: 'Attack', gather: 'Gathering', reinforce: 'Reinforcement', scout: 'Scouting' }[m.kind] || m.kind} march</div>`);
+  return `<div class="mdetail">${out.join('')}</div>`;
+}
 function renderInspect() {
   const box = $('#inspect');
   if (!UI.sel) { box.classList.add('hidden'); return; }
@@ -325,7 +340,8 @@ function renderInspect() {
     const tn = tg ? (tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? NODE_NAME[tg.type] : tg.name) : '—';
     const mine = m.owner === 'you';
     h = head(mine ? '⚑' : '☠', ownerColor(m.owner), mine ? (m.cmd ? cmdDef(m.cmd).name : 'Your Army') : `${ownerName(m.owner)} Host`, `${{ out: 'En route to', gather: 'Gathering at', back: 'Returning from' }[m.phase]} ${tn}`) +
-      `<div class="kv"><div><small>Troops</small><b>${fmt(sum(m.troops))}</b></div><div><small>Power</small><b>${fmt(troopPower(m.troops))}</b></div><div><small>ETA</small><b>${fmtT(marchETA(m))}</b></div></div>
+      `<div class="kv"><div><small>Troops</small><b>${fmt(sum(m.troops))}</b></div><div><small>Power</small><b>${fmt(troopPower(m.troops))}</b></div><div><small>${m.phase === 'gather' ? 'Done in' : 'ETA'}</small><b>${fmtT(Math.max(0, m.phase === 'gather' ? m.gEnd - G.t : marchETA(m)))}</b></div></div>
+      ${marchDetailHTML(m, mine)}
       ${mine && m.phase !== 'back' ? '<div class="row end"><button class="btn ghost" data-act="recall" data-id="' + m.id + '">↩ Recall</button></div>' : ''}`;
   }
   if (box._h !== h) { box.innerHTML = h; box._h = h; }
@@ -549,7 +565,7 @@ const DEV = {
   herolvl([id, l]) { l = clamp(Number(l) || 1, 1, 60); const list = id === 'all' ? G.cmds : [cmdState(id)]; if (!list[0]) throw Error('unknown hero ' + id); for (const c of list) { c.level = l; c.xp = 0; } return `Heroes → Lv ${l}`; },
   spawn([what, arg]) {
     const c = camCenter();
-    if (what === 'camp') { const e = spawnCamp(clamp(Number(arg) || 3, 1, 10), c); reveal(c.x, c.y, 40); return `Marauder camp Lv ${e.lvl} rises at ${c.x | 0},${c.y | 0}`; }
+    if (what === 'camp') { const e = spawnCamp(clamp(Number(arg) || 3, 1, CAMP_MAX), c); reveal(c.x, c.y, 40); return `Marauder camp Lv ${e.lvl} rises at ${c.x | 0},${c.y | 0}`; }
     if (what === 'node') { if (arg && !RES.includes(arg)) throw Error('food|wood|stone|gold'); const e = spawnNode(arg, c); reveal(c.x, c.y, 40); return `${NODE_NAME[e.type]} (${fmt(e.amount)}) appears`; }
     throw Error('spawn camp <lvl> | spawn node <type>');
   },
@@ -829,6 +845,23 @@ function loop(now) {
   if (!UI.inCity && !UI.inSpace && !(window.Avatar && Avatar.active)) { render(dt); Perf.frame(); }
   requestAnimationFrame(loop);
 }
+// Keep the realm running in background tabs. Browsers stop animation frames there (and slow page timers),
+// so a Web Worker heartbeat advances the game by the real time that passed. Long gaps (a sleeping computer,
+// a frozen tab) are settled the same way as time away from the game.
+function bgBeat() {
+  const now = performance.now(), gap = (now - lastT) / 1000;
+  if (gap < .5 || !G || !G.prog) return 0;   // animation frames are running: the normal loop has it
+  lastT = now; if (G.paused) return 0;
+  if (gap * G.speed <= 90) update(gap);
+  else if (gap < 120) { const sp = G.speed; G.speed = 1; try { update(gap); } finally { G.speed = sp; } }
+  else { const o = offlineCatchUp(); if (o) { notify(`Caught up ${fmtT(o.away)} while this tab was asleep`, 'good'); if (o.world) G.world.pendingSince = true; } }
+  return gap;
+}
+function startHeartbeat() {
+  let w = null; try { w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 1000)'], { type: 'text/javascript' }))); w.onmessage = bgBeat; } catch (e) { w = null; }
+  if (!w) setInterval(bgBeat, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) bgBeat(); });
+}
 async function boot() {
   initEmbers(); initRender(); initWeatherParts();
   const saved = await Saves.boot();   // a damaged save opens the recovery screen instead of returning
@@ -841,6 +874,7 @@ async function boot() {
   initTopbar(); initInput(); setTab('city'); updateTopbar();
   const p = player(); R.cam.x = R.cam.tx = p.x; R.cam.y = p.y + 120; R.cam.ty = p.y; R.cam.z = .55; R.cam.tz = 1.25;
   requestAnimationFrame(t => { lastT = t; loop(t); });
+  startHeartbeat();
   setTimeout(() => { $('#loading').classList.add('gone'); notify(saved ? 'Welcome back to the Ashen Reach' : 'Your banner rises over the Ashen Reach', 'season'); }, 500);
   let slow = 0;
   setInterval(() => {

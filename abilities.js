@@ -177,8 +177,10 @@ function warlordAbilities(name, lvl = 3) {
     { name: 'Desperate Stand', fx: 'guard', p: .25, dur: 2, trig: { below: .45 }, say: 'makes a desperate stand', by: name, pw: p }];
 }
 function campAbilities(lvl) {
-  const out = [{ name: 'Marauder Frenzy', fx: 'rally', p: .2, dur: 2, trig: { below: .5 }, say: 'whip themselves into a frenzy', by: 'The marauders', pw: Math.min(1.5, .5 + lvl * .06) }];
-  if (lvl >= 8) out.push({ name: 'Ambush Pits', fx: 'burst', p: .4, trig: { at: 0 }, say: 'spring hidden pits', by: 'The marauders', pw: Math.min(1.5, .5 + lvl * .05) });
+  const out = [{ name: 'Marauder Frenzy', fx: 'rally', p: .2, dur: 2, trig: { below: .5 }, say: 'whip themselves into a frenzy', by: 'The marauders', pw: Math.min(2.4, .5 + lvl * .06) }];
+  if (lvl >= 8) out.push({ name: 'Ambush Pits', fx: 'burst', p: .4, trig: { at: 0 }, say: 'spring hidden pits', by: 'The marauders', pw: Math.min(2.4, .5 + lvl * .05) });
+  if (lvl >= 20) out.push({ name: 'Warlord\'s Roar', fx: 'rally', p: .15, dur: 3, trig: { at: 2 }, say: 'answer their warlord\'s roar', by: 'The marauders', pw: Math.min(2.4, lvl * .04) });
+  if (lvl >= 35) out.push({ name: 'Iron Horde', fx: 'guard', p: .2, dur: 2, trig: { below: .7 }, say: 'lock into an iron horde', by: 'The marauders', pw: Math.min(2.4, lvl * .035) });
   return out;
 }
 function cityAbilities(lvl) { return [{ name: 'Wall Archers', fx: 'burst', p: .3, trig: { every: 3, from: 0 }, say: 'loose from the walls', by: 'The garrison', pw: Math.min(1.5, .6 + lvl * .04) }]; }

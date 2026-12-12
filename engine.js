@@ -367,7 +367,7 @@ function drawWorldEntities(ctx, night) {
   // territories
   for (const k of G.kingdoms) {
     if (!visibleAt(k.x, k.y)) continue;
-    const [px, py] = w2s(k.x, k.y), r = 130 * z; if (!onScreen(px, py, r)) continue;
+    const [px, py] = w2s(k.x, k.y), r = 130 * z; if (!(r > 1) || !onScreen(px, py, r)) continue;
     const c = hexRgb(k.color), g = ctx.createRadialGradient(px, py, r * .15, px, py, r);
     g.addColorStop(0, rgba(c, .16)); g.addColorStop(.8, rgba(c, .07)); g.addColorStop(1, rgba(c, 0));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
