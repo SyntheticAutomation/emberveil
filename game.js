@@ -291,6 +291,8 @@ function campTroops(lvl) {
 }
 // camps go up to Lv 60; past Lv 15 a marauder warlord leads them, and grows with the camp
 const CAMP_MAX = 60;
+// Bastion Walls: 5% defence a level, made stronger by wall-strength bonuses (nations)
+const wallMult = () => 1 + .05 * G.b.wall * Math.max(0, 1 + (typeof RM === 'function' ? RM('wall') : 0));
 const campWarlord = lvl => lvl > 15 ? 1 + .012 * (lvl - 15) : 1;
 // always leave a few camps near home that your army can actually beat (about half your power or less)
 function fairCampLvl() { const pw = troopPower(G.troops) * .5; let L = 1; for (let l = 2; l <= CAMP_MAX; l++) { if (troopPower(campTroops(l)) > pw) break; L = l; } return L; }
@@ -546,7 +548,7 @@ function oracle(mkA, mkD, n = 120) {
 // mentoring: whenever a commander earns XP, everyone else on the roster learns 15% of it
 const CMD_XP_RATE = .5;   // commanders learn at half the original pace, so talent points come slower
 function gainXP(id, xp, mentor = true) {
-  const c = cmdState(id); if (!c) return; xp *= CMD_XP_RATE * (1 + (typeof cmdKeys === 'function' ? cmdKeys(id).xp || 0 : 0)) * (typeof RARITY_EDGE !== 'undefined' && cmdDef(id) ? RARITY_EDGE[cmdDef(id).rarity].xp : 1); c.xp += xp;
+  const c = cmdState(id); if (!c) return; xp *= CMD_XP_RATE * (1 + (typeof cmdKeys === 'function' ? cmdKeys(id).xp || 0 : 0) + (mentor ? RM('cmdxp') : 0)) * (typeof RARITY_EDGE !== 'undefined' && cmdDef(id) ? RARITY_EDGE[cmdDef(id).rarity].xp : 1); c.xp += xp;
   if (mentor) for (const o of G.cmds) if (o.id !== id) gainXP(o.id, xp * .15 / CMD_XP_RATE, false);
   const capL = typeof levelCap === 'function' ? levelCap(c) : 60;
   while (c.level < capL && c.xp >= xpNeed(c.level)) { c.xp -= xpNeed(c.level); c.level++; if (mentor) notify(`${cmdDef(id).name} rose to level ${c.level}`, 'good'); emit('cmdLevel', { id, level: c.level }); }
@@ -609,7 +611,7 @@ function arrive(m) {
     }
     const ward = isYou ? wardCommander() : null; m._ward = ward;
     D = makeSide(t.id, dt, ward); D.isCity = true; if (!isYou) D.abil = cityAbilities(t.lvl); if (ward && D.ward) D.def *= 1 + D.ward;
-    D.def *= isYou ? 1 + .05 * G.b.wall : 1 + .06 * t.lvl;
+    D.def *= isYou ? wallMult() : 1 + .06 * t.lvl;
   }
   const res = battle(A, D);
   if (typeof recordBattle === 'function') { if (m.owner === 'you' && m.cmd && m.cmd !== 'ai') { recordBattle(m.cmd, m.cmd2, res, { side: 'A', kind: t.kind }); if (m.cmd2) recordBattle(m.cmd2, m.cmd, res, { side: 'A', kind: t.kind }); } if (isYou && m._ward) recordBattle(m._ward, null, res, { side: 'D', kind: 'defend' }); }
@@ -725,7 +727,7 @@ function peaceText() {
 }
 function planAI(k, force) {
   const pow = troopPower(k.troops) * .6, me = player();
-  const pDef = troopPower(G.troops) * (1 + .05 * G.b.wall);
+  const pDef = troopPower(G.troops) * wallMult();
   let tKind = null, tId = null;
   const st = k.stance, canYou = !newcomerPeace(k) && (st === 'war' || (st === 'neutral' && k.rel < 15));
   const enemies = G.kingdoms.filter(o => o.id !== 'you' && o.id !== k.id && aiStance(k.id, o.id) === 'war');

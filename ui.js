@@ -326,7 +326,7 @@ function renderInspect() {
   } else if (UI.sel.kind === 'city') {
     if (e.id === 'you') {
       h = head('♜', '#f2c14e', 'Aurelholt', `Your seat · Keep Lv ${G.b.keep} · Walls Lv ${G.b.wall}`) +
-        `<div class="kv"><div><small>Garrison</small><b>${fmt(sum(G.troops))}</b></div><div><small>Defense</small><b>${fmt(troopPower(G.troops) * (1 + .05 * G.b.wall))}</b></div><div><small>Realm Power</small><b>${fmt(realmPower())}</b></div></div>
+        `<div class="kv"><div><small>Garrison</small><b>${fmt(sum(G.troops))}</b></div><div><small>Defense</small><b>${fmt(troopPower(G.troops) * wallMult())}</b></div><div><small>Realm Power</small><b>${fmt(realmPower())}</b></div></div>
         <div class="row end"><button class="btn ghost" data-act="tab" data-id="city">Manage</button><button class="btn" data-act="enterCity">Walk Into the City ⟶</button></div>`;
     } else {
       const known = G.b.watchtower >= 1 || G.dev.reveal || e.stance === 'alliance', S = STANCE[e.stance];

@@ -28,6 +28,12 @@ function musterTarget() {
   }
   return want;
 }
+// the reserve counts the Muster's own recent spending back in, so batch after batch cannot whittle it away;
+// that spending fades over half an hour of game time, and what you spend yourself lowers the floor as it should
+const MUSTER_FADE = 1800;
+function musterSpent(k) { const M = ensureMuster(), s = (M.spent || {})[k]; return s ? s.amt * Math.pow(.5, (G.t - s.at) / MUSTER_FADE) : 0; }
+function musterSpend(cost) { const M = ensureMuster(); M.spent ||= {}; for (const k in cost) M.spent[k] = { amt: musterSpent(k) + cost[k], at: G.t }; }
+function musterFloor(k) { return (G.res[k] + musterSpent(k)) * ensureMuster().reserve; }
 // the next batch the Muster would train: the line furthest below its target share, at its best unlocked tier
 function musterPlan() {
   const M = ensureMuster(), want = musterTarget(), have = shares(linePower(G.troops));
@@ -35,7 +41,7 @@ function musterPlan() {
   for (const line of order) {
     const type = TT.filter(t => TROOPS[t].line === line && tierUnlocked(t)).pop(); if (!type) continue;
     let n = Math.floor(batchMax() * M.batch);
-    for (const k in TROOPS[type].cost) n = Math.min(n, Math.floor(G.res[k] * (1 - M.reserve) / TROOPS[type].cost[k]));
+    for (const k in TROOPS[type].cost) n = Math.min(n, Math.floor(Math.max(0, G.res[k] - musterFloor(k)) / TROOPS[type].cost[k]));
     if (n >= Math.max(10, batchMax() * M.batch * .1)) return { type, n, line };
   }
   return { why: 'Not enough resources above your reserve for a worthwhile batch.' };
@@ -45,7 +51,8 @@ function musterTick(dt) {
   _msT += dt; if (_msT < 2) return; _msT = 0;
   const M = ensureMuster(); if (!M.on || G.q.train) return;
   const p = musterPlan(); M.why = p.why || ''; if (p.why) return;
-  if (!startTrain(p.type, p.n)) { M.trained += p.n; M.log.unshift({ at: Date.now(), msg: `Training ${fmt(p.n)} ${TROOPS[p.type].name}` }); M.log.length = Math.min(M.log.length, 12); }
+  const cost = {}; for (const k in TROOPS[p.type].cost) cost[k] = TROOPS[p.type].cost[k] * p.n;
+  if (!startTrain(p.type, p.n)) { musterSpend(cost); M.trained += p.n; M.log.unshift({ at: Date.now(), msg: `Training ${fmt(p.n)} ${TROOPS[p.type].name}` }); M.log.length = Math.min(M.log.length, 12); }
 }
 { const _s = step; step = function (dt) { _s(dt); if (G && G.prog) musterTick(dt); }; }
 { const _e = ensureProgression; ensureProgression = function () { _e(); ensureMuster(); }; }
@@ -53,12 +60,14 @@ function musterTick(dt) {
 /* ---------- garrison report ---------- */
 function citySide() {
   const ward = wardCommander(), D = makeSide('you', { ...G.troops }, ward); D.isCity = true;
-  if (ward && D.ward) D.def *= 1 + D.ward; D.def *= 1 + .05 * G.b.wall; return D;
+  if (ward && D.ward) D.def *= 1 + D.ward; D.def *= wallMult(); return D;
 }
 // the Oracle's view of one army attacking Aurelholt: our chance to hold
+const _hold = new Map();   // per march, for 5 s: the panel redraws twice a second
 function holdOdds(m, n = 40) {
+  const c = _hold.get(m.id); if (c && performance.now() - c.at < 5000) return c.p;
   const p = player(), r = oracle(() => marchSide(m.owner, { ...m.troops }, m.cmd, m.cmd2, 'city', terrainAt(p.x, p.y)), citySide, n);
-  return 1 - r.p;
+  const hold = 1 - r.p; _hold.set(m.id, { p: hold, at: performance.now() }); if (_hold.size > 50) _hold.clear(); return hold;
 }
 function garrisonReport() {
   const lp = linePower(G.troops), sh = shares(lp), total = troopPower(G.troops), good = [], bad = [];
@@ -70,7 +79,7 @@ function garrisonReport() {
   if (!total) bad.push('everything: Aurelholt has no garrison');
   if ((sh.siege || 0) > .25) bad.push(`defense in general: siege engines are ${Math.round(sh.siege * 100)}% of your strength and are fragile when defending`);
   const tiers = {}; for (const t of TT) if (G.troops[t]) tiers[TROOPS[t].tier] = (tiers[TROOPS[t].tier] || 0) + G.troops[t];
-  return { lp, sh, total, defense: total * (1 + .05 * G.b.wall), good, bad, tiers };
+  return { lp, sh, total, defense: total * wallMult(), good, bad, tiers };
 }
 function garrisonHTML() {
   const R = garrisonReport(), ward = wardCommander(), inc = incomingArmies(), known = G.b.watchtower >= 1 || G.dev.reveal;
@@ -133,5 +142,5 @@ document.addEventListener('input', e => { const k = e.target.dataset && e.target
 document.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.ms) renderPanel(true); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-msp]'); if (!b) return; ensureMuster().mix = { ...MUSTER_PRESETS[b.dataset.msp][1] }; renderPanel(true); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-msx]'); if (!b) return; e.preventDefault(); const M = ensureMuster();
-  if (b.dataset.msx === 'on') { M.on = !M.on; notify(M.on ? 'The Muster will keep the War Hall busy.' : 'Auto-training stopped.', M.on ? 'good' : ''); }
+  if (b.dataset.msx === 'on') { M.on = !M.on; if (M.on) M.spent = {}; notify(M.on ? 'The Muster will keep the War Hall busy.' : 'Auto-training stopped.', M.on ? 'good' : ''); }
   if (b.dataset.msx === 'threats') M.threats = !M.threats; renderPanel(true); });

@@ -751,7 +751,7 @@ function recruitGeneral(g) {
     lore: `${g.name} served ${nameOf(g.realm)} for years: ${g.wins} victories, ${g.losses} defeats${g.vsYou ? `, and ${g.vsYou} battles against Aurelholt itself` : ''}. Now they ride under your banner.` };
   W.recruits.push(o); g.status = 'yours';
   if (!COMMANDERS.some(d => d.id === o.id)) COMMANDERS.push(customDef(o));
-  G.cmds.push({ id: o.id, level: Math.min(60, g.lvl * 2), xp: 0, busy: false, stars: 1 });
+  G.cmds.push({ id: o.id, level: Math.min(60, g.lvl * 2), xp: 0, busy: false, stars: 1, tal: {}, builds: [], asc: 0, talV: typeof TALENT_V !== 'undefined' ? TALENT_V : 1 });
   if (typeof ensureProgression === 'function') ensureProgression();
   wlog('you', `${g.name} swears service to Aurelholt.`, '#f2c14e', 2, ['you', g.realm]);
 }

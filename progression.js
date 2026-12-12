@@ -77,8 +77,11 @@ const MAX_CMD_LEVEL = 100;
 const EXCHANGE_RATE = [3, 6, 12, 25, 60];                  // Ember Sigils per commander sigil, by rarity
 const ALTAR_ODDS = [44, 30, 18, 6.5, 1.5];
 const PULL_COST = 10, PITY_EPIC = 30, PITY_LEG = 90;
+// calls left until the guarantee; the next call when it is already due
+const pityLeft = (cap, n) => Math.max(1, cap - n) === 1 ? 'next call' : cap - n;
 const owned = id => !!cmdState(id);
-const levelCap = c => { const s = Math.min(6, c.stars || 1), d = cmdDef(c.id), top = RARITY_MAX[d ? d.rarity : 0]; return Math.max(Math.min(20, top), Math.round(top * STAR_FRAC[s - 1])); };
+// commanders who were already past their new cap when rarity caps arrived keep the level they earned (c.held)
+const levelCap = c => { const s = Math.min(6, c.stars || 1), d = cmdDef(c.id), top = RARITY_MAX[d ? d.rarity : 0]; return Math.max(Math.min(20, top), Math.round(top * STAR_FRAC[s - 1]), c.held || 0); };
 const rarityCapText = r => `${RARITY[r].name} commanders reach level ${RARITY_MAX[r]} at 6★ (${STAR_FRAC.map(f => Math.max(Math.min(20, RARITY_MAX[r]), Math.round(RARITY_MAX[r] * f))).join(' / ')} from 1★ to 6★).`;
 // the strongest commander you field: marauders and rivals grow to meet it
 const topCmdLevel = () => G.cmds.reduce((m, c) => Math.max(m, c.level), 1);
@@ -93,7 +96,7 @@ function rollRarity() {
 function grantCommander(id, sigils = 0, why = '') {
   const P = G.prog, d = cmdDef(id); P.met[id] = true;
   if (owned(id)) { P.csig[id] = (P.csig[id] || 0) + (sigils || 10); return { id, dup: true, sigils: sigils || 10 }; }
-  G.cmds.push({ id, level: 1, xp: 0, busy: false, stars: 1, tal: {}, builds: [null, null, null], asc: 0 });
+  G.cmds.push({ id, level: 1, xp: 0, busy: false, stars: 1, tal: {}, builds: [], asc: 0, talV: TALENT_V });
   if (sigils) P.csig[id] = (P.csig[id] || 0) + sigils;
   annal(`${d.name}, ${d.title}, joins the Crown${why ? ' (' + why + ')' : ''}.`, RARITY[d.rarity].col);
   if (d.rarity >= 3) stewardTip('firstEpic', `${RARITY[d.rarity].name} commander!`, `${d.name} has joined you. Commanders gain stars from their own sigils (duplicates and the Exchange), and each star raises their level cap and skill strength.`);
@@ -368,7 +371,7 @@ function festivalTick(dt) {
     if (peaceActive()) return; // no raider waves during Newcomer's Peace
     const pw = Math.max(1500, troopPower(G.troops) * (.18 + .02 * Math.min(10, E.round))), foe = {}; const tier = Math.min(5, 1 + Math.floor(G.b.keep / 20));
     for (const l of LINES) { const k = tier === 1 ? l : l + tier; foe[k] = Math.round(pw / 4 / ((TROOPS[k].atk + TROOPS[k].def + TROOPS[k].hp) / 10)); }
-    const D = makeSide('you', G.troops, null); D.isCity = true; D.def *= 1 + .05 * G.b.wall;
+    const D = makeSide('you', G.troops, null); D.isCity = true; D.def *= wallMult();
     const res = battle(makeSide('camp', fullTroops(foe), null), D);
     for (const k of TT) if (res.d0[k] > 0) G.troops[k] = Math.round(G.troops[k] - (res.d0[k] - res.d1[k]) * .3); // the Vigil's healers save most of the fallen
     if (!res.win) { E.points += 50 + E.round * 10; E.round++; G.prog.tokens += 4; notify('A Long Night wave broke against Aurelholt\'s walls!', 'good'); }
@@ -474,7 +477,7 @@ function recommendations() {
   if (G.b.academy > 0 && !G.q.research) add(65, 'eco', 'Start a research project', 'The Academy is idle.', { tab: 'research' });
   if (realmSpent() < realmEarned()) add(80, 'hero', `Spend ${realmEarned() - realmSpent()} Realm Points`, 'Realm talents are permanent, account-wide power.', { tab: 'research', sub: 'realm' });
   const tp = G.cmds.filter(c => talentSpent(c) < talentPoints(c)); if (tp.length) add(60, 'hero', `Spend talent points on ${tp.length} commander${tp.length > 1 ? 's' : ''}`, 'Commanders earn one talent point per level.', { tab: 'cmd' });
-  if (G.prog.esig >= PULL_COST) add(50, 'hero', `Recruit at the Ember Altar (${G.prog.esig} sigils)`, `Epic guaranteed within ${PITY_EPIC - G.prog.pity.epic} pulls, Legendary within ${PITY_LEG - G.prog.pity.leg}.`, { tab: 'cmd', sub: 'altar' });
+  if (G.prog.esig >= PULL_COST) add(50, 'hero', `Recruit at the Ember Altar (${G.prog.esig} sigils)`, `Epic guaranteed: ${pityLeft(PITY_EPIC, G.prog.pity.epic)}; Legendary: ${pityLeft(PITY_LEG, G.prog.pity.leg)}.`, { tab: 'cmd', sub: 'altar' });
   const su = G.cmds.find(c => c.stars < 6 && (G.prog.csig[c.id] || 0) >= STAR_COST[c.stars]); if (su) add(75, 'hero', `Raise ${cmdDef(su.id).name} to ${su.stars + 1}★`, 'You have the sigils. Stars raise the level cap and skills.', { tab: 'cmd', id: su.id });
   const dt = [...G.prog.tasks.list, ...G.prog.weekly.list].filter(t => !t.claimed && taskProg(t) >= t.n).length; if (dt) add(90, 'eco', `Claim ${dt} finished task${dt > 1 ? 's' : ''}`, 'Tasks pay Ember Sigils and Realm Points.', { tab: 'guide', claim: 'tasks' });
   const ch = CHAPTERS.filter(c => !G.prog.chapters[c.id] && c.test()).length; if (ch) add(88, 'eco', `Claim ${ch} completed chapter${ch > 1 ? 's' : ''}`, 'Chapters reward Ember Sigils along the recommended path.', { tab: 'guide', claim: 'chapters' });

@@ -16,7 +16,7 @@ function roadFor(key) {
   if (key in _roadFor) return _roadFor[key];
   if (WL_HOME[key] && JOURNEY[WL_HOME[key]]) return (_roadFor[key] = JOURNEY[WL_HOME[key]].title);
   let best = null, bn = 0;
-  for (const a in JOURNEY) { let n = 0; for (const st of JOURNEY[a].steps || []) for (const o of (st.options || [st])) if (o && o.fx && key in o.fx) n++; if (n > bn) { bn = n; best = a; } }
+  for (const a in JOURNEY) { let n = 0; for (const st of JOURNEY[a].steps || []) for (const o of (Array.isArray(st) ? st : st.options || [st])) if (o && o.fx && key in o.fx) n++; if (n > bn) { bn = n; best = a; } }
   return (_roadFor[key] = best ? JOURNEY[best].title : null);
 }
 function ksWhere(ks) {
@@ -36,14 +36,14 @@ const wlByLine = (t0, t1) => { const o = {}; for (const k of TT) { const n0 = t0
 function recordCampFight(m, t, res, A, rep) {
   const L = ensureWarlog(), a0 = sum(res.a0), d0 = sum(res.d0);
   const mine = wlByLine(res.a0, res.a1), foe = wlByLine(res.d0, res.d1);
-  const moves = side => res.log.filter(e => !e.round && e.side === side && !['The host', 'Reinforcements'].includes(e.by)).map(e => e.name);
+  const moves = side => res.log.filter(e => !e.round && e.side === side && !['The host', 'Reinforcements', 'Keystone', 'Doctrine'].includes(e.by)).map(e => e.name);
   const noFat = !!(A.ks_longwar || A.ks_supply || (A.doctrine && A.doctrine.supply));
   const e = {
     id: G.nextId++, at: Date.now(), lvl: t.lvl, win: !!res.win, auto: !!m.auto, cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, cmd2: m.cmd2 || null,
     lv: m.cmd && cmdState(m.cmd) ? cmdState(m.cmd).level : 0, terr: res.terrain || null, rounds: res.rounds + 1,
     routed: res.routed === 'A' ? 'you' : res.routed === 'D' ? 'them' : null, mine, foe,
     lossF: (a0 - sum(res.a1)) / Math.max(1, a0), killF: (d0 - sum(res.d1)) / Math.max(1, d0),
-    pow: Object.values(linePower(res.a0)).reduce((x, y) => x + y, 0) / Math.max(1, Object.values(linePower(res.d0)).reduce((x, y) => x + y, 0)),
+    pow: Object.values(linePower(res.a0)).reduce((x, y) => x + y, 0) / Math.max(1, Object.values(linePower(res.d0)).reduce((x, y) => x + y, 0) * (t.kind === 'camp' ? campWarlord(t.lvl) : 1)),   // the camp warlord hardens high camps
     my: moves('A').slice(0, 8), their: moves('D').slice(0, 8), fat: res.rounds >= 10 && !noFat,
     waver: res.log.some(x => x.side === 'A' && x.name === 'Morale wavers'), ks: ksOf(A).map(k => k),
     terrBonus: res.terrain ? A[res.terrain] || 0 : 0, rep: rep ? rep.id : null,
@@ -115,7 +115,7 @@ function fightRowHTML(e) {
   return `<div class="card wlrow ${open ? 'open' : ''}" data-wl="${e.id}">
     <div class="row" style="gap:8px"><div class="badge ${e.win ? 'win' : 'loss'}">${e.win ? 'V' : 'D'}</div>
       <div class="grow"><div><b>Camp Lv ${e.lvl}</b> <span class="dim small">· ${e.cmd ? face(e.cmd, 18) : ''}${wlName(e.cmd)}${e.cmd2 ? ' + ' + wlName(e.cmd2) : ''}${e.auto ? ' · auto' : ''}</span></div>
-        <div class="small">${e.rounds} rounds · lost <b style="color:${e.lossF > .3 ? '#ff9a86' : e.lossF > .12 ? '#ffd166' : '#8fd6a4'}">${wlPct(e.lossF)}</b> · ${fmtWhen(e.at)}</div>
+        <div class="small">${e.rounds} round${e.rounds === 1 ? '' : 's'} · lost <b style="color:${e.lossF > .3 ? '#ff9a86' : e.lossF > .12 ? '#ffd166' : '#8fd6a4'}">${wlPct(e.lossF)}</b> · ${fmtWhen(e.at)}</div>
         ${top && !open ? `<div class="small wltop">${top.icon} ${top.text}</div>` : ''}</div><span class="dim">${open ? '▾' : '›'}</span></div>
     ${open ? fightDetailHTML(e) : ''}</div>`;
 }
@@ -135,8 +135,8 @@ function fightDetailHTML(e) {
 }
 function trendsHTML() {
   const T = warTrends(); if (!T) return '';
-  return `<div class="card wltrend"><div class="row sp"><b>Your last ${T.n} camp fights</b><span class="small"><b style="color:#8fd6a4">${T.wins}</b> won · <b style="color:#ff9a86">${T.n - T.wins}</b> lost</span></div>
-    <div class="wlstats"><span>Average losses <b>${wlPct(T.loss)}</b></span><span>Average length <b>${T.rounds.toFixed(1)} rounds</b></span></div>
+  return `<div class="card wltrend"><div class="row sp"><b>${T.n === 1 ? 'Your first camp fight' : `Your last ${T.n} camp fights`}</b><span class="small"><b style="color:#8fd6a4">${T.wins}</b> won · <b style="color:#ff9a86">${T.n - T.wins}</b> lost</span></div>
+    <div class="wlstats"><span>Average losses <b>${wlPct(T.loss)}</b></span><span>Average length <b>${+T.rounds.toFixed(1)} round${T.rounds === 1 ? '' : 's'}</b></span></div>
     ${T.top.length ? `<div class="wlsub">Keeps happening</div>${T.top.map(x => `<div class="wlnote"><span class="wli">${x.o.icon}</span><div><b>${x.n} of ${T.n} fights:</b> ${x.o.gen}<div class="wlfix">→ ${x.o.fix}</div></div></div>`).join('')}` : `<div class="small dim mt">No problem keeps repeating. 👍</div>`}
     <div class="wlsub">By commanders</div>
     <table class="tt wlpairs"><tr><th>Led by</th><th>Fights</th><th>Won</th><th>Avg losses</th></tr>${T.pairs.map(p => `<tr><td>${p.cmd ? face(p.cmd, 16) : ''} ${wlName(p.cmd)}${p.cmd2 ? ' + ' + wlName(p.cmd2) : ''}</td><td>${p.n}</td><td>${wlPct(p.w / p.n)}</td><td>${wlPct(p.loss / p.n)}</td></tr>`).join('')}</table></div>`;
@@ -156,7 +156,7 @@ function warLedgerHTML() {
 }; }
 // a one-line pointer from the Army tab
 { const _at = TABS.army; TABS.army = function () { const T = warTrends(10), h = _at();
-  return (T ? `<div class="card small wlpeek" data-wlgo="1">⚔ <b>War Ledger:</b> last ${T.n} camp fights ${T.wins}–${T.n - T.wins}, average losses ${wlPct(T.loss)}${T.top.length ? ` · <span style="color:#ffd166">${T.top[0].n}× ${T.top[0].o.key === 'fatigue' ? 'fatigue' : T.top[0].o.key === 'rout' ? 'routs' : T.top[0].o.key === 'moves' ? 'out-moved' : T.top[0].o.key.startsWith('line_') ? WL_LN[T.top[0].o.key.slice(5)] + ' bleeding' : 'recurring issue'}</span>` : ''} <span class="dim">· open ›</span></div>` : '') + h; }; }
+  return (T ? `<div class="card small wlpeek" data-wlgo="1">⚔ <b>War Ledger:</b> last ${T.n} camp fight${T.n === 1 ? '' : 's'} ${T.wins}–${T.n - T.wins}, average losses ${wlPct(T.loss)}${T.top.length ? ` · <span style="color:#ffd166">${T.top[0].n}× ${T.top[0].o.key === 'fatigue' ? 'fatigue' : T.top[0].o.key === 'rout' ? 'routs' : T.top[0].o.key === 'moves' ? 'out-moved' : T.top[0].o.key.startsWith('line_') ? WL_LN[T.top[0].o.key.slice(5)] + ' bleeding' : 'recurring issue'}</span>` : ''} <span class="dim">· open ›</span></div>` : '') + h; }; }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-wlv]'); if (v) { UI.wl.view = v.dataset.wlv; renderPanel(true); return; }
   const f = e.target.closest('[data-wlf]'); if (f) { UI.wl.filter = f.dataset.wlf; renderPanel(true); return; }

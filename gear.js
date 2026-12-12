@@ -33,7 +33,7 @@ const LINE_KEYS = ['spear', 'archer', 'rider', 'siege'];
 
 function gearState() { return G.gear ||= { items: [], next: 1, forged: 0 }; }
 const itemById = id => gearState().items.find(i => i.id === id);
-function rollRarity(bias) { const r = Math.random() + bias; return r > 1.38 ? 4 : r > 1.12 ? 3 : r > .82 ? 2 : r > .45 ? 1 : 0; }
+function gearRarity(bias) { const r = Math.random() + bias; return r > 1.38 ? 4 : r > 1.12 ? 3 : r > .82 ? 2 : r > .45 ? 1 : 0; }
 // make an item: slot, rarity, optional troop line for weapons
 function makeItem(slot, rar, line) {
   const S = GSLOT[slot], G0 = GRAR[rar]; let main = pick(S.main);
@@ -79,14 +79,14 @@ const forgeCost = () => { const L = G.b.keep || 1; return { wood: 1200 + 260 * L
 function forge(slot, line) {
   const c = forgeCost(); if (!afford(c)) return { err: 'Not enough resources for the Forge.' }; pay(c);
   gearState().forged++;
-  const it = makeItem(slot, rollRarity(Math.min(.45, (G.b.keep || 1) * .012) + (gearState().forged % 10 === 0 ? .5 : 0)), line); return { it };
+  const it = makeItem(slot, gearRarity(Math.min(.45, (G.b.keep || 1) * .012) + (gearState().forged % 10 === 0 ? .5 : 0)), line); return { it };
 }
 const reforgeCost = it => ({ stone: Math.round(600 * (it.rar + 1) * (it.plus + 1)), gold: Math.round(200 * (it.rar + 1) * (it.plus + 1)) });
 function reforge(itemId) { const it = itemById(itemId); if (!it) return 'No such item.'; if (it.plus >= 5) return 'Already at +5.'; const c = reforgeCost(it); if (!afford(c)) return 'Not enough stone and gold.'; pay(c); it.plus++; return null; }
 // camp victories drop equipment
 on('campWin', ({ lvl }) => {
   if (Math.random() > .18 + .025 * lvl) return;
-  const it = makeItem(pick(Object.keys(GSLOT)), rollRarity(lvl * .06 - .1));
+  const it = makeItem(pick(Object.keys(GSLOT)), gearRarity(lvl * .06 - .1));
   notify(`Spoils of war: ${it.name} (${GRAR[it.rar].name}). Equip it in a commander's Studio.`, 'good');
 });
 

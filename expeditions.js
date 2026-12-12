@@ -16,6 +16,8 @@ const XP_MIX = {   // troop mixes by line (shares); 'oracle' lets the Oracle com
 };
 const XP_DUR = [1, 2, 4, 8, 12, 24, 48, 72, 0];   // hours; 0 = unlimited (the last stop)
 const xpMaxMarches = () => Math.min(6, 2 + Math.floor(G.b.keep / 15));
+// the camp-level slider reaches the strongest ordinary camp on the map (camps grow with your commanders)
+function xpTopLevel() { return G.camps.reduce((m, c) => c.wonder || c.rift ? m : Math.max(m, c.lvl), 10 + Math.floor(G.b.keep * .3)); }
 function ensureExped() {
   G.exped ||= { on: false, mode: 'camps', marches: 2, dur: 4, until: 0, auto: true, lvMin: 1, lvMax: 5, odds: .9, spare: true, keepHome: .3, res: 'auto', minAmt: 5000, hold: true,
     slots: [], stats: { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }, log: [] };
@@ -127,7 +129,7 @@ function expedCardHTML() {
   return `<div class="sect">Auto-expeditions</div><div class="card cexped"><div class="row sp"><span>${X.mode === 'gather' ? '⛏ Gathering' : '⚔ Marauder camps'} · ${expedStatus()}</span><button class="btn sm ${X.on ? '' : 'grn'}" data-xp="open">⚙ Set up</button></div></div>`;
 }
 function openExped() {
-  const X = ensureExped(), top = 10 + Math.floor(G.b.keep * .3), maxM = xpMaxMarches(), di = XP_DUR.indexOf(X.dur), S = X.stats;
+  const X = ensureExped(), top = xpTopLevel(), maxM = xpMaxMarches(), di = XP_DUR.indexOf(X.dur), S = X.stats;
   const chip = (k, v, label, on) => `<button class="tchip ${on ? 'on' : ''}" data-xp="${k}" data-v="${v}">${label}</button>`;
   const slider = (k, min, max, v, step = 1) => `<input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-xps="${k}">`;
   const cmdOpts = sel => `<option value="auto" ${sel === 'auto' ? 'selected' : ''}>Oracle picks</option><option value="none" ${sel === 'none' ? 'selected' : ''}>No commander</option>${G.cmds.map(c => `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>${cmdDef(c.id).name} (Lv ${c.level})</option>`).join('')}`;

@@ -68,7 +68,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 158 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 163 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;

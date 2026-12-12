@@ -15,7 +15,7 @@ const NV = { atk: 300, def: 280, hp: 250, prod: 220, prod_food: 60, prod_wood: 6
   gather: 60, load: 40, march: 90, spear_atk: 90, archer_atk: 90, rider_atk: 90, siege_atk: 70, spear_def: 80, archer_def: 80, rider_def: 80, siege_def: 50,
   wall: 150, loot: 50, cmdxp: 70, protect: 60, relations: .4, plains: 60, hills: 60, highland: 60, opener: 70, secondwind: 60, morale: 60, outnum: 60, camp: 50, fort: 70 };
 const NLABEL = { atk: 'Attack', def: 'Defense', hp: 'Health', prod: 'All production', prod_food: 'Grain production', prod_wood: 'Timber production', prod_stone: 'Stone production', prod_gold: 'Gold production',
-  winter: 'Production in winter', bcost: 'Cheaper buildings', bspeed: 'Construction speed', rspeed: 'Research speed', tspeed: 'Training speed', gather: 'Gathering speed', load: 'Carry load', march: 'March speed',
+  winter: 'Production in winter', bcost: 'Building costs', bspeed: 'Construction speed', rspeed: 'Research speed', tspeed: 'Training speed', gather: 'Gathering speed', load: 'Carry load', march: 'March speed',
   spear_atk: 'Infantry attack', archer_atk: 'Archer attack', rider_atk: 'Cavalry attack', siege_atk: 'Siege attack', spear_def: 'Infantry defense', archer_def: 'Archer defense', rider_def: 'Cavalry defense', siege_def: 'Siege defense',
   wall: 'Wall strength', loot: 'Spoils', cmdxp: 'Commander XP', protect: 'Raid protection', relations: 'Starting relations', plains: 'Fighting on plains', hills: 'Fighting in hills', highland: 'Fighting in highlands',
   opener: 'Attack in the first 3 rounds', secondwind: 'Attack from round 7', morale: 'Morale held', outnum: 'Defense when outnumbered', camp: 'Attack vs marauder camps', fort: 'Attack vs walls' };
@@ -121,6 +121,9 @@ function NM(key) { const N = nationOf(); if (!N || !(key in N.fx)) return 0; con
 function nationBattle() { const o = {}; for (const k of BATTLE_KEYS) { const v = NM(k); if (v) o[k] = v; } return o; }
 { const _ms = makeSide; makeSide = function (owner, troops, cmd, cmd2) { const S = _ms(owner, troops, cmd, cmd2); if (owner === 'you' && nationOf()) applyKeys(S, nationBattle()); return S; }; }
 
+// a nation's standing with rivals lasts: relations drift back toward this, not toward zero
+function nationRelBase() { const N = nationOf(); return N ? (N.fx.relations || 0) + (N.rep === 'feared' ? -8 : N.rep === 'trusted' ? 6 : 0) : 0; }
+{ const _ep = ensureProgression; ensureProgression = function () { _ep(); if (!G.capsHeld) { G.capsHeld = 1; for (const c of G.cmds) { const cap = levelCap(c); if (c.level > cap) c.held = c.level; } } }; }
 /* ---------- choosing ---------- */
 function chooseNation(id) {
   const N = NATIONS[id]; if (!N || G.nation) return 'Your nation is already chosen.';
@@ -133,7 +136,7 @@ function chooseNation(id) {
   return null;
 }
 function nationFxRows(N, mult = 1) {
-  const row = (k, v) => { const pos = v > 0, shown = pos ? v * mult : v; return `<span class="${pos ? 'nplus' : 'nminus'}">${k === 'relations' ? (shown > 0 ? '+' : '') + Math.round(shown) : (shown > 0 ? '+' : '−') + (Math.abs(shown) * 100).toFixed(Math.abs(shown) < .1 ? 1 : 0) + '%'} ${NLABEL[k]}</span>`; };
+  const row = (k, v) => { const pos = v > 0, shown = pos ? v * mult : v; return `<span class="${pos ? 'nplus' : 'nminus'}">${k === 'relations' ? (shown > 0 ? '+' : '') + Math.round(shown) : ((shown > 0) !== (k === 'bcost') ? '+' : '−') + (Math.abs(shown) * 100).toFixed(Math.abs(shown) < .1 ? 1 : 0) + '%'} ${NLABEL[k]}</span>`; };
   return Object.entries(N.fx).sort((a, b) => b[1] - a[1]).map(([k, v]) => row(k, v)).join('');
 }
 function nationCardHTML(id, sel) {

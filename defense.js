@@ -25,7 +25,8 @@ function protectedRes(r) {
   else if (sp === 'granary') vault *= r === 'food' || r === 'wood' ? 2 : r === 'gold' ? .5 : 1;
   if (V.breached) { vault = 0; building = Math.round(building / 2); }
   vault = Math.round(vault);
-  return { keep, building, vault, total: keep + building + vault, breached: V.breached };
+  const pf = 1 + (typeof RM === 'function' ? RM('protect') : 0);   // raid-protection bonuses (nations) widen every shelter
+  return { keep: Math.round(keep * pf), building: Math.round(building * pf), vault: Math.round(vault * pf), total: Math.round((keep + building + vault) * pf), breached: V.breached };
 }
 // rival cities shelter stores the same way, by their level
 const protectedAI = (k, r) => Math.round(4000 * Math.pow(Math.max(1, k.lvl || 1), 1.7) * PROT_F[r] * 2);

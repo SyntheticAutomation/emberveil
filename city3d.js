@@ -468,6 +468,14 @@ function pickItem(e) {
   for (const h of hits) { let o = h.object; if (o.name === 'foot') continue; const uid = o.userData.uid; if (uid != null) return G.city.items.find(i => i.uid === uid); }
   return null;
 }
+// the Bastion Walls ring the city and are not a placed item, so they are picked separately
+function wallHit(e) {
+  if (!wallGroup) return false; setPtr(e);
+  const w = raycaster.intersectObject(wallGroup, true)[0]; if (!w) return false;
+  const objs = []; for (const [uid, g] of groups) if (uid !== 'ghost') objs.push(g);
+  const it = raycaster.intersectObjects(objs, true).find(h => h.object.name !== 'foot');
+  return !it || w.distance < it.distance;   // a building standing in front of the wall wins
+}
 const itemName = it => it.kind === 'bld' ? BUILDINGS[it.id].name : DECOR[it.type].name;
 
 /* ---------------- edit operations ---------------- */
@@ -657,7 +665,7 @@ function onMove(e) {
     return;
   }
   const it = pickItem(e); hoverUid = it ? it.uid : null;
-  renderer.domElement.style.cursor = it ? (edit ? 'grab' : 'pointer') : (placing ? 'copy' : 'default');
+  renderer.domElement.style.cursor = it ? (edit ? 'grab' : 'pointer') : placing ? 'copy' : wallHit(e) ? 'pointer' : 'default';
 }
 function onUp(e) {
   if (orbit) { orbit = null; return; }
@@ -672,7 +680,7 @@ function onUp(e) {
     retarget(it); groups.get(it.uid).userData.target.y = 0; hidePlate(); drag = null; tipKey = ''; return;
   }
   if (placing) { placing.paint = false; return; }
-  if (pan) { if (!pan.moved) { const it = pickItem(e); setSel(it); if (it && it.kind === 'bld' && window.setTab) { setTab('city'); } } pan = null; }
+  if (pan) { if (!pan.moved) { if (!placing && wallHit(e) && typeof inspectBuilding === 'function') { setSel(null); if (window.setTab) setTab('city'); inspectBuilding('wall'); pan = null; return; } const it = pickItem(e); setSel(it); if (it && it.kind === 'bld' && window.setTab) { setTab('city'); } } pan = null; }
 }
 function onWheel(e) { e.preventDefault(); cam.tdist = clamp(cam.tdist * Math.pow(1.0012, e.deltaY), 16, 120); }
 function onKey(e) {

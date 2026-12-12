@@ -353,7 +353,10 @@ function importBuild(str) {
   return { id: m[2], tal };
 }
 function migrateTalents() {
-  let n = 0; for (const c of G.cmds) if ((c.talV || 1) < TALENT_V) { if (Object.keys(c.tal || {}).length) n++; c.tal = {}; c.builds = []; c.respec = null; c.talV = TALENT_V; }
+  // a commander with no version tag but only today's talents was recruited mid-game, not carried from an old save
+  const current = c => Object.entries(c.tal || {}).every(([a, t]) => CMD_TREES[a] && Object.keys(t).every(id => CMD_TREES[a].some(n => n.id === id)));
+  let n = 0; for (const c of G.cmds) if ((c.talV || 1) < TALENT_V && !c.talV && current(c)) c.talV = TALENT_V;
+  for (const c of G.cmds) if ((c.talV || 1) < TALENT_V) { if (Object.keys(c.tal || {}).length) n++; c.tal = {}; c.builds = []; c.respec = null; c.talV = TALENT_V; }
   for (const c of G.cmds) if (!Array.isArray(c.builds)) c.builds = []; else c.builds = c.builds.filter(Boolean);
   return n;
 }

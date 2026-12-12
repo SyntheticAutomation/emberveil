@@ -245,7 +245,7 @@ function worldPolitics() {
 function dipUpdate(dt) {
   for (const k of ais()) {
     k.gifts = Math.max(0, k.gifts - dt / 120);
-    const base = TRAITS[k.trait].base + { alliance: 30, pact: 15, war: -30, neutral: 0 }[k.stance];
+    const base = TRAITS[k.trait].base + (typeof nationRelBase === 'function' ? nationRelBase() : 0) + { alliance: 30, pact: 15, war: -30, neutral: 0 }[k.stance];
     k.rel += (base - k.rel) * Math.min(1, dt * .0025);
     if (k.stance === 'alliance' && ((G.t / 3) | 0) !== (((G.t - dt) / 3) | 0)) reveal(k.x, k.y, 150);
   }
