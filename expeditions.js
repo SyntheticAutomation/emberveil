@@ -110,21 +110,22 @@ function xpLaunch(plan, kind) {
   xpLog(kind === 'gather' ? `⛏ ${fmt(sum(plan.tr))} troops to ${NODE_NAME[target.type]} (${fmt(target.amount)})${plan.cmd ? ' with ' + cmdDef(plan.cmd).name : ''}` : `⚔ ${fmt(sum(plan.tr))} troops${plan.cmd ? ' under ' + cmdDef(plan.cmd).name : ''} → camp Lv ${target.lvl} (Oracle ${Math.round(plan.p * 100)}%)`, '#bdb49e');
   return m;
 }
-let _xpT = 0, _xpWhy = '';
+// planning runs thousands of quick battles, so after a plan finds nothing it waits longer each time (6s, 12s ... 60s)
+let _xpT = 0, _xpWhy = '', _xpWait = 3;
 function expedTick(dt) {
-  _xpT += dt; if (_xpT < 3) return; _xpT = 0;
+  _xpT += dt; if (_xpT < _xpWait) return; _xpT = 0;
   const X = ensureExped(); if (!X.on) return;
   if (X.until && Date.now() > X.until) { X.on = false; xpLog('Duration over: expeditions stand down. Marches in the field come home.', '#f2c14e'); notify('Auto-expeditions finished their run', 'good'); return; }
   if (X.hold && xpThreat()) { _xpWhy = 'holding: an enemy army is marching on Aurelholt'; return; }
   const n = xpMine().length; if (n >= Math.min(X.marches, xpMaxMarches())) { _xpWhy = ''; return; }
   const slot = X.slots[n] || X.slots[0], plan = X.mode === 'gather' ? xpPlanGather(slot) : xpPlanCamp(slot);
-  if (plan.why) { _xpWhy = 'waiting: ' + plan.why; return; }
-  _xpWhy = ''; xpLaunch(plan, X.mode === 'gather' ? 'gather' : 'camps');
+  if (plan.why) { _xpWhy = 'waiting: ' + plan.why; _xpWait = Math.min(60, _xpWait * 2); return; }
+  _xpWhy = ''; _xpWait = 3; xpLaunch(plan, X.mode === 'gather' ? 'gather' : 'camps');
 }
 { const _s = step; step = function (dt) { _s(dt); expedTick(dt); }; }
 // results: battle reports and homecomings of auto marches
 { const _mr = makeReport; makeReport = function (m, t, res, loot, helpers) { const r = _mr.apply(this, arguments); if (m.auto && m.owner === 'you') { const S = ensureExped().stats; res.win ? S.wins++ : S.losses++; S.lost += sum(res.a0) - sum(res.a1); if (!res.win) xpLog(`✗ Lost at camp Lv ${t.lvl || '?'}: the camp was stronger than foreseen`, '#ff9a8a'); } return r; }; }
-{ const _hc = homecoming; homecoming = function (m) { if (m.auto && m.owner === 'you') { const S = ensureExped().stats; for (const r of RES) if (m.loot[r] > 0) S.loot[r] = (S.loot[r] || 0) + m.loot[r]; const got = RES.filter(r => m.loot[r] > 0).map(r => `${fmt(m.loot[r])} ${RES_NAME[r]}`).join(', '); if (got) xpLog('↩ Home with ' + got, '#8fd6a4'); } return _hc.apply(this, arguments); }; }
+{ const _hc = homecoming; homecoming = function (m) { if (m.owner === 'you') _xpWait = 3; if (m.auto && m.owner === 'you') { const S = ensureExped().stats; for (const r of RES) if (m.loot[r] > 0) S.loot[r] = (S.loot[r] || 0) + m.loot[r]; const got = RES.filter(r => m.loot[r] > 0).map(r => `${fmt(m.loot[r])} ${RES_NAME[r]}`).join(', '); if (got) xpLog('↩ Home with ' + got, '#8fd6a4'); } return _hc.apply(this, arguments); }; }
 { const _ep = ensureProgression; ensureProgression = function () { _ep(); ensureExped(); }; }
 
 /* ---------- the Expeditions panel ---------- */
@@ -174,7 +175,7 @@ document.addEventListener('click', e => {
   if (a === 'close') { UI.exped = false; return closeModal(); }
   if (a === 'mode') X.mode = v; if (a === 'res') X.res = v; if (a === 'hold') X.hold = !X.hold; if (a === 'spare') X.spare = !X.spare; if (a === 'auto') X.auto = !X.auto;
   if (a === 'reset') { X.stats = { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }; X.log = []; }
-  if (a === 'toggle') { X.on = !X.on; if (X.on) { X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; _xpT = 3; xpLog(`Expeditions begin: ${X.mode === 'gather' ? 'gathering' : `camps Lv ${xpRange().lo}–${xpRange().hi}`}, ${X.marches} march${X.marches > 1 ? 'es' : ''}, ${!X.dur ? 'no time limit' : X.dur + ' h'}`, '#f2c14e'); } else xpLog('Expeditions stopped. Marches in the field come home on their own.', '#f2c14e'); }
+  if (a === 'toggle') { X.on = !X.on; if (X.on) { X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; _xpWait = 3; _xpT = 3; xpLog(`Expeditions begin: ${X.mode === 'gather' ? 'gathering' : `camps Lv ${xpRange().lo}–${xpRange().hi}`}, ${X.marches} march${X.marches > 1 ? 'es' : ''}, ${!X.dur ? 'no time limit' : X.dur + ' h'}`, '#f2c14e'); } else xpLog('Expeditions stopped. Marches in the field come home on their own.', '#f2c14e'); }
   if (a === 'preview') { const p = xpPlanCamp(X.slots[0]); const el = $('#xpPreview'); if (el) el.innerHTML = p.why ? `<span style="color:#ff9a8a">${p.why}</span>` : `Next: camp Lv ${p.camp.lvl} with ${fmt(sum(p.tr))} troops${p.cmd ? ' under ' + cmdDef(p.cmd).name : ''} · ${Math.round(p.p * 100)}% victory, ~${Math.round(p.surv * 100)}% survive`; return; }
   if (['mode', 'res', 'hold', 'spare', 'auto', 'reset', 'toggle'].includes(a)) { openExped(); renderPanel(true); }
 });

@@ -59,14 +59,18 @@ function musterTick(dt) {
 
 /* ---------- garrison report ---------- */
 function citySide() {
-  const ward = wardCommander(), D = makeSide('you', { ...G.troops }, ward); D.isCity = true;
+  // as in a real defence: your garrison plus a quarter of every ally's host
+  const tr = { ...G.troops }; for (const a of (typeof allies === 'function' ? allies() : [])) for (const k of TT) tr[k] += Math.floor((a.troops[k] || 0) * .25);
+  const W = G.world, was = W && W._defYou; if (W) W._defYou = true;   // the realm's doctrine defends the city, as in battle
+  let ward, D; try { ward = wardCommander(); D = makeSide('you', tr, ward); } finally { if (W) W._defYou = was; } D.isCity = true;
   if (ward && D.ward) D.def *= 1 + D.ward; D.def *= wallMult(); return D;
 }
 // the Oracle's view of one army attacking Aurelholt: our chance to hold
 const _hold = new Map();   // per march, for 5 s: the panel redraws twice a second
 function holdOdds(m, n = 40) {
   const c = _hold.get(m.id); if (c && performance.now() - c.at < 5000) return c.p;
-  const p = player(), r = oracle(() => marchSide(m.owner, { ...m.troops }, m.cmd, m.cmd2, 'city', terrainAt(p.x, p.y)), citySide, n);
+  const p = player(), est = () => oracle(() => marchSide(m.owner, { ...m.troops }, m.cmd, m.cmd2, 'city', terrainAt(p.x, p.y)), citySide, n);
+  const r = typeof withGen === 'function' ? withGen(m.gen, est) : est();   // the general leading it counts, as in the real battle
   const hold = 1 - r.p; _hold.set(m.id, { p: hold, at: performance.now() }); if (_hold.size > 50) _hold.clear(); return hold;
 }
 function garrisonReport() {

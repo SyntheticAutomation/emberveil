@@ -225,10 +225,11 @@ function startPromote(from, to, n) {
   pay(c); G.troops[from] -= n; const d = G.dev.instant ? 0 : trainTime(to, n) * .6;
   G.q.train = { type: to, n, start: G.t, end: G.t + d, promote: from }; return null;
 }
+const MARCH_BASE = 11;   // map units per second for speed-1 troops
 function marchSpeed(troops, cmd, owner) {
   let s = Infinity; for (const k in troops) if (troops[k] > 0) s = Math.min(s, TROOPS[k].spd);
   if (!isFinite(s)) s = 1;
-  let v = 16 * s * SEASON_FX[season()].march * WEATHER[G.weather.type].march;
+  let v = MARCH_BASE * s * SEASON_FX[season()].march * WEATHER[G.weather.type].march;
   if (owner === 'you') v *= (1 + .1 * tech('banners')) * (1 + RM('march') + (typeof cmdMarchBonus === 'function' && cmd && cmd !== 'ai' ? cmdMarchBonus(cmd) : 0));
   if (cmd === 'corvin') v *= 1.15;
   return v;
@@ -287,9 +288,9 @@ function clearOf(x, y, d1 = 46, d2 = 90) {
 // camps field their lines at a tier that grows with camp level (T1 up to Lv 6, then T2, ...)
 const fullTroops = (o = {}) => { for (const k of TT) o[k] = o[k] || 0; return o; };
 // spoils for each resource from a camp of this level (gold is 30% of it). Camp strength grows about lvl^1.6, and spoils
-// grow a little faster (lvl^1.75), so a stronger camp is always worth more for the troops it costs: Lv 1 260, Lv 10 ~14.6k, Lv 33 ~118k
-const CAMP_LOOT_EXP = 1.75;
-function campLoot(lvl) { return 260 * Math.pow(Math.max(1, lvl), CAMP_LOOT_EXP); }
+// grow a little faster (lvl^1.75), so a stronger camp is always worth more for the troops it costs: Lv 1 120, Lv 10 ~6.7k, Lv 33 ~55k
+const CAMP_LOOT_BASE = 120, CAMP_LOOT_EXP = 1.75;
+function campLoot(lvl) { return CAMP_LOOT_BASE * Math.pow(Math.max(1, lvl), CAMP_LOOT_EXP); }
 function campTroops(lvl) {
   const n = Math.round(70 * Math.pow(lvl, 1.55)), w = LINES.map(() => .3 + Math.random()), ws = w.reduce((a, b) => a + b);
   const tier = Math.min(5, 1 + Math.floor(Math.max(0, lvl - 6) / 6)), t = fullTroops();   // past Lv 30 camps are all T5 and grow in numbers and in their warlord's skill
@@ -302,11 +303,13 @@ const wallMult = () => 1 + .05 * G.b.wall * Math.max(0, 1 + (typeof RM === 'func
 const campWarlord = lvl => lvl > 15 ? 1 + .012 * (lvl - 15) : 1;
 // always leave a few camps near home that your army can actually beat (about half your power or less)
 function fairCampLvl() { const pw = troopPower(G.troops) * .5; let L = 1; for (let l = 2; l <= CAMP_MAX; l++) { if (troopPower(campTroops(l)) > pw) break; L = l; } return L; }
+const CAMP_RESPAWN = 120, NEAR_CAMP_EVERY = 240;
 function keepNearCamps() {
   const me = player(); if (!me) return; const L = fairCampLvl(), pw = troopPower(G.troops);
   const near = G.camps.filter(c => dist(c.x, c.y, me.x, me.y) < 260 && troopPower(c.troops) < pw * .75 && !c.wonder);
-  if (near.length >= 3) return;
-  const p = findLand((x, y) => clearOf(x, y, 40, 60), { cx: me.x, cy: me.y, rad: 230 }); if (p) spawnCamp(Math.max(1, L - (Math.random() < .5 ? 1 : 0)), p);
+  if (near.length >= 2) return false;
+  const p = findLand((x, y) => clearOf(x, y, 40, 60), { cx: me.x, cy: me.y, rad: 230 }); if (p) return !!spawnCamp(Math.max(1, L - (Math.random() < .5 ? 1 : 0)), p);
+  return false;
 }
 function spawnCamp(lvl, at) {
   const p = at || findLand((x, y) => clearOf(x, y)); if (!p) return null;
@@ -641,9 +644,9 @@ function arrive(m) {
     if (res.win) {
       G.camps.splice(G.camps.indexOf(t), 1);
       for (const r of RES) loot[r] = Math.round(campLoot(t.lvl) * (.6 + Math.random() * .8) * (r === 'gold' ? .3 : 1) * (1 + (A.loot || 0)));
-      if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, 140 * t.lvl); if (m.cmd2) gainXP(m.cmd2, 90 * t.lvl); }
+      if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, 70 * t.lvl); if (m.cmd2) gainXP(m.cmd2, 45 * t.lvl); }
       if (m.owner === 'you') emit('campWin', { lvl: t.lvl, camp: t });
-    } else if (m.cmd && m.cmd !== 'ai') gainXP(m.cmd, 30 * t.lvl);
+    } else if (m.cmd && m.cmd !== 'ai') gainXP(m.cmd, 15 * t.lvl);
     if (m.owner === 'you' && typeof onCampHit === 'function') onCampHit(t, res, m);
   } else {
     if (!isYou) t.troops = res.d1;
@@ -704,12 +707,15 @@ function makeReport(m, t, res, loot, helpers = []) {
 }
 
 /* ---------- AI rivals ---------- */
+// rivals recruit the same troop tier your City Level has opened, so they keep pace instead of staying Tier 1
+const rivalTier = () => { let t = 1; for (let i = 1; i < TIER_UNLOCK.length; i++) if (G.b.keep >= TIER_UNLOCK[i]) t = i + 1; return t; };
+const rivalKey = base => { const t = rivalTier(), k = t > 1 ? base + t : base; return TROOPS[k] ? k : base; };
 function aiUpdate(dt) {
   for (const k of G.kingdoms) {
     if (k.id === 'you') continue;
     k.lvl = clamp(2 + Math.floor(G.t / 700), 2, 12);
     k.grow += dt * (.9 + G.t / 600) * k.aggr;
-    while (k.grow >= 4) { k.grow -= 4; const r = Math.random(); k.troops[r < .35 ? 'spear' : r < .65 ? 'archer' : r < .9 ? 'rider' : 'siege'] += 4; }
+    while (k.grow >= 4) { k.grow -= 4; const r = Math.random(); k.troops[rivalKey(r < .35 ? 'spear' : r < .65 ? 'archer' : r < .9 ? 'rider' : 'siege')] += 4; }
     for (const r of RES) k.res[r] += dt * (4 + G.t / 200) * (r === 'gold' ? .3 : 1);
     if (G.dev.aiPaused) continue;
     const it = G.intents[k.id], out = G.marches.some(m => m.owner === k.id);
@@ -719,9 +725,9 @@ function aiUpdate(dt) {
 }
 // Newcomer's Peace: rivals leave Aurelholt alone until City Level 5, unless you declared war on them yourself
 // Newcomer's Peace: no rival marches on Aurelholt through the whole Founding Era (until City Level 11)
-// and for at least three real days after founding, so a new realm can build, research and train first.
+// and for at least two real days after founding, so a new realm can build, research and train first.
 // Attacking a realm provokes it; lifting the peace early is the player's choice.
-const PEACE_KEEP = 11, PEACE_DAYS = 3;
+const PEACE_KEEP = 11, PEACE_DAYS = 2;
 const peaceEndsAt = () => (G.founded || (G.prog && G.prog.created) || 0) + PEACE_DAYS * 864e5;
 const peaceActive = () => !G.peaceLifted && (G.b.keep < PEACE_KEEP || Date.now() < peaceEndsAt());
 const newcomerPeace = k => peaceActive() && !(k && k.provoked);
@@ -737,7 +743,7 @@ function planAI(k, force) {
   let tKind = null, tId = null;
   const st = k.stance, canYou = !newcomerPeace(k) && !(typeof inTruce === 'function' && inTruce(k)) && (st === 'war' || (st === 'neutral' && k.rel < 15));
   const enemies = G.kingdoms.filter(o => o.id !== 'you' && o.id !== k.id && aiStance(k.id, o.id) === 'war');
-  if (force === 'you' || (canYou && G.t > DAY * .9 && G.t >= (k.youCd || 0) && Math.random() < (st === 'war' ? .35 : .12) && pow > pDef * (st === 'war' ? .8 : 1.05))) { tKind = 'city'; tId = 'you'; k.youCd = G.t + 600; }
+  if (force === 'you' || (canYou && G.t > DAY * .9 && G.t >= (k.youCd || 0) && Math.random() < (st === 'war' ? .35 : .12) && pow > pDef * (st === 'war' ? .8 : 1.05))) { tKind = 'city'; tId = 'you'; k.youCd = G.t + (st === 'war' ? 1800 : 3600); }   // at most one attack per rival every 30 min at war, an hour otherwise
   else if (enemies.length && G.t >= (k.warCd || 0) && Math.random() < .12) { tKind = 'city'; tId = pick(enemies).id; k.warCd = G.t + 900; }
   else {
     const c = G.camps.filter(c => troopPower(c.troops) < pow * .6).sort((a, b) => dist(a.x, a.y, k.x, k.y) - dist(b.x, b.y, k.x, k.y)).slice(0, 3);
@@ -747,10 +753,24 @@ function planAI(k, force) {
   G.intents[k.id] = { tKind, tId, at: G.t + (force ? 8 : 18 + Math.random() * 25), force: !!force };
   if (tId === 'you' && G.b.watchtower >= 1) notify(`Skywatch: ${k.name} is massing troops against Aurelholt!`, 'bad');
 }
+// an attack on Aurelholt is sized to your defence (garrison, walls and warden), not to the rival's whole host, so it
+// is a real fight at every stage. The Oracle picks the share of their host that gives them these odds of winning:
+// a neutral raid 25-40% (you usually hold, at a cost), an attack at war 45-65%. Never more than 60% of their host.
+const ATTACK_VS_YOU = { neutral: [.25, .4], war: [.45, .65] };
+function attackShare(k, it) {
+  const [lo, hi] = ATTACK_VS_YOU[k.stance === 'war' || it.force ? 'war' : 'neutral'], want = lo + Math.random() * (hi - lo);
+  if (typeof citySide !== 'function' || troopPower(G.troops) < 1) return Math.min(.6, 300 * (1 + G.b.keep) / Math.max(1, troopPower(k.troops)));
+  const p = player(), gen = typeof genFor === 'function' ? genFor(k) : null, run = fn => typeof withGen === 'function' ? withGen(gen, fn) : fn();
+  const odds = f => { const tr = {}; for (const t of TT) tr[t] = Math.floor((k.troops[t] || 0) * f); return sum(tr) ? run(() => oracle(() => marchSide(k.id, tr, 'ai', null, 'city', terrainAt(p.x, p.y)), citySide, 24).p) : 0; };
+  if (odds(.6) <= want) return .6;
+  // search on a log scale: rival hosts can be 100x your garrison, and the odds swing fast with the size
+  let a = Math.log(1e-5), b = Math.log(.6); for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (odds(Math.exp(m)) < want) a = m; else b = m; }
+  return Math.exp(b);
+}
 function launchAI(k, it) {
   const tg = findTarget(it.tKind, it.tId); if (!tg) return;
   if (it.tId === 'you' && !it.force && (newcomerPeace(k) || (typeof inTruce === 'function' && inTruce(k)))) return;
-  const troops = {}; for (const t of TT) { troops[t] = Math.floor(k.troops[t] * .6); k.troops[t] -= troops[t]; }
+  const troops = {}, f = it.tId === 'you' ? attackShare(k, it) : .6; for (const t of TT) { troops[t] = Math.floor(k.troops[t] * f); k.troops[t] -= troops[t]; }
   if (sum(troops) <= 0) return;
   const m = createMarch(k.id, 'ai', troops, k, tg, 'attack');
   if (it.tId === 'you') notify(`${k.name} marches on Aurelholt! ETA ${fmtT(marchETA(m))}`, 'bad');
@@ -775,8 +795,9 @@ function step(dt) {
   dipUpdate(dt);
   spaceUpdate(dt);
   progTick(dt); healTick(dt); if (typeof trainTick === 'function') trainTick();
-  if (G.camps.length < 26 && G.t >= G.nextCamp) { spawnCamp(); G.nextCamp = G.t + 25; }
-  if (G.t >= (G.nextNearCamp || 0)) { G.nextNearCamp = G.t + 20; keepNearCamps(); }
+  // camps return slowly: one every two minutes, and a fresh easy camp near home at most every four
+  if (G.camps.length < 26 && G.t >= G.nextCamp) { spawnCamp(); G.nextCamp = G.t + CAMP_RESPAWN; }
+  if (G.t >= (G.nextNearCamp || 0)) G.nextNearCamp = G.t + (keepNearCamps() ? NEAR_CAMP_EVERY : 20);
   if (G.nodes.length < 30 && G.t >= G.nextNode) { spawnNode(); G.nextNode = G.t + 30; }
 }
 function update(dt) {

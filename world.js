@@ -238,7 +238,7 @@ function econStep(k, dt) {
   if (n < cap && !c.famine && !c.broke) {
     const rally = provsOf(k.id).length <= 2 || W.clock - (c.collapsed || -1e9) < 6 * DAY ? 1.8 : 1;
     c.grow2 += dt * (.9 + G.t / 600) * k.aggr * rally * clamp(.35 + .65 * ef, .3, 1.8) * (.5 + c.stab / 130) * (c.civil ? .5 : 1);
-    while (c.grow2 >= 4 && k.res.food > 400 && k.res.gold > 80) { c.grow2 -= 4; k.res.food -= 4; k.res.gold -= .8; const r = wRand(); k.troops[r < .12 ? civOf(k).fav : r < .4 ? 'spear' : r < .66 ? 'archer' : r < .9 ? 'rider' : 'siege'] += 4; }
+    while (c.grow2 >= 4 && k.res.food > 400 && k.res.gold > 80) { c.grow2 -= 4; k.res.food -= 4; k.res.gold -= .8; const r = wRand(); k.troops[r < .12 ? civOf(k).fav : r < .4 ? rivalKey('spear') : r < .66 ? rivalKey('archer') : r < .9 ? rivalKey('rider') : rivalKey('siege')] += 4; }
     c.grow2 = Math.min(c.grow2, 40);
   }
   // storehouses overflow into development
@@ -864,6 +864,9 @@ function worldCatchUp(away) {
     return _ft(kind, id);
   };
   let genCtx = null;
+  // estimates (the Oracle) must see the same general a real battle would: run fn as if general id led the march
+  window.withGen = (id, fn) => { const o = genCtx; genCtx = id && G.world ? genById(id) : null; try { return fn(); } finally { genCtx = o; } };
+  window.genFor = k => { const g = G.world && G.world.gens.find(g => g.realm === k.id && g.status === 'serving' && !g.busy); return g ? g.id : null; };
   const _arr = arrive; arrive = function (m) {
     if (m.tKind === 'prov' || m.tKind === 'host') return arriveWorld(m);
     genCtx = m.gen ? genById(m.gen) : null; const defYou = m.tKind === 'city' && m.tId === 'you';
