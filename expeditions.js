@@ -53,7 +53,7 @@ const xpOdds = (tr, cmd, camp, n = 30) => oracle(() => marchSide('you', tr, cmd,
 // the smallest force of mix w (with commander cmd) that wins at the target odds; null if even the whole pool cannot
 // with "spare my troops" on, the force must also bring home at least 85% of its soldiers
 function xpSmallest(pool, w, cmd, camp, odds) {
-  const full = poolOfLines(pool, w); if (full <= 0) return null; const ok = o => o.p >= odds && (!ensureExped().spare || o.surv >= .85);
+  const full = Math.min(poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity); if (full <= 0) return null; const ok = o => o.p >= odds && (!ensureExped().spare || o.surv >= .85);
   const big = xpForce(pool, w, full), r = xpOdds(big, cmd, camp); if (!ok(r)) return null;
   let lo = 0, hi = full, best = { tr: big, p: r.p, surv: r.surv };
   for (let i = 0; i < 6; i++) { const mid = Math.round((lo + hi) / 2), tr = xpForce(pool, w, mid), o = xpOdds(tr, cmd, camp); if (ok(o)) { hi = mid; best = { tr, p: o.p, surv: o.surv }; } else lo = mid; if (hi - lo < full * .03) break; }
@@ -64,7 +64,7 @@ function xpPlanCamp(slot) {
   const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
   const camps = xpCamps().filter(c => xpInRange(c) && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 4);
   if (!camps.length) { const { lo, hi } = xpRange(); return { why: `no free camps between level ${lo} and ${hi}` }; }
-  const idle = xpIdle().sort((a, b) => b.level - a.level);
+  const idle = xpIdle().sort((a, b) => (typeof leadCap === 'function' ? leadCap(b.id) - leadCap(a.id) : 0) || b.level - a.level);
   const cmds = X.auto || slot.cmd === 'auto' ? [...idle.slice(0, 3).map(c => c.id), null] : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
   if (!cmds.length) return { why: 'the chosen commander is busy' };
   const mixes = X.auto || slot.mix === 'oracle' ? ['balanced', 'spear', 'archer', 'rider'] : [slot.mix];
@@ -72,7 +72,7 @@ function xpPlanCamp(slot) {
     let best = null;
     for (const cmd of cmds) for (const mk of mixes) {
       const w = mk === 'custom' ? slot.share : XP_MIX[mk].w;
-      if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w))); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (!best || o.p > best.p) best = { tr, p: o.p, surv: o.surv, cmd }; continue; }
+      if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity)); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (!best || o.p > best.p) best = { tr, p: o.p, surv: o.surv, cmd }; continue; }
       const s = xpSmallest(pool, w, cmd, camp, X.odds); if (s && (!best || sum(s.tr) < sum(best.tr))) best = { ...s, cmd };
     }
     if (best && (best.p >= X.odds || (!X.auto && slot.size === 'fixed'))) return { camp, ...best };
@@ -96,11 +96,13 @@ function xpPlanGather(slot) {
   else for (const t of TT.filter(t => TROOPS[t].line !== 'siege').sort((a, b) => TROOPS[b].load - TROOPS[a].load)) {
     if (need <= 0) break; const per = capacity({ [t]: 1 }, cmd); const n = Math.min(pool[t] || 0, Math.ceil(need / Math.max(1, per))); tr[t] = n; need -= n * per;
   }
+  if (typeof fitCap === 'function') Object.assign(tr, fitCap(tr, marchCap(cmd)));
   if (sum(tr) <= 0) return { why: 'no troops free to gather' };
   return { node, tr, cmd };
 }
 function xpLaunch(plan, kind) {
   const target = kind === 'gather' ? plan.node : plan.camp;
+  if (typeof fitCap === 'function') plan.tr = fitCap(plan.tr, marchCap(plan.cmd));
   for (const t of TT) { plan.tr[t] = Math.min(plan.tr[t] || 0, G.troops[t] || 0); G.troops[t] -= plan.tr[t]; }
   if (plan.cmd) cmdState(plan.cmd).busy = true;
   const m = createMarch('you', plan.cmd, plan.tr, player(), target, kind === 'gather' ? 'gather' : 'attack'); m.auto = true;

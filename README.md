@@ -29,6 +29,18 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), camp levels, victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks commanders, troop mixes and the smallest winning force (optionally one that brings about 85% home). You can also set each march by hand. It runs while the game is open.
 - **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources, income per hour, uses and raid protection.
 
+## Speedups
+
+Speedups cut time off **construction and research** (not training or the shipyard), in 12 sizes: 1m, 5m, 10m, 30m, 1h, 2h, 4h, 8h, 12h, 24h, 3d and 7d. **General** speedups work on both; **Building** and **Research** speedups only on their own. Every construction and research queue has a **Speed up** button: use them one at a time, or **Finish now**, which picks the fewest speedups that finish the queue and then drops any it doesn't need. They drop from marauder camps (45–70% of wins; the biggest size grows with camp level), daily and weekly tasks, chapters, event milestones and every City Level. Your stock is on the City tab. The code is in `speedups.js`.
+
+## Leadership
+
+Each commander can lead a limited number of troops: `(400 + 90 × level) × rarity (×1 Common … ×1.75 Legendary) × stars (+12% per star) × ascension (+5% each) × gear (+2% per equipped item per rarity tier) × realm 'lead' bonuses`. A second commander on an attack adds half of theirs; a march with no commander is at most 500. The dispatch screen shows a Leadership bar and its sliders stop at the limit; auto-expeditions size their armies within it. Rival realms and marauders are not limited. The code is in `leadership.js`.
+
+## Gathering speeds
+
+Resources gather at different speeds: grain ×1.3, timber ×1, stone ×0.75 and gold ×0.5. The deposit's info card and the gathering screen show it.
+
 ## Camp spoils
 
 A camp's spoils grow with level as `260 × lvl^1.75` of each resource (gold is 30% of that), a little faster than camp strength (about `lvl^1.6`), so a stronger camp is always worth more for the troops it costs: Lv 1 gives 260, Lv 10 about 14,600 and Lv 33 about 118,000. The camp's info card shows the expected spoils and its relic chance.
@@ -84,7 +96,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 170 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 174 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;

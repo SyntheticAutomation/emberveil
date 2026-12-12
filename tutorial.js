@@ -112,6 +112,16 @@ const Tut = (() => {
     { title: 'A lot appears in the city', target: () => card('.cityhero'), text: 'When one unlocks you get a message, and an empty lot with scaffolding appears in the 3D city. Build its first level like any other building; the Keep still caps its level.' },
     { title: 'What each one does', target: () => card('.dlocked') || card('.cityhero'), text: 'Each level gives a steady bonus (the Stables strengthen cavalry, the Observatory speeds research, the Foundry sharpens every blade), plus milestones at 10, 40 and 70 and a choice of two specializations at 25. The <b>Roadmap</b> lists them by Age.', final: true },
   ];
+  const SPEED_T = [
+    { title: 'Speedups', enter: () => { closeModal(); setTab('city'); }, target: () => card('.spdcard'), text: 'Speedups cut time off <b>construction</b> and <b>research</b>, in sizes from 1 minute to 7 days. <b>General</b> ones work on both; <b>Building</b> and <b>Research</b> ones only on their own, but drop more often. Tap here to see what you have.' },
+    { title: 'Use them on a queue', target: () => card('.spdbtn') || card('.spdcard'), text: 'Every construction and research queue has a <b>Speed up</b> button. <b>Finish now</b> picks the fewest speedups that finish it with the least time wasted, or you can use them one at a time.' },
+    { title: 'Where they come from', target: () => card('.spdcard'), text: 'Marauder camps drop them (bigger camps, bigger speedups), and so do daily and weekly tasks, chapters, event milestones and every City Level.', final: true },
+  ];
+  const LEAD_T = [
+    { title: 'Leadership', enter: () => { closeModal(); setTab('cmd'); const c = G.cmds.slice().sort((a, b) => leadCap(b.id) - leadCap(a.id))[0]; if (c) openCmd(c.id); }, target: () => card('.leadcard') || vis('#modalCard'), text: 'A commander can only lead so many troops. <b>Leadership</b> grows with their <b>level</b>, <b>stars</b>, <b>rarity</b>, <b>ascension</b> and the rarity of their <b>gear</b>.' },
+    { title: 'Two commanders', target: () => card('.leadcard') || vis('#modalCard'), text: 'A second commander on an attack adds <b>half</b> of their own leadership. Without any commander, a march is a band of at most 500.' },
+    { title: 'On the dispatch screen', target: () => card('.leadcard') || vis('#modalCard'), text: 'When you send a march, the <b>Leadership</b> bar shows how full it is, and the troop sliders stop at the limit. Auto-expeditions follow the same rule.', final: true },
+  ];
   const RELICS_T = [
     { title: 'Relics of the Reach', enter: () => { closeModal(); UI.wl.view = 'relics'; setTab('reports'); }, target: () => card('.reliqhead'), text: 'Every camp you defeat has a small chance to turn up a <b>relic</b>: something older than any of the realms, with its own story. Stronger camps give better odds, and the rarest only lie in strong camps.' },
     { title: 'Kept forever', target: () => card('.reliqgrid') || card('.reliqhead'), text: 'Each relic adds a small <b>permanent bonus</b> the first time you find it. A second copy melts into <b>Ember Sigils</b> for the Altar. Undiscovered relics show as question marks.' },
@@ -157,6 +167,8 @@ const Tut = (() => {
     studio: { name: 'The Commander Studio', icon: '⚔', desc: 'Talent roads, planning, simulation, gear and the Creator.', steps: STUDIO, when: () => !!el('#cstudio') },
     muster: { name: 'Auto-training and the garrison', icon: '⚒', desc: 'The Muster, reserves, answering threats, and your garrison\'s strengths and weaknesses.', steps: MUSTER, when: () => UI.tab === 'army' && UI.asub === 'train' && !!el('.cmuster') },
     districts: { name: 'New buildings by City Level', icon: '⚖', desc: 'Twelve buildings that open as your city grows, and what each one does.', steps: DISTRICTS_T, when: () => UI.tab === 'city' },
+    speedups: { name: 'Speedups', icon: '⏩', desc: 'Cut time off construction and research.', steps: SPEED_T, when: () => UI.tab === 'city' && !!el('.spdcard') },
+    leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
     ledger: { name: 'The War Ledger', icon: '⚔', desc: 'Every marauder fight, what decided it, and which talents would help.', steps: LEDGER, when: () => UI.tab === 'reports' },
     nation: { name: 'Your nation', icon: '⚑', desc: 'Strengths, weaknesses, power curves, reputation and your founding commander.', steps: NATION, when: () => UI.tab === 'city' && !city() },

@@ -888,3 +888,18 @@ img.face.art{border-radius:6px;outline:2px solid var(--rc,#888);outline-offset:-
 .relic.unknown{opacity:.5;text-align:center} .relic.unknown b{color:#bdb49e}
 .wlrelic{margin-top:2px}
 .campspoil{margin:6px 0 2px;color:#cfc4ac}
+/* Speedups */
+.spdcard{cursor:pointer;border-color:rgba(242,193,78,.3)}
+.spdbtn{border-color:rgba(242,193,78,.4);color:#f2c14e}
+.spdlist{display:flex;flex-direction:column;gap:5px;margin-top:8px;max-height:46vh;overflow:auto}
+.spdrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid color-mix(in srgb,var(--sc) 40%,transparent);border-radius:8px;background:rgba(255,255,255,.03)}
+.spdrow b{color:var(--sc)} .spdic{font-size:18px;width:24px;text-align:center}
+.spdfit{border-color:rgba(127,214,140,.45)}
+.spdchips{display:flex;flex-wrap:wrap;gap:5px}
+.spdchip{border:1px solid color-mix(in srgb,var(--sc) 45%,transparent);border-radius:7px;padding:3px 7px;font-size:12px}
+.spdchip b{color:var(--sc)}
+/* Leadership */
+.leadbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.leadbar .leadtrack{flex:1;min-width:80px;height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;display:block}
+.leadbar .leadtrack i{display:block;height:100%;border-radius:8px}
+.leadcard{border-color:rgba(143,214,164,.35)}

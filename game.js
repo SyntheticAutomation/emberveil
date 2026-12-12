@@ -258,7 +258,9 @@ function healTick(dt) {
 function healCost() { const c = {}; for (const k of TT) { const n = (G.wounded || {})[k] || 0; if (!n) continue; for (const r in TROOPS[k].cost) c[r] = (c[r] || 0) + Math.ceil(TROOPS[k].cost[r] * n * .3); } return c; }
 function healNow() { if (!woundedTotal()) return 'No one is wounded.'; const c = healCost(); if (!afford(c)) return 'Not enough resources.'; pay(c); for (const k of TT) { G.troops[k] = (G.troops[k] || 0) + (G.wounded[k] || 0); G.wounded[k] = 0; } G.healAcc = 0; return null; }
 function capacity(troops, cmd) { let c = 0; for (const k in troops) c += (troops[k] || 0) * (TROOPS[k] ? TROOPS[k].load : 0); return c * (cmd === 'maren' ? 1.3 : 1) * (1 + RM('load') + (typeof cmdLoadBonus === 'function' && cmd && cmd !== 'ai' ? cmdLoadBonus(cmd) : 0)); }
-function gatherRate(troops, cmd) { return (30 + capacity(troops, cmd) / 40) * (1 + .15 * tech('carto')) * (cmd === 'maren' ? 1.3 : 1) * (1 + RM('gather') + (typeof cmdGatherBonus === 'function' ? cmdGatherBonus(cmd) : 0)); }
+// how hard each resource is to gather: grain is easiest, gold the slowest
+const GATHER_RES = { food: 1.3, wood: 1, stone: .75, gold: .5 };
+function gatherRate(troops, cmd, res) { return (GATHER_RES[res] || 1) * (30 + capacity(troops, cmd) / 40) * (1 + .15 * tech('carto')) * (cmd === 'maren' ? 1.3 : 1) * (1 + RM('gather') + (typeof cmdGatherBonus === 'function' ? cmdGatherBonus(cmd) : 0)); }
 
 /* ---------- world setup ---------- */
 function findLand(test, opts = {}) {
@@ -597,7 +599,7 @@ function arrive(m) {
   if (!t) { m.phase = 'back'; if (m.owner === 'you') notify('Target vanished — your army turns home.'); return; }
   if (m.kind === 'gather') {
     if (t.occupied && t.occupied !== m.id) { m.phase = 'back'; if (m.owner === 'you') notify(`${NODE_NAME[t.type]} is already occupied.`, 'bad'); return; }
-    m.gRate = gatherRate(m.troops, m.cmd);
+    m.gRate = gatherRate(m.troops, m.cmd, t.type);
     const amt = Math.min(capacity(m.troops, m.cmd), t.amount);
     m.gStart = G.t; m.gEnd = G.t + amt / m.gRate; m.gAmt = amt; t.occupied = m.id; m.phase = 'gather'; return;
   }

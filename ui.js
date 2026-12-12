@@ -272,7 +272,7 @@ function morph(el, html) {
   for (let i = 0; i < a.childNodes.length; i++) patch(a.childNodes[i], b.childNodes[i]);
   return true;
 }
-const helpBtn = qk => allies().length && G.q[qk] && !G.q[qk].helped ? `<button class="btn ghost sm" data-act="help" data-id="${qk}" style="margin-top:8px">✦ Request Alliance Help</button>` : '';
+const helpBtn = qk => { const a = allies().length && G.q[qk] && !G.q[qk].helped ? `<button class="btn ghost sm" data-act="help" data-id="${qk}">✦ Request Alliance Help</button>` : '', b = typeof spdBtn === 'function' ? spdBtn(qk) : ''; return a || b ? `<div class="row qbtns" style="gap:6px;margin-top:8px">${b}${a}</div>` : ''; };
 
 /* ---------- gift modal ---------- */
 function openGift(id) { UI.gift = { id, res: 'gold', amt: Math.min(500, Math.floor(G.res.gold)) }; renderGift(); }
@@ -323,7 +323,7 @@ function renderInspect() {
   } else if (UI.sel.kind === 'node') {
     const occ = e.occupied && G.marches.find(m => m.id === e.occupied);
     h = head(ic(e.type), '#f2c14e', NODE_NAME[e.type], `${RES_NAME[e.type]} deposit`) +
-      `<div class="kv"><div><small>Remaining</small><b>${fmt(e.amount)}</b></div><div><small>Yield</small><b>${RES_NAME[e.type]}</b></div><div><small>Status</small><b>${occ ? 'Occupied' : 'Free'}</b></div></div>
+      `<div class="kv"><div><small>Remaining</small><b>${fmt(e.amount)}</b></div><div><small>Yield</small><b>${RES_NAME[e.type]}</b></div><div><small>Gathering</small><b>${{ food: 'Fast', wood: 'Normal', stone: 'Slow', gold: 'Slowest' }[e.type] || 'Normal'} ×${GATHER_RES[e.type] || 1}</b></div><div><small>Status</small><b>${occ ? 'Occupied' : 'Free'}</b></div></div>
       <div class="row end"><button class="btn grn" data-act="gather" ${occ ? 'disabled' : ''}>⛏ Gather</button></div>`;
   } else if (UI.sel.kind === 'city') {
     if (e.id === 'you') {
@@ -367,7 +367,7 @@ function renderMarch() {
   const M = UI.march, e = findTarget(M.tKind, M.tId); if (!e) return closeModal();
   const h = `<div class="row sp"><div><div class="h big" style="font-size:22px">${M.kind === 'gather' ? 'Gathering Expedition' : 'Dispatch the Host'}</div><div class="mute">⟶ ${marchTargetName(e)}</div></div><button class="btn ghost sm" data-act="close">✕</button></div>
   <div class="sect">Commander</div>
-  <div class="cmdpick">${G.cmds.map(c => { const d = cmdDef(c.id); return `<div class="cpick ${M.cmd === d.id ? 'on' : ''} ${c.busy ? 'off' : ''}" data-act="mcmd" data-id="${d.id}">${sigil(d.id, 40)}<div class="nm">${d.name.split(' ')[0]}</div><div class="dim small">Lv ${c.level}</div></div>`; }).join('')}
+  <div class="cmdpick">${G.cmds.map(c => { const d = cmdDef(c.id); return `<div class="cpick ${M.cmd === d.id ? 'on' : ''} ${c.busy ? 'off' : ''}" data-act="mcmd" data-id="${d.id}">${sigil(d.id, 40)}<div class="nm">${d.name.split(' ')[0]}</div><div class="dim small">Lv ${c.level}${typeof leadCap === 'function' ? ` · ⚑${fmt(leadCap(d.id))}` : ''}</div></div>`; }).join('')}
     <div class="cpick ${!M.cmd ? 'on' : ''}" data-act="mcmd" data-id=""><div style="height:40px;display:grid;place-items:center;font-size:22px;color:#777">∅</div><div class="nm">None</div><div class="dim small">—</div></div></div>
   <div class="sect">Troops</div>
   ${M.kind === 'gather' ? '<div class="dim small">⛏ = how much each unit carries home. A deposit fills your march up to its total load.</div>' : ''}
@@ -394,7 +394,7 @@ function updateMarchSummary() {
     h += `<div><small>Carry load</small><b>${fmt(full)}</b></div><div><small>Haul</small><b>${fmt(cap)}</b></div>`;
     const by = TT.filter(t => M.troops[t] > 0).map(t => `${TROOPS[t].name} ${fmt(M.troops[t] * TROOPS[t].load * loadMult(M.cmd))}`).join(' · ');
     h += `<div class="oracle" style="grid-column:1/-1"><span class="mute">Load</span><span class="small">${by || 'no troops yet'}</span><span class="dim small">${full >= e.amount ? `· enough to empty the deposit (${fmt(e.amount)} left)` : `· deposit has ${fmt(e.amount)} left: send more load to take it all`}</span></div>`;
-    h += `<div class="oracle"><span class="mute">Gathering time</span><b>${fmtT(cap / gatherRate(M.troops, M.cmd))}</b><span class="dim small">· rate ${fmt(gatherRate(M.troops, M.cmd) * 60)}/min</span></div>`;
+    h += `<div class="oracle"><span class="mute">Gathering time</span><b>${fmtT(cap / gatherRate(M.troops, M.cmd, e.type))}</b><span class="dim small">· rate ${fmt(gatherRate(M.troops, M.cmd, e.type) * 60)}/min · ${RES_NAME[e.type]} gathers at ×${GATHER_RES[e.type]}</span></div>`;
     $('#msum').innerHTML = h; return;
   }
   const known = e.kind === 'camp' || G.b.watchtower >= 1 || G.dev.reveal;
@@ -676,7 +676,7 @@ function initInput() {
   document.addEventListener('input', e => {
     const t = e.target;
     if (t.dataset.train) { const k = t.dataset.train, v = +t.value; UI.trainAmt[k] = v; const c = {}; for (const r in TROOPS[k].cost) c[r] = TROOPS[k].cost[r] * v; $('#tc_' + k).innerHTML = costHTML(c); $('#tt_' + k).textContent = `${fmt(v)} · ⧗ ${fmtT(G.dev.instant ? 0 : trainTime(k, v))}`; }
-    if (t.dataset.mt && UI.march) { UI.march.troops[t.dataset.mt] = +t.value; updateMarchSummary(); }
+    if (t.dataset.mt && UI.march) { const k = t.dataset.mt, M = UI.march; let v = +t.value; if (typeof marchCapOf === 'function') { const room = Math.max(0, marchCapOf(M) - (sum(M.troops) - (M.troops[k] || 0))); if (v > room) { v = room; t.value = v; } } M.troops[k] = v; updateMarchSummary(); }
     if (t.id === 'tlr') { UI.reportIdx = +t.value; drawTimeline(); }
     if (t.id === 'giftAmt' && UI.gift) { UI.gift.amt = +t.value; updateGift(); }
   });

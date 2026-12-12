@@ -222,7 +222,7 @@ function renderCmd() {
       <div class="mute">${d.title} · ${FACTIONS[d.faction].name}</div><div class="row" style="gap:8px;margin:4px 0">${rarTag(d.rarity)}${starStr(c.stars)}<span class="lvl" title="${rarityCapText(d.rarity)}">Lv ${c.level} / ${levelCap(c)}</span>${c.asc ? `<span class="dim small">Ascended ${c.asc}</span>` : ''}</div>
       <div class="lore">“${d.lore}”</div><div class="dim small">Name from ${FACTIONS[d.faction].lang}.</div>
       <div class="row sp mt"><span class="small">Sigils <b>${have}</b>${c.stars < 6 ? ` / ${need} for ${c.stars + 1}★` : ' · fully starred'}</span>${c.stars < 6 ? `<button class="btn sm" data-pa="star" ${have >= need ? '' : 'disabled'}>Raise to ${c.stars + 1}★</button>` : ''}</div></div></div>
-    <div class="sect">Abilities <span class="dim small">· ${abilitiesFor(id).length} of 5 · grow with stars, with points on their road, and with Ability power</span></div>
+    ${typeof leadHTML === 'function' ? leadHTML(id) : ''}<div class="sect">Abilities <span class="dim small">· ${abilitiesFor(id).length} of 5 · grow with stars, with points on their road, and with Ability power</span></div>
     <div class="abils">${abilityCards(id)}</div>
     <div class="sect">Total bonuses</div><div class="bonuses small">${Object.entries(keys).filter(([, v]) => v > .0005).map(([k, v]) => `<span>${TKEY[k] || KEY_NAME[k] || k} <b>+${pct(v)}</b></span>`).join('')}</div>
     ${journeyHTML(c, d, trees, tree)}`;
