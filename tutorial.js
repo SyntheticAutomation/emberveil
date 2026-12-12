@@ -8,8 +8,9 @@
 const Tut = (() => {
   const el = s => document.querySelector(s);
   let scrolledFor = -1;
+  const elT = s => (typeof revealCity === 'function' && revealCity(s)) || el(s);   // targets: open the City sub-tab and group that hold them
   const vis = s => {
-    const e = el(s); if (!e) return null; let r = e.getBoundingClientRect(); if (!r.width || !r.height) return null;
+    const e = elT(s); if (!e) return null; let r = e.getBoundingClientRect(); if (!r.width || !r.height) return null;
     if ((r.top < 90 || r.bottom > innerHeight - 10) && scrolledFor !== (tour || 'x') + cur) { scrolledFor = (tour || 'x') + cur; e.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     return r;
   };
@@ -46,7 +47,7 @@ const Tut = (() => {
     { title: 'The realm awaits', text: 'That\'s the tour. Explore further systems to earn <b>discovery bounties</b>. Fit <b>Warp Coils</b> to reach farther stars, and escort haulers with warships through dangerous space. The <b>?</b> button opens the tour library: separate tours cover city planning, the Research Atlas, the living realms and the Commander Studio. They are also offered the first time you open each one.', next: 'Finish', final: true },
   ];
   // helpers for the feature tours
-  const card = (s, up = '.card') => { const e = el(s); if (!e) return null; const c = e.closest(up) || e; const r = c.getBoundingClientRect(); return r.width ? vis2(c) : null; };
+  const card = (s, up = '.card') => { const e = elT(s); if (!e) return null; const c = e.closest(up) || e; const r = c.getBoundingClientRect(); return r.width ? vis2(c) : null; };
   const vis2 = c => { let r = c.getBoundingClientRect(); if ((r.top < 90 || r.bottom > innerHeight - 10) && scrolledFor !== key()) { scrolledFor = key(); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } return r; };
   const key = () => (tour || 'x') + cur;
   const realm = sub => () => { setTab('realms'); UI.wsub = sub; renderPanel(true); };
@@ -55,9 +56,10 @@ const Tut = (() => {
 
   const CITY = [
     { title: 'The City, reimagined', enter: () => { closeModal(); setTab('city'); }, target: () => card('.cityhero'), text: 'Aurelholt grows through seven <b>Ages</b>, from the Founding Era to the Age of Legacy. The bar shows your progress through this Age, and the chips list the buildings the Keep needs to enter the next one.' },
+    { title: 'Four sub-tabs', enter: () => { UI.csub = 'home'; renderPanel(true); }, target: () => vis('.citynav'), text: '<b>Overview</b> shows Aurelholt at a glance and your builders. <b>Buildings</b> lists every building in folding groups; a green number counts the ones you can upgrade now. <b>Plan</b> holds the construction plan and the administrator. <b>Defense</b> shows what raiders can never take.' },
     { title: 'The roadmap', target: () => vis('[data-ci=roadmap]'), text: '<b>Roadmap</b> shows every Age: what it opens and what its gate requires. Press <b>Make this my objective</b> on an Age and every construction step it needs is planned for you.' },
     { title: 'The treasury', target: () => vis('[data-ci=treasury]'), text: '<b>Treasury</b> shows income per resource, what your plan will spend over the next day, your balance afterwards, trends and the best-value upgrades. When something holds you back, a <b>Bottleneck</b> warning appears on this card with advice.' },
-    { title: 'A building up close', target: () => card('.cbcard'), text: 'Every building has a class, a purpose and a level. Below the name you see its current effect and its next <b>milestone</b>. Click any building card to open its <b>inspector</b>.' },
+    { title: 'A building up close', target: () => card('.cbcard'), text: 'Each card shows the building\'s level and current effect; hover it for its role and next <b>milestone</b>. Click a group\'s title to fold it. Click any building card to open its <b>inspector</b>.' },
     { title: 'The inspector', enter: () => inspectBuilding('mill'), target: () => vis('#modalCard'), text: 'The inspector renders the building\'s 3D model at your level. It shows exactly what the next level adds (now versus after, per hour and per day), how long the upgrade takes to pay for itself, what it unlocks, and which Ages depend on it.' },
     { title: 'Specializations', target: () => card('#modalCard .cispecs', '.cisec'), text: 'At level 25 every building chooses one of <b>three paths</b>. Each has a strength and a drawback. Specialize three buildings the same way and Aurelholt gains an <b>identity</b>, such as Industrial Powerhouse, with a bonus of its own.' },
     { title: 'Plan, then let it run', enter: () => closeModal(), target: () => card('[data-ci=nextage]'), text: 'The <b>construction plan</b> holds long targets such as "Timberworks to 40". Prerequisites are added automatically, and each step starts as soon as a builder and the resources are free, even while you\'re offline. Reorder or pause it here.' },

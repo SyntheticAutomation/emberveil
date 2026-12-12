@@ -21,51 +21,66 @@ function fillSnaps(root = document) {
   requestAnimationFrame(go);
 }
 
-/* ================= the City tab ================= */
-function cityTabC() {
-  const C = ensureCity(), L = G.b.keep, A = ageOf(L), ai = AGES.indexOf(A), next = AGES[ai + 1], pctAge = (L - A.from + 1) / (A.to - A.from + 1) * 100;
-  const qs = buildQueues(), slots = builderSlots(), idn = cityIdentity(), bn = bottleneck();
-  let h = `<div class="card hero cityhero" style="--ac:${A.col}">
+/* ================= the City tab =================
+   Drawn in sections; citytabs.js arranges them into sub-tabs. */
+function cityHeroHTML() {
+  const L = G.b.keep, A = ageOf(L), ai = AGES.indexOf(A), next = AGES[ai + 1], pctAge = (L - A.from + 1) / (A.to - A.from + 1) * 100;
+  const idn = cityIdentity(), bn = bottleneck(), gate = next && next.gate.length ? next.gate : [];
+  return `<div class="card hero cityhero" style="--ac:${A.col}">
     <div class="row">${bTile('keep', L)}<div class="grow"><div class="h big">Aurelholt</div>
-      <div class="mute small">City Level <b style="color:var(--gold2)">${L}</b> / ${MAX_LV} · <b style="color:${A.col}">${A.name}</b></div>
-      <div class="dim small"><i>${A.motto}</i></div></div></div>
-    <div class="prog era"><i style="width:${pctAge}%;background:${A.col}"></i></div>
-    <div class="row sp small"><span class="dim">${next ? `${next.name} at City Level ${next.from}` : 'The final Age'}</span><button class="btn ghost sm" data-ci="roadmap">🗺 Roadmap</button></div>
-    ${next && next.gate.length ? `<div class="dim small mt">To enter ${next.name}, the Keep needs:</div><div class="cgate">${next.gate.map(([id, lv]) => `<span class="${G.b[id] >= lv ? 'ok' : ''}" title="${BUILDINGS[id].name} is level ${G.b[id]}; it must reach level ${lv}">${G.b[id] >= lv ? '✓' : '○'} ${BUILDINGS[id].name} ${Math.min(G.b[id], lv)}/${lv}</span>`).join('')}</div>` : ''}
-    ${peaceActive() ? `<div class="small mt row sp" style="color:#8fd6a4"><span>${peaceText()}</span><button class="btn ghost xs" data-peace="lift" title="End the peace now: rivals may attack, and raider waves begin">Lift early</button></div>` : ''}
-    <div class="prodgrid">${RES.map(r => `<div>${ic(r)}<b>${fmt(prodRate(r) * 3600)}</b><small>per hour</small></div>`).join('')}</div>
-    <div class="row sp mt small">${idn ? `<span class="cid" title="${idn.desc}">★ ${idn.name} <span class="dim">(${modTxt(idn.mods)})</span></span>` : `<span class="dim">Specialize 3 buildings in one direction to give Aurelholt an identity.</span>`}<button class="btn ghost sm" data-ci="treasury">⚖ Treasury</button></div>
-    ${bn ? `<div class="cwarn">Bottleneck: <b>${RES_NAME[bn.r]}</b>. Your next works wait ${fmtT(bn.t)} for it. ${advice(bn.r)}</div>` : ''}</div>`;
-  // builders
-  h += `<div class="sect">Builders · ${qs.length} / ${slots} busy${slots < 4 ? ` <span class="dim small">(+1 at City Level ${slots === 2 ? 30 : 60})</span>` : ''}</div>`;
+      <div class="mute small">City Level <b style="color:var(--gold2)">${L}</b> · <b style="color:${A.col}" title="${A.motto}">${A.name}</b></div></div>
+      <div class="cicons"><button class="btn ghost sm" data-ci="roadmap" title="Roadmap: every Age and what it opens">🗺</button><button class="btn ghost sm" data-ci="treasury" title="Treasury: income, spending and bottlenecks">⚖</button></div></div>
+    <div class="prog era" title="${Math.round(pctAge)}% through ${A.name}"><i style="width:${pctAge}%;background:${A.col}"></i></div>
+    <div class="row sp small"><span class="dim">${next ? `Next: ${next.name} · City Level ${next.from}` : 'The final Age'}</span>${idn ? `<span class="cid" title="${idn.desc} (${modTxt(idn.mods)})">★ ${idn.name}</span>` : ''}</div>
+    ${gate.length ? `<div class="cgate" title="The Keep needs these to enter ${next.name}">${gate.map(([id, lv]) => `<span class="${G.b[id] >= lv ? 'ok' : ''}" title="${BUILDINGS[id].name} is level ${G.b[id]}; it must reach level ${lv}">${G.b[id] >= lv ? '✓' : '○'} ${BUILDINGS[id].name} ${Math.min(G.b[id], lv)}/${lv}</span>`).join('')}</div>` : ''}
+    <div class="prodgrid">${RES.map(r => `<div title="${RES_NAME[r]} per hour">${ic(r)}<b>${fmt(prodRate(r) * 3600)}</b><small>/h</small></div>`).join('')}</div>
+    ${peaceActive() ? `<div class="cpeace small row sp" title="${peaceText().replace(/^\S+ /, '')}"><span>🛡 Peace ${peaceText().replace(/^.*?until /, 'until ').replace(/ \(unless.*$/, '').replace(/\.$/, '')}</span><button class="btn ghost xs" data-peace="lift" title="End the peace now: rivals may attack, and raider waves begin">Lift early</button></div>` : ''}
+    ${bn ? `<div class="cwarn" title="${advice(bn.r)}">⚠ Short on <b>${RES_NAME[bn.r]}</b> · next works wait ${fmtT(bn.t)}</div>` : ''}</div>`;
+}
+function cityBuildersHTML() {
+  const C = ensureCity(), qs = buildQueues(), slots = builderSlots();
+  let h = `<div class="sect">Builders ${qs.length} / ${slots}${slots < 4 ? ` <span class="dim" title="Another builder at City Level ${slots === 2 ? 30 : 60}">+1 at ${slots === 2 ? 30 : 60}</span>` : ''}</div>`;
   for (const q of qs) h += `<div class="card cq" data-ci="inspect" data-id="${q.id}"><div class="row sp"><span class="h">${BUILDINGS[q.id].name} → Lv ${G.b[q.id] + 1}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn(q.qk)}</div>`;
-  if (qs.length < slots) h += `<div class="card idle">${slots - qs.length} builder${slots - qs.length > 1 ? 's await' : ' awaits'} ${C.plan.length || C.admin.on ? 'resources for the next project.' : 'your command. Add to the plan or let the administrator work.'}</div>`;
-  // plan
-  const fc = planForecast();
-  h += `<div class="sect">Construction plan · ${C.plan.length}${C.paused ? ' · <span style="color:#ff9a8a">paused</span>' : ''}</div><div class="card">`;
-  if (!C.plan.length) h += `<div class="dim small">Queue long projects here (“Timberworks to 40”). Prerequisites are added automatically and builders start each step the moment they are free and the resources are there, even while you're away.</div>`;
-  C.plan.forEach((p, i) => { const steps = fc.filter(s => s.id === p.id && s.L < p.to), last = fc.filter((s, j) => j <= fc.lastIndexOf(steps[steps.length - 1])).length;
-    h += `<div class="cplan"><span class="grow"><b>${BUILDINGS[p.id].name}</b> → Lv ${p.to} <span class="dim small">· ${p.to - G.b[p.id]} level${p.to - G.b[p.id] > 1 ? 's' : ''}${p.eta ? ` · done in ~${fmtT(p.eta)}` : ''}</span></span>
+  if (qs.length < slots) h += `<div class="card idle row sp small"><span>${slots - qs.length} idle${C.plan.length || C.admin.on ? ' · waiting for resources' : ''}</span>${C.plan.length || C.admin.on ? '' : `<button class="btn ghost xs" data-csub="build">Build ›</button>`}</div>`;
+  return h;
+}
+function cityPlanHTML() {
+  const C = ensureCity(), fc = planForecast();
+  let h = `<div class="sect">Construction plan${C.paused ? ' · <span style="color:#ff9a8a">paused</span>' : ''}</div><div class="card">`;
+  if (!C.plan.length) h += `<div class="dim small" title="Prerequisites are added for you, and builders keep working while you're away">No goals yet. Press <b>＋Plan</b> on any building, or plan the next Age.</div>`;
+  C.plan.forEach((p, i) => {
+    h += `<div class="cplan"><span class="grow"><b>${BUILDINGS[p.id].name}</b> → Lv ${p.to} <span class="dim small">· ${p.to - G.b[p.id]} lv${p.eta ? ` · ~${fmtT(p.eta)}` : ''}</span></span>
       <button class="btn ghost xs" data-ci="up" data-i="${i}" ${i ? '' : 'disabled'}>↑</button><button class="btn ghost xs" data-ci="down" data-i="${i}" ${i < C.plan.length - 1 ? '' : 'disabled'}>↓</button><button class="btn ghost xs" data-ci="del" data-i="${i}">✕</button></div>`; });
-  if (fc.length) { const w = fc.filter(s => s.wait > 60); h += `<div class="dim small mt">${fc.length} construction steps in all${w.length ? `, ${w.length} of them waiting on resources` : ''}. Prerequisites included: ${[...new Set(fc.map(s => s.id))].filter(id => !C.plan.some(p => p.id === id)).map(id => BUILDINGS[id].name).join(', ') || 'none'}.</div>`; }
-  h += `<div class="row mt" style="gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-ci="pause">${C.paused ? '▶ Resume' : '⏸ Pause'}</button>${C.plan.length ? '<button class="btn ghost sm" data-ci="clear">Clear plan</button>' : ''}<button class="btn ghost sm" data-ci="nextage">Plan the next Age</button></div></div>`;
-  // administrator
-  const P = POLICIES[C.admin.policy];
-  h += `<div class="sect">Royal administrator</div><div class="card"><div class="row sp"><span><b>${C.admin.on ? 'At work' : 'Resting'}</b> <span class="dim small">· ${C.admin.on ? 'fills idle builders when the plan has nothing ready' : 'builders only follow your plan'}</span></span><button class="btn sm ${C.admin.on ? '' : 'grn'}" data-ci="admin">${C.admin.on ? 'Dismiss' : 'Appoint'}</button></div>
+  if (fc.length) { const w = fc.filter(s => s.wait > 60), pre = [...new Set(fc.map(s => s.id))].filter(id => !C.plan.some(p => p.id === id)).map(id => BUILDINGS[id].name); h += `<div class="dim small mt" title="${pre.length ? 'Prerequisites included: ' + pre.join(', ') : 'No prerequisites needed'}">${fc.length} steps${w.length ? ` · ${w.length} waiting on resources` : ''}</div>`; }
+  h += `<div class="row mt" style="gap:6px;flex-wrap:wrap"><button class="btn ghost sm" data-ci="pause">${C.paused ? '▶ Resume' : '⏸ Pause'}</button>${C.plan.length ? '<button class="btn ghost sm" data-ci="clear">Clear</button>' : ''}<button class="btn ghost sm" data-ci="nextage">Plan the next Age</button></div></div>`;
+  return h;
+}
+function cityAdminHTML() {
+  const C = ensureCity(), P = POLICIES[C.admin.policy], open = UI.cOpen && UI.cOpen.adminopt;
+  return `<div class="sect">Royal administrator</div><div class="card"><div class="row sp"><span><b>${C.admin.on ? 'At work' : 'Resting'}</b> <span class="dim small">· ${C.admin.on ? 'fills idle builders' : 'follows your plan only'}</span></span><button class="btn sm ${C.admin.on ? '' : 'grn'}" data-ci="admin">${C.admin.on ? 'Dismiss' : 'Appoint'}</button></div>
     <div class="cpol">${Object.entries(POLICIES).map(([k, p]) => `<button class="tchip ${k === C.admin.policy ? 'on' : ''}" data-ci="policy" data-v="${k}" title="${p.desc}">${p.name}</button>`).join('')}</div>
-    <div class="dim small">${P.desc}</div>
-    <div class="row sp mt small"><span>Reserve <span class="dim">(kept back for troops and research)</span></span><span>${[0, .2, .5, 1].map(v => `<button class="tchip ${C.admin.reserve === v ? 'on' : ''}" data-ci="reserve" data-v="${v}">${v ? Math.round(v * 4) + 'h' : 'none'}</button>`).join('')}</span></div>
-    <label class="small mt ckeeplock" style="display:block"><input type="checkbox" data-ci="keeplock" ${C.admin.keepLock || P.noKeep ? 'checked' : ''} ${P.noKeep ? 'disabled' : ''}> 🔒 <b>Never upgrade the Keep</b> <span class="dim">· I raise it myself. Applies to every policy, the plan's prerequisites and offline building.</span></label>
-    ${C.admin.keepLock || P.noKeep ? '' : `<label class="small" style="display:block"><input type="checkbox" data-ci="keepfirst" ${C.admin.keepFirst ? 'checked' : ''}> Keep first whenever its next level is possible</label>`}
-    ${C.log.length ? `<div class="clog">${C.log.slice(0, 4).map(l => `<div style="color:${l.col || '#bdb49e'}">${l.text}</div>`).join('')}</div>` : ''}</div>`;
-  // buildings by class
+    <details class="cfold" data-fold="adminopt" ${open ? 'open' : ''}><summary>Options</summary>
+    <div class="row sp mt small"><span title="Kept back for troops and research">Reserve</span><span>${[0, .2, .5, 1].map(v => `<button class="tchip ${C.admin.reserve === v ? 'on' : ''}" data-ci="reserve" data-v="${v}">${v ? Math.round(v * 4) + 'h' : 'none'}</button>`).join('')}</span></div>
+    <label class="small mt ckeeplock" style="display:block" title="Applies to every policy, the plan's prerequisites and offline building"><input type="checkbox" data-ci="keeplock" ${C.admin.keepLock || P.noKeep ? 'checked' : ''} ${P.noKeep ? 'disabled' : ''}> 🔒 Never upgrade the Keep</label>
+    ${C.admin.keepLock || P.noKeep ? '' : `<label class="small" style="display:block"><input type="checkbox" data-ci="keepfirst" ${C.admin.keepFirst ? 'checked' : ''}> Keep first when possible</label>`}
+    ${C.log.length ? `<div class="clog">${C.log.slice(0, 4).map(l => `<div style="color:${l.col || '#bdb49e'}">${l.text}</div>`).join('')}</div>` : ''}</details></div>`;
+}
+const CLS_OPEN = { economy: 1 };   // groups open by default
+function cityBuildingsHTML() {
+  let h = '';
   for (const cls of Object.keys(CLS)) {
     const ids = BIDS.filter(id => BCAT[id].cls === cls); if (!ids.length) continue;
-    h += `<div class="sect" style="color:${CLS[cls].col}">${CLS[cls].name}</div>`;
-    for (const id of ids) h += bCard(id);
+    const k = 'cls_' + cls, open = UI.cOpen && k in UI.cOpen ? UI.cOpen[k] : CLS_OPEN[cls], ready = ids.filter(canUpgrade).length;
+    h += `<details class="cgrp" data-fold="${k}" ${open ? 'open' : ''} style="--cc:${CLS[cls].col}"><summary><span class="cgname">${CLS[cls].name}</span><span class="dim small">${ids.filter(id => bldOpenC(id)).length}</span>${ready ? `<span class="abadge grn" title="Ready to upgrade">${ready}</span>` : ''}</summary>${ids.map(bCard).join('')}</details>`;
   }
   return h;
 }
+const bldOpenC = id => typeof bldOpen !== 'function' || bldOpen(id);
+function canUpgrade(id) {
+  const L = G.b[id]; if (!bldOpenC(id) || L >= MAX_LV || isBuilding(id) || (id !== 'keep' && L >= G.b.keep) || (id === 'keep' && keepBlocker())) return false;
+  return !!freeBuilder() && afford(bCost(id, L));
+}
+function cityTabC() { return cityHeroHTML() + cityBuildersHTML() + cityPlanHTML() + cityAdminHTML() + cityBuildingsHTML(); }
 function advice(r) {
   const id = { food: 'farm', wood: 'mill', stone: 'quarry', gold: 'mint' }[r];
   return `Raise the ${BUILDINGS[id].name}${G.b[id] >= SPEC_LV && !G.city.spec[id] ? ', choose its specialization' : ''}, or buy it at an exchange.`;
@@ -77,12 +92,11 @@ function bCard(id) {
   const specReady = L >= SPEC_LV && !sp;
   return `<div class="card cbcard" data-ci="inspect" data-id="${id}"><div class="row">${bTile(id, L)}<div class="grow">
       <div class="row sp"><span class="h">${b.name}</span><span class="lvl">Lv ${L}</span></div>
-      <div class="small" style="color:${CLS[BCAT[id].cls].col}">${BCAT[id].role} · Tier ${TIERS[devTier(Math.max(1, L))]}${sp ? ` · <b>${sp.name}</b>` : ''}</div>
-      <div class="mute small">${E ? `${E.k}: <b>${E.f(E.v)}</b>` : ''}${nm ? ` <span class="dim">· Lv ${nm[0]}: ${nm[1]}</span>` : ''}</div></div></div>
-    ${specReady ? `<div class="cspec">✦ Ready to specialize: choose its path</div>` : ''}
+      <div class="mute small" title="${BCAT[id].role} · Tier ${TIERS[devTier(Math.max(1, L))]}${nm ? ` · next at Lv ${nm[0]}: ${nm[1]}` : ''}">${E ? `${E.k} <b>${E.f(E.v)}</b>` : ''}${sp ? ` · <b style="color:${CLS[BCAT[id].cls].col}">${sp.name}</b>` : ''}</div></div></div>
+    ${specReady ? `<div class="cspec">✦ Choose a specialization</div>` : ''}
     <div class="row sp mt">${max ? '<span class="mute">Maximum level</span>' : costHTML(c) + `<span class="time">⧗ ${fmtT(G.dev.instant ? 0 : bTime(id, L))}</span>`}
       <span class="row" style="gap:4px"><button class="btn ghost sm" data-ci="plan1" data-id="${id}" title="Add the next level to the plan" ${max ? 'disabled' : ''}>${planned ? '＋' + (planned.to - L) : '＋Plan'}</button><button class="btn sm" data-act="build" data-id="${id}" ${can ? '' : 'disabled'}>${busy ? 'Building…' : L ? 'Upgrade' : 'Build'}</button></span></div>
-    ${capped && !max ? '<div class="warn">Requires a higher Ember Keep</div>' : ''}${kb ? `<div class="warn">The Keep needs ${kb} first</div>` : ''}</div>`;
+    ${capped && !max ? '<div class="warn">Needs a higher Keep</div>' : ''}${kb ? `<div class="warn">Keep needs ${kb}</div>` : ''}</div>`;
 }
 
 /* ================= building inspector ================= */

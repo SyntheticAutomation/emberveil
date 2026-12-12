@@ -80,14 +80,14 @@ function vaultCardHTML() {
   const V = ensureVault(), vL = G.b.vault || 0;
   const rows = RES.map(r => { const p = protectedRes(r); return `<div title="Keep ${fmt(p.keep)} · ${BUILDINGS[PROD_BLD[r]].name} ${fmt(p.building)} · Vault ${fmt(p.vault)}">${ic(r)} <b>${fmt(p.total)}</b></div>`; }).join('');
   const c = vaultRepairCost();
-  return `<div class="sect">Defences and the Royal Vault</div><div class="card cvault">
-    <div class="small">Raiders can never take these amounts:</div><div class="prodgrid">${rows}</div>
+  return `<div class="sect">Raid protection</div><div class="card cvault">
+    <div class="small dim" title="Raiders can never take these amounts. They come from the Keep, each resource's own building and the Royal Vault.">Safe from raiders</div><div class="prodgrid">${rows}</div>
     <div class="row sp small mt"><span>${vL ? `⛁ Royal Vault Lv ${vL} · integrity <b style="color:${V.breached ? '#ff7a6a' : V.integrity < 60 ? 'var(--gold2)' : '#8fd6a4'}">${Math.round(V.integrity)}%</b>${V.breached ? ' · <b style="color:#ff7a6a">BREACHED</b>' : ''}` : '⛁ Build the <b>Royal Vault</b> to shelter far more and earn interest on gold.'}</span>
       ${vL && V.integrity < 100 ? `<button class="btn sm" data-vault="repair" title="${costStr(c)}">Repair now</button>` : ''}</div>
-    ${vL ? `<div class="dim small">Interest: ${fmt(vaultInterestPerHour())} gold per hour (${fmt(V.earned)} earned so far). A siege that beats your defenders damages the Vault; at 0% it is breached and its stores can be plundered until it seals again at 60% (+4% per hour).</div>` : ''}
-    <div class="dim small mt">⚕ Every defender who falls is carried to the Healing Halls while beds last (${fmt(woundedTotal())} / ${fmt(woundCap())}). Beyond that, the fallen die.</div></div>`;
+    ${vL ? `<div class="dim small" title="A siege that beats your defenders damages the Vault. At 0% it is breached and its stores can be plundered until it seals again at 60% (+4% per hour).">Interest ${fmt(vaultInterestPerHour())} gold/h · ${fmt(V.earned)} earned</div>` : ''}
+    <div class="dim small mt" title="Every defender who falls goes to the Healing Halls while beds last. Beyond that, the fallen die.">⚕ Healing Halls ${fmt(woundedTotal())} / ${fmt(woundCap())}</div></div>`;
 }
-{ const _ct = TABS.city; TABS.city = function () { let h = _ct(); const at = h.indexOf('<div class="sect">Builders'); return at > 0 ? h.slice(0, at) + vaultCardHTML() + h.slice(at) : h + vaultCardHTML(); }; }
+/* the City tab places this card itself (citytabs.js) */
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-vault]'); if (v) { const err = vaultRepair(); notify(err || 'The Royal Vault is repaired.', err ? 'bad' : 'good'); renderPanel(true); return; }
   const p = e.target.closest('[data-peace]'); if (p && confirm("Lift Newcomer's Peace now? Rival kingdoms may attack Aurelholt and raider waves begin. This cannot be undone.")) { G.peaceLifted = true; renderPanel(true); }

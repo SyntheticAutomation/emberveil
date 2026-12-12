@@ -903,3 +903,17 @@ img.face.art{border-radius:6px;outline:2px solid var(--rc,#888);outline-offset:-
 .leadbar .leadtrack{flex:1;min-width:80px;height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;display:block}
 .leadbar .leadtrack i{display:block;height:100%;border-radius:8px}
 .leadcard{border-color:rgba(143,214,164,.35)}
+
+/* City sub-tabs and collapsible groups (citytabs.js) */
+.cicons{display:flex;gap:4px;align-self:flex-start}.cicons .btn{padding:4px 8px;font-size:14px}
+.cpeace{margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(143,214,164,.07);color:#8fd6a4}
+.abadge.grn{background:rgba(143,214,164,.18);color:#8fd6a4}
+details.cgrp{margin:8px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.015)}
+details.cgrp>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 12px;font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cc)}
+details.cgrp>summary::-webkit-details-marker{display:none}
+details.cgrp>summary::before{content:'▸';transition:transform .15s;color:var(--mute)}details.cgrp[open]>summary::before{transform:rotate(90deg)}
+details.cgrp>summary .cgname{flex:1}
+details.cgrp>.card{margin:0 8px 8px}
+details.cfold{margin-top:8px}details.cfold>summary{cursor:pointer;font-size:11.5px;color:var(--mute);list-style:none}details.cfold>summary::-webkit-details-marker{display:none}
+details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before{content:'▾ '}
+.cdefgo{margin-top:8px}

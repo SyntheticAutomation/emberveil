@@ -104,7 +104,7 @@ function spdCardHTML() {
   const S = ensureSpd(), tot = spdTotal(), time = Object.entries(S.inv).reduce((a, [k, n]) => a + +k.split(':')[1] * n, 0);
   return `<div class="card small spdcard" data-spd-inv="1"><div class="row sp"><span>⏩ <b>Speedups</b> · ${tot ? `${tot} worth ${fmtT(time)}` : 'none yet'}</span><span class="dim">open ›</span></div></div>`;
 }
-{ const _ct = TABS.city; TABS.city = function () { const h = _ct(), at = h.indexOf('<div class="sect">Builders'); return at > 0 ? h.slice(0, at) + spdCardHTML() + h.slice(at) : h + spdCardHTML(); }; }
+/* the City tab places this card itself (citytabs.js) */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-spd-open],[data-spd-use],[data-spd-fit],[data-spd-inv],[data-spd-close]'); if (!t) return;
   e.stopPropagation();

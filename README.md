@@ -21,7 +21,7 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 
 ## Time, defence and automation
 - **Real calendar.** The clock shows your local date and time. Day and night follow your local hour, and the seasons follow the real month (dev console: `time 14`, `season winter`, `time real`). Daily tasks reset at local midnight; weekly events and the Eternal Ladder close on Monday at local midnight. A realm founded less than two days before the week closes is not ranked for it. The living world's own simulation still runs at play speed; only its dates are shown on the real calendar.
-- **Newcomer's Peace** lasts through the Founding Era (until City Level 11) and at least two real days after founding. You get a day's warning before it ends, and the City tab has a Lift early button.
+- **Newcomer's Peace** lasts through the Founding Era (until City Level 11) and at least two real days after founding. You get a day's warning before it ends, and the City tab's Overview has a Lift early button.
 - **Defenders who fall** all go to the Healing Halls while there are beds. Beyond that, the fallen die.
 - **Raid protection.** Part of each resource can never be plundered. It comes from the Keep, from that resource's own building and from the **Royal Vault** (`defense.js`). The Vault also pays interest on the gold it guards. A winning siege damages it, and at 0% it is breached: raiders can reach its share until it seals again at 60% (+4%/h, or Repair now). Its specializations are Counting House, Deep Strongroom and Sealed Granaries.
 - **Administrator.** *Never upgrade the Keep* applies to every policy, to a plan's prerequisites and to offline building. A plan you make for the Keep itself still runs. The *Max out this City Level* policy raises everything else to the Keep's level.
@@ -38,7 +38,7 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 
 ## Speedups
 
-Speedups cut time off **construction and research** (not training or the shipyard), in 12 sizes: 1m, 5m, 10m, 30m, 1h, 2h, 4h, 8h, 12h, 24h, 3d and 7d. **General** speedups work on both; **Building** and **Research** speedups only on their own. Every construction and research queue has a **Speed up** button: use them one at a time, or **Finish now**, which picks the fewest speedups that finish the queue and then drops any it doesn't need. They drop from marauder camps (45–70% of wins; the biggest size grows with camp level), daily and weekly tasks, chapters, event milestones and every City Level. Your stock is on the City tab. The code is in `speedups.js`.
+Speedups cut time off **construction and research** (not training or the shipyard), in 12 sizes: 1m, 5m, 10m, 30m, 1h, 2h, 4h, 8h, 12h, 24h, 3d and 7d. **General** speedups work on both; **Building** and **Research** speedups only on their own. Every construction and research queue has a **Speed up** button: use them one at a time, or **Finish now**, which picks the fewest speedups that finish the queue and then drops any it doesn't need. They drop from marauder camps (45–70% of wins; the biggest size grows with camp level), daily and weekly tasks, chapters, event milestones and every City Level. Your stock is on the City tab's Overview. The code is in `speedups.js`.
 
 ## Leadership
 
@@ -56,13 +56,17 @@ A camp's spoils grow with level as `120 × lvl^1.75` of each resource (gold is 3
 
 Marauders carry off more than grain. Every camp victory has a small chance (1.6% at Lv 1, about 3.5% at Lv 33, at most 6%) to turn up one of 24 relics, each with its own story from the history of the Reach, in four rarities: Curio, Relic, Heirloom (camps Lv 15+) and Mythic (camps Lv 30+). A relic is kept forever in the Reliquary (Annals) and adds a small permanent bonus (0.5% to 4%); a second copy melts into Ember Sigils. Camps sometimes hide a cache of Ember Sigils instead. Finds are marked on the fight in the War Ledger. The code is in `relics.js`.
 
+## The City tab
+
+The City tab has four sub-tabs, each with a badge when something needs you: **Overview** (Aurelholt's Age and progress, production per hour, the Age gate, Newcomer's Peace, your nation, builders and speedups), **Buildings** (every building in folding groups by class; a green number counts the ones you can upgrade now), **Plan** (the construction plan and the royal administrator, with its reserve and Keep options folded under *Options*) and **Defense** (raid protection, the Royal Vault and the Healing Halls, with a link to the Army tab's garrison report). Details live in tooltips: hover a card for its role, next milestone or the full rule. The layout lives in `citytabs.js`.
+
 ## The Army tab
 
 The Army tab has three sub-tabs, each with a badge when something is happening there: **Train** (auto-training, your troops at home, the training queue and training by line), **Defend** (the garrison report, its strengths and weaknesses, and the Oracle's odds against every army marching on Aurelholt; a red badge counts them) and **Field** (the War Ledger summary, auto-expeditions and your armies in the field). The layout lives in `armytabs.js`.
 
 ## Buildings that open with City Level
 
-Twelve more buildings open as the Keep rises: the Grand Market (City Level 5), Royal Stables (12), Archery Range (16), Masons' Guild (20), Veterans' Tavern (24), Siege Workshop (30), Temple of the Ember (36), Star Observatory (45), Caravanserai (52), Ember Foundry (62), Hanging Gardens (75) and The Colossus (88). Each works like the original buildings (Keep-capped levels, milestones at 10, 40 and 70, two specializations at 25, the planner and administrator, its own 3D model) and adds a steady bonus every level: gold, cavalry, archers, construction, commander XP, siege, troop health, research, carry load, attack and training, production. The City tab shows the next two locked buildings and the level they need; an unlock announces itself and puts an empty lot in the city. They live in `districts.js`.
+Twelve more buildings open as the Keep rises: the Grand Market (City Level 5), Royal Stables (12), Archery Range (16), Masons' Guild (20), Veterans' Tavern (24), Siege Workshop (30), Temple of the Ember (36), Star Observatory (45), Caravanserai (52), Ember Foundry (62), Hanging Gardens (75) and The Colossus (88). Each works like the original buildings (Keep-capped levels, milestones at 10, 40 and 70, two specializations at 25, the planner and administrator, its own 3D model) and adds a steady bonus every level: gold, cavalry, archers, construction, commander XP, siege, troop health, research, carry load, attack and training, production. The City tab's Buildings sub-tab shows the next two locked buildings and the level they need; an unlock announces itself and puts an empty lot in the city. They live in `districts.js`.
 
 ## The War Ledger
 
@@ -103,7 +107,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 176 tests: gameplay, every tour forwards and backwards, and long-term balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 177 tests: gameplay, every tour forwards and backwards, and long-term balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;

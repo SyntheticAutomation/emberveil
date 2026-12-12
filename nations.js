@@ -162,11 +162,11 @@ function renderNationPicker() {
   el.querySelector('.ngrid').scrollTop = sy;
 }
 function nationCityLine() {
-  const N = nationOf(); if (!N) return `<div class="small mt"><button class="btn sm" data-natopen>⚑ Choose your nation</button> <span class="dim">Your realm has no nation of origin yet.</span></div>`;
+  const N = nationOf(); if (!N) return `<div class="small mt"><button class="btn sm" data-natopen title="Your realm has no nation of origin yet">⚑ Choose your nation</button></div>`;
   const m = nationMult();
   return `<div class="nline small mt" style="--nc:${N.col}"><b>${N.icon} ${N.name}</b> <span class="dim">· ${NCURVE_TXT[N.curve]}: strengths at <b style="color:${m >= 1 ? '#8fd6a4' : '#ffd166'}">${Math.round(m * 100)}%</b> in this stage</span><div class="nfx">${nationFxRows(N, m)}</div></div>`;
 }
-{ const _ct = TABS.city; TABS.city = function () { const h = _ct(); return h.replace('<div class="sect">', nationCityLine() + '<div class="sect">'); }; }
+/* the City tab places this card itself (citytabs.js) */
 document.addEventListener('click', e => {
   const c = e.target.closest('[data-nat]'); if (c && document.getElementById('nationPick')) { _natSel = c.dataset.nat; renderNationPicker(); return; }
   if (e.target.closest('[data-natgo]')) { const err = chooseNation(_natSel); if (err) return notify(err, 'bad'); document.getElementById('nationPick').remove(); notify(`${NATIONS[G.nation].name}: ${NATIONS[G.nation].cmd.name} joins you`, 'good'); renderPanel(true); saveGame('nation'); return; }
