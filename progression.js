@@ -471,9 +471,9 @@ function recommendations() {
     const best = cands.sort((a, b) => rank(b) - rank(a))[0];
     if (best) add(95, BUILD_ROLE[best] === 'core' ? 'eco' : BUILD_ROLE[best], `Upgrade ${BUILDINGS[best].name} to Lv ${G.b[best] + 1}`, `${free} builder${free > 1 ? 's are' : ' is'} idle.${best === 'keep' ? ' The Keep raises every cap and unlocks the next Era.' : blk && blk.startsWith(BUILDINGS[best].name) ? ' The Keep is waiting on this.' : ''}`, { tab: 'city', id: best });
   }
-  if (!G.q.train) { const t = TT.filter(k => tierUnlocked(k)).sort((a, b) => TROOPS[b].tier - TROOPS[a].tier)[0]; add(70, 'mil', `Train ${TROOPS[t].name}`, 'The War Hall is idle. A bigger, higher-tier army wins more and gathers more.', { tab: 'army' }); }
+  if (!G.q.train) { const t = TT.filter(k => tierUnlocked(k)).sort((a, b) => TROOPS[b].tier - TROOPS[a].tier)[0]; add(70, 'mil', `Train ${TROOPS[t].name}`, 'The War Hall is idle. A bigger, higher-tier army wins more and gathers more.', { tab: 'army', asub: 'train' }); }
   const low = TT.find(k => TROOPS[k].tier < 5 && G.troops[k] > 500 && TT.some(h => TROOPS[h].line === TROOPS[k].line && TROOPS[h].tier > TROOPS[k].tier && tierUnlocked(h)));
-  if (low && !G.q.train) add(55, 'mil', `Promote ${TROOPS[low].name}`, 'Promotion turns old troops into higher tiers for the difference in cost.', { tab: 'army' });
+  if (low && !G.q.train) add(55, 'mil', `Promote ${TROOPS[low].name}`, 'Promotion turns old troops into higher tiers for the difference in cost.', { tab: 'army', asub: 'train' });
   if (G.b.academy > 0 && !G.q.research) add(65, 'eco', 'Start a research project', 'The Academy is idle.', { tab: 'research' });
   if (realmSpent() < realmEarned()) add(80, 'hero', `Spend ${realmEarned() - realmSpent()} Realm Points`, 'Realm talents are permanent, account-wide power.', { tab: 'research', sub: 'realm' });
   const tp = G.cmds.filter(c => talentSpent(c) < talentPoints(c)); if (tp.length) add(60, 'hero', `Spend talent points on ${tp.length} commander${tp.length > 1 ? 's' : ''}`, 'Commanders earn one talent point per level.', { tab: 'cmd' });

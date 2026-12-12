@@ -875,3 +875,15 @@ img.face.art{border-radius:6px;outline:2px solid var(--rc,#888);outline-offset:-
 /* narrow windows: six resource chips and the clock must not overlap */
 @media (max-width:1280px){ #resbar .rchip{min-width:0;padding:5px 9px 5px 6px;gap:6px} #topbar{gap:10px} }
 @media (max-width:1100px){ #resbar{gap:5px} #resbar .rchip b{font-size:13px} #clockChip{font-size:12px;padding-left:8px;padding-right:8px} }
+/* Army sub-tabs */
+.armynav button{font-size:12px;padding:7px 4px}
+.abadge{display:inline-block;min-width:16px;padding:0 4px;margin-left:3px;border-radius:8px;background:rgba(242,193,78,.18);color:#f2c14e;font-size:10px;line-height:15px}
+.abadge.bad{background:rgba(255,107,94,.22);color:#ff8f7a}
+/* Relics of the Reach */
+.reliqgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.relic{border-color:color-mix(in srgb,var(--rc) 45%,transparent);margin:0}
+.relic .ricon{font-size:20px;color:var(--rc)}
+.relic b{color:var(--rc);display:block;margin:2px 0}
+.relic .rlore{color:#cfc4ac;font-style:italic;line-height:1.35;margin:3px 0}
+.relic.unknown{opacity:.5;text-align:center} .relic.unknown b{color:#bdb49e}
+.wlrelic{margin-top:2px}

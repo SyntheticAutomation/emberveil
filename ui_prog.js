@@ -324,7 +324,7 @@ function goRec(act) {
   // claim recommendations collect everything that is ready, right here
   if (act.claim === 'tasks') { let n = 0; for (const w of ['daily', 'weekly']) (w === 'weekly' ? G.prog.weekly : G.prog.tasks).list.forEach((t, i) => { if (!claimTask(w, i)) n++; }); notify(n ? `Claimed ${n} task${n > 1 ? 's' : ''}` : 'Nothing to claim right now.', n ? 'good' : ''); invalidateGuide(); return true; }
   if (act.claim === 'chapters') { let n = 0; for (const c of CHAPTERS) if (!G.prog.chapters[c.id] && c.test() && !claimChapter(c.id)) n++; if (!n) notify('Nothing to claim right now.'); invalidateGuide(); return true; }
-  if (act.sub === 'altar') UI.csub = 'altar'; if (act.sub === 'realm') UI.rsub = 'realm';
+  if (act.asub) UI.asub = act.asub; if (act.sub === 'altar') UI.csub = 'altar'; if (act.sub === 'realm') UI.rsub = 'realm';
   if (act.tab) setTab(act.tab);
   if (act.id && act.tab === 'cmd') openCmd(act.id);
   if (act.map) {

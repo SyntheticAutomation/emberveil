@@ -59,6 +59,7 @@ function setStance(k, s) {
   if (s === 'war') { k.trade = false; delete G.intents[k.id]; return; }
   if (was === 'war' || s === 'pact' || s === 'alliance') {
     k.truce = Math.max(k.truce || 0, G.t + TRUCE);
+    if (was === 'war' && typeof atWar === 'function' && G.world && atWar(k.id, 'you')) makePeace(k.id, 'you', '');   // the world chronicle ends the war too
     if (G.intents[k.id] && G.intents[k.id].tId === 'you') delete G.intents[k.id];
     for (const m of G.marches) if (m.owner === k.id && m.tId === 'you' && m.phase === 'out') m.phase = 'back';
   }

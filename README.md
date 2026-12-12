@@ -29,6 +29,14 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), camp levels, victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks commanders, troop mixes and the smallest winning force (optionally one that brings about 85% home). You can also set each march by hand. It runs while the game is open.
 - **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources, income per hour, uses and raid protection.
 
+## Relics of the Reach
+
+Marauders carry off more than grain. Every camp victory has a small chance (1.6% at Lv 1, about 3.5% at Lv 33, at most 6%) to turn up one of 24 relics, each with its own story from the history of the Reach, in four rarities: Curio, Relic, Heirloom (camps Lv 15+) and Mythic (camps Lv 30+). A relic is kept forever in the Reliquary (Annals) and adds a small permanent bonus (0.5% to 4%); a second copy melts into Ember Sigils. Camps sometimes hide a cache of Ember Sigils instead. Finds are marked on the fight in the War Ledger. The code is in `relics.js`.
+
+## The Army tab
+
+The Army tab has three sub-tabs, each with a badge when something is happening there: **Train** (auto-training, your troops at home, the training queue and training by line), **Defend** (the garrison report, its strengths and weaknesses, and the Oracle's odds against every army marching on Aurelholt; a red badge counts them) and **Field** (the War Ledger summary, auto-expeditions and your armies in the field). The layout lives in `armytabs.js`.
+
 ## Buildings that open with City Level
 
 Twelve more buildings open as the Keep rises: the Grand Market (City Level 5), Royal Stables (12), Archery Range (16), Masons' Guild (20), Veterans' Tavern (24), Siege Workshop (30), Temple of the Ember (36), Star Observatory (45), Caravanserai (52), Ember Foundry (62), Hanging Gardens (75) and The Colossus (88). Each works like the original buildings (Keep-capped levels, milestones at 10, 40 and 70, two specializations at 25, the planner and administrator, its own 3D model) and adds a steady bonus every level: gold, cavalry, archers, construction, commander XP, siege, troop health, research, carry load, attack and training, production. The City tab shows the next two locked buildings and the level they need; an unlock announces itself and puts an empty lot in the city. They live in `districts.js`.
@@ -72,7 +80,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 166 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 169 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;

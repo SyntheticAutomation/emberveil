@@ -547,7 +547,8 @@ function politicsStep() {
     if (t.war) {   // no pointless forever-wars
       const age = W.clock - t.war.since, A = kingdomById(a), B = kingdomById(b);
       if (age > 5 * DAY || W.clock - (t.war.last || t.war.since) > 2 * DAY && age > DAY || (A && A.civ && B && B.civ && A.civ.weary > 85 && B.civ.weary > 85)) {
-        if (yk) { if (!W.offline && W.clock - (t.war.envoy || 0) > DAY) { t.war.envoy = W.clock; spawnEnvoy(yk.id); } }
+        // with you: an envoy sues for peace; while you are away nobody can answer, so the war simply burns out
+        if (yk) { if (W.offline) makePeace(a, b, 'exhausted while Aurelholt\'s court was away'); else if (W.clock - (t.war.envoy || 0) > DAY) { t.war.envoy = W.clock; spawnEnvoy(yk.id); } }
         else makePeace(a, b, 'exhausted by the long war');
       }
     }

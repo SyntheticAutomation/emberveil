@@ -116,7 +116,7 @@ function fightRowHTML(e) {
     <div class="row" style="gap:8px"><div class="badge ${e.win ? 'win' : 'loss'}">${e.win ? 'V' : 'D'}</div>
       <div class="grow"><div><b>Camp Lv ${e.lvl}</b> <span class="dim small">· ${e.cmd ? face(e.cmd, 18) : ''}${wlName(e.cmd)}${e.cmd2 ? ' + ' + wlName(e.cmd2) : ''}${e.auto ? ' · auto' : ''}</span></div>
         <div class="small">${e.rounds} round${e.rounds === 1 ? '' : 's'} · lost <b style="color:${e.lossF > .3 ? '#ff9a86' : e.lossF > .12 ? '#ffd166' : '#8fd6a4'}">${wlPct(e.lossF)}</b> · ${fmtWhen(e.at)}</div>
-        ${top && !open ? `<div class="small wltop">${top.icon} ${top.text}</div>` : ''}</div><span class="dim">${open ? '▾' : '›'}</span></div>
+        ${e.relic && typeof RELIC !== 'undefined' && RELIC[e.relic] ? `<div class="small wlrelic" style="color:${RELIC_RAR[RELIC[e.relic].r].col}">${RELIC[e.relic].icon} Found: <b>${RELIC[e.relic].name}</b> (${RELIC_RAR[RELIC[e.relic].r].name})</div>` : e.cache ? `<div class="small wlrelic" style="color:#f2c14e">✦ Found a cache of ${e.cache} Ember Sigils</div>` : ''}${top && !open ? `<div class="small wltop">${top.icon} ${top.text}</div>` : ''}</div><span class="dim">${open ? '▾' : '›'}</span></div>
     ${open ? fightDetailHTML(e) : ''}</div>`;
 }
 function fightDetailHTML(e) {
@@ -151,12 +151,14 @@ function warLedgerHTML() {
 }
 { const _rt = TABS.reports; TABS.reports = function () {
   const v = UI.wl.view;
-  const tabs = `<div class="row" style="gap:4px;margin-top:6px">${[['ledger', '⚔ War Ledger · marauder fights'], ['all', 'All reports']].map(([k, n]) => `<button class="chip ${v === k ? 'on' : ''}" data-wlv="${k}">${n}</button>`).join('')}</div>`;
-  return tabs + (v === 'ledger' ? `<div class="dim small mt">Every fight against a marauder camp, with what decided it and what would help. Tap a fight for details.</div>${warLedgerHTML()}` : _rt());
+  const tabs = `<div class="row" style="gap:4px;margin-top:6px">${[['ledger', '⚔ War Ledger · marauder fights'], ...(typeof relicTabLabel === 'function' ? [['relics', relicTabLabel()]] : []), ['all', 'All reports']].map(([k, n]) => `<button class="chip ${v === k ? 'on' : ''}" data-wlv="${k}">${n}</button>`).join('')}</div>`;
+  return tabs + (v === 'relics' && typeof relicsHTML === 'function' ? relicsHTML() : v === 'ledger' ? `<div class="dim small mt">Every fight against a marauder camp, with what decided it and what would help. Tap a fight for details.</div>${warLedgerHTML()}` : _rt());
 }; }
 // a one-line pointer from the Army tab
-{ const _at = TABS.army; TABS.army = function () { const T = warTrends(10), h = _at();
-  return (T ? `<div class="card small wlpeek" data-wlgo="1">⚔ <b>War Ledger:</b> last ${T.n} camp fight${T.n === 1 ? '' : 's'} ${T.wins}–${T.n - T.wins}, average losses ${wlPct(T.loss)}${T.top.length ? ` · <span style="color:#ffd166">${T.top[0].n}× ${T.top[0].o.key === 'fatigue' ? 'fatigue' : T.top[0].o.key === 'rout' ? 'routs' : T.top[0].o.key === 'moves' ? 'out-moved' : T.top[0].o.key.startsWith('line_') ? WL_LN[T.top[0].o.key.slice(5)] + ' bleeding' : 'recurring issue'}</span>` : ''} <span class="dim">· open ›</span></div>` : '') + h; }; }
+// the one-line ledger summary shown with the field armies
+function wlPeekHTML() { const T = warTrends(10);
+  return (T ? `<div class="card small wlpeek" data-wlgo="1">⚔ <b>War Ledger:</b> last ${T.n} camp fight${T.n === 1 ? '' : 's'} ${T.wins}–${T.n - T.wins}, average losses ${wlPct(T.loss)}${T.top.length ? ` · <span style="color:#ffd166">${T.top[0].n}× ${T.top[0].o.key === 'fatigue' ? 'fatigue' : T.top[0].o.key === 'rout' ? 'routs' : T.top[0].o.key === 'moves' ? 'out-moved' : T.top[0].o.key.startsWith('line_') ? WL_LN[T.top[0].o.key.slice(5)] + ' bleeding' : 'recurring issue'}</span>` : ''} <span class="dim">· open ›</span></div>` : ''); }
+{ const _at = TABS.army; TABS.army = function () { return wlPeekHTML() + _at(); }; }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-wlv]'); if (v) { UI.wl.view = v.dataset.wlv; renderPanel(true); return; }
   const f = e.target.closest('[data-wlf]'); if (f) { UI.wl.filter = f.dataset.wlf; renderPanel(true); return; }
