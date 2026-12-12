@@ -284,6 +284,10 @@ function clearOf(x, y, d1 = 46, d2 = 90) {
 }
 // camps field their lines at a tier that grows with camp level (T1 up to Lv 6, then T2, ...)
 const fullTroops = (o = {}) => { for (const k of TT) o[k] = o[k] || 0; return o; };
+// spoils for each resource from a camp of this level (gold is 30% of it). Camp strength grows about lvl^1.6, and spoils
+// grow a little faster (lvl^1.75), so a stronger camp is always worth more for the troops it costs: Lv 1 260, Lv 10 ~14.6k, Lv 33 ~118k
+const CAMP_LOOT_EXP = 1.75;
+function campLoot(lvl) { return 260 * Math.pow(Math.max(1, lvl), CAMP_LOOT_EXP); }
 function campTroops(lvl) {
   const n = Math.round(70 * Math.pow(lvl, 1.55)), w = LINES.map(() => .3 + Math.random()), ws = w.reduce((a, b) => a + b);
   const tier = Math.min(5, 1 + Math.floor(Math.max(0, lvl - 6) / 6)), t = fullTroops();   // past Lv 30 camps are all T5 and grow in numbers and in their warlord's skill
@@ -634,7 +638,7 @@ function arrive(m) {
     t.troops = res.d1;
     if (res.win) {
       G.camps.splice(G.camps.indexOf(t), 1);
-      for (const r of RES) loot[r] = Math.round(260 * t.lvl * (.6 + Math.random() * .8) * (r === 'gold' ? .3 : 1) * (1 + (A.loot || 0)));
+      for (const r of RES) loot[r] = Math.round(campLoot(t.lvl) * (.6 + Math.random() * .8) * (r === 'gold' ? .3 : 1) * (1 + (A.loot || 0)));
       if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, 140 * t.lvl); if (m.cmd2) gainXP(m.cmd2, 90 * t.lvl); }
       if (m.owner === 'you') emit('campWin', { lvl: t.lvl, camp: t });
     } else if (m.cmd && m.cmd !== 'ai') gainXP(m.cmd, 30 * t.lvl);

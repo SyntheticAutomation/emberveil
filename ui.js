@@ -318,6 +318,7 @@ function renderInspect() {
     const p = troopPower(e.troops);
     h = head('⛺', '#ff7a6b', `${e.label || 'Marauder Camp'}`, `Level ${e.lvl} · raiders of the wilds`) +
       `<div class="kv"><div><small>Raiders</small><b>${fmt(sum(e.troops))}</b></div><div><small>Power</small><b>${fmt(p)}</b></div><div><small>Your Power</small><b style="color:${troopPower(G.troops) > p ? 'var(--green)' : 'var(--red)'}">${fmt(troopPower(G.troops))}</b></div></div>
+      <div class="small campspoil">Spoils if you win: about <b>${fmt(campLoot(e.lvl))}</b> of each resource and <b>${fmt(campLoot(e.lvl) * .3)}</b> gold${typeof relicChance === 'function' ? ` · <span style="color:#b88cff">${(relicChance(e.lvl) * 100).toFixed(1)}% relic chance</span>` : ''}</div>
       <div class="row end"><button class="btn red" data-act="attack">⚔ Attack</button></div>`;
   } else if (UI.sel.kind === 'node') {
     const occ = e.occupied && G.marches.find(m => m.id === e.occupied);

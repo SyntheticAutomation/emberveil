@@ -29,6 +29,10 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), camp levels, victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks commanders, troop mixes and the smallest winning force (optionally one that brings about 85% home). You can also set each march by hand. It runs while the game is open.
 - **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources, income per hour, uses and raid protection.
 
+## Camp spoils
+
+A camp's spoils grow with level as `260 × lvl^1.75` of each resource (gold is 30% of that), a little faster than camp strength (about `lvl^1.6`), so a stronger camp is always worth more for the troops it costs: Lv 1 gives 260, Lv 10 about 14,600 and Lv 33 about 118,000. The camp's info card shows the expected spoils and its relic chance.
+
 ## Relics of the Reach
 
 Marauders carry off more than grain. Every camp victory has a small chance (1.6% at Lv 1, about 3.5% at Lv 33, at most 6%) to turn up one of 24 relics, each with its own story from the history of the Reach, in four rarities: Curio, Relic, Heirloom (camps Lv 15+) and Mythic (camps Lv 30+). A relic is kept forever in the Reliquary (Annals) and adds a small permanent bonus (0.5% to 4%); a second copy melts into Ember Sigils. Camps sometimes hide a cache of Ember Sigils instead. Finds are marked on the fight in the War Ledger. The code is in `relics.js`.
@@ -80,7 +84,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 169 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 170 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;

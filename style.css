@@ -887,3 +887,4 @@ img.face.art{border-radius:6px;outline:2px solid var(--rc,#888);outline-offset:-
 .relic .rlore{color:#cfc4ac;font-style:italic;line-height:1.35;margin:3px 0}
 .relic.unknown{opacity:.5;text-align:center} .relic.unknown b{color:#bdb49e}
 .wlrelic{margin-top:2px}
+.campspoil{margin:6px 0 2px;color:#cfc4ac}
