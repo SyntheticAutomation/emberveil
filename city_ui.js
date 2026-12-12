@@ -144,7 +144,7 @@ function roadmap() {
   for (const a of AGES) {
     const here = L >= a.from && L <= a.to, done = L > a.to;
     h += `<div class="cage ${here ? 'here' : done ? 'done' : ''}" style="--ac:${a.col}"><div class="row sp"><span class="h">${a.name}</span><span class="dim small">City ${a.from}–${a.to}</span></div>
-      <div class="dim small"><i>${a.motto}</i> · steady pace: by about ${fmtDays(a.day)}</div>
+      <div class="dim small"><i>${a.motto}</i></div>
       ${a.gate.length ? `<div class="cgate">${a.gate.map(([id, lv]) => `<span class="${G.b[id] >= lv ? 'ok' : ''}">${G.b[id] >= lv ? '✓' : '○'} ${BUILDINGS[id].name} ${lv}</span>`).join('')}</div>` : ''}
       <ul class="small">${a.opens.map(o => `<li>${o}</li>`).join('')}</ul>
       ${!done && !here ? `<button class="btn ghost sm" data-ci="objective" data-v="${a.from}">Make this my objective</button>` : here && a.to < 100 ? `<button class="btn ghost sm" data-ci="objective" data-v="${a.to + 1}">Plan through this Age</button>` : ''}</div>`;

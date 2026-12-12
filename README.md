@@ -2,10 +2,10 @@
 
 An original browser strategy game about growing a medieval fantasy city into a star-faring civilization. Everything runs in plain JavaScript and three.js, with no build step.
 
-- **The city.** Grow Aurelholt through seven Ages (about three years to City Level 100). Every building has an inspector, milestones and specializations. A construction planner and a royal administrator keep work going while you're away. You can also walk around the city in 3D and edit its layout.
+- **The city.** Grow Aurelholt through seven Ages to City Level 100, and beyond it with the Legacy and Ascension. Every building has an inspector, milestones and specializations. A construction planner and a royal administrator keep work going while you're away. You can also walk around the city in 3D and edit its layout.
 - **The Research Atlas.** 88 technologies and 9 Masteries across 12 disciplines, with breakthroughs, path planning and parallel scholars.
 - **A living world.** Four autonomous civilizations, each with its own economy, rulers, generals, wars, sieges, markets, caravans and a Chronicle. You lead through a national doctrine, Crown Decisions and intelligence.
-- **Commanders.** 60 commanders with talent roads, abilities, gear and a full Commander Studio (planner, simulator, library and creator).
+- **Commanders.** 75 commanders (including the 15 nation founders) with talent roads, leadership, abilities, gear and a full Commander Studio (planner, simulator, library and creator).
 - **The stars.** A spaceport, fitted starships, a star map and expeditions.
 - **Long-term play.** Chapters, events, the Legacy, Ascension, and offline catch-up that never punishes absence.
 - **Tutorials.** Guided tours for every system. Every step can be skipped or reversed, and you can replay any tour from the Guide.
@@ -27,7 +27,7 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Administrator.** *Never upgrade the Keep* applies to every policy, to a plan's prerequisites and to offline building. A plan you make for the Keep itself still runs. The *Max out this City Level* policy raises everything else to the Keep's level.
 - **The city grows** by 4 tiles every 10 City Levels: 26×26 at founding, 66×66 at City 100.
 - **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), camp levels, victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks commanders, troop mixes and the smallest winning force (optionally one that brings about 85% home). You can also set each march by hand. It runs while the game is open.
-- **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources, income per hour, uses and raid protection.
+- **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources and uses. Grain, Timber, Stone and Gold also show their income per hour and raid protection; Starmetal and Ember Sigils arrive in batches, so they show no income.
 
 ## Difficulty and threats
 
@@ -35,7 +35,6 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Attacks on Aurelholt are real fights at every stage.** A rival never sends its whole host: the Oracle sizes the attack against your garrison, walls, warden, allies and doctrine, so a neutral raid has a 25–40% chance to beat you and an attack at war 45–65%. Each rival attacks at most every 30 minutes at war, every hour otherwise.
 - **Rivals keep pace.** They recruit the troop tier your City Level has opened.
 - **The Oracle sees what a battle sees.** Estimates include the enemy general, your allies' help and your doctrine, so the garrison report's odds match real defences.
-- **Newcomer's Peace** lasts until City Level 11 and at least two real days.
 
 ## Speedups
 
@@ -51,7 +50,7 @@ Resources gather at different speeds: grain ×1.3, timber ×1, stone ×0.75 and 
 
 ## Camp spoils
 
-A camp's spoils grow with level as `260 × lvl^1.75` of each resource (gold is 30% of that), a little faster than camp strength (about `lvl^1.6`), so a stronger camp is always worth more for the troops it costs: Lv 1 gives 260, Lv 10 about 14,600 and Lv 33 about 118,000. The camp's info card shows the expected spoils and its relic chance.
+A camp's spoils grow with level as `120 × lvl^1.75` of each resource (gold is 30% of that), a little faster than camp strength (about `lvl^1.6`), so a stronger camp is always worth more for the troops it costs: Lv 1 gives 120, Lv 10 about 6,700 and Lv 33 about 54,500. Commanders earn 70 XP per camp level on a win (45 for the second commander) and 15 on a loss. The camp's info card shows the expected spoils and its relic chance.
 
 ## Relics of the Reach
 
@@ -86,7 +85,7 @@ Balance: every effect has a price in one value table (`NV` in nations.js). Stren
 
 ## Commanders, training and the background
 - **Talent roads** (`talents.js`). Nine roads, each with four Acts of ten stops, then the Summit and Mastery: 65 talents per road (585 in all) and 81 points to the Summit. Each Act ends in a capstone: Evolution, Keystone, Doctrine, Legend. Every stop shows its effect on the map and says where it helps most, and each road has a guide card (what it is for, strong for, weaker for, and what it has given so far).
-- **Commander growth.** Commanders gain XP at half the old rate (`CMD_XP_RATE`). Rarity sets each commander's highest level: Common 20, Uncommon 30, Rare 60, Epic 80, Legendary 100. Stars open that height step by step (40/55/70/80/90/100% from 1★ to 6★, never below 20). Marauder camps now go to Lv 60, with a warlord past Lv 15 and new camp abilities at Lv 20 and 35. Rival armies and the Rift grow with your strongest commander.
+- **Commander growth.** Commander XP is scaled by `CMD_XP_RATE` (0.5). Rarity sets each commander's highest level: Common 20, Uncommon 30, Rare 60, Epic 80, Legendary 100. Stars open that height step by step (40/55/70/80/90/100% from 1★ to 6★, never below 20). Marauder camps go to Lv 60, with a warlord past Lv 15 and new camp abilities at Lv 20 and 35. Rival armies and the Rift grow with your strongest commander.
 - **Auto-training** (`musters.js`, Army tab). Trains the best unlocked tier toward your mix, never spending below your reserve, and can shift toward troops that counter an army marching on you. The **garrison report** shows each troop line's share, strengths and weaknesses, and the Oracle's odds that the walls hold against each incoming army.
 - **March details.** Click any march on the realm map to see its commanders, troops by line, cargo and gathering rate.
 - **Background tabs.** A Web Worker heartbeat keeps the game running on real time while the tab is in the background. Gaps over two minutes (a sleeping computer) are settled like time away from the game.
@@ -104,21 +103,15 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
 ## Tests and balance tools
-- **QA suite.** In the browser console, run `QA.run()`. It has 176 tests: gameplay, every tour forwards and backwards, and multi-year balance safeguards.
+- **QA suite.** In the browser console, run `QA.run()`. It has 176 tests: gameplay, every tour forwards and backwards, and long-term balance safeguards.
 - **Balance simulators:**
   - `citySim(profile, days)` simulates city growth for a player profile;
   - `worldReport(seconds, away)` runs the living world and reports on it;
   - `worldDeterminism(seconds)` checks that offline catch-up is repeatable;
   - `exhaustion()` estimates when each system would run out of content.
 
-## Design documents
-| Document | Covers |
-|---|---|
-| [PROGRESSION.md](PROGRESSION.md) | The multi-year progression framework, audit, forecasts and roadmap |
-| [CITY.md](CITY.md) | City development |
-| [ATLAS.md](ATLAS.md) | The Research Atlas and the tutorial tours |
-| [WORLD.md](WORLD.md) | Autonomous civilizations |
-| [COMMANDERS.md](COMMANDERS.md) | Commanders and the Studio |
-| [SPACE_PLAN.md](SPACE_PLAN.md), [DESTINATIONS.md](DESTINATIONS.md) | Space |
+## Design notes
+Development notes for each system are in [design/](design/README.md). They record decisions as they were made and are not a reference for current numbers.
 
-All characters, names, art and lore are original.
+## Originality
+The setting, its realms, characters, lore and art are original, with two exceptions: the fifteen nations and their founding commanders are historical, and commander portraits are public-domain or CC0 works credited in `portraits/CREDITS.md`.

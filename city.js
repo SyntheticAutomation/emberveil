@@ -8,7 +8,7 @@ const REAL_DAY = 86400;
 
 /* ================= Ages: the long road (pacing targets, gates, what each Age opens) ================= */
 // day = target calendar day on which an ordinarily engaged player (administrator on, builders busy)
-// reaches the Age's last level. Validated by citySim; see PROGRESSION.md.
+// reaches the Age's last level. Validated by citySim; see design/PROGRESSION.md.
 const AGES = [
   { id: 'founding', name: 'The Founding Era', from: 1, to: 10, day: 1, col: '#c9a27a', motto: 'A palisade, a granary, a hall.', gate: [],
     opens: ['Sunfields, Timberworks, Stonecut and the Gilded Mint', 'The War Hall and your first commanders', "Newcomer's Peace until City Level 5", 'Chapters and the Ember Altar'] },
@@ -44,7 +44,7 @@ const KEEP_DAYS = (() => {
   const want = AGES[AGES.length - 1].day - AGES[0].day; for (let L = 11; L <= 100; L++) out[L] *= want / tot;
   return out;
 })();
-const CITY_PACE = { KS: 1, OS: .75, U: 1 };   // calibrated by citySim (see PROGRESSION.md)
+const CITY_PACE = { KS: 1, OS: .75, U: 1 };   // calibrated by citySim (see design/PROGRESSION.md)
 const _oldTime = (id, L) => BUILDINGS[id].t * Math.pow(L + 1, 1.9) * (id === 'keep' ? 1.6 * earlyKeep(id, L) : 1) * (1 + 8 * Math.pow(L / 100, 2));
 function cityBuildTime(id, L) {
   const kd = KEEP_DAYS[Math.min(100, Math.max(1, L))], keep = kd * REAL_DAY * CITY_PACE.KS;

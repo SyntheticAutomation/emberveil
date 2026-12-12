@@ -4,7 +4,7 @@
    Autonomous civilizations: provinces, economies, rulers and heirs,
    foreign generals, a utility-driven strategic AI, wars and sieges,
    regional markets and caravans, emergent history, intelligence,
-   your national doctrine and delegated authority. Design: WORLD.md
+   your national doctrine and delegated authority. Design notes: design/WORLD.md
    ===================================================================== */
 const WORLD_V = 1, WG = 100, WCELL = WORLD / WG, WSTEP = 5, YEAR = DAY * 8;
 const SEASON_WORD = ['Thaw', 'High Sun', 'Harvest', 'Deep Frost'];

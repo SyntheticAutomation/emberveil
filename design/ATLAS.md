@@ -51,11 +51,11 @@ One line per technology in `TECH_TABLE`:
   `that Age's length ÷ its project count × the scholars a steady player has by then`
 
   divided by your research speed (Academy level and modifiers). Costs follow the city formula: a share of nominal output over the project's time.
-- **Result:** research spans the whole 3.3-year road instead of running out in days.
+- **Result:** research lasts as long as the city does instead of running out in days.
   - Founding Era projects take minutes.
   - Settlement projects take days.
-  - Projects from the Age of Empires on take one to three months each, across three parallel scholars.
-- **Known limitation:** those late projects are long because the catalogue is still small (133 ranks). PROGRESSION.md targets about 300 technologies. Adding rows to `TECH_TABLE` shortens each project automatically, because the per-Age time is shared among more projects.
+  - Late-Age projects are long, spread across three parallel scholars.
+- **Known limitation:** those late projects are long because the catalogue is still small (133 ranks). PROGRESSION.md suggests growing toward about 300 technologies. Adding rows to `TECH_TABLE` shortens each project automatically, because the per-Age time is shared among more projects.
 
 ### Interface
 - **Layout:** columns are Ages and lanes are disciplines. Prerequisite lines highlight the full path to the selected technology.

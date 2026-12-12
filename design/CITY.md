@@ -37,4 +37,4 @@ Everything is a row in a table.
 - **In the console:**
   - `citySim('idle'|'casual'|'engaged'|'economic'|'military'|'explorer', days)`
   - `exhaustion()`
-- Forecast results are in PROGRESSION.md §2.
+- `citySim` is a tuning tool: it checks that later Ages stay long and that specialists trade construction speed for power. It is not a published schedule.

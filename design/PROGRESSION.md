@@ -1,6 +1,8 @@
-# Emberveil: the multi-year progression framework
+# Emberveil: the long-term progression framework
 
-This document reconciles three briefs: the City Development overhaul, the Multi-Year Progression overhaul, and the earlier Autonomous Civilizations overhaul (WORLD.md). They overlap heavily, so they are treated as one programme:
+> Development notes, written as the system was built. Numbers here may have changed since; the player docs are the accurate reference. Progression is meant to be very long and open-ended: there is no target duration.
+
+This document reconciles three briefs: the City Development overhaul, the Long-Term Progression overhaul, and the earlier Autonomous Civilizations overhaul (WORLD.md). They overlap heavily, so they are treated as one programme:
 
 **one shared progression framework, delivered in increments**, each simulated and tested before content volume grows.
 
@@ -13,7 +15,7 @@ This document reconciles three briefs: the City Development overhaul, the Multi-
 
 | System | Reality in code | Exhausted after (steady player) | Verdict |
 |---|---|---|---|
-| City / buildings | Max level **100** (confirmed). Before this build, the Keep needed 463 days of construction in total, but City 41 arrived by **day 11** | Day 1 ≈ City 20, day 11 ≈ City 41, ~15 months to 100 | Front half far too fast, back half a wall of timers |
+| City / buildings | Max level **100** (confirmed). Before this build, the Keep needed 463 days of construction in total, but City 41 arrived by **day 11** | City 41 within days, then a wall of timers | Front half far too fast, back half a wall of timers |
 | Building costs | `base × (L+1)^2.45`, unrelated to production. At City 100, production covers the whole 1–100 bill in ~68 days | Resources stop mattering by the middle Ages | Replace: costs must track the economy |
 | Keep prerequisites | Wall L−1, War Hall L−1, Sunfields L−3, Academy L−6 | n/a | Lockstep; hides *why* |
 | Research (Academy) | 9 projects × 5 ranks = **45 levels**, all flat +% stats | **Hours to a few days** | Most premature exhaustion in the game |
@@ -36,36 +38,29 @@ This build plugs into that bus rather than adding a parallel one.
 
 ---
 
-## 2. The progression horizon: seven Ages, about 3.3 years to City 100
+## 2. The progression horizon: seven Ages
 
-The pacing targets the steady player: administrator on, builders kept busy, normal spending. Beyond City 100 the game opens horizontal progression (Wonders, Rifts, Ascension, commander mastery), so the game does not end there.
+Pacing is tuned for a steady player (administrator on, builders kept busy, normal spending), so each Age takes clearly longer than the last. Beyond City 100 the game opens horizontal progression (Wonders, Rifts, Ascension, commander mastery), so the game does not end there.
 
-| Ages | City | Steady player reaches the end of the Age by | What genuinely changes |
-|---|---|---|---|
-| The Founding Era | 1–10 | end of day 1 (levels take minutes) | Producers, War Hall, first commanders, Newcomer's Peace |
-| The Age of Settlement | 11–25 | ~day 30 | Tier II troops; **building specializations at 25**; provinces and exchanges |
-| The Age of Kingdoms | 26–40 | ~day 100 | 3rd builder; **city identity**; alliances, vassals and coalitions take notice |
-| The Age of Discovery | 41–55 | ~month 8 | Tier III; second milestone works (40); deep exploration and hulls |
-| The Age of Empires | 56–70 | ~month 16 | 4th builder; the Legacy opens; Tier IV |
-| The Age of Ascendancy | 71–85 | ~month 26 | Third milestone works (70); Tier V |
-| The Age of Legacy | 86–100 | ~month 40 | Crowning works (90); Ascension at 100 |
+| Ages | City | What genuinely changes |
+|---|---|---|
+| The Founding Era | 1–10 | Producers, War Hall, first commanders, Newcomer's Peace |
+| The Age of Settlement | 11–25 | Tier II troops; **building specializations at 25**; provinces and exchanges |
+| The Age of Kingdoms | 26–40 | 3rd builder; **city identity**; alliances, vassals and coalitions take notice |
+| The Age of Discovery | 41–55 | Tier III; second milestone works (40); deep exploration and hulls |
+| The Age of Empires | 56–70 | 4th builder; the Legacy opens; Tier IV |
+| The Age of Ascendancy | 71–85 | Third milestone works (70); Tier V |
+| The Age of Legacy | 86–100 | Crowning works (90); Ascension at 100 |
 
 ### I challenged the brief's table in two places
 1. **The Founding Era should take one evening, not 1–3 days.** The first session must deliver a dozen visible upgrades. Levels 1–10 take 1 to 240 minutes each.
 2. **Construction pace is deliberately almost independent of engagement.** Idle and engaged players reach City 100 at nearly the same time, because builders are time-gated and the administrator keeps them busy. Engagement instead buys power and breadth: troops, commanders, research, markets, provinces and Legacy content.
    - This is the EVE principle (training runs whether you log in or not).
-   - It is what makes "years of play" compatible with "no chores".
-   - Specialists do pay a price: a military specialist spending 45% of income on troops reaches City 89, not 100, by day 1,200.
+   - It is what makes a very long game compatible with "no chores".
+   - Specialists do pay a price: a military specialist spending 45% of income on troops builds noticeably slower than a builder.
 
-### Simulated forecasts
-From `citySim(profile)` in city.js, using the real cost and time curves and the real administrator weights.
-
-| Day | 1 | 7 | 30 | 90 | 180 | 365 | 730 | 1095 | 1200 |
-|---|---|---|---|---|---|---|---|---|---|
-| Mostly idle: City Level | 12 | 18 | 27 | 40 | 51 | 64 | 83 | 97 | 100 |
-| Highly engaged | 12 | 18 | 27 | 40 | 51 | 65 | 83 | 98 | 100 |
-| Economic specialist | 12 | 18 | 27 | 39 | 50 | 64 | 83 | — | 100 |
-| Military specialist | 11 | 16 | 23 | 33 | — | 57 | 73 | — | 89 |
+### Simulated pacing
+`citySim(profile)` in city.js runs the real cost and time curves with the real administrator weights. It is a tuning tool: QA uses it to check that later Ages stay long and that specialists trade construction speed for power. It is not a schedule and is not shown to players.
 
 Other buildings average 1–7 levels behind the Keep, so the city can't keep everything at the Keep's level and priorities matter.
 
@@ -138,7 +133,7 @@ See CITY.md for details.
 - **Royal administrator:** 7 policies, a resource reserve, Keep-first. Plans and the administrator continue **while you're away** (backdated, deterministic).
 - **Treasury:** production, the next 24 h of planned spending, projected balance, trends, bottleneck detection with advice, best-payback ranking and regional prices.
 - **Foreign capitals:** each civilization now has a capital level and an industrial identity, shown in its dossier.
-- **Simulator** (`citySim`, `exhaustion`) and **7 new QA tests**. QA: 125/125.
+- **Simulator** (`citySim`, `exhaustion`) and 7 new QA tests.
 
 ---
 
@@ -151,9 +146,8 @@ See CITY.md for details.
 | Hours | Optimise builds and plans, run an expedition, fight a war in the living world |
 | Daily | One or two Keep levels early, then milestone works |
 | Weekly | A new Age gate, a specialization, a commander act |
-| Monthly | An Age, a doctrine keystone, a Wonder |
-| Yearly | Ages of Empires and Ascendancy, commander mastery |
-| Multi-year | The Age of Legacy, Ascension, the Chronicle of your realm |
+| Over weeks | An Age, a doctrine keystone, a Wonder |
+| Long term | The later Ages, commander mastery, the Age of Legacy, Ascension, the Chronicle of your realm |
 
 **No daily chores:** nothing expires, the administrator and steward cover routine work, offline time is never punished, and notifications are configurable (Court → Dispatches).
 
