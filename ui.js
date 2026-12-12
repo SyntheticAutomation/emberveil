@@ -45,12 +45,6 @@ const XRES = [
   { id: 'metal', name: 'Starmetal', get: () => (G.space && G.space.metal) || 0, src: 'Mining runs in the star map, discovery bounties for charting systems, and the Starborne Campaign.', use: 'Larger starship hulls and higher-mark ship modules.' },
   { id: 'esig', name: 'Ember Sigils', get: () => (G.prog && G.prog.esig) || 0, src: 'City Levels, chapters, daily and weekly tasks, events, the Eternal Ladder and campaigns.', use: 'Recruiting commanders at the Ember Altar and buying commander sigils (stars).' },
 ];
-// resources without a steady production rate: income is measured from what actually arrived over the last hour
-function xresSample() {
-  const L = (G.resLog ||= []), now = Date.now(); L.push({ t: now, metal: XRES[4].get(), esig: XRES[5].get() });
-  while (L.length > 2 && now - L[0].t > 3600e3) L.shift();
-}
-function xresEarned(k) { const L = G.resLog || []; let n = 0; for (let i = 1; i < L.length; i++) n += Math.max(0, L[i][k] - L[i - 1][k]); const span = L.length > 1 ? (L[L.length - 1].t - L[0].t) / 3600e3 : 0; return span > .05 ? n / span : null; }
 function resTipHTML(id) {
   const X = XRES.find(x => x.id === id), base = RES.includes(id);
   let h = `<div class="h">${ic(id, true)} ${X.name}</div><div class="rtrow"><span>In store</span><b>${fmt(X.get())}</b></div>`;
@@ -59,7 +53,7 @@ function resTipHTML(id) {
     if (typeof prodBreakdown === 'function') { const rows = prodBreakdown(id); h += `<div class="rtsub">${rows.map(([n, v, abs]) => abs ? `<div class="rtrow"><span>${n}</span><b>${fmt(v * 3600)}/h</b></div>` : Math.abs(v) > .001 ? `<div class="rtrow"><span>${n}</span><b style="color:${v < 0 ? '#ff9a8a' : '#8fd6a4'}">${v > 0 ? '+' : ''}${Math.round(v * 100)}%</b></div>` : '').join('')}</div>`; }
     if (id === 'gold' && typeof vaultInterestPerHour === 'function' && vaultInterestPerHour() > 0) h += `<div class="rtrow"><span>Vault interest</span><b>+${fmt(vaultInterestPerHour())}/h</b></div>`;
     if (typeof protectedRes === 'function') { const p = protectedRes(id); h += `<div class="rtrow"><span>Safe from raids</span><b>${fmt(p.total)}${p.breached ? ' <span style="color:#ff7a6a">(Vault breached)</span>' : ''}</b></div>`; }
-  } else { const e = xresEarned(id); h += `<div class="rtrow"><span>Income</span><b style="color:#8fd6a4">${e == null ? 'measuring…' : '+' + fmt(e) + ' / hour'}</b></div><div class="dim small">Measured from what arrived over the last hour: it comes in batches, not a steady flow.</div>`; }
+  } else h += `<div class="dim small">Not produced over time: it arrives in batches from the sources below.</div>`;
   return h + `<div class="rtsec">Comes from</div><div class="small">${X.src}</div><div class="rtsec">Used for</div><div class="small">${X.use}</div>`;
 }
 function initTopbar() {
@@ -70,12 +64,12 @@ function initTopbar() {
   $('#resbar').addEventListener('mouseover', e => { const el = e.target.closest('[data-res]'); if (el && el.dataset.res !== cur) show(el); });
   $('#resbar').addEventListener('mouseleave', () => { cur = null; tip.classList.add('hidden'); });
   setInterval(() => { if (cur) tip.innerHTML = resTipHTML(cur); }, 1000);
-  xresSample(); setInterval(xresSample, 30000);
+  if (G.resLog) delete G.resLog;   // the old batch-income sampler is gone
   $('#speedChip').onclick = () => { const s = [1, 2, 5, 20]; G.speed = s[(s.indexOf(G.speed) + 1) % s.length] || 1; G.paused = false; };
   $('#devBtn').onclick = () => Con.toggle();
 }
 function updateTopbar() {
-  for (const x of XRES) { $('#r_' + x.id).textContent = fmt(x.get()); const e = x.rate ? x.rate() : xresEarned(x.id); $('#rr_' + x.id).textContent = e == null ? '' : `+${fmt(e)}/h`; }
+  for (const x of XRES) { $('#r_' + x.id).textContent = fmt(x.get()); const e = x.rate ? x.rate() : null; $('#rr_' + x.id).textContent = e == null ? '' : `+${fmt(e)}/h`; /* only resources produced on a timer show an income */ }
   const h = hour(), isDay = h >= 6 && h < 19.5, now = new Date();
   $('#clockChip').innerHTML = `<span style="color:${isDay ? '#ffd166' : '#9fb4ff'}">${isDay ? '☀' : '☾'}</span> ${now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })} · ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
   $('#clockChip').title = `Local time (${Intl.DateTimeFormat().resolvedOptions().timeZone}). Daily tasks reset at midnight, weekly events and the Eternal Ladder on Monday at midnight.`;

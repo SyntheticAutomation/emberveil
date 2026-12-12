@@ -147,7 +147,7 @@ const QA = (() => {
   });
   test('Realm', 'The resource bar shows every resource with a hover card', () => {
     const chips = document.querySelectorAll('#resbar [data-res]'); if (chips.length !== 6) throw chips.length + ' resources shown';
-    for (const x of XRES) { const h = resTipHTML(x.id); if (!/Comes from/.test(h) || !/Used for/.test(h) || !/Income/.test(h)) throw x.id + ' card incomplete'; }
+    for (const x of XRES) { const h = resTipHTML(x.id); if (!/Comes from/.test(h) || !/Used for/.test(h)) throw x.id + ' card incomplete'; if (!!x.rate !== /Income/.test(h)) throw x.id + (x.rate ? ' is missing its income' : ' shows an income but is not produced on a timer'); if (!x.rate && document.getElementById('rr_' + x.id)?.textContent) throw x.id + ' chip shows an income'; }
     if (!/Safe from raids/.test(resTipHTML('food'))) throw 'no protection line';
   });
   test('Realm', 'Camps and rivals scale with your strongest commander', () => { const lv = G.cmds.map(c => c.level); try { G.cmds.forEach(c => c.level = 1); const a1 = makeSide(G.kingdoms.find(k => k.id !== 'you').id, { spear: 100 }, null).atk; G.cmds[0].level = 100; const a2 = makeSide(G.kingdoms.find(k => k.id !== 'you').id, { spear: 100 }, null).atk; if (!(a2 - a1 > .25)) throw 'rivals did not grow: ' + a1.toFixed(2) + ' → ' + a2.toFixed(2); if (CAMP_MAX < 60 || campWarlord(45) <= 1.3 || campAbilities(40).length < 4) throw 'camps'; } finally { G.cmds.forEach((c, i) => c.level = lv[i]); } });
