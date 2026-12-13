@@ -56,7 +56,7 @@ const Tut = (() => {
 
   const CITY = [
     { title: 'The City, reimagined', enter: () => { closeModal(); setTab('city'); }, target: () => card('.cityhero'), text: 'Aurelholt grows through seven <b>Ages</b>, from the Founding Era to the Age of Legacy. The bar shows your progress through this Age, and the chips list the buildings the Keep needs to enter the next one.' },
-    { title: 'Four sub-tabs', enter: () => { UI.csub = 'home'; renderPanel(true); }, target: () => vis('.citynav'), text: '<b>Overview</b> shows Aurelholt at a glance and your builders. <b>Buildings</b> lists every building in folding groups; a green number counts the ones you can upgrade now. <b>Plan</b> holds the construction plan and the administrator. <b>Defense</b> shows what raiders can never take.' },
+    { title: 'Four sub-tabs', enter: () => { UI.citysub = 'home'; renderPanel(true); }, target: () => vis('.citynav'), text: '<b>Overview</b> shows Aurelholt at a glance and your builders. <b>Buildings</b> lists every building in folding groups; a green number counts the ones you can upgrade now. <b>Plan</b> holds the construction plan and the administrator. <b>Defense</b> shows what raiders can never take.' },
     { title: 'The roadmap', target: () => vis('[data-ci=roadmap]'), text: '<b>Roadmap</b> shows every Age: what it opens and what its gate requires. Press <b>Make this my objective</b> on an Age and every construction step it needs is planned for you.' },
     { title: 'The treasury', target: () => vis('[data-ci=treasury]'), text: '<b>Treasury</b> shows income per resource, what your plan will spend over the next day, your balance afterwards, trends and the best-value upgrades. When something holds you back, a <b>Bottleneck</b> warning appears on this card with advice.' },
     { title: 'A building up close', target: () => card('.cbcard'), text: 'Each card shows the building\'s level and current effect; hover it for its role and next <b>milestone</b>. Click a group\'s title to fold it. Click any building card to open its <b>inspector</b>.' },
@@ -96,8 +96,8 @@ const Tut = (() => {
     { title: 'Your own commanders', enter: studioPane('library'), target: () => vis('#cstudio [data-cs=creator]') || vis('#cstudio'), text: 'The <b>Commander Creator</b> lets you design a commander of your own: portrait, road and title. Close the Studio with ✕.', final: true, done: () => { if (typeof closeStudio === 'function') closeStudio(); } },
   ];
   const PROGRESS = [
-    { title: 'Your guide', enter: () => setTab('guide'), target: () => vis('#tabBody .steward') || vis('#tabBody'), text: 'The <b>Guide</b> tab: the Steward recommends what to do next for your chosen focus. Daily and weekly tasks pay Ember Sigils. They are optional and never expire in a way that punishes you.' },
-    { title: 'Chapters', target: () => vis('#tabBody'), text: '<b>Chapters</b> are milestones across every system, each paying sigils and sometimes Realm Points. The tour library is here too.' },
+    { title: 'Your guide', enter: () => setTab('guide'), target: () => vis('#tabBody .steward') || vis('#tabBody'), text: 'The <b>Guide</b> tab: the Steward recommends what to do next for your chosen focus. Daily and weekly tasks pay Ember Sigils. They are optional and never punish you for missing them.' },
+    { title: 'Chapters', target: () => vis('.guidenav'), text: 'The Guide has four sub-tabs: <b>Now</b> (the Steward), <b>Tasks</b> (daily and weekly), <b>Chapters</b> (milestones across every system, paying sigils and sometimes Realm Points) and <b>Tours</b>, where you can replay any tour. A green number means something is ready to claim.' },
     { title: 'Realm talents', enter: () => { setTab('research'); UI.rsub = 'realm'; renderPanel(true); }, target: () => vis('#tabBody'), text: 'Realm Points (3 per City Level, plus chapters, events, Governance research and Ascension) buy permanent bonuses across Economy, Military, Construction, Diplomacy and Astral. You get one free respec per day.' },
     { title: 'Events and the Legacy', enter: () => { UI.rsub = 'academy'; setTab('legacy'); }, target: () => vis('#tabBody'), text: 'Seasonal <b>events</b> bring festivals and rewards. From City Level 60 the <b>Legacy</b> opens Rift Sieges, Wonders and the Starborne Campaign. At City Level 100 comes Ascension. There is always a next goal, in every Age and beyond City Level 100.', final: true },
   ];
@@ -260,4 +260,4 @@ const Tut = (() => {
   return { start, boot, skip: end, menu, startTour, menuHTML, get step() { return cur; }, get tour() { return tour; }, TOURS, STEPS: INTRO };
 })();
 // the Guide lists every tour
-if (typeof guideTab === 'function') { const _gt = TABS.guide; TABS.guide = function () { return _gt() + `<div class="sect">Tours</div>${Tut.menuHTML()}`; }; }
+/* the Guide's Tours sub-tab lists every tour (ui_prog.js guideTab) */

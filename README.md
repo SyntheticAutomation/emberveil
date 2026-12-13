@@ -60,6 +60,14 @@ Marauders carry off more than grain. Every camp victory has a small chance (1.6%
 
 The City tab has four sub-tabs, each with a badge when something needs you: **Overview** (Aurelholt's Age and progress, production per hour, the Age gate, Newcomer's Peace, your nation, builders and speedups), **Buildings** (every building in folding groups by class; a green number counts the ones you can upgrade now), **Plan** (the construction plan and the royal administrator, with its reserve and Keep options folded under *Options*) and **Defense** (raid protection, the Royal Vault and the Healing Halls, with a link to the Army tab's garrison report). Details live in tooltips: hover a card for its role, next milestone or the full rule. The layout lives in `citytabs.js`.
 
+## A clean interface
+
+Long tabs are split into sub-tabs, and long lists fold. Badges show where something needs you (a green number means something is ready to claim, build or upgrade), and the details live in tooltips.
+
+- **Heroes:** the roster is a portrait grid, coloured by rarity and filterable by troop line. Badges on a portrait show unspent talent points (green), a star ready to raise (gold) and a commander in the field (⚔).
+- **Guide:** four sub-tabs: **Now** (the Steward), **Tasks** (daily and weekly), **Chapters** and **Tours**.
+- **Fleet:** the hull catalogues fold, and only open hulls plus the next one to unlock are listed.
+
 ## The Army tab
 
 The Army tab has three sub-tabs, each with a badge when something is happening there: **Train** (auto-training, your troops at home, the training queue and training by line), **Defend** (the garrison report, its strengths and weaknesses, and the Oracle's odds against every army marching on Aurelholt; a red badge counts them) and **Field** (the War Ledger summary, auto-expeditions and your armies in the field). The layout lives in `armytabs.js`.

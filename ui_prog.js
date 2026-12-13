@@ -158,19 +158,22 @@ function renderPromote() {
 function cmdTabP() {
   const subs = [['roster', `Roster (${G.cmds.length})`], ['altar', 'Ember Altar'], ['exchange', 'Exchange'], ['legends', 'Legends']];
   let h = `<div class="subnav">${subs.map(([k, n]) => `<button class="${UI.csub === k ? 'on' : ''}" data-pa="csub" data-id="${k}">${n}</button>`).join('')}</div>
-    <div class="sigbar"><span>✦ <b>${fmt(G.prog.esig)}</b> Ember Sigils</span><span class="dim small">${COMMANDERS.length - G.cmds.length} commanders still to find</span></div>`;
+    <div class="sigbar"><span>✦ <b>${fmt(G.prog.esig)}</b> Ember Sigils</span><span class="dim small" title="Commanders still to find">${G.cmds.length} / ${COMMANDERS.length}</span></div>`;
   if (UI.csub === 'altar') return h + altarHTML();
   if (UI.csub === 'exchange') return h + exchangeHTML();
   if (UI.csub === 'legends') return h + legendsHTML();
-  const list = G.cmds.map(c => ({ c, d: cmdDef(c.id) })).sort((a, b) => b.d.rarity - a.d.rarity || b.c.stars - a.c.stars || b.c.level - a.c.level);
+  const all = G.cmds.map(c => ({ c, d: cmdDef(c.id) })).sort((a, b) => b.d.rarity - a.d.rarity || b.c.stars - a.c.stars || b.c.level - a.c.level);
+  const F = UI.rfilt || 'all', list = F === 'all' ? all : all.filter(x => x.d.spec === F);
+  h += `<div class="tierchips rfilt">${[['all', 'All'], ...Object.entries(LINE_NAME)].map(([k, n]) => `<button class="tchip ${k === F ? 'on' : ''}" data-pa="rfilt" data-id="${k}">${n}</button>`).join('')}</div><div class="cmdgrid">`;
   for (const { c, d } of list) {
     const need = xpNeed(c.level), cap = levelCap(c), tp = talentPoints(c) - talentSpent(c), su = c.stars < 6 && (G.prog.csig[c.id] || 0) >= STAR_COST[c.stars];
-    h += `<div class="card cmdcard click" data-pa="cmdOpen" data-id="${c.id}" style="border-color:${RARITY[d.rarity].col}33">${face(c.id, 58)}<div class="grow"><div class="row sp"><span class="h" style="color:${RARITY[d.rarity].col}">${d.name}</span><span class="lvl">Lv ${c.level}/${cap}</span></div>
-      <div class="row sp"><span class="mute small">${d.title} · ${LINE_NAME[d.spec]}</span>${starStr(c.stars)}</div>
-      <div class="roles">${roleChips(d)}</div>
-      <div class="prog xp"><i style="width:${c.level >= cap ? 100 : c.xp / need * 100}%"></i></div>
-      <div class="row sp"><span class="tag ${c.busy ? 'busy' : 'idle'}">${c.drill ? 'Training' : c.busy ? 'In the field' : 'Ready'}</span><span class="small">${tp > 0 ? `<b style="color:#8fd6a4">${tp} talent pt${tp > 1 ? 's' : ''}</b> ` : ''}${su ? '<b style="color:var(--gold2)">★ ready</b>' : ''}</span></div></div></div>`;
+    const st = c.drill ? 'Training' : c.busy ? 'In the field' : 'Ready';
+    h += `<div class="cmdtile click" data-pa="cmdOpen" data-id="${c.id}" style="--rc:${RARITY[d.rarity].col}" title="${d.name}, ${d.title} · ${RARITY[d.rarity].name} ${LINE_NAME[d.spec]} · ${st}${tp > 0 ? ` · ${tp} talent point${tp > 1 ? 's' : ''}` : ''}${su ? ' · a star is ready' : ''}">
+      <div class="ctface">${face(c.id, 56)}${tp > 0 ? `<i class="ctdot">${tp}</i>` : ''}${su ? '<i class="ctstar">★</i>' : ''}${c.busy || c.drill ? '<i class="ctbusy">⚔</i>' : ''}</div>
+      <div class="ctname">${d.name.split(' ')[0]}</div><div class="ctlv">Lv ${c.level}</div>${starStr(c.stars)}
+      <div class="prog xp"><i style="width:${c.level >= cap ? 100 : c.xp / need * 100}%"></i></div></div>`;
   }
+  h += '</div>';
   return h;
 }
 function altarHTML() {
@@ -333,14 +336,34 @@ function goRec(act) {
     if (e) { if (UI.inCity && window.City3D) City3D.exit(); UI.sel = { kind: e.kind, id: e.id }; R.cam.tx = e.x; R.cam.ty = e.y; renderInspect(); } else notify('Nothing suitable nearby right now.');
   }
 }
+const GUIDE_SUBS = [['now', '❦ Now'], ['tasks', '✓ Tasks'], ['chap', '📖 Chapters'], ['tours', '✦ Tours']];
+function guideBadge(k) {
+  const P = G.prog;
+  if (k === 'tasks') { const n = [P.tasks, P.weekly].reduce((a, set) => a + set.list.filter(t => !t.claimed && taskProg(t) >= t.n).length, 0); return n ? ` <span class="abadge grn">${n}</span>` : ''; }
+  if (k === 'chap') { const n = CHAPTERS.filter(c => !P.chapters[c.id] && c.test()).length; return n ? ` <span class="abadge grn">${n}</span>` : ''; }
+  return '';
+}
 function guideTab() {
-  const P = G.prog, recs = recommendations();
-  let h = `<div class="card steward"><div class="row"><div class="stw">❦</div><div class="grow"><div class="h">The Steward</div><div class="mute small">Advice tuned to your focus. It updates as your realm changes.</div></div></div>
+  if (!GUIDE_SUBS.some(([k]) => k === UI.gsub)) UI.gsub = 'now';
+  const P = G.prog, nav = `<div class="subnav guidenav">${GUIDE_SUBS.map(([k, n]) => `<button class="${UI.gsub === k ? 'on' : ''}" data-gsub="${k}">${n}${guideBadge(k)}</button>`).join('')}</div>`;
+  if (UI.gsub === 'tours') return nav + (typeof Tut !== 'undefined' ? Tut.menuHTML() : '');
+  if (UI.gsub === 'tasks') return nav + guideTasksHTML();
+  if (UI.gsub === 'chap') return nav + guideChaptersHTML();
+  const recs = recommendations();
+  let h = nav + `<div class="card steward"><div class="row"><div class="stw">❦</div><div class="grow"><div class="h" title="Advice tuned to your focus. It updates as your realm changes.">The Steward</div></div></div>
     <div class="focus">${Object.entries(FOCUS).map(([k, f]) => `<button class="${P.focus === k ? 'on' : ''}" data-pa="focus" data-id="${k}">${f.icon} ${f.name}</button>`).join('')}</div></div>`;
   h += `<div class="sect">Recommended now</div>`;
   h += recs.length ? recs.map((r, i) => `<div class="card rec c_${r.cat}"><div class="row sp"><span class="h" style="font-size:13.5px">${i + 1}. ${r.text}</span><button class="btn sm" data-pa="go" data-id="${i}">Go</button></div><div class="mute small">${r.why}</div></div>`).join('') : `<div class="card idle">Everything is running smoothly.</div>`;
-  const taskCard = (set, which, title, reset) => `<div class="sect">${title} <span class="dim small">· resets ${reset}</span></div>` + set.list.map((t, i) => { const p = taskProg(t); return `<div class="card task ${t.claimed ? 'done' : ''}"><div class="row sp"><span class="small">${t.text}</span>${t.claimed ? '<span class="dim small">✔ claimed</span>' : `<button class="btn sm ${p >= t.n ? '' : 'ghost'}" data-pa="claimTask" data-id="${which}:${i}" ${p >= t.n ? '' : 'disabled'}>✦ ${which === 'weekly' ? 30 : 8}</button>`}</div><div class="prog"><i style="width:${p / t.n * 100}%"></i></div><div class="dim small">${fmt(p)} / ${fmt(t.n)}</div></div>`; }).join('') + `<div class="dim small" style="margin:2px 4px 6px">Finish all for a bonus of ✦${which === 'weekly' ? 60 : 12} and a Realm Point${set.bonus ? ' (earned)' : ''}.</div>`;
-  h += taskCard(P.tasks, 'daily', 'Daily tasks', 'at midnight UTC') + taskCard(P.weekly, 'weekly', 'Weekly tasks', 'on Monday');
+  return h;
+}
+function guideTasksHTML() {
+  const P = G.prog; let h = '';
+  const taskCard = (set, which, title, reset) => `<div class="sect">${title} <span class="dim small">· resets ${reset}</span></div>` + set.list.map((t, i) => { const p = taskProg(t); return `<div class="card task ${t.claimed ? 'done' : ''}"><div class="row sp"><span class="small">${t.text}</span>${t.claimed ? '<span class="dim small">✔ claimed</span>' : `<button class="btn sm ${p >= t.n ? '' : 'ghost'}" data-pa="claimTask" data-id="${which}:${i}" ${p >= t.n ? '' : 'disabled'}>✦ ${which === 'weekly' ? 30 : 8}</button>`}</div><div class="prog"><i style="width:${p / t.n * 100}%"></i></div><div class="dim small">${fmt(p)} / ${fmt(t.n)}</div></div>`; }).join('') + `<div class="dim small" style="margin:2px 4px 6px">All done: ✦${which === 'weekly' ? 60 : 12} + 1 Realm Point${set.bonus ? ' ✔' : ''}</div>`;
+  h += taskCard(P.tasks, 'daily', 'Daily tasks', 'at midnight') + taskCard(P.weekly, 'weekly', 'Weekly tasks', 'on Monday');
+  return h;
+}
+function guideChaptersHTML() {
+  const P = G.prog; let h = '';
   const done = CHAPTERS.filter(c => P.chapters[c.id]).length, ready = CHAPTERS.filter(c => !P.chapters[c.id] && c.test()), next = CHAPTERS.filter(c => !P.chapters[c.id] && !c.test()).slice(0, 6);
   h += `<div class="sect">Chapters · ${done} / ${CHAPTERS.length}</div>`;
   for (const c of [...ready, ...next]) h += `<div class="card task"><div class="row sp"><span class="small"><span class="dim">${c.group} ·</span> ${c.text}</span>${c.test() ? `<button class="btn sm" data-pa="claimCh" data-id="${c.id}">✦ ${c.sig}${c.rp ? ` +${c.rp}RP` : ''}</button>` : `<span class="dim small">✦ ${c.sig}</span>`}</div></div>`;
@@ -393,6 +416,7 @@ document.addEventListener('click', e => {
   const a = el.dataset.pa, id = el.dataset.id; let err = null, panel = true;
   switch (a) {
     case 'csub': UI.csub = id; break;
+    case 'rfilt': UI.rfilt = id; break;
     case 'rsub': UI.rsub = id; break;
     case 'rtree': UI.rtree = id; break;
     case 'rnode': err = realmAdd(UI.rtree || 'economy', id); break;

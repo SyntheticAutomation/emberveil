@@ -283,14 +283,18 @@ function fleetTab() {
     }
   }
   for (const [line, title] of [['war', 'Warships'], ['log', 'Logistics']]) {
-    h += `<div class="sect">Hulls · ${title}</div>`;
-    for (const id of HIDS.filter(i => HULLS[i].line === line)) {
+    const ids = HIDS.filter(i => HULLS[i].line === line), open = UI.cOpen && UI.cOpen['hull_' + line];
+    const shown = ids.filter((id, i) => P >= HULLS[id].port || i === ids.findIndex(x => P < HULLS[x].port));   // open hulls, plus the next to unlock
+    const ready = shown.filter(id => P >= HULLS[id].port && !q && affordX(HULLS[id].cost)).length;
+    h += `<details class="cgrp" data-fold="hull_${line}" ${open ? 'open' : ''} style="--cc:#9ac8ff"><summary><span class="cgname">Hulls · ${title}</span><span class="dim small">${shown.filter(id => P >= HULLS[id].port).length} / ${ids.length}</span>${ready ? `<span class="abadge grn" title="Ready to build">${ready}</span>` : ''}</summary>`;
+    for (const id of shown) {
       const hd = HULLS[id], lock = P < hd.port, st = shipStats({ hull: id, fit: [] }), can = !lock && !q && affordX(hd.cost);
-      h += `<div class="card hull ${lock ? 'locked' : ''}"><div class="row sp"><span class="h">${hd.name}</span><span class="lvl">T${hd.tier}</span></div><img class="hullimg" src="ships/${id}.svg" alt="${hd.name}" loading="lazy"><div class="mute small">${hd.desc}</div>
-        <div class="statgrid">${['hull', 'shield', 'speed', 'cargo', 'fire', 'jump'].map(k => statPill(k, st[k])).join('')}</div>
-        <div class="slots">${SLOT.map((k, i) => hd.sl[i] ? `<span title="${k}">${SLOT_ICON[k]}×${hd.sl[i]}</span>` : '').join('')}</div>
-        ${lock ? `<div class="warn">Requires Spaceport Lv ${hd.port}</div>` : `<div class="row sp mt">${costX(hd.cost)}<span class="time">⧗ ${fmtT(hullTime(id))}</span><button class="btn sm" data-act="buildShip" data-id="${id}" ${can ? '' : 'disabled'}>Build</button></div>`}</div>`;
+      h += `<div class="card hull ${lock ? 'locked' : ''}" title="${hd.desc}"><div class="row" style="gap:10px"><img class="hullimg sm" src="ships/${id}.svg" alt="${hd.name}" loading="lazy"><div class="grow"><div class="row sp"><span class="h">${hd.name}</span><span class="lvl">T${hd.tier}</span></div>
+        <div class="slots">${SLOT.map((k, i) => hd.sl[i] ? `<span title="${k}">${SLOT_ICON[k]}×${hd.sl[i]}</span>` : '').join('')}</div></div></div>
+        <div class="statgrid sm">${['hull', 'shield', 'speed', 'cargo', 'fire', 'jump'].map(k => statPill(k, st[k])).join('')}</div>
+        ${lock ? `<div class="warn">🔒 Spaceport Lv ${hd.port}</div>` : `<div class="row sp mt">${costX(hd.cost)}<span class="time">⧗ ${fmtT(hullTime(id))}</span><button class="btn sm" data-act="buildShip" data-id="${id}" ${can ? '' : 'disabled'}>Build</button></div>`}</div>`;
     }
+    h += '</details>';
   }
   return h;
 }
