@@ -162,7 +162,9 @@ const Saves = (() => {
     const D = { ok: null, dir: '', last: 0, err: '' };
     D.enabled = () => localStorage.getItem('emberveil.disk') !== 'off';
     D.setEnabled = on => on ? localStorage.removeItem('emberveil.disk') : localStorage.setItem('emberveil.disk', 'off');
+    D.local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);   // the disk API only exists on serve.py, on this computer
     D.probe = async () => {
+      if (!D.local) { D.ok = false; return false; }
       try { const r = await fetch('/api/ping', { headers: H, cache: 'no-store' }); const j = r.ok ? await r.json() : null; D.ok = !!(j && j.emberveil === 1); D.dir = j ? j.dir : ''; }
       catch (e) { D.ok = false; }
       return D.ok;
