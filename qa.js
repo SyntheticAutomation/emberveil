@@ -399,6 +399,14 @@ const QA = (() => {
       if (!h.includes(k.name)) throw 'realm missing from the by-realm table';
     } finally { G.reports = rp; G.pvplog = L0; UI.wl.view = 'ledger'; }
   });
+  test('Army', 'The march screen is short: March in view without scrolling, commanders on demand', () => {
+    const c = G.camps[0]; if (!c) return 'no camp on the map'; const sel = UI.sel; UI.sel = { kind: 'camp', id: c.id };
+    try { openMarch('attack'); const mc = $('#modalCard'), b = mc.querySelector('[data-act=dispatch]');
+      if (!b) throw 'no March button'; if (mc.scrollHeight > mc.clientHeight + 2) throw `the sheet scrolls (${mc.scrollHeight}px)`;
+      if (mc.querySelectorAll('.mqc').length) throw 'commander list open before asking';
+      mc.querySelector('[data-mq=open]').click(); if (!$('#modalCard .mqstrip')) throw 'commander row did not open';
+    } finally { closeModal(); UI.march = null; UI.sel = sel; }
+  });
   test('Soak', 'Three in-game days without errors or NaN', () => { give(); advance(DAY * 3, 1); if (!finite(G.res)) throw 'NaN resources'; if (!finite(G.troops)) throw 'NaN troops'; if (G.marches.some(m => !Number.isFinite(m.p))) throw 'broken march'; });
 
   async function run(only) {

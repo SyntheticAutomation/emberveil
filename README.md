@@ -54,7 +54,7 @@ Speedups cut time off **construction and research** (not training or the shipyar
 
 ## Leadership
 
-Each commander can lead a limited number of troops: `(400 + 90 × level) × rarity (×1 Common … ×1.75 Legendary) × stars (+12% per star) × ascension (+5% each) × gear (+2% per equipped item per rarity tier) × realm 'lead' bonuses`. A second commander on an attack adds half of theirs; a march with no commander is at most 500. The dispatch screen shows a Leadership bar and its sliders stop at the limit; auto-expeditions size their armies within it. Rival realms and marauders are not limited. The code is in `leadership.js`.
+Each commander can lead a limited number of troops: `(400 + 90 × level) × rarity (×1 Common … ×1.75 Legendary) × stars (+12% per star) × ascension (+5% each) × gear (+2% per equipped item per rarity tier) × realm 'lead' bonuses`. A second commander on an attack adds half of theirs; a march with no commander is at most 500. The march screen (`marchui.js`) is one short sheet: two commander slots (tap one for a single row of commanders, the best pick first, or ★ Best), sliders for the troops you have with Max / Half / Clear, a Leadership bar, a summary line with the Oracle's odds, the commander bonuses folded away, and the March button always in view. Its sliders stop at the Leadership limit; auto-expeditions size their armies within it. Rival realms and marauders are not limited. The code is in `leadership.js`.
 
 ## Gathering speeds
 
