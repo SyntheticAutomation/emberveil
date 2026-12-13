@@ -10,8 +10,13 @@ An original browser strategy game about growing a medieval fantasy city into a s
 - **Long-term play.** Chapters, events, the Legacy, Ascension, and offline catch-up that never punishes absence.
 - **Tutorials.** Guided tours for every system. Every step can be skipped or reversed, and you can replay any tour from the Guide.
 
-## Running it
-You need Python 3. Run:
+## Play it
+**Play in any browser: https://syntheticautomation.github.io/emberveil/**
+
+It works on any computer, network or browser with nothing to install. Each browser keeps its own saves. To carry a game to another device or browser, use ☰ Menu → Export there and Import on the other one.
+
+## Running it locally
+To run your own copy you need Python 3. Run:
 
 ```
 python serve.py
@@ -110,7 +115,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **Schema versions.** Old saves are upgraded step by step (`MIGRATIONS`). A save from a newer build is refused rather than overwritten.
 - **Backups in IndexedDB** (gzip-compressed): every 5 minutes (12 kept), hourly (24), daily (30), manual saves (10), safety copies made before a restore, damaged copies, and the last state of deleted games. Open them from ☰ Menu → Backups….
 - **Export and import.** ☰ Menu → Export downloads a `.emberveil.json` file. Import checks a file and adds it as a new game; it never overwrites one.
-- **Disk copies.** While `serve.py` runs, saves are also written to `Documents/Emberveil Saves/<game>/`, outside this folder: `latest.json`, one file per day (30 kept) and manual saves (10 kept). Set `EMBERVEIL_SAVE_DIR` to choose another folder, or untick the box in the menu.
+- **Disk copies.** Only when you run `serve.py` on your own computer (not on the hosted site): saves are also written to `Documents/Emberveil Saves/<game>/`, outside this folder: `latest.json`, one file per day (30 kept) and manual saves (10 kept). Set `EMBERVEIL_SAVE_DIR` to choose another folder, or untick the box in the menu.
 - **Recovery screen.** If no good copy can be read at start-up, the game lists every backup it can find, newest first, and keeps the damaged copy for download.
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 
