@@ -77,6 +77,9 @@ const MAX_CMD_LEVEL = 100;
 const EXCHANGE_RATE = [3, 6, 12, 25, 60];                  // Ember Sigils per commander sigil, by rarity
 const ALTAR_ODDS = [44, 30, 18, 6.5, 1.5];
 const PULL_COST = 10, PITY_EPIC = 30, PITY_LEG = 90;
+// a call grants fragments (this commander's sigils), not the commander: 10 recruit them, then they raise stars.
+// A guaranteed (pity) Epic or Legendary you don't own yet joins outright.
+const FRAG_CALL = [5, 4, 3, 3, 3], FRAG_RECRUIT = 10;
 // calls left until the guarantee; the next call when it is already due
 const pityLeft = (cap, n) => Math.max(1, cap - n) === 1 ? 'next call' : cap - n;
 const owned = id => !!cmdState(id);
@@ -107,10 +110,15 @@ function altarPull(n = 1) {
   if (P.esig < cost) return { err: `You need ${cost} Ember Sigils.` };
   P.esig -= cost; const out = [];
   for (let i = 0; i < n; i++) {
+    const pityHit = (P.pity.leg + 1 >= PITY_LEG) || (P.pity.epic + 1 >= PITY_EPIC);
     const r = rollRarity(); P.pity.epic++; P.pity.leg++;
     if (r >= 3) P.pity.epic = 0; if (r === 4) P.pity.leg = 0;
-    const pool = altarPool(r), d = pick(pool.length ? pool : altarPool(0));
-    out.push({ ...grantCommander(d.id, 0, 'the Ember Altar'), rarity: d.rarity });
+    const pool = altarPool(r), fresh = pityHit ? pool.filter(x => !owned(x.id)) : [];
+    const d = pick(fresh.length ? fresh : pool.length ? pool : altarPool(0));
+    if (pityHit && !owned(d.id)) { out.push({ ...grantCommander(d.id, 0, 'the Ember Altar'), rarity: d.rarity, pity: true }); continue; }
+    const n = FRAG_CALL[d.rarity] || 3; P.met[d.id] = true; P.csig[d.id] = (P.csig[d.id] || 0) + n;
+    let joined = false; if (!owned(d.id) && P.csig[d.id] >= FRAG_RECRUIT) { P.csig[d.id] -= FRAG_RECRUIT; grantCommander(d.id, 0, 'the Ember Altar'); joined = true; }
+    out.push({ id: d.id, rarity: d.rarity, frag: n, joined, dup: owned(d.id) && !joined, have: P.csig[d.id] || 0 });
   }
   emit('pull', { n }); return { out };
 }
@@ -497,7 +505,7 @@ function stewardTip(id, title, text) {
   (G.prog.tipQueue ||= []).push({ title, text });
 }
 function checkFirstUnlocks() {
-  if (G.prog.esig >= PULL_COST) stewardTip('altar', 'The Ember Altar', 'You have Ember Sigils. Spend them at the Altar in the Heroes tab to recruit commanders. Odds are always shown, an Epic is guaranteed within 30 pulls and a Legendary within 90. Duplicates become that commander\'s sigils.');
+  if (G.prog.esig >= PULL_COST) stewardTip('altar', 'The Ember Altar', 'You have Ember Sigils. Spend them at the Altar in the Heroes tab: each call brings fragments of one commander, and 10 fragments recruit them. Odds are always shown, an Epic is guaranteed within 30 pulls and a Legendary within 90. Duplicates become that commander\'s sigils.');
   if (realmEarned() > 0) stewardTip('realm', 'Realm talents', 'You earn 3 Realm Points per City Level. Spend them in the Lore tab under Realm Talents: five trees of permanent bonuses.');
   if (G.cmds.some(c => talentSpent(c) < talentPoints(c) && c.level >= 3)) stewardTip('talents', 'Commander talents', 'Each commander earns a talent point per level. Open a commander in the Heroes tab to spend them; you can save up to three builds and respec free once a day.');
   stewardTip('festival', `${currentFestival().name} is on`, `${currentFestival().how} Rewards are in the Events tab.`);

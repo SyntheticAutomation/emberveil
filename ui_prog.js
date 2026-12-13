@@ -183,7 +183,7 @@ function altarHTML() {
     <div class="pity"><div><small>Epic guaranteed in</small><b>${pityLeft(PITY_EPIC, P.pity.epic)}</b></div><div><small>Legendary guaranteed in</small><b>${pityLeft(PITY_LEG, P.pity.leg)}</b></div></div>
     <div class="dim small" style="text-align:center">Pity carries over forever. A ten-call costs nine.</div></div>
     <div class="sect">Odds</div><div class="card"><div class="odds">${RARITY.map((r, i) => `<div><span style="color:${r.col}">${r.name}</span><b>${ALTAR_ODDS[i]}%</b><small>${altarPool(i).length} commanders</small></div>`).join('')}</div>
-    <div class="dim small mt">Duplicates become 10 of that commander's sigils, used for stars. Legendaries also join through their own questlines.</div></div>
+    <div class="dim small mt">Each call brings fragments of one commander (Common 5, Uncommon 4, Rare, Epic and Legendary 3). <b>10 fragments recruit them</b>; after that fragments raise stars. A guaranteed Epic or Legendary you don't have yet joins outright. Legendaries also join through their own questlines.</div></div>
     <div class="sect">Festival guest</div><div class="card row">${face(fc.id, 46)}<div class="grow"><b style="color:${RARITY[fc.rarity].col}">${fc.name}</b><div class="mute small">Can be called at the Altar during ${f.name}, and bought with festival tokens.</div></div></div>
     <div class="sect">Recent Ember Sigils</div><div class="card small">${P.history.slice(0, 8).map(x => `<div class="row sp"><span class="mute">${x.why}</span><b style="color:var(--gold2)">+${x.n}</b></div>`).join('') || '<span class="dim">Sigils come from City Levels, tasks, chapters, events and the Ladder.</span>'}</div>`;
   return h;
@@ -301,7 +301,7 @@ function journeyHTML(c, d, trees, tree) {
 /* cinematic reveal for Altar calls */
 function showReveal(out) {
   const best = Math.max(...out.map(o => o.rarity));
-  const cards = out.map((o, i) => { const d = cmdDef(o.id); return `<div class="rcard r${d.rarity}" style="animation-delay:${.25 + i * .18}s;--rc:${RARITY[d.rarity].col}"><div class="rin">${face(d.id, 84)}<b>${d.name}</b><small>${RARITY[d.rarity].name}${o.dup ? ' · +10 sigils' : ' · NEW'}</small></div></div>`; }).join('');
+  const cards = out.map((o, i) => { const d = cmdDef(o.id); return `<div class="rcard r${d.rarity}" style="animation-delay:${.25 + i * .18}s;--rc:${RARITY[d.rarity].col}"><div class="rin">${face(d.id, 84)}<b>${d.name}</b><small>${RARITY[d.rarity].name} · ${o.frag ? (o.joined ? `+${o.frag} fragments · <b>JOINS!</b>` : `+${o.frag} fragments${cmdState(o.id) ? '' : ` · ${o.have}/${FRAG_RECRUIT}`}`) : o.dup ? '+10 fragments' : '<b>NEW</b>'}</small></div></div>`; }).join('');
   openModal(`<div class="reveal r${best}"><div class="rbeam"></div><div class="h big" style="text-align:center;font-size:24px">${best === 4 ? 'A Legend answers!' : best === 3 ? 'An Epic call!' : 'The Altar answers'}</div><div class="rgrid n${out.length}">${cards}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-act="close">Continue</button></div></div>`);
   $('#modalCard').classList.add('wide');
   if (window.Sound) { Sound.play('chime'); setTimeout(() => Sound.play(best >= 3 ? 'levelup' : 'good'), 400 + out.length * 180); }
