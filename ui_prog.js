@@ -119,7 +119,7 @@ function armyTabP() {
     const c = {}; for (const k in d.cost) c[k] = d.cost[k] * v;
     const canPromote = types.some(x => TROOPS[x].tier < TROOPS[top].tier && G.troops[x] > 0);
     h += `<div class="card"><div class="row sp"><span class="h">${LINE_NAME[line]}</span><span class="tierchips">${types.map(x => { const u = tierUnlocked(x); return `<button class="tchip ${x === t ? 'on' : ''} ${u ? '' : 'lock'}" data-pa="tier" data-id="${line}:${x}" title="${TROOPS[x].name}${u ? '' : ' · City Level ' + TIER_UNLOCK[TROOPS[x].tier - 1]}">T${TROOPS[x].tier}</button>`; }).join('')}</span></div>
-      <div class="row sp"><span class="h" style="font-size:13px">${d.name}</span><span class="dim small">⚔ ${d.atk} ⛨ ${d.def} ♥ ${d.hp}</span></div>
+      ${(() => { const st = typeof unitStats === 'function' ? unitStats(t) : { atk: d.atk, def: d.def, hp: d.hp, m: 1 }; return `<div class="row sp"><span class="h" style="font-size:13px">${d.name}${d.nat ? ` <span class="natunit" title="${esc(d.desc || '')}">${NATIONS[d.nat].icon || '⚑'} Nation unit · ×${st.m.toFixed(2)}</span>` : ''}</span><span class="dim small">⚔ ${st.atk} ⛨ ${st.def} ♥ ${st.hp}</span></div>${d.nat ? `<div class="dim small">Replaces ${NU_BASE[t].name}. Grows with the Barracks: ×${st.m.toFixed(2)} at Lv ${nuLevel()}, about ×4.95 at Lv 100.</div>` : ''}`; })()}
       <input type="range" min="0" max="${mx}" value="${v}" data-train="${t}">
       <div class="row sp"><span id="tc_${t}">${costHTML(c)}</span><span class="time" id="tt_${t}">${fmt(v)} · ⧗ ${fmtT(G.dev.instant ? 0 : trainTime(t, v))}</span>
       <button class="btn sm" data-act="train" data-id="${t}" ${q || !v ? 'disabled' : ''}>Train</button></div>

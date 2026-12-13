@@ -427,7 +427,8 @@ function openReport(id) {
   const r = G.reports.find(x => x.id === id); if (!r) return;
   UI.report = r; UI.reportIdx = r.tl.length - 1;
   const side = (s, isAtk) => {
-    const rows = TT.filter(t => (s.t0[t] || 0) > 0).map(t => `<tr><td>${TROOPS[t].name}</td><td>${fmt(s.t0[t])}</td><td class="l">−${fmt(s.t0[t] - s.t1[t])}</td><td>${fmt(s.t1[t])}</td></tr>`).join('');
+    const mine = !!isAtk === !!r.youAtk, nm = t => mine || typeof plainName !== 'function' ? TROOPS[t].name : plainName(t);
+    const rows = TT.filter(t => (s.t0[t] || 0) > 0).map(t => `<tr><td>${nm(t)}</td><td>${fmt(s.t0[t])}</td><td class="l">−${fmt(s.t0[t] - s.t1[t])}</td><td>${fmt(s.t1[t])}</td></tr>`).join('');
     const lead = s.cmd ? `${sigil(s.cmd, 34)}<div><div class="h">${cmdDef(s.cmd).name}</div><div class="dim small">Lv ${cmdState(s.cmd).level}</div></div>` : `<div class="ins-glyph" style="width:34px;height:34px;font-size:16px;color:${s.color};border-color:${s.color}66">${isAtk ? '⚔' : '⛨'}</div><div><div class="h">${s.warlord || (isAtk ? 'Unled host' : 'Garrison')}</div></div>`;
     return `<div class="card"><div class="mute small" style="color:${s.color};letter-spacing:.15em;text-transform:uppercase">${isAtk ? 'Attacker' : 'Defender'} · ${s.name}</div><div class="row mt">${lead}</div>
       <table class="tt"><tr><th>Unit</th><th>Start</th><th>Lost</th><th>Left</th></tr>${rows || '<tr><td colspan=4 class="dim">No troops</td></tr>'}</table></div>`;

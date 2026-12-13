@@ -301,6 +301,23 @@ const QA = (() => {
   test('Talents', 'Old talent saves are refunded once', () => { const c = G.cmds[0]; c.tal = { vanguard: { vanguard00: 3 } }; c.talV = 1; migrateTalents(); if (talentSpent(c) || c.talV !== TALENT_V) throw 'not refunded'; });
   test('Abilities', 'Every commander has 1-5 abilities on their own roads', () => { for (const d of COMMANDERS) { const a = abilitiesOf(d); if (a.length !== RARITY[d.rarity].skills) throw d.id; for (const x of a) if (!d.trees.includes(x.road) || !(x.fx in FX_ICON)) throw d.id + ' ' + x.name; } });
   test('Abilities', 'Moves fire in battle and are logged', () => { const id = G.cmds[0].id; let n = 0; for (let i = 0; i < 10; i++) { const r = battle(marchSide('you', { spear: 800, archer: 800, rider: 800 }, id, null, 'camp'), (() => { const D = makeSide('camp', campTroops(5), null); D.abil = campAbilities(5); return D; })()); n += r.log.filter(e => !e.round).length; if (!r.log.some(e => e.round)) throw 'no round log'; } if (!n) throw 'no ability fired'; });
+  test('Nations', 'Every nation has a signature unit that replaces a tier-1 troop and grows with the Barracks', () => {
+    const n0 = G.nation, b0 = G.b.barracks;
+    try {
+      for (const id in NATIONS) { const U = NATION_UNIT[id]; if (!U || !NU_BASE[U.key] || TROOPS[U.key].tier !== 1) throw 'no tier-1 unit for ' + id; }
+      if (new Set(Object.values(NATION_UNIT).map(u => u.name)).size !== Object.keys(NATIONS).length) throw 'unit names repeat';
+      G.nation = 'rome'; G.b.barracks = 1; applyNationUnit();
+      if (TROOPS.spear.name !== 'Legionaries' || plainName('spear') !== NU_BASE.spear.name) throw 'Lancers were not replaced';
+      const m1 = nationUnitMult(1), m100 = nationUnitMult(100); if (!(m1 > 1 && m1 < 1.3) || !(m100 > 4.5 && m100 < 5.5)) throw `scaling ${m1} → ${m100}`;
+      const c1 = TROOPS.spear.cost.food; G.b.barracks = 100; applyNationUnit(); if (!(TROOPS.spear.cost.food > c1)) throw 'cost does not rise';
+      const me = makeSide('you', { spear: 1000 }, null), foe = makeSide('camp', { spear: 1000 }, null);
+      if (!(me.unit && me.unit.spear > 4.5) || foe.unit) throw 'the multiplier is not only on your side';
+      const k1 = kills({ spear: 1000 }, { spear: 1000 }, me, foe).spear, k0 = kills({ spear: 1000 }, { spear: 1000 }, foe, foe).spear;
+      if (!(k1 > k0 * 3)) throw 'Legionaries at Barracks 100 hit no harder';
+      const tk = kills({ spear: 1000 }, { spear: 1000 }, foe, me).spear; if (!(tk < k0 / 3)) throw 'Legionaries at Barracks 100 are no tougher';
+      G.nation = null; applyNationUnit(); if (TROOPS.spear.name !== NU_BASE.spear.name || TROOPS.spear.nat) throw 'swap not undone';
+    } finally { G.nation = n0; G.b.barracks = b0; applyNationUnit(); }
+  });
   test('Abilities', 'Every commander has a unique signature ability that grows with stars and fires in battle', () => {
     const names = new Set();
     for (const d of COMMANDERS) { const s = signatureOf(d); if (!s || !s.sig || s.fx === 'passive' || !s.extra || !s.say) throw 'no signature for ' + d.id; if (!SIGNATURES[d.id]) throw 'signature not authored for ' + d.id; if (names.has(s.name)) throw 'duplicate signature ' + s.name; names.add(s.name); if (!FX_ICON[s.extra.fx]) throw 'bad follow-up ' + d.id; }

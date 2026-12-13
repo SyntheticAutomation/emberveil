@@ -145,6 +145,7 @@ function nationCardHTML(id, sel) {
     <div class="row" style="gap:8px"><span class="nicon">${N.icon}</span><div class="grow"><b>${N.name}</b><div class="dim small">${N.era}</div></div></div>
     <div class="small" style="margin:5px 0">${N.pitch}</div>
     <div class="nfx">${nationFxRows(N)}</div>
+    ${typeof NATION_UNIT !== 'undefined' && NATION_UNIT[id] ? `<div class="small mt nunit">⚔ <b>${NATION_UNIT[id].name}</b> <span class="dim">replace your ${NU_BASE[NATION_UNIT[id].key].name}, grow with the Barracks</span></div>` : ''}
     <div class="dim small mt">⏱ ${NCURVE_TXT[N.curve]} · ${NREP[N.rep].split(':')[0]}</div>
     <div class="ncmd">${face(N.cmd.id, 30)}<span><b style="color:#cf8cff">${N.cmd.name}</b> <span class="dim small">Epic · ${N.cmd.title}</span></span></div></button>`;
 }
@@ -164,7 +165,7 @@ function renderNationPicker() {
 function nationCityLine() {
   const N = nationOf(); if (!N) return `<div class="small mt"><button class="btn sm" data-natopen title="Your realm has no nation of origin yet">⚑ Choose your nation</button></div>`;
   const m = nationMult();
-  return `<div class="nline small mt" style="--nc:${N.col}"><b>${N.icon} ${N.name}</b> <span class="dim">· ${NCURVE_TXT[N.curve]}: strengths at <b style="color:${m >= 1 ? '#8fd6a4' : '#ffd166'}">${Math.round(m * 100)}%</b> in this stage</span><div class="nfx">${nationFxRows(N, m)}</div></div>`;
+  return `<div class="nline small mt" style="--nc:${N.col}"><b>${N.icon} ${N.name}</b> <span class="dim">· ${NCURVE_TXT[N.curve]}: strengths at <b style="color:${m >= 1 ? '#8fd6a4' : '#ffd166'}">${Math.round(m * 100)}%</b> in this stage</span><div class="nfx">${nationFxRows(N, m)}</div>${typeof nationUnit === 'function' && nationUnit() ? `<div class="dim small">⚔ Nation unit: <b>${nationUnit().name}</b> (×${nationUnitMult(nuLevel()).toFixed(2)} at Barracks ${nuLevel()})</div>` : ''}</div>`;
 }
 /* the City tab places this card itself (citytabs.js) */
 document.addEventListener('click', e => {

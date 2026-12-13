@@ -435,9 +435,9 @@ function kills(src, dst, S, T) {
     const n = src[i]; if (!(n > 0)) continue; const ti = TROOPS[i];
     for (const j of TT) {
       const m = dst[j]; if (!(m > 0)) continue; const tj = TROOPS[j];
-      let dmg = n * ti.atk * S.atk * (S.typeAtk[ti.line] || 1) * ((COUNTER[ti.line] && COUNTER[ti.line][tj.line]) || 1) * (m / td) * .12 * (.92 + Math.random() * .16);
+      let dmg = n * ti.atk * (S.unit && S.unit[i] || 1) * S.atk * (S.typeAtk[ti.line] || 1) * ((COUNTER[ti.line] && COUNTER[ti.line][tj.line]) || 1) * (m / td) * .12 * (.92 + Math.random() * .16);
       if (ti.line === 'siege' && T.isCity) dmg *= 2 * S.siegeBonus;
-      k[j] = (k[j] || 0) + dmg / (tj.hp * (T.hp || 1) * (1 + tj.def * T.def * (T.typeDef[tj.line] || 1) / 25));
+      const um = T.unit && T.unit[j] || 1; k[j] = (k[j] || 0) + dmg / (tj.hp * um * (T.hp || 1) * (1 + tj.def * um * T.def * (T.typeDef[tj.line] || 1) / 25));
     }
   }
   return k;
