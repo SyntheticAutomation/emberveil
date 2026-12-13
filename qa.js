@@ -366,6 +366,8 @@ const QA = (() => {
   test('Legacy', 'Hall of Legends needs six stars', () => { const c = G.cmds[0]; c.stars = 5; if (!legendTrial(c.id).err) throw 'entered at 5 stars'; c.stars = 6; const r = legendTrial(c.id); if (r.err && !/mastered/i.test(r.err)) throw r.err; });
   /* ----- interface ----- */
   test('UI', 'Every tab and sub-view renders', () => { for (const t of Object.keys(TABS)) { setTab(t); if (!$('#tabBody').innerHTML.trim()) throw t + ' empty'; } for (const s of ['roster', 'altar', 'exchange', 'legends']) { UI.csub = s; TABS.cmd(); } for (const t in REALM_DEF) { UI.rsub = 'realm'; UI.rtree = t; TABS.research(); } UI.rsub = 'academy'; openCmd(G.cmds[0].id); closeModal(); showReveal([{ id: G.cmds[0].id, rarity: 2, dup: true }]); closeModal(); setTab('city'); });
+  test('Saves', 'Cloud saves: upload, update, and never overwrite newer progress from another device', async () => { if (typeof Cloud === 'undefined') throw 'cloud.js missing'; const r = await Cloud._selftest(); if (r) throw r; });
+  test('Saves', 'Cloud saves card appears in the Saves menu', () => { openSaves(); const c = $('#modalCard .svcloud'); closeModal(); if (!c) throw 'no cloud card'; if (Cloud.configured && !Cloud.on() && !/Sign in with Google/.test(c.innerHTML)) throw 'no sign-in button'; });
   test('Soak', 'Three in-game days without errors or NaN', () => { give(); advance(DAY * 3, 1); if (!finite(G.res)) throw 'NaN resources'; if (!finite(G.troops)) throw 'NaN troops'; if (G.marches.some(m => !Number.isFinite(m.p))) throw 'broken march'; });
 
   async function run(only) {

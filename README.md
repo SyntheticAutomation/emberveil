@@ -13,7 +13,7 @@ An original browser strategy game about growing a medieval fantasy city into a s
 ## Play it
 **Play in any browser: https://syntheticautomation.github.io/emberveil/**
 
-It works on any computer, network or browser with nothing to install. Each browser keeps its own saves. To carry a game to another device or browser, use ☰ Menu → Export there and Import on the other one.
+It works on any computer, network or browser with nothing to install. To play the same game everywhere, open ☰ Menu and **Sign in with Google**: your games sync through your own Google Drive (see *Cloud saves* below). Without signing in, each browser keeps its own saves, and ☰ Menu → Export / Import moves a game by file.
 
 ## Running it locally
 To run your own copy you need Python 3. Run:
@@ -116,6 +116,11 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **Backups in IndexedDB** (gzip-compressed): every 5 minutes (12 kept), hourly (24), daily (30), manual saves (10), safety copies made before a restore, damaged copies, and the last state of deleted games. Open them from ☰ Menu → Backups….
 - **Export and import.** ☰ Menu → Export downloads a `.emberveil.json` file. Import checks a file and adds it as a new game; it never overwrites one.
 - **Disk copies.** Only when you run `serve.py` on your own computer (not on the hosted site): saves are also written to `Documents/Emberveil Saves/<game>/`, outside this folder: `latest.json`, one file per day (30 kept) and manual saves (10 kept). Set `EMBERVEIL_SAVE_DIR` to choose another folder, or untick the box in the menu.
+- **Cloud saves** (`cloud.js`). Sign in with Google from ☰ Menu to keep your games in your own Google Drive, in a hidden app folder that only Emberveil can see (the game asks for no other access to your Drive). There is no Emberveil server: the browser talks to Google directly.
+  - The game you are playing uploads at most every 2 minutes, on Save now and when you leave.
+  - On another computer or browser, sign in with the same account; your games appear under *In your Drive* with **Play here**. Both places then sync the same game.
+  - If another device saved newer progress since this browser last synced, nothing is overwritten. You choose which version to keep, and the other goes to Backups as a safety copy.
+  - A Google sign-in lasts about an hour and renews on your next click. After a browser restart a small **☁ Reconnect** button appears. Sign out stops syncing and leaves every copy where it is.
 - **Recovery screen.** If no good copy can be read at start-up, the game lists every backup it can find, newest first, and keeps the damaged copy for download.
 - **One tab at a time.** Only one browser tab saves a given game, so a forgotten second tab cannot overwrite newer progress.
 

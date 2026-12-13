@@ -161,6 +161,13 @@ const Tut = (() => {
     { title: 'Copies on disk', enter: svOpen, target: () => card('#modalCard .svdisk', '.svdisk'), text: 'When the game runs from its own server, a copy also goes to a folder on your computer, outside the game folder: the newest save, one per day (30 kept) and your manual saves. The tick box turns it off.' },
     { title: 'If something goes wrong', enter: svOpen, target: () => vis('#modalCard'), text: 'If a save ever cannot be opened, the game shows a <b>recovery screen</b> listing every backup it can find, newest first, and keeps the damaged copy for you to download. Only one browser tab saves a game at a time, so a forgotten second tab cannot overwrite your progress.', final: true, done: () => closeModal() },
   ];
+  const clOpen = () => { if (!el('#modalCard .svcloud')) openSaves(); };
+  const CLOUD_T = [
+    { title: 'Cloud saves', enter: clOpen, target: () => card('#modalCard .svcloud'), text: 'Open <b>☰ Menu</b> and <b>Sign in with Google</b> to keep your games in your own <b>Google Drive</b>. They go into a hidden folder that only Emberveil can see; the game cannot see or change anything else in your Drive.' },
+    { title: 'Play on any device', enter: clOpen, target: () => card('#modalCard .svcloud'), text: 'On another computer or browser, open the game and sign in with the same Google account. Your games appear under <b>In your Drive</b>; <b>Play here</b> brings one over, and from then on both places sync the same game.' },
+    { title: 'Staying in step', enter: clOpen, target: () => card('#modalCard .svcloud'), text: 'While you are signed in, the game you are playing uploads every couple of minutes, on <b>Save now</b> and when you leave. If another device saved newer progress first, nothing is overwritten: you <b>choose</b> which version to keep, and the other goes to <b>Backups</b>.' },
+    { title: 'Signing in again', enter: clOpen, target: () => card('#modalCard .svcloud'), text: 'A Google sign-in lasts about an hour and renews on your next click. After you close the browser, a small <b>☁ Reconnect</b> button appears in the corner. <b>Sign out</b> stops syncing; your games stay in the browser and in your Drive.', final: true, done: () => closeModal() },
+  ];
   const TOURS = {
     intro: { name: 'First steps', icon: '✦', desc: 'Economy, army, battle, diplomacy, your 3D city and the stars.', steps: INTRO },
     city: { name: 'Building a civilization', icon: '♜', desc: 'Ages, the building inspector, specializations, planning and the administrator.', steps: CITY, when: () => UI.tab === 'city' && !city() && G.b.keep >= 2 },
@@ -177,6 +184,7 @@ const Tut = (() => {
     defense: { name: 'Defending Aurelholt', icon: '⛁', desc: 'Newcomer\'s Peace, raid protection, the Royal Vault and the wounded.', steps: DEFENSE, when: () => UI.tab === 'city' && !city() && !!el('.cvault') && G.b.keep >= 3 },
     exped: { name: 'Expeditions on autopilot', icon: '⚙', desc: 'Farm camps or gather on a loop: marches, duration, autopilot and the Oracle.', steps: EXPED, when: () => UI.tab === 'army' && UI.asub === 'field' && !!el('.cexped') },
     saves: { name: 'Keeping your realm safe', icon: '💾', desc: 'Checksums, backups, export and import, disk copies and recovery.', steps: SAVES, when: () => !!el('#modalCard .svprot') },
+    cloud: { name: 'Cloud saves', icon: '☁', desc: 'Keep your games in Google Drive and play them on any device.', steps: CLOUD_T, when: () => !!el('#modalCard .svcloud') && typeof Cloud !== 'undefined' && Cloud.configured },
     progress: { name: 'Long-term progress', icon: '❦', desc: 'Guide, chapters, realm talents, events and the Legacy.', steps: PROGRESS, when: () => UI.tab === 'guide' },
   };
 

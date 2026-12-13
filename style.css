@@ -933,3 +933,8 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .cmdtile .stars{font-size:8.5px;letter-spacing:-.5px}.cmdtile .prog{height:3px;margin-top:4px}
 .hullimg.sm{width:96px;flex:none;aspect-ratio:16/9;margin:0}
 .statgrid.sm{grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px}.statgrid.sm div{padding:3px 2px;text-align:center}.statgrid.sm small{font-size:8px;letter-spacing:0}.statgrid.sm b{font-size:11px}
+
+/* cloud saves (cloud.js) */
+.svcloud .bad{color:var(--red,#ff6b5e)} .svcloud .gold{color:var(--gold,#f2c14e)}
+.clpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#cloudChip{position:fixed;right:14px;bottom:14px;z-index:60;box-shadow:0 4px 18px rgba(0,0,0,.4)}

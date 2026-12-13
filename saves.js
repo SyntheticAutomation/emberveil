@@ -327,6 +327,14 @@ const Saves = (() => {
     },
     async exportBackup(k) { const r = await Backups.get(k); const f = fileFor(r.raw, (r.title || 'Realm') + ' (backup)'); download(f.name, f.text); return f.name; },
     parseImport,
+    // put a save into the slot with this exact id (a copy from Google Drive keeps its id, so it keeps syncing to the same file)
+    adopt(id, title, raw) {
+      const u = unwrap(raw), list = read(); let m = list.find(s => s.id === id);
+      if (!m) { if (list.length >= MAX) throw new Error(`all ${MAX} save slots are used; delete one first`); m = { id, title: (title || 'Realm').slice(0, 40), power: 0, created: Date.now() }; list.push(m); }
+      Object.assign(m, metaOf(u.data, m.title), { savedAt: Date.now() }); write(list);
+      writeSlot(id, raw); return id;
+    },
+    switchTo(id) { api.save('auto'); window.__noSave = true; localStorage.setItem(CUR, id); location.reload(); },
     importText(text) { const p = parseImport(text); const id = addSlot(p.title + ' (imported)', p.raw, p.data); return { id, title: p.title, day: Math.floor(p.data.t / DAY) + 1, keep: p.data.b.keep }; },
     pickImport(cb) {
       const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,.txt,application/json';
