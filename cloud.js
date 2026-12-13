@@ -18,7 +18,7 @@
 
    CLOUD_CLIENT_ID is an OAuth *client ID*: it is public by design (it is sent to
    every browser) and is not a secret. Its allowed origins are set in Google Cloud. */
-const CLOUD_CLIENT_ID = '';
+const CLOUD_CLIENT_ID = '450059787149-95elnel1fjnchk25t8ir5s52rakp2sdj.apps.googleusercontent.com';
 
 const Cloud = (() => {
   const SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
