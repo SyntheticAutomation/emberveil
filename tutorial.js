@@ -131,6 +131,13 @@ const Tut = (() => {
     { title: 'Grows with the Barracks', enter: nuOpen, target: () => card('.natunit') || card('[data-train]'), text: 'It grows stronger with every <b>Barracks</b> level: a little better than a tier-1 troop at Barracks 1, about as strong as tier 5 at Barracks 100. Its cost rises more slowly than its power, so it stays good value.' },
     { title: 'Only yours', enter: nuOpen, target: () => card('.natunit') || card('[data-train]'), text: 'Rivals and marauders field the plain troop. In battle reports, their side shows the plain name and yours shows your nation unit.', final: true },
   ];
+  const wcOpen = () => { closeModal(); setTab('city'); inspectBuilding('wall'); };
+  const WALLCMD_T = [
+    { title: 'Wall commanders', enter: wcOpen, target: () => card('#modalCard .wallcmd') || vis('#modalCard'), text: 'The Bastion Walls have <b>two posts</b> for commanders. Tap a post and pick a commander: the best defender is starred and each shows what they would add.' },
+    { title: 'What counts', enter: wcOpen, target: () => card('#modalCard .wallcmd') || vis('#modalCard'), text: 'A commander\'s <b>defense, health and warding</b> bonuses, their line defenses, level, stars, rarity and talents all count. The second post counts at 75%, and the two together add up to <b>+150% defense</b>.' },
+    { title: 'Home to count', enter: wcOpen, target: () => card('#modalCard .wallcmd') || vis('#modalCard'), text: 'Wall commanders can still march, but a commander away on a march leaves their post empty until they return. Their bonus shows in the garrison report and in the Oracle\'s odds for every attack on Aurelholt.' },
+    { title: 'The 3-day shield', enter: () => { closeModal(); if (typeof UI.asub !== 'undefined') UI.asub = 'defend'; setTab('army'); }, target: () => card('.cgarrison') || vis('#panel'), text: 'When any realm marches on Aurelholt, a <b>3-day shield</b> goes up: no other realm plans or launches an attack until it ends. While it is up, the garrison report shows how long it has left.', final: true },
+  ];
   const LEAD_T = [
     { title: 'Leadership', enter: () => { closeModal(); setTab('cmd'); const c = G.cmds.slice().sort((a, b) => leadCap(b.id) - leadCap(a.id))[0]; if (c) openCmd(c.id); }, target: () => card('.leadcard') || vis('#modalCard'), text: 'A commander can only lead so many troops. <b>Leadership</b> grows with their <b>level</b>, <b>stars</b>, <b>rarity</b>, <b>ascension</b> and the rarity of their <b>gear</b>.' },
     { title: 'Two commanders', target: () => card('.leadcard') || vis('#modalCard'), text: 'A second commander on an attack adds <b>half</b> of their own leadership. Without any commander, a march is a band of at most 500.' },
@@ -198,6 +205,7 @@ const Tut = (() => {
     speedups: { name: 'Speedups', icon: '⏩', desc: 'Cut time off construction and research.', steps: SPEED_T, when: () => UI.tab === 'city' && !!el('.spdcard') },
     signature: { name: 'Signature abilities', icon: '✦', desc: 'The one move each commander has that no one else does.', steps: SIG_TOUR, when: () => !!el('#modalCard .abil.sig') },
     nationunit: { name: 'Nation unit', icon: '⚔', desc: 'Your nation\'s signature troop and how the Barracks makes it stronger.', steps: NUNIT_T, when: () => !!el('.natunit') },
+    wallcmd: { name: 'Wall commanders and the shield', icon: '⛨', desc: 'Two commanders on the walls for a large defense bonus, and the 3-day shield after an attack.', steps: WALLCMD_T, when: () => !!el('#modalCard .wallcmd') },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
     realmlog: { name: 'Realm battles', icon: '⚑', desc: 'Every attack on Aurelholt and every siege you launch, with your record against each realm.', steps: REALMLOG_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'realm' && !!el('.rltot') },

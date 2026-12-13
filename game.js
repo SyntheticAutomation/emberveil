@@ -299,7 +299,7 @@ function campTroops(lvl) {
 // camps go up to Lv 60; past Lv 15 a marauder warlord leads them, and grows with the camp
 const CAMP_MAX = 60;
 // Bastion Walls: 5% defence a level, made stronger by wall-strength bonuses (nations)
-const wallMult = () => 1 + .05 * G.b.wall * Math.max(0, 1 + (typeof RM === 'function' ? RM('wall') : 0));
+const wallMult = () => (1 + .05 * G.b.wall * Math.max(0, 1 + (typeof RM === 'function' ? RM('wall') : 0))) * (1 + (typeof wallCmdBonus === 'function' ? wallCmdBonus() : 0));
 const campWarlord = lvl => lvl > 15 ? 1 + .012 * (lvl - 15) : 1;
 // always leave a few camps near home that your army can actually beat (about half your power or less)
 function fairCampLvl() { const pw = troopPower(G.troops) * .5; let L = 1; for (let l = 2; l <= CAMP_MAX; l++) { if (troopPower(campTroops(l)) > pw) break; L = l; } return L; }
@@ -741,7 +741,7 @@ function planAI(k, force) {
   const pow = troopPower(k.troops) * .6, me = player();
   const pDef = troopPower(G.troops) * wallMult();
   let tKind = null, tId = null;
-  const st = k.stance, canYou = !newcomerPeace(k) && !(typeof inTruce === 'function' && inTruce(k)) && (st === 'war' || (st === 'neutral' && k.rel < 15));
+  const st = k.stance, canYou = !youShielded() && !newcomerPeace(k) && !(typeof inTruce === 'function' && inTruce(k)) && (st === 'war' || (st === 'neutral' && k.rel < 15));
   const enemies = G.kingdoms.filter(o => o.id !== 'you' && o.id !== k.id && aiStance(k.id, o.id) === 'war');
   if (force === 'you' || (canYou && G.t > DAY * .9 && G.t >= (k.youCd || 0) && Math.random() < (st === 'war' ? .35 : .12) && pow > pDef * (st === 'war' ? .8 : 1.05))) { tKind = 'city'; tId = 'you'; k.youCd = G.t + (st === 'war' ? 1800 : 3600); }   // at most one attack per rival every 30 min at war, an hour otherwise
   else if (enemies.length && G.t >= (k.warCd || 0) && Math.random() < .12) { tKind = 'city'; tId = pick(enemies).id; k.warCd = G.t + 900; }
@@ -767,13 +767,17 @@ function attackShare(k, it) {
   let a = Math.log(1e-5), b = Math.log(.6); for (let i = 0; i < 14; i++) { const m = (a + b) / 2; if (odds(Math.exp(m)) < want) a = m; else b = m; }
   return Math.exp(b);
 }
+// after any realm marches on Aurelholt, a 3-day shield goes up: no realm plans or launches another attack until it ends
+const YOU_GRACE = 3 * 86400;   // seconds of play
+const youShielded = () => !!(G.youShield && G.t < G.youShield);
 function launchAI(k, it) {
   const tg = findTarget(it.tKind, it.tId); if (!tg) return;
-  if (it.tId === 'you' && !it.force && (newcomerPeace(k) || (typeof inTruce === 'function' && inTruce(k)))) return;
+  if (it.tId === 'you' && !it.force && (youShielded() || newcomerPeace(k) || (typeof inTruce === 'function' && inTruce(k)))) return;
   const troops = {}, f = it.tId === 'you' ? attackShare(k, it) : .6; for (const t of TT) { troops[t] = Math.floor(k.troops[t] * f); k.troops[t] -= troops[t]; }
   if (sum(troops) <= 0) return;
   const m = createMarch(k.id, 'ai', troops, k, tg, 'attack');
-  if (it.tId === 'you') notify(`${k.name} marches on Aurelholt! ETA ${fmtT(marchETA(m))}`, 'bad');
+  if (it.tId === 'you') { G.youShield = G.t + YOU_GRACE; for (const id in G.intents) if (G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id]; }   // every other planned attack is called off
+  if (it.tId === 'you') notify(`${k.name} marches on Aurelholt! ETA ${fmtT(marchETA(m))}. 🛡 After this, no realm attacks you for 3 days.`, 'bad');
 }
 
 /* ---------- weather / main update ---------- */

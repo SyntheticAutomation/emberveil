@@ -301,6 +301,32 @@ const QA = (() => {
   test('Talents', 'Old talent saves are refunded once', () => { const c = G.cmds[0]; c.tal = { vanguard: { vanguard00: 3 } }; c.talV = 1; migrateTalents(); if (talentSpent(c) || c.talV !== TALENT_V) throw 'not refunded'; });
   test('Abilities', 'Every commander has 1-5 abilities on their own roads', () => { for (const d of COMMANDERS) { const a = abilitiesOf(d); if (a.length !== RARITY[d.rarity].skills) throw d.id; for (const x of a) if (!d.trees.includes(x.road) || !(x.fx in FX_ICON)) throw d.id + ' ' + x.name; } });
   test('Abilities', 'Moves fire in battle and are logged', () => { const id = G.cmds[0].id; let n = 0; for (let i = 0; i < 10; i++) { const r = battle(marchSide('you', { spear: 800, archer: 800, rider: 800 }, id, null, 'camp'), (() => { const D = makeSide('camp', campTroops(5), null); D.abil = campAbilities(5); return D; })()); n += r.log.filter(e => !e.round).length; if (!r.log.some(e => e.round)) throw 'no round log'; } if (!n) throw 'no ability fired'; });
+  test('Defense', 'Two wall commanders raise defense from their traits; away on a march they count for nothing', () => {
+    const w0 = JSON.stringify(G.wallCmds || null), busy = G.cmds.map(c => c.busy);
+    try {
+      G.wallCmds = [null, null]; const m0 = wallMult(); if (wallCmdBonus() !== 0) throw 'bonus with no one posted';
+      const best = G.cmds.slice().sort((a, b) => wallValue(b.id) - wallValue(a.id)); if (best.length < 2) return 'needs two commanders';
+      G.cmds.forEach(c => c.busy = false);
+      G.wallCmds = [best[0].id, null]; const b1 = wallCmdBonus(); G.wallCmds = [best[0].id, best[1].id]; const b2 = wallCmdBonus();
+      if (!(b1 > .1)) throw 'one commander adds only ' + b1; if (!(b2 > b1) || b2 > WALL_CAP + 1e-9) throw 'two: ' + b2;
+      if (!(wallMult() > m0 * 1.1)) throw 'wallMult ignores them';
+      const lo = best[best.length - 1]; if (!(wallValue(best[0].id) >= wallValue(lo.id))) throw 'ordering';
+      const c = cmdState(best[0].id), l0 = c.level; c.level = Math.max(1, l0 - 10); const v1 = wallValue(c.id); c.level = l0 + 10; const v2 = wallValue(c.id); c.level = l0; if (!(v2 > v1)) throw 'level does not count';
+      cmdState(best[0].id).busy = true; if (!(wallCmdBonus() < b2)) throw 'a marching commander still counts';
+      inspectBuilding('wall'); if (!$('#modalCard .wallcmd')) throw 'no wall commanders section'; closeModal();
+    } finally { G.wallCmds = JSON.parse(w0) || [null, null]; G.cmds.forEach((c, i) => c.busy = busy[i]); }
+  });
+  test('Defense', 'After any attack on Aurelholt, a 3-day shield stops every realm from attacking', () => {
+    const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), nm = G.marches.length, ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
+    try {
+      const [a, b] = ks; G.youShield = 0; a.troops.spear = (a.troops.spear || 0) + 5000;
+      launchAI(a, { tKind: 'city', tId: 'you', force: true });
+      if (!youShielded() || Math.abs(G.youShield - G.t - 3 * 86400) > 1) throw 'no 3-day shield after the attack';
+      if (b) { G.intents[b.id] = { tKind: 'city', tId: 'you', at: G.t, force: false }; const n = G.marches.length; launchAI(b, G.intents[b.id]); if (G.marches.length !== n) throw 'another realm attacked through the shield'; }
+      for (let i = 0; i < 40; i++) for (const k of ks) { planAI(k); const it = G.intents[k.id]; if (it && it.tId === 'you') throw k.name + ' planned an attack while shielded'; }
+      G.t += 3 * 86400 + 1; const ok = !youShielded(); G.t -= 3 * 86400 + 1; if (!ok) throw 'shield never ends';
+    } finally { G.marches.length = nm; const o = JSON.parse(snap); G.intents = o.i; G.youShield = o.s; ks.forEach((k, i) => k.troops = tr[i]); }
+  });
   test('Nations', 'Every nation has a signature unit that replaces a tier-1 troop and grows with the Barracks', () => {
     const n0 = G.nation, b0 = G.b.barracks;
     try {
