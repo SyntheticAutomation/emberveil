@@ -988,3 +988,6 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .mqfoot{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 0 14px;margin-top:4px;background:linear-gradient(180deg,rgba(14,17,26,0),rgba(14,17,26,.96) 30%)}
 .mqarms{margin:0}
 @media (max-width:560px){.mqtroops{grid-template-columns:1fr}}
+/* signature abilities (signature.js) */
+.abil.sig{border-color:rgba(242,193,78,.45);background:linear-gradient(90deg,rgba(242,193,78,.1),transparent 70%)}
+.sigtag{color:var(--gold);font-weight:700}

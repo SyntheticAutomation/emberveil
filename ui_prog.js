@@ -225,7 +225,7 @@ function renderCmd() {
       <div class="mute">${d.title} · ${FACTIONS[d.faction].name}</div><div class="row" style="gap:8px;margin:4px 0">${rarTag(d.rarity)}${starStr(c.stars)}<span class="lvl" title="${rarityCapText(d.rarity)}">Lv ${c.level} / ${levelCap(c)}</span>${c.asc ? `<span class="dim small">Ascended ${c.asc}</span>` : ''}</div>
       <div class="lore">“${d.lore}”</div><div class="dim small">Name from ${FACTIONS[d.faction].lang}.</div>
       <div class="row sp mt"><span class="small">Sigils <b>${have}</b>${c.stars < 6 ? ` / ${need} for ${c.stars + 1}★` : ' · fully starred'}</span>${c.stars < 6 ? `<button class="btn sm" data-pa="star" ${have >= need ? '' : 'disabled'}>Raise to ${c.stars + 1}★</button>` : ''}</div></div></div>
-    ${typeof leadHTML === 'function' ? leadHTML(id) : ''}<div class="sect">Abilities <span class="dim small">· ${abilitiesFor(id).length} of 5 · grow with stars, with points on their road, and with Ability power</span></div>
+    ${typeof leadHTML === 'function' ? leadHTML(id) : ''}<div class="sect">Abilities <span class="dim small">· ${abilitiesFor(id).length} with the signature · grow with stars, with points on their road, and with Ability power</span></div>
     <div class="abils">${abilityCards(id)}</div>
     <div class="sect">Total bonuses</div><div class="bonuses small">${Object.entries(keys).filter(([, v]) => v > .0005).map(([k, v]) => `<span>${TKEY[k] || KEY_NAME[k] || k} <b>+${pct(v)}</b></span>`).join('')}</div>
     ${journeyHTML(c, d, trees, tree)}`;
@@ -240,8 +240,8 @@ const ROMAN = ['I', 'II', 'III', 'IV'];
 function abilityCards(id) {
   const d = cmdDef(id);
   return abilitiesFor(id).map(ab => { const pw = abilityPower(id, ab);
-    return `<div class="abil fx-${ab.fx} ${ab.ult ? 'ult' : ''}"><div class="ai">${FX_ICON[ab.fx]}</div><div class="grow"><div class="row sp"><b>${ab.name}</b>${ab.evo ? ` <span class="dim small">(evolved from ${ab.baseName})</span>` : ''}<span class="dim small">${FX_NAME[ab.fx]} · ${ROLE[ab.road] ? ROLE[ab.road][0] : ''} ${JOURNEY[ab.road].title}</span></div>
-      <div class="small">${abilityText(ab, pw)}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}${ab.say ? ` · “${d.name.split(' ')[0]} ${ab.say}”` : ''}</div></div></div>`; }).join('');
+    return `<div class="abil fx-${ab.fx} ${ab.ult ? 'ult' : ''} ${ab.sig ? 'sig' : ''}"><div class="ai">${FX_ICON[ab.fx]}</div><div class="grow"><div class="row sp"><b>${ab.name}</b>${ab.evo ? ` <span class="dim small">(evolved from ${ab.baseName})</span>` : ''}<span class="dim small">${ab.sig ? '<span class="sigtag">✦ Signature</span> · grows with stars' : `${FX_NAME[ab.fx]} · ${ROLE[ab.road] ? ROLE[ab.road][0] : ''} ${JOURNEY[ab.road].title}`}</span></div>
+      <div class="small">${abilityText(ab, pw)}${ab.extra ? `, then ${abilityText({ ...ab.extra, dur: ab.extra.dur || 1 }, pw)}` : ''}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}${ab.say ? ` · “${d.name.split(' ')[0]} ${ab.say}”` : ''}</div></div></div>`; }).join('');
 }
 function journeyHTML(c, d, trees, tree) {
   const J = JOURNEY[tree], nodes = CMD_TREES[tree], tp = talentPoints(c), free = tp - talentSpent(c), tal = c.tal[tree] || {};
@@ -566,7 +566,7 @@ function marchEffects(M) {
     const note = line ? (n ? `· ${fmt(n)} ${LINE_NAME[line]} in this march` : `· <span style="color:#e0a060">no ${LINE_NAME[line]} sent, no effect</span>`) : k === 'city' ? (M.tKind === 'city' ? '· applies here' : '· only against cities') : k === 'camp' ? (M.tKind === 'camp' ? '· applies here' : '· only against camps') : k === 'ward' ? '· only when defending home' : '';
     return row(k, v1, v2, note);
   }).join('');
-  const sk = [M.cmd, M.cmd2].filter(Boolean).map((cid, i) => abilitiesFor(cid).slice(0, i ? 2 : 5).filter(x => i === 0 || x.fx !== 'passive').map(x => `<span class="fxchip" title="${trigText(x.trig)}: ${abilityText(x, abilityPower(cid, x, !i))}">${FX_ICON[x.fx]} ${x.name}${i ? ` <small>(${cmdDef(cid).name.split(' ')[0]})</small>` : ''}</span>`).join('')).join('');
+  const sk = [M.cmd, M.cmd2].filter(Boolean).map((cid, i) => abilitiesFor(cid).slice(0, i ? 3 : 6).filter(x => i === 0 || x.fx !== 'passive').map(x => `<span class="fxchip" title="${trigText(x.trig)}: ${abilityText(x, abilityPower(cid, x, !i))}">${FX_ICON[x.fx]} ${x.name}${i ? ` <small>(${cmdDef(cid).name.split(' ')[0]})</small>` : ''}</span>`).join('')).join('');
   const maren = M.cmd === 'maren' ? `<div class="small" style="color:#8fd6a4">${d.name.split(' ')[0]}'s gift: +30% carry load and gathering speed.</div>` : '';
   return `<div class="card mfx"><div class="row sp"><div class="h">In effect on this march</div><button class="btn ghost sm" data-pa="mdetail" data-id="${M.cmd}">${d.name.split(' ')[0]}'s details ⟶</button></div>
     <div class="dim small">${LINE_NAME[d.spec]} specialist${M.cmd2 ? ` · with ${cmdDef(M.cmd2).name.split(' ')[0]} at 60% (combat bonuses only)` : ''}. These stack on top of your research and realm talents.</div>

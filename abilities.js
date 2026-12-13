@@ -140,7 +140,7 @@ function sideAbilities(cmd, cmd2) {
   const take = (id, primary) => {
     const d = cmdDef(id), c = cmdState(id); if (!d || !c) return; const tk = cmdTalentKeys(id);
     const early = (tk.early || 0) + (tk.ks_tempo ? 1 : 0), cd = (tk.cd || 0) + (tk.ks_tempo ? 1 : 0);
-    abilitiesFor(id).slice(0, primary ? 5 : 2).forEach(ab => { if (ab.fx !== 'passive') out.push({ ...ab, by: d.name.split(' ')[0], byId: id, primary, pw: abilityPower(id, ab, primary) * (primary ? 1 : (.6 + pairK) / .6), cd, early }); });
+    abilitiesFor(id).slice(0, primary ? 6 : 3).forEach(ab => { if (ab.fx !== 'passive') out.push({ ...ab, by: d.name.split(' ')[0], byId: id, primary, pw: abilityPower(id, ab, primary) * (primary ? 1 : (.6 + pairK) / .6), cd, early }); });
   };
   if (cmd && cmd !== 'ai') take(cmd, true); if (cmd2 && cmd2 !== cmd) take(cmd2, false);
   return out;

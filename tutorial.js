@@ -119,6 +119,12 @@ const Tut = (() => {
     { title: 'Use them on a queue', target: () => card('.spdbtn') || card('.spdcard'), text: 'Every construction and research queue has a <b>Speed up</b> button. <b>Finish now</b> picks the fewest speedups that finish it with the least time wasted, or you can use them one at a time.' },
     { title: 'Where they come from', target: () => card('.spdcard'), text: 'Marauder camps drop them (bigger camps, bigger speedups), and so do daily and weekly tasks, chapters, event milestones and every City Level.', final: true },
   ];
+  const sigOpen = () => { closeModal(); setTab('cmd'); const c = G.cmds.slice().sort((a, b) => b.stars - a.stars || b.level - a.level)[0]; if (c) openCmd(c.id); };
+  const SIG_TOUR = [
+    { title: 'Signature abilities', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'Every commander has one move that is <b>theirs alone</b>: their signature, marked ✦ and listed first. It works from 1★ and pairs two effects, a main one and a follow-up.' },
+    { title: 'Grows with stars', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'The signature grows with every <b>star</b> and with Ability power from talents. Talent roads and Evolutions never change it, so it is always the move you know.' },
+    { title: 'Always in the fight', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'The signature always comes to battle, even from a <b>second commander</b> (at their usual 60%). It shows in the battle log under its own name.', final: true },
+  ];
   const LEAD_T = [
     { title: 'Leadership', enter: () => { closeModal(); setTab('cmd'); const c = G.cmds.slice().sort((a, b) => leadCap(b.id) - leadCap(a.id))[0]; if (c) openCmd(c.id); }, target: () => card('.leadcard') || vis('#modalCard'), text: 'A commander can only lead so many troops. <b>Leadership</b> grows with their <b>level</b>, <b>stars</b>, <b>rarity</b>, <b>ascension</b> and the rarity of their <b>gear</b>.' },
     { title: 'Two commanders', target: () => card('.leadcard') || vis('#modalCard'), text: 'A second commander on an attack adds <b>half</b> of their own leadership. Without any commander, a march is a band of at most 500.' },
@@ -184,6 +190,7 @@ const Tut = (() => {
     muster: { name: 'Auto-training and the garrison', icon: '⚒', desc: 'The Muster, reserves, answering threats, and your garrison\'s strengths and weaknesses.', steps: MUSTER, when: () => UI.tab === 'army' && UI.asub === 'train' && !!el('.cmuster') },
     districts: { name: 'New buildings by City Level', icon: '⚖', desc: 'Twelve buildings that open as your city grows, and what each one does.', steps: DISTRICTS_T, when: () => UI.tab === 'city' },
     speedups: { name: 'Speedups', icon: '⏩', desc: 'Cut time off construction and research.', steps: SPEED_T, when: () => UI.tab === 'city' && !!el('.spdcard') },
+    signature: { name: 'Signature abilities', icon: '✦', desc: 'The one move each commander has that no one else does.', steps: SIG_TOUR, when: () => !!el('#modalCard .abil.sig') },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
     realmlog: { name: 'Realm battles', icon: '⚑', desc: 'Every attack on Aurelholt and every siege you launch, with your record against each realm.', steps: REALMLOG_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'realm' && !!el('.rltot') },
