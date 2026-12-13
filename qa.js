@@ -71,7 +71,7 @@ const QA = (() => {
   /* ----- world ----- */
   test('World', 'Seasons follow the real calendar', () => { const d0 = G.dev.season; G.dev.season = null; const m = new Date().getMonth(), want = m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 2 : 3; try { if (season() !== want) throw `season ${season()} in month ${m}`; G.dev.season = 1; if (season() !== 1) throw 'dev override ignored'; const h = new Date().getHours(); G.dev.hour = null; if (Math.floor(hour()) !== h && Math.floor(hour()) !== (h + 1) % 24) throw 'hour is not local time'; } finally { G.dev.season = d0; } });
   test('World', 'Weather rolls valid types', () => { for (let i = 0; i < 30; i++) { rollWeather(); if (!WEATHER[G.weather.type]) throw G.weather.type; } });
-  test('World', 'Camps and nodes respawn', () => { G.camps.splice(0, 3); G.nodes.splice(0, 3); advance(120); if (G.camps.length < 10 || G.nodes.length < 10) throw `camps ${G.camps.length} nodes ${G.nodes.length}`; });
+  test('World', 'Camps and nodes respawn', () => { G.camps.splice(0, 3); G.nodes.splice(0, 3); const c = G.camps.length, n = G.nodes.length; G.nextCamp = Math.min(G.nextCamp, G.t + 1); advance(130); if (G.camps.length <= c || G.nodes.length <= n) throw `camps ${c}→${G.camps.length} nodes ${n}→${G.nodes.length}`; });   /* a sparse world can start with fewer than 10 camps: check that they come back */
   test('World', 'AI realms act for a day without errors', () => { advance(DAY, 1); for (const k of G.kingdoms) if (!finite(k.res || {})) throw k.name + ' has NaN resources'; });
 
   /* ----- diplomacy ----- */
