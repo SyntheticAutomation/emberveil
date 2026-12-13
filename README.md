@@ -13,7 +13,14 @@ An original browser strategy game about growing a medieval fantasy city into a s
 ## Play it
 **Play in any browser: https://syntheticautomation.github.io/emberveil/**
 
-It works on any computer, network or browser with nothing to install. To play the same game everywhere, open ☰ Menu and **Sign in with Google**: your games sync through your own Google Drive (see *Cloud saves* below). Without signing in, each browser keeps its own saves, and ☰ Menu → Export / Import moves a game by file.
+It works on any computer, network or browser with nothing to install.
+
+**The welcome screen** (`welcome.js`) greets a new player before the First steps tour and asks how to keep the realm:
+- **Sign in with Google**: the realm is kept in your own Google Drive and plays on any device. If your Drive already holds realms, you can continue one right there.
+- **Create an account**: opens Google's sign-up in a new tab; come back and sign in.
+- **Play without signing in**: the realm stays in this browser, including after you close it. The game asks the browser to treat its storage as persistent. Clearing the browser's *site data* still erases a game kept only in the browser (clearing just the cache does not), so in Chrome and Edge you can also **keep a save file on your computer** that the game updates as you play (`savefile.js`). It survives clearing the browser; **Returning? Open a save file** on the welcome screen brings the realm back.
+
+To play the same game everywhere later, open ☰ Menu and **Sign in with Google**: your games sync through your own Google Drive (see *Cloud saves* below). Without signing in, each browser keeps its own saves, and ☰ Menu → Export / Import moves a game by file.
 
 ## Running it locally
 To run your own copy you need Python 3. Run:
@@ -115,6 +122,7 @@ Saves live in the browser, protected in layers (`saves.js`):
 - **Schema versions.** Old saves are upgraded step by step (`MIGRATIONS`). A save from a newer build is refused rather than overwritten.
 - **Backups in IndexedDB** (gzip-compressed): every 5 minutes (12 kept), hourly (24), daily (30), manual saves (10), safety copies made before a restore, damaged copies, and the last state of deleted games. Open them from ☰ Menu → Backups….
 - **Export and import.** ☰ Menu → Export downloads a `.emberveil.json` file. Import checks a file and adds it as a new game; it never overwrites one.
+- **A save file on your computer** (`savefile.js`, Chrome and Edge on desktop). Pick a file once from the welcome screen or ☰ Menu → *Keep a save file…*; the game rewrites it at most once a minute, on Save now and when you leave. It is an ordinary export, so Import reads it too. After a browser restart the browser asks again before a page may write to a file: click **💾 Resume saving**.
 - **Disk copies.** Only when you run `serve.py` on your own computer (not on the hosted site): saves are also written to `Documents/Emberveil Saves/<game>/`, outside this folder: `latest.json`, one file per day (30 kept) and manual saves (10 kept). Set `EMBERVEIL_SAVE_DIR` to choose another folder, or untick the box in the menu.
 - **Cloud saves** (`cloud.js`). Sign in with Google from ☰ Menu to keep your games in your own Google Drive, in a hidden app folder that only Emberveil can see (the game asks for no other access to your Drive). There is no Emberveil server: the browser talks to Google directly.
   - The game you are playing uploads at most every 2 minutes, on Save now and when you leave.

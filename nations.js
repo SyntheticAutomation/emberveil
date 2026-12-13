@@ -174,4 +174,4 @@ document.addEventListener('click', e => {
 });
 // a new realm (or an old one without a nation) is asked once
 { const _e = ensureProgression; ensureProgression = function () { _e(); if (G.nation === undefined) G.nation = null; }; }
-setInterval(() => { if (typeof G !== 'undefined' && G && G.prog && !G.nation && !window.__noNationPrompt && document.getElementById('loading') && document.getElementById('loading').classList.contains('gone') && !document.getElementById('recovery')) openNationPicker(); }, 1500);
+setInterval(() => { if (typeof G !== 'undefined' && G && G.prog && !G.nation && !window.__noNationPrompt && document.getElementById('loading') && document.getElementById('loading').classList.contains('gone') && !document.getElementById('recovery') && !document.getElementById('welcome')) openNationPicker(); }, 1500);

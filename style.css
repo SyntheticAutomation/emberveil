@@ -938,3 +938,20 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .svcloud .bad{color:var(--red,#ff6b5e)} .svcloud .gold{color:var(--gold,#f2c14e)}
 .clpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #cloudChip{position:fixed;right:14px;bottom:14px;z-index:60;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+
+/* welcome screen (welcome.js) and the save-file chip (savefile.js) */
+#welcome{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at 50% 30%,rgba(60,34,14,.82),rgba(6,6,10,.94));backdrop-filter:blur(5px)}
+#welcome .wlcard{max-width:620px;width:100%;max-height:92vh;overflow:auto;padding:26px 26px 20px;border-radius:16px}
+.wltitle{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:34px;letter-spacing:.24em;text-align:center;color:var(--gold2);text-shadow:0 0 18px rgba(242,193,78,.45)}
+.wlsub{text-align:center;font-family:Cinzel,Georgia,serif;color:var(--mute);letter-spacing:.12em;font-size:13px;margin-top:2px}
+.wlintro{text-align:center;margin:16px 0 14px;color:var(--ink)}
+.wlopts{display:flex;flex-direction:column;gap:10px}
+.wlopt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.wlopt.rec{border-color:rgba(242,193,78,.45);background:rgba(242,193,78,.07)}
+.wlopt .btn{white-space:nowrap}
+.wlg{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f1f1f;border-color:#dadce0;font-weight:600}
+.wlg:hover{background:#f3f3f3}
+.wlglogo{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font:700 12px/1 Arial,sans-serif;color:#fff;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}
+.wllink{color:var(--gold);text-decoration:none} .wllink:hover{text-decoration:underline}
+#fileChip{position:fixed;right:14px;bottom:56px;z-index:60;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+@media (max-width:560px){.wlopt{flex-direction:column;align-items:stretch}.wltitle{font-size:26px}}

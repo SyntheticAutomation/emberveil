@@ -368,6 +368,19 @@ const QA = (() => {
   test('UI', 'Every tab and sub-view renders', () => { for (const t of Object.keys(TABS)) { setTab(t); if (!$('#tabBody').innerHTML.trim()) throw t + ' empty'; } for (const s of ['roster', 'altar', 'exchange', 'legends']) { UI.csub = s; TABS.cmd(); } for (const t in REALM_DEF) { UI.rsub = 'realm'; UI.rtree = t; TABS.research(); } UI.rsub = 'academy'; openCmd(G.cmds[0].id); closeModal(); showReveal([{ id: G.cmds[0].id, rarity: 2, dup: true }]); closeModal(); setTab('city'); });
   test('Saves', 'Cloud saves: upload, update, and never overwrite newer progress from another device', async () => { if (typeof Cloud === 'undefined') throw 'cloud.js missing'; const r = await Cloud._selftest(); if (r) throw r; });
   test('Saves', 'Cloud saves card appears in the Saves menu', () => { openSaves(); const c = $('#modalCard .svcloud'); closeModal(); if (!c) throw 'no cloud card'; if (Cloud.configured && !Cloud.on() && !/Sign in with Google/.test(c.innerHTML)) throw 'no sign-in button'; });
+  test('Saves', 'Welcome screen offers Google sign-in, account creation and playing in the browser, then starts the tutorial', () => {
+    const had = localStorage.getItem(Welcome.KEY); let started = false;
+    try { Welcome.show(() => { started = true; }); const w = $('#welcome'); if (!w) throw 'no welcome screen';
+      for (const a of ['create', 'skip', 'open']) if (!w.querySelector(`[data-wl=${a}]`)) throw 'missing ' + a;
+      if (Cloud.configured && !w.querySelector('[data-wl=signin]')) throw 'missing Google sign-in';
+      if (!Cloud.hold) throw 'cloud uploads not held while choosing';
+      w.querySelector('[data-wl=skip]').click(); if (Welcome.step !== 'local' || !$('#welcome [data-wl=begin]')) throw 'play-in-browser step';
+      if (!/site data/.test($('#welcome').innerText)) throw 'does not explain what clearing browser data does';
+      $('#welcome [data-wl=begin]').click(); if ($('#welcome')) throw 'did not close'; if (!started) throw 'tutorial not started';
+      if (Cloud.hold) throw 'cloud still held';
+    } finally { $('#welcome')?.remove(); had ? localStorage.setItem(Welcome.KEY, had) : localStorage.removeItem(Welcome.KEY); Cloud.hold = false; }
+  });
+  test('Saves', 'The save file is an ordinary export that Import and Open a save file accept', () => { const id = Saves.current(); if (!Saves._.readSlot(id).best) return 'nothing saved yet in this browser'; const p = Saves.parseImport(SaveFile.textFor(id)); if (!p.data || !p.data.b) throw 'unreadable'; if (p.head.slot && p.head.slot !== id) throw 'file does not keep its game id'; });
   test('Soak', 'Three in-game days without errors or NaN', () => { give(); advance(DAY * 3, 1); if (!finite(G.res)) throw 'NaN resources'; if (!finite(G.troops)) throw 'NaN troops'; if (G.marches.some(m => !Number.isFinite(m.p))) throw 'broken march'; });
 
   async function run(only) {

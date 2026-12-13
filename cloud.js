@@ -25,7 +25,7 @@ const Cloud = (() => {
   const DRIVE = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files';
   const LS = 'emberveil.cloud', SS = 'emberveil.cloud.token', EVERY = 120000;
   const configured = !!CLOUD_CLIENT_ID;
-  const C = { configured, files: null, busy: false, err: '', lastPush: 0, _test: false };
+  const C = { configured, files: null, busy: false, err: '', lastPush: 0, _test: false, hold: false, onChange: null };   // hold: the welcome screen is open, so nothing uploads yet
   let S; try { S = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { S = {}; }
   S.known = S.known || {}; S.conflict = S.conflict || {};
   const persist = () => { if (!C._test) localStorage.setItem(LS, JSON.stringify(S)); };
@@ -124,7 +124,7 @@ const Cloud = (() => {
   };
   let lastQ = 0;
   C.queue = reason => {
-    if (!C.ready() || C.busy || window.__noSave) return;
+    if (!C.ready() || C.busy || C.hold || window.__noSave) return;
     const now = Date.now(); if (!(reason === 'manual' || reason === 'leave' || now - lastQ > EVERY)) return;
     lastQ = now; C.busy = true;
     C.push(Saves.current()).then(r => { if (r === 'conflict') askConflict(Saves.current()); if (r === 'pushed' && reason === 'manual') notify('☁ Saved to Google Drive', 'good'); }).catch(e => { C.err = e.message; }).finally(() => { C.busy = false; redraw(); });
@@ -132,11 +132,11 @@ const Cloud = (() => {
   // after signing in: is the Drive copy of this game newer, from another device?
   C.check = async () => {
     await C.refresh(); const id = Saves.current(); if (!id) return;
-    const f = C.files[id], best = bestOf(id); if (!f) return best ? C.push(id) : null;
+    const f = C.files[id], best = bestOf(id); if (!f) return best && !C.hold ? C.push(id) : null;
     const p = f.appProperties, lAt = best ? best.head.at : 0;
     if (+p.at === lAt) { S.known[id] = lAt; persist(); return 'same'; }
     if (p.device !== S.device && +p.at > (S.known[id] || 0)) { S.conflict[id] = p; persist(); askConflict(id); return 'conflict'; }
-    return C.push(id);
+    return C.hold ? null : C.push(id);
   };
 
   /* ---------- choosing between two copies ---------- */
@@ -185,16 +185,18 @@ const Cloud = (() => {
   function fillList() { const el = document.getElementById('svCloudList'); if (!el || !C.ready()) return; C.refresh().then(() => { const e = document.getElementById('svCloudList'); if (e) e.innerHTML = listHTML(); }).catch(e => { const x = document.getElementById('svCloudList'); if (x) x.textContent = e.message; }); }
   function redraw() {
     const c = document.querySelector('#modalCard .svcloud'); if (c) { c.outerHTML = cardHTML(); fillList(); }
-    chip();
+    chip(); if (C.onChange) try { C.onChange(); } catch (e) { }
   }
-  C.cardHTML = cardHTML;
+  C.cardHTML = cardHTML; C.when = when;
+  C.play = id => takeCloud(id, true);
+  C.away = () => { const mine = new Set(Saves.list().map(s => s.id)); return Object.values(C.files || {}).filter(f => !mine.has(f.appProperties.slot)).sort((a, b) => +b.appProperties.at - +a.appProperties.at); };
   if (typeof openSaves === 'function') {
     const _os = openSaves;
     openSaves = function (mode) { const r = _os.apply(this, arguments); const p = document.querySelector('#modalCard .svprot'); if (p && !document.querySelector('#modalCard .svcloud')) { p.insertAdjacentHTML('afterend', cardHTML()); fillList(); } C.preload(); return r; };
   }
   // after a browser restart the hour-long Google sign-in is gone: one small chip offers to reconnect
   function chip() {
-    let el = document.getElementById('cloudChip'); const show = configured && S.on && !C.ready() && !window.__noSave;
+    let el = document.getElementById('cloudChip'); const show = configured && S.on && !C.ready() && !window.__noSave && !document.getElementById('welcome');
     if (!show) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('button'); el.id = 'cloudChip'; el.className = 'btn sm'; el.dataset.cl = 'signin'; el.title = 'Google sign-in lasts about an hour. Reconnect to keep syncing this game to your Drive.'; document.body.appendChild(el); }
     el.textContent = '☁ Reconnect to Google Drive';
