@@ -381,6 +381,24 @@ const QA = (() => {
     } finally { $('#welcome')?.remove(); had ? localStorage.setItem(Welcome.KEY, had) : localStorage.removeItem(Welcome.KEY); Cloud.hold = false; }
   });
   test('Saves', 'The save file is an ordinary export that Import and Open a save file accept', () => { const id = Saves.current(); if (!Saves._.readSlot(id).best) return 'nothing saved yet in this browser'; const p = Saves.parseImport(SaveFile.textFor(id)); if (!p.data || !p.data.b) throw 'unreadable'; if (p.head.slot && p.head.slot !== id) throw 'file does not keep its game id'; });
+  test('Realm', 'Realm battles log attacks on Aurelholt and your sieges, by realm', async () => {
+    const k = G.kingdoms.find(x => x.id !== 'you'), me = kingdomById('you'), rp = G.reports.slice(), L0 = ensureRealmLog().slice();
+    const res = (win) => ({ a0: { spear: 100 }, a1: { spear: 60 }, d0: { spear: 80 }, d1: { spear: 20 }, win, rounds: 3, log: [], tl: [] });
+    try {
+      makeReport({ owner: k.id, cmd: 'ai', troops: {}, _wound: { wounded: 10, died: 5 } }, me, res(false), { food: 500 }, []);
+      makeReport({ owner: 'you', cmd: null, troops: {} }, k, res(true), { gold: 300 }, []);
+      makeReport({ owner: 'you', cmd: null, troops: {} }, { kind: 'camp', lvl: 2, troops: {} }, res(true), {}, []);
+      await Promise.resolve(); await Promise.resolve();
+      const L = G.pvplog, d = L.find(e => e.dir === 'defense'), a = L.find(e => e.dir === 'attack');
+      if (L.length !== L0.length + 2) throw 'expected 2 new realm battles (camp fights stay in the War Ledger), got ' + (L.length - L0.length);
+      if (!d || d.foe.id !== k.id || d.place !== 'city' || d.loot.food !== 500 || d.win !== true) throw 'defense entry wrong';
+      if (!a || a.foe.id !== k.id || a.felled !== 60 || a.lost !== 40 || !a.win) throw 'attack entry wrong';
+      if (a.foe.vs !== 'ai') throw 'rivals should be AI realms';
+      UI.wl.view = 'realm'; UI.wl.ropen = a.id; const h = realmLedgerHTML(); UI.wl.ropen = null;
+      if (/undefined|NaN/.test(h.replace(/data-[a-z]+="[^"]*"/g, ''))) throw 'undefined/NaN in the ledger';
+      if (!h.includes(k.name)) throw 'realm missing from the by-realm table';
+    } finally { G.reports = rp; G.pvplog = L0; UI.wl.view = 'ledger'; }
+  });
   test('Soak', 'Three in-game days without errors or NaN', () => { give(); advance(DAY * 3, 1); if (!finite(G.res)) throw 'NaN resources'; if (!finite(G.troops)) throw 'NaN troops'; if (G.marches.some(m => !Number.isFinite(m.p))) throw 'broken march'; });
 
   async function run(only) {

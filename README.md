@@ -92,6 +92,10 @@ Twelve more buildings open as the Keep rises: the Grand Market (City Level 5), R
 
 Annals opens on the War Ledger: every fight against a marauder camp (the newest 250), by hand or on autopilot. Each fight shows one line, and opens to up to three notes on what decided it (a troop line bleeding against its counter, a rout, fatigue, being out-moved, going in too weak, terrain), each with the talent road, keystone or army change that would help. A trends card over the last 30 fights shows the win record, average losses, which commander pairs did best, and any problem that keeps repeating. The Army tab carries a one-line summary that opens it. The full round-by-round report and replay are still a click away for the 40 newest battles.
 
+## Realm battles
+
+Next to the War Ledger, **⚑ Realm battles** (`pvplog.js`) keeps every battle with another realm, the newest 500: rivals attacking Aurelholt or your provinces, your sieges of their cities and provinces, and field battles against their hosts. The top card shows your record attacking and defending, plunder taken and lost, and troops felled and lost. A table gives your record against each realm (tap one to see only those battles), and filters show Attacks, Defenses or Defeats. Each battle opens to both sides' troops by line, the plunder, the wounded and the full report. Every opponent is marked as an **AI realm** or a **Player**; today all rivals are AI, and player realms will be logged the same way.
+
 ## Portraits
 
 Every built-in commander's portrait is a public-domain (or CC0) painting, print, mosaic or photograph from Wikimedia Commons, cropped to the face: Rembrandt, Titian, Dürer, Rossetti, Sandys, Ravi Varma, Gallen-Kallela, Fayum mummy portraits, Yuan court albums, Beato's samurai photographs and more. The nation founders use historical likenesses where one exists. `portraits/CREDITS.md` credits every work. Custom commanders from the Creator keep their generated portrait.

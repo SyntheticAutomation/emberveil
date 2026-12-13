@@ -955,3 +955,9 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .wllink{color:var(--gold);text-decoration:none} .wllink:hover{text-decoration:underline}
 #fileChip{position:fixed;right:14px;bottom:56px;z-index:60;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 @media (max-width:560px){.wlopt{flex-direction:column;align-items:stretch}.wltitle{font-size:26px}}
+
+/* realm battles (pvplog.js) */
+.rlgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:8px;font-size:13px}
+.rldot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.rlrealms tr.on td{background:rgba(242,193,78,.1)}
+.tag.rlpl{color:var(--blue,#7cc4ff);border-color:rgba(124,196,255,.4)}

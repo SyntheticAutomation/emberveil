@@ -134,6 +134,12 @@ const Tut = (() => {
     { title: 'Keeps happening', target: () => card('.wltrend') || card('[data-wlv]'), text: 'When the same problem shows up again and again (fatigue, routs, one troop line bleeding, being out-moved) it is listed here with the <b>talent, keystone or army change</b> that fixes it.' },
     { title: 'One fight, three notes', target: () => card('.wlrow') || card('[data-wlv]'), text: 'Tap a fight to open it: up to <b>three notes on what decided it</b>, each with an arrow pointing at what would help, troops by line, and the moves both sides used. <b>Full report and replay</b> opens the round-by-round account.', final: true },
   ];
+  const rlOpen = () => { closeModal(); UI.wl.view = 'realm'; setTab('reports'); };
+  const REALMLOG_T = [
+    { title: 'Realm battles', enter: rlOpen, target: () => card('.rltot') || card('[data-wlv=realm]'), text: 'Every battle with another realm is kept here: rivals attacking <b>Aurelholt</b> or your provinces, your <b>sieges</b> of their cities and provinces, and field battles against their hosts. The top card is your record attacking and defending, plunder taken and lost, and troops felled and lost.' },
+    { title: 'Against each realm', enter: rlOpen, target: () => card('.rlrealms') || card('[data-wlv=realm]'), text: 'Your record against each realm. Tap a row to see only the battles with that realm. Every rival today is an <b>AI realm</b>; when other players arrive they are marked <b>Player</b> and logged the same way.' },
+    { title: 'One battle', enter: rlOpen, target: () => card('.rlrow') || card('[data-wlv=realm]'), text: 'Tap a battle for both sides\' troops by line, the plunder, the wounded, and the <b>full report and replay</b>. Filter by Attacks, Defenses or Defeats above the list.', final: true },
+  ];
   const NATION = [
     { title: 'Your nation', enter: () => { closeModal(); setTab('city'); }, target: () => card('.nline') || card('[data-natopen]'), text: 'Aurelholt\'s people descend from one of <b>fifteen historical nations</b>. Green chips are your strengths, red chips your weaknesses, and the percentage shows how strong your strengths are <b>right now</b>.' },
     { title: 'Power curves', target: () => card('.nline') || card('[data-natopen]'), text: 'Every nation is worth the same in total, but not at the same time. <b>Early</b> nations hit hardest before City Level 25, <b>late</b> nations shine after 50, <b>mid</b> nations peak in between, and <b>steady</b> ones never change. Weaknesses never change.' },
@@ -180,6 +186,7 @@ const Tut = (() => {
     speedups: { name: 'Speedups', icon: '⏩', desc: 'Cut time off construction and research.', steps: SPEED_T, when: () => UI.tab === 'city' && !!el('.spdcard') },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
+    realmlog: { name: 'Realm battles', icon: '⚑', desc: 'Every attack on Aurelholt and every siege you launch, with your record against each realm.', steps: REALMLOG_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'realm' && !!el('.rltot') },
     ledger: { name: 'The War Ledger', icon: '⚔', desc: 'Every marauder fight, what decided it, and which talents would help.', steps: LEDGER, when: () => UI.tab === 'reports' },
     nation: { name: 'Your nation', icon: '⚑', desc: 'Strengths, weaknesses, power curves, reputation and your founding commander.', steps: NATION, when: () => UI.tab === 'city' && !city() },
     defense: { name: 'Defending Aurelholt', icon: '⛁', desc: 'Newcomer\'s Peace, raid protection, the Royal Vault and the wounded.', steps: DEFENSE, when: () => UI.tab === 'city' && !city() && !!el('.cvault') && G.b.keep >= 3 },
