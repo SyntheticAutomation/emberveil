@@ -350,6 +350,7 @@ const QA = (() => {
     const c = G.cmds[0], s0 = c.stars, sig = abilitiesFor(c.id)[0]; if (!sig.sig) throw 'signature does not lead the list';
     c.stars = 1; const p1 = abilityPower(c.id, sig); c.stars = 5; const p5 = abilityPower(c.id, sig); c.stars = s0; if (!(p5 > p1)) throw 'stars do not raise it';
     const a = sideAbilities(c.id, null); if (!a.some(x => x.sig)) throw 'the leader does not bring it'; const c2 = G.cmds.find(x => x.id !== c.id); if (c2 && !sideAbilities(c.id, c2.id).some(x => x.sig && x.byId === c2.id)) throw 'the second commander does not bring it';
+    openStudio(c.id); const sh = document.body.innerHTML; closeStudio(); if (!sh.includes('cs-sig') || !sh.includes(sig.name)) throw 'the Studio does not show the signature';
     if (COMMANDERS.some(d => d.rarity === 4 && !abilitiesFor(d.id).some(x => x.ult)) && G.cmds.some(x => cmdDef(x.id).rarity === 4)) throw 'a legendary lost its ultimate';
   });
   test('Abilities', 'Road points make abilities stronger', () => { const c = G.cmds[0], d = cmdDef(c.id), ab = abilitiesOf(d)[0]; c.tal = {}; const p0 = abilityPower(c.id, ab); c.level = 30; const N = CMD_TREES[ab.road]; for (let i = 0; i < 3; i++) talentAdd(c.id, ab.road, N[0].id); if (!(abilityPower(c.id, ab) > p0)) throw 'no growth'; c.tal = {}; });

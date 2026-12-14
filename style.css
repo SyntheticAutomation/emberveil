@@ -999,3 +999,5 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .wallcmd{border:1px solid rgba(143,214,164,.25);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(143,214,164,.05)}
 /* Studio: the Learn button stays put under the talent's name, however much text the ranks add below */
 .cs-learnbar{position:sticky;top:0;z-index:2;padding:8px 0 6px;margin-top:6px;background:linear-gradient(180deg,rgba(14,17,26,.98) 80%,rgba(14,17,26,0))}
+.cs-ab.sig{border-color:rgba(242,193,78,.45);background:linear-gradient(90deg,rgba(242,193,78,.1),transparent 70%)}
+.cs-sig{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(242,193,78,.45);background:linear-gradient(135deg,rgba(242,193,78,.12),rgba(242,193,78,.02))}
