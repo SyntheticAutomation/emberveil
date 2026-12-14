@@ -293,7 +293,7 @@ function journeyHTML(c, d, trees, tree) {
       <svg class="jroads" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px">${roads}</svg>
       ${acts}${forks}${nodes.map(nodeHTML).join('')}
     </div></div>
-    <div class="dim small" style="margin-top:6px">Points: one per level, plus ${TALENT_START} to start. Benched commanders learn 15% of the XP others earn. Climb from the foot of the road to the summit. Every stop needs the one below it. At each ⑂ crossroads you pick one option; the others close until you respec. Four Acts of ten stops take 81 points to reach the Summit.</div>
+    <div class="dim small" style="margin-top:6px">Points: ${RARITY_EDGE[d.rarity].start} at Lv 1, then about ${talentPerLevel(d.rarity).toFixed(1)} a level, reaching ${ROAD_COST} (one full road) at Lv ${RARITY_MAX[d.rarity]}. Benched commanders learn 15% of the XP others earn. Climb from the foot of the road to the summit. Every stop needs the one below it. At each ⑂ crossroads you pick one option; the others close until you respec. Four Acts of ten stops take 81 points to reach the Summit.</div>
     <div class="row sp mt"><span class="row" style="gap:4px">${[0, 1, 2].map(i => `<button class="btn ghost sm" data-pa="bload" data-id="${i}" ${c.builds[i] ? '' : 'disabled'} title="${c.builds[i] ? c.builds[i].name : 'empty'}">Load ${i + 1}</button><button class="btn ghost sm" data-pa="bsave" data-id="${i}">Save ${i + 1}</button>`).join('')}</span>
       <button class="btn ghost sm" data-pa="respec" ${c.respec === todayKey() ? 'disabled' : ''}>Free respec${c.respec === todayKey() ? ' (used today)' : ''}</button></div>`;
 }

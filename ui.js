@@ -312,7 +312,7 @@ function renderInspect() {
     const p = troopPower(e.troops);
     const B = typeof bandOf === 'function' ? bandOf(e) : null;
     h = head(B ? B.icon : '⛺', B ? B.col : '#ff7a6b', typeof campTitle === 'function' ? campTitle(e) : e.label || 'Marauder Camp', `Level ${e.lvl} · ${B ? B.who.toLowerCase() : 'raiders of the wilds'}`) +
-      `<div class="kv"><div><small>Raiders</small><b>${fmt(sum(e.troops))}</b></div><div><small>Power</small><b>${fmt(p)}</b></div><div><small>Your Power</small><b style="color:${troopPower(G.troops) > p ? 'var(--green)' : 'var(--red)'}">${fmt(troopPower(G.troops))}</b></div></div>
+      `<div class="kv"><div><small>Raiders</small><b>${fmt(sum(e.troops))}</b></div><div><small>Power</small><b>${fmt(p)}</b></div><div><small>Best march</small><b style="color:${campThreat(e)[0]}" title="Your two idle commanders with the most Leadership, filled with your strongest troops">${fmt(typeof bestMarchPower === 'function' ? bestMarchPower() : troopPower(G.troops))}</b></div></div>
       ${typeof bandCardHTML === 'function' ? bandCardHTML(e) : ''}
       <div class="small campspoil">Spoils if you win: about <b>${fmt(campLoot(e.lvl))}</b> of each resource and <b>${fmt(campLoot(e.lvl) * .3)}</b> gold${typeof relicChance === 'function' ? ` · <span style="color:#b88cff">${(relicChance(e.lvl) * 100).toFixed(1)}% relic chance</span>` : ''}</div>
       <div class="row end"><button class="btn red" data-act="attack">⚔ Attack</button></div>`;

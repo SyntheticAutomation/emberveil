@@ -42,3 +42,16 @@ function leadHTML(id) {
   return `<div class="card small leadcard"><div class="row sp"><b>⚑ Leadership ${fmt(p.total)}</b><span class="dim">troops this commander can lead</span></div>
     <div class="dim small">Level ${fmt(p.base)} · rarity ${pc(p.rar)} · stars ${pc(p.star)}${p.asc > 1 ? ` · ascension ${pc(p.asc)}` : ''}${p.gear > 1 ? ` · gear ${pc(p.gear)}` : ''}${p.realm !== 1 ? ` · realm ${pc(p.realm)}` : ''}</div></div>`;
 }
+
+/* ---------- the strongest march you could send now ----------
+   Your two idle commanders with the most Leadership, filled with your strongest troops at home.
+   The map's easy / risky / too strong and the camp card use this, not your whole army, so they agree with the Oracle. */
+let _bmp = { t: -1, v: 0 };
+function bestMarchPower() {
+  if (_bmp.t === G.t && _bmp.at > performance.now() - 1000) return _bmp.v;
+  const idle = G.cmds.filter(c => !c.busy).map(c => leadCap(c.id)).sort((a, b) => b - a);
+  let cap = idle.length ? idle[0] + (idle[1] ? Math.round(idle[1] * .5) : 0) : NO_LEAD, pw = 0;
+  const units = TT.filter(t => G.troops[t] > 0).map(t => [t, troopPower({ [t]: 1 })]).sort((a, b) => b[1] - a[1]);
+  for (const [t, p] of units) { const n = Math.min(cap, G.troops[t]); pw += n * p; cap -= n; if (cap <= 0) break; }
+  _bmp = { t: G.t, at: performance.now(), v: pw }; return pw;
+}

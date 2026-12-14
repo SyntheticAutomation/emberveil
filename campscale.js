@@ -18,7 +18,7 @@ function areaStrength(x, y) {
     if (k.kind !== 'city' || k.fallen) continue;
     const mine = k.id === 'you', d = dist(x, y, k.x, k.y), ww = 1 / (1 + (d / CAMP_AREA) ** 2);
     const kl = mine ? G.b.keep : (k.lvl || 1);
-    const pw = mine ? troopPower(G.troops) + G.marches.filter(m => m.owner === 'you').reduce((a, m) => a + troopPower(m.troops), 0) : troopPower(k.troops || {});
+    const pw = mine ? Math.min(troopPower(G.troops) + G.marches.filter(m => m.owner === 'you').reduce((a, m) => a + troopPower(m.troops), 0), typeof bestMarchPower === 'function' ? bestMarchPower() * 1.3 : Infinity) : troopPower(k.troops || {});
     w += ww; keep += ww * kl; pow += ww * pw;
   }
   return w ? { keep: keep / w, power: pow / w } : { keep: 1, power: 0 };

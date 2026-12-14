@@ -78,7 +78,7 @@ function csNodePos(n) {
   return [csX(n.step), csY(n.step) + off];
 }
 const csTal = () => CS.plan ? CS.plan.tal : cmdState(CS.id).tal;
-const csPoints = () => { const c = cmdState(CS.id), d = cmdDef(CS.id); return CS.plan ? CS.plan.level + (c.asc || 0) + RARITY_EDGE[d.rarity].start : talentPoints(c); };
+const csPoints = () => { const c = cmdState(CS.id), d = cmdDef(CS.id); return CS.plan ? talentPointsAt(d.rarity, CS.plan.level, c.asc) : talentPoints(c); };
 const csSpent = tal => Object.keys(tal).reduce((s, a) => s + (CMD_TREES[a] ? treeSpent(tal, a) : 0), 0);
 // run anything "as if" the commander had a given build
 function withTal(id, tal, fn) { const c = cmdState(id), keep = c.tal; c.tal = tal; try { return fn(); } finally { c.tal = keep; } }

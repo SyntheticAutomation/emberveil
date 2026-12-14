@@ -61,6 +61,7 @@ function ensureProgression() {
   fullTroops(G.troops); for (const k of G.kingdoms) if (k.troops) fullTroops(k.troops); for (const c of G.camps) if (c.troops) fullTroops(c.troops);
   for (const m of G.marches) if (m.troops) fullTroops(m.troops);
   for (const c of G.cmds) { c.stars ??= 1; c.tal ??= {}; c.builds ??= [null, null, null]; c.asc ??= 0; P.met[c.id] = true; }
+  { const n = typeof trimTalents === 'function' ? trimTalents() : 0; if (n) setTimeout(() => notify(`Talent points were rebalanced: every commander now earns exactly one full road by their top level. ${n} commander${n > 1 ? 's' : ''} had points above that; the extra came off the top of their road.`, 'good'), 1800); }
   { const n = migrateTalents(); if (n) setTimeout(() => notify(`Commander talents were redesigned as Journeys. Every talent point was returned: open a commander to choose their road.`, 'good'), 1500); }
   for (const k of ['build2', 'build3', 'build4']) G.q[k] ??= null;
   if (P.keepSeen === undefined) P.keepSeen = G.b.keep;
@@ -484,7 +485,7 @@ function recommendations() {
   if (low && !G.q.train) add(55, 'mil', `Promote ${TROOPS[low].name}`, 'Promotion turns old troops into higher tiers for the difference in cost.', { tab: 'army', asub: 'train' });
   if (G.b.academy > 0 && !G.q.research) add(65, 'eco', 'Start a research project', 'The Academy is idle.', { tab: 'research' });
   if (realmSpent() < realmEarned()) add(80, 'hero', `Spend ${realmEarned() - realmSpent()} Realm Points`, 'Realm talents are permanent, account-wide power.', { tab: 'research', sub: 'realm' });
-  const tp = G.cmds.filter(c => talentSpent(c) < talentPoints(c)); if (tp.length) add(60, 'hero', `Spend talent points on ${tp.length} commander${tp.length > 1 ? 's' : ''}`, 'Commanders earn one talent point per level.', { tab: 'cmd' });
+  const tp = G.cmds.filter(c => talentSpent(c) < talentPoints(c)); if (tp.length) add(60, 'hero', `Spend talent points on ${tp.length} commander${tp.length > 1 ? 's' : ''}`, 'Commanders earn talent points as they level: one full road by their top level.', { tab: 'cmd' });
   if (G.prog.esig >= PULL_COST) add(50, 'hero', `Recruit at the Ember Altar (${G.prog.esig} sigils)`, `Epic guaranteed: ${pityLeft(PITY_EPIC, G.prog.pity.epic)}; Legendary: ${pityLeft(PITY_LEG, G.prog.pity.leg)}.`, { tab: 'cmd', sub: 'altar' });
   const su = G.cmds.find(c => c.stars < 6 && (G.prog.csig[c.id] || 0) >= STAR_COST[c.stars]); if (su) add(75, 'hero', `Raise ${cmdDef(su.id).name} to ${su.stars + 1}★`, 'You have the fragments. Stars raise the level cap and skills.', { tab: 'cmd', id: su.id });
   const dt = [...G.prog.tasks.list, ...G.prog.weekly.list].filter(t => !t.claimed && taskProg(t) >= t.n).length; if (dt) add(90, 'eco', `Claim ${dt} finished task${dt > 1 ? 's' : ''}`, 'Tasks pay Ember Sigils and Realm Points.', { tab: 'guide', claim: 'tasks' });
@@ -507,7 +508,7 @@ function stewardTip(id, title, text) {
 function checkFirstUnlocks() {
   if (G.prog.esig >= PULL_COST) stewardTip('altar', 'The Ember Altar', 'You have Ember Sigils. Spend them at the Altar in the Heroes tab: each call brings fragments of one commander, and 10 fragments recruit them. Odds are always shown, an Epic is guaranteed within 30 pulls and a Legendary within 90. Fragments of a commander you already have raise their stars.');
   if (realmEarned() > 0) stewardTip('realm', 'Realm talents', 'You earn 3 Realm Points per City Level. Spend them in the Lore tab under Realm Talents: five trees of permanent bonuses.');
-  if (G.cmds.some(c => talentSpent(c) < talentPoints(c) && c.level >= 3)) stewardTip('talents', 'Commander talents', 'Each commander earns a talent point per level. Open a commander in the Heroes tab to spend them; you can save up to three builds and respec free once a day.');
+  if (G.cmds.some(c => talentSpent(c) < talentPoints(c) && c.level >= 3)) stewardTip('talents', 'Commander talents', 'Each commander earns talent points as they level, enough for one full road by their top level. Open a commander in the Heroes tab to spend them; you can save up to three builds and respec free once a day.');
   stewardTip('festival', `${currentFestival().name} is on`, `${currentFestival().how} Rewards are in the Events tab.`);
 }
 

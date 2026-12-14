@@ -310,7 +310,28 @@ const TALENT_V = 4;
 const RARITY_EDGE = [{ start: 8, xp: 1.45, focus: .15 }, { start: 6, xp: 1.3, focus: .12 }, { start: 4, xp: 1.15, focus: .05 }, { start: 2, xp: 1, focus: 0 }, { start: 2, xp: 1, focus: 0 }];
 const TALENT_START = 2;
 const treeSpent = (tal, arch) => CMD_TREES[arch] ? CMD_TREES[arch].reduce((s, n) => s + ((tal[arch] || {})[n.id] || 0), 0) : 0;
-const talentPoints = c => { const d = cmdDef(c.id); return c.level + (c.asc || 0) + (d ? RARITY_EDGE[d.rarity].start : TALENT_START); };
+// One road from its foot to its summit costs ROAD_COST points (Mastery aside). A commander earns exactly that by
+// their rarity's top level: a head start at Lv 1 (bigger for lower rarities), the rest spread evenly over the levels.
+// Ascension (after the top level) adds a point each, for Mastery.
+const ROAD_COST = (() => { const by = {}; for (const n of Object.values(CMD_TREES)[0]) if (!n.mastery) by[n.step] = Math.max(by[n.step] || 0, n.max); return Object.values(by).reduce((s, x) => s + x, 0); })();
+function talentPointsAt(rarity, level, asc) {
+  const st = RARITY_EDGE[rarity] ? RARITY_EDGE[rarity].start : TALENT_START, top = RARITY_MAX[rarity] || 100, L = clamp(level || 1, 1, top);
+  return Math.min(ROAD_COST, st + Math.floor((L - 1) * (ROAD_COST - st) / Math.max(1, top - 1))) + (asc || 0);
+}
+const talentPoints = c => { const d = cmdDef(c.id); return talentPointsAt(d ? d.rarity : 0, c.level, c.asc); };
+const talentPerLevel = r => (ROAD_COST - (RARITY_EDGE[r] ? RARITY_EDGE[r].start : TALENT_START)) / Math.max(1, (RARITY_MAX[r] || 100) - 1);
+// commanders who had spent more than the new count: take back the excess from the top of their roads
+function trimTalents() {
+  let n = 0;
+  for (const c of G.cmds || []) {
+    let over = talentSpent(c) - talentPoints(c); if (over <= 0) continue; n++;
+    while (over > 0) {
+      let top = null; for (const a in c.tal) for (const nid in c.tal[a]) if (c.tal[a][nid] > 0 && CMD_TREES[a]) { const nd = CMD_TREES[a].find(x => x.id === nid); if (nd && (!top || nd.step > top.n.step)) top = { a, nid, n: nd }; }
+      if (!top) break; c.tal[top.a][top.nid]--; if (!c.tal[top.a][top.nid]) delete c.tal[top.a][top.nid]; over--;
+    }
+  }
+  return n;
+}
 const talentSpent = c => Object.keys(c.tal || {}).reduce((s, a) => s + (CMD_TREES[a] ? treeSpent(c.tal, a) : 0), 0);
 const stepTaken = (tal, arch, step) => CMD_TREES[arch].some(n => n.step === step && ((tal[arch] || {})[n.id] || 0) > 0);
 function nodeStateT(tal, arch, n) {
@@ -327,7 +348,7 @@ function talentAddT(tal, id, arch, nodeId, points) {
   if (st.closed) return 'You took the other road here. Respec to choose again.';
   if (!st.open) return 'Walk the road before this one first.';
   if (st.r >= n.max) return 'Already mastered.';
-  const spent = Object.keys(tal).reduce((s, a) => s + treeSpent(tal, a), 0); if (spent >= points) return 'No talent points left. Commanders earn one per level.';
+  const spent = Object.keys(tal).reduce((s, a) => s + treeSpent(tal, a), 0); if (spent >= points) return 'No talent points left. Commanders earn more as they level.';
   (tal[arch] ||= {})[nodeId] = st.r + 1; return null;
 }
 function talentAdd(id, arch, nodeId) { const c = cmdState(id); if (!c) return 'Not recruited.'; const e = talentAddT(c.tal, id, arch, nodeId, talentPoints(c)); if (!e) c.talLog = (c.talLog || 0) + 1; return e; }

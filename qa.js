@@ -465,6 +465,33 @@ const QA = (() => {
       if (Math.abs(campXPMult({ auto: true }, {}) - .92) > 1e-9 || Math.abs(campXPMult({}, {}) - 1.15) > 1e-9) throw 'XP multipliers not 0.92 / 1.15';
     } finally { G.camps = keep; G.res = r0; G.prog.esig = es; G.prog.csig = JSON.parse(cs); G.prog.met = JSON.parse(mt); G.spd = JSON.parse(sp); UI.sel = null; renderInspect(); }
   });
+  test('Heroes', 'Talent points: exactly one full road (81) at each rarity\'s top level, rising with level; excess is trimmed from the top', () => {
+    for (let r = 0; r < RARITY_MAX.length; r++) {
+      if (talentPointsAt(r, RARITY_MAX[r], 0) !== ROAD_COST) throw `rarity ${r} gets ${talentPointsAt(r, RARITY_MAX[r], 0)} at its top level, not ${ROAD_COST}`;
+      let prev = 0; for (let L = 1; L <= RARITY_MAX[r]; L++) { const v = talentPointsAt(r, L, 0); if (v < prev) throw 'points fell with level'; prev = v; }
+    }
+    if (ROAD_COST !== 81) throw 'road cost changed: ' + ROAD_COST;
+    const c = G.cmds[0], o = { level: c.level, tal: JSON.parse(JSON.stringify(c.tal || {})), asc: c.asc };
+    try {
+      c.level = 1; c.asc = 0; c.tal = {}; const tree = cmdDef(c.id).trees[0];
+      for (const n of CMD_TREES[tree]) if (!n.mastery && (!n.fork || n.id.endsWith('a'))) c.tal[tree] = { ...(c.tal[tree] || {}), [n.id]: n.max };
+      if (talentSpent(c) !== ROAD_COST) throw 'test road not full';
+      trimTalents(); if (talentSpent(c) !== talentPoints(c)) throw 'excess not trimmed';
+      if (validateBuild(c.id, c.tal, talentPoints(c))) throw 'trimmed road is not a valid build';
+    } finally { Object.assign(c, o); }
+  });
+  test('Realm', 'Camp label uses the march you can send: a camp beyond your best march is never "easy"', () => {
+    const keep = G.camps.slice(), tr = { ...G.troops };
+    try {
+      const c = spawnCamp(20); c.band = null; const cap = (() => { const l = G.cmds.filter(x => !x.busy).map(x => leadCap(x.id)).sort((a, b) => b - a); return l.length ? l[0] + (l[1] ? Math.round(l[1] * .5) : 0) : NO_LEAD; })();
+      for (const t of TT) G.troops[t] = 0; G.troops[TT[0]] = 1e7;   // a huge army at home
+      c.troops = { [TT[0]]: Math.round(cap * 1.5) };              // a camp bigger than one march can carry
+      _bmp = { t: -1, v: 0 };
+      if (campThreat(c)[1] === 'easy') throw 'labelled easy though one march cannot carry enough';
+      c.troops = { [TT[0]]: Math.round(cap * .3) }; _bmp = { t: -1, v: 0 };
+      if (campThreat(c)[1] !== 'easy') throw 'a small camp is not easy';
+    } finally { G.camps = keep; G.troops = tr; _bmp = { t: -1, v: 0 }; }
+  });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
     try {

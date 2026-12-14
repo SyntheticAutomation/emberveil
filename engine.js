@@ -342,7 +342,7 @@ function nodeHalo(ctx, n, x, y, s, t) {
   ctx.strokeStyle = rgba(c, .55 + .3 * p); ctx.lineWidth = 1.6; ctx.setLineDash(n.occupied ? [] : [4, 4]); ctx.lineDashOffset = -t * 6;
   ctx.beginPath(); ctx.ellipse(x, y + 2 * s, 24 * s, 11 * s, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
 }
-function campThreat(c) { const mine = Math.max(1, troopPower(G.troops)), r = troopPower(c.troops) / mine; return r <= .6 ? ['#9be37a', 'easy'] : r <= 1 ? ['#ffd166', 'risky'] : ['#ff7a6b', 'too strong']; }
+function campThreat(c) { const mine = Math.max(1, typeof bestMarchPower === 'function' ? bestMarchPower() : troopPower(G.troops)), B = typeof bandOf === 'function' && bandOf(c), r = troopPower(c.troops) * (B ? B.edge.atk * B.edge.def : 1) / mine; return r <= .6 ? ['#9be37a', 'easy'] : r <= 1 ? ['#ffd166', 'risky'] : ['#ff7a6b', 'too strong']; }
 const REGION_NAMES = ['The Ashen Reach', 'Emberfen', 'Thornwold', 'Greywater Downs', 'The Cinder Steppe', 'Mistmere', 'Hollowpine', 'The Gilded Vale', 'Stormcrag', 'Duskwood', 'The Saltmarsh', 'Brightwater', 'Oldstone Heights', 'The Glimmering Coast'];
 function regionLabels() {
   if (R.regions) return R.regions;
