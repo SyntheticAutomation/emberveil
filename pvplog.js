@@ -23,7 +23,7 @@ const rlSum = o => Object.values(o || {}).reduce((s, v) => s + (+v || 0), 0);
 
 function rlFromReport(rep, m, t) {
   const atk = !!rep.youAtk;
-  const place = t && t.kind === 'city' ? 'city' : /host/.test(rep.title || '') || (rep.def && /host/.test(rep.def.name || '')) ? 'host' : t && t.kind === 'prov' ? 'prov' : /Aurelholt/.test(rep.title || '') || (t && t.id === 'you') ? 'city' : rep.title && /^Defense of/.test(rep.title) ? 'prov' : 'city';
+  const place = t && t.kind === 'city' ? 'city' : /host/.test(rep.title || '') || (rep.def && /host/.test(rep.def.name || '')) ? 'host' : t && t.kind === 'prov' ? 'prov' : (rep.home || /Aurelholt/.test(rep.title || '') || rep.title === 'Defense of ' + CN()) || (t && t.id === 'you') ? 'city' : rep.title && /^Defense of/.test(rep.title) ? 'prov' : 'city';
   let foeId = null;
   if (!atk && m) foeId = m.owner;
   else if (atk && t && t.kind === 'city') foeId = t.id;
@@ -33,7 +33,7 @@ function rlFromReport(rep, m, t) {
   const sent = rlSum(mine.t0), lost = sent - rlSum(mine.t1);
   return {
     id: rep.id, rep: rep.id, at: rep.at || Date.now(), t: rep.t, dir: atk ? 'attack' : 'defense', place,
-    where: atk ? (rep.title || '').replace(/^Defense of /, '') : (rep.title || 'Defense of Aurelholt').replace(/^Defense of /, ''),
+    where: atk ? (rep.title || '').replace(/^Defense of /, '') : (rep.title || 'Defense of ' + CN() + '').replace(/^Defense of /, ''),
     foe: { id: foeId, name: fk ? fk.name : (atk ? rep.def.name : rep.att.name) || 'A rival realm', short: fk ? fk.short : null, color: fk ? fk.color : (atk ? rep.def.color : rep.att.color) || '#ccc', vs: rlVs(foeId), leader: atk ? (fk && fk.warlord) || null : rep.att.warlord || null },
     cmd: mine.cmd || null, cmd2: atk && m && m.cmd2 ? m.cmd2 : null, win: !!rep.win, rounds: rep.rounds || 0,
     mine: rlLines(mine.t0, mine.t1), theirs: rlLines(theirs.t0, theirs.t1),
@@ -69,7 +69,7 @@ const rlRes = o => RES.filter(r => (o || {})[r] > 0).map(r => `${fmt(o[r])} ${RE
 function rlRowHTML(e) {
   const open = UI.wl.ropen === e.id, atk = e.dir === 'attack', r = rlSum(e.loot);
   const what = atk ? `${e.place === 'host' ? '⚔ You fought the' : '⚔ You attacked'} <b style="color:${e.foe.color}">${esc(e.place === 'city' ? e.foe.name : e.where)}</b>`
-    : `🛡 <b style="color:${e.foe.color}">${esc(e.foe.short || e.foe.name)}</b> attacked <b>${esc(e.place === 'city' ? 'Aurelholt' : e.where)}</b>`;
+    : `🛡 <b style="color:${e.foe.color}">${esc(e.foe.short || e.foe.name)}</b> attacked <b>${esc(e.place === 'city' ? '' + CN() + '' : e.where)}</b>`;
   const spoils = r ? (atk ? `<span style="color:#8fd6a4">+${fmt(r)} plundered</span>` : `<span style="color:#ff9a86">−${fmt(r)} plundered from you</span>`) : '';
   return `<div class="card wlrow rlrow ${open ? 'open' : ''}" data-rl="${e.id}">
     <div class="row" style="gap:8px"><div class="badge ${e.win ? 'win' : 'loss'}">${e.win ? 'V' : 'D'}</div>
@@ -83,14 +83,14 @@ function rlDetailHTML(e) {
     <div class="small">${atk ? 'Their defenders' : 'Their army'} were ${e.foe.leader ? 'led by <b>' + esc(e.foe.leader) + '</b> of ' : 'from '}<b style="color:${e.foe.color}">${esc(e.foe.name)}</b> (${e.foe.vs === 'player' ? 'another player' : 'run by the game'}). ${e.rounds} round${e.rounds === 1 ? '' : 's'}.</div>
     <div class="wlsub">Troops by line <span class="dim">(pale: in the fight · solid: lost)</span></div>
     <div class="wlcols"><div><div class="dim small">Yours</div>${wlBars(e.mine, '#7fb8ff')}</div><div><div class="dim small">${esc(e.foe.short || e.foe.name)}</div>${wlBars(e.theirs, e.foe.color)}</div></div>
-    ${rlSum(e.loot) ? `<div class="wlsub">${atk ? 'Plunder brought home' : 'Plundered from Aurelholt'}</div><div class="small">${rlRes(e.loot)}</div>` : ''}
+    ${rlSum(e.loot) ? `<div class="wlsub">${atk ? 'Plunder brought home' : 'Plundered from ' + CN() + ''}</div><div class="small">${rlRes(e.loot)}</div>` : ''}
     ${e.wound && (e.wound.wounded || e.wound.died) ? `<div class="small mt">${fmt(e.wound.wounded)} wounded went to the Healing Halls${e.wound.died ? `, ${fmt(e.wound.died)} fell` : ''}.</div>` : ''}
     <div class="row mt" style="gap:6px">${rep ? `<button class="btn sm" data-act="report" data-id="${rep.id}">Full report and replay</button>` : '<span class="dim small">The full report has rolled off the 40 kept in All reports.</span>'}<button class="btn ghost sm" data-rlk="${esc(e.foe.id || e.foe.name)}">Every battle with ${esc(e.foe.short || e.foe.name)}</button></div></div>`;
 }
 function realmLedgerHTML() {
   const all = ensureRealmLog(), f = UI.wl.rf, k = UI.wl.rk;
   const intro = `<div class="dim small mt">Attacks on you, your sieges and field battles, against AI realms and players.</div>`;
-  if (!all.length) return intro + `<div class="card idle mt">No battles with other realms yet. When a rival attacks Aurelholt or you march on one of their cities, it is logged here.</div>`;
+  if (!all.length) return intro + `<div class="card idle mt">No battles with other realms yet. When a rival attacks ${CN()} or you march on one of their cities, it is logged here.</div>`;
   const S = realmStats(all), pct = (w, l) => w + l ? Math.round(w / (w + l) * 100) + '%' : '—';
   const tot = `<div class="card wltrend rltot"><div class="row sp"><b>Your record against other realms</b><span class="small">${all.length} battle${all.length === 1 ? '' : 's'}</span></div>
     <div class="rlgrid"><div><div class="dim small">Attacking</div><b style="color:#8fd6a4">${S.atk[0]}</b> won · <b style="color:#ff9a86">${S.atk[1]}</b> lost <span class="dim small">(${pct(...S.atk)})</span></div>

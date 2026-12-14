@@ -36,7 +36,7 @@ function wallCmdHTML() {
       <div class="mqc ${!posts[UI.wcPick] ? 'on' : ''}" data-wc="set" data-id=""><div class="mqnone">∅</div><div class="nm">Empty</div></div></div>`;
   }
   return `<div class="cisec wallcmd"><div class="row sp"><div class="h">⛨ Wall commanders</div><b style="color:#8fd6a4">+${Math.round(bonus * 100)}% defense</b></div>
-    <div class="dim small">Two commanders on the walls make Aurelholt far harder to take. Their defense, health and warding, line defenses, level, stars and talents all count. The second post counts at 75%. A commander on a march leaves their post empty until they return.</div>
+    <div class="dim small">Two commanders on the walls make ${CN()} far harder to take. Their defense, health and warding, line defenses, level, stars and talents all count. The second post counts at 75%. A commander on a march leaves their post empty until they return.</div>
     <div class="mqslots mt">${slot(posts[0], 0)}${slot(posts[1], 1)}</div>${strip}</div>`;
 }
 { const _ib = inspectBuilding; inspectBuilding = function (id) { const r = _ib.apply(this, arguments); if (id === 'wall') { const box = document.querySelector('#modalCard .cinsp'); if (box) { const first = box.querySelector('.cisec'); if (first) first.insertAdjacentHTML('beforebegin', wallCmdHTML()); else box.insertAdjacentHTML('beforeend', wallCmdHTML()); } } else UI.wcPick = null; return r; }; }

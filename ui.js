@@ -82,7 +82,7 @@ function updateTopbar() {
 /* ---------- panel tabs ---------- */
 function cityTab() {
   const q = G.q.build;
-  let h = `<div class="card hero"><div class="row"><div class="bicon" style="width:48px;height:48px;font-size:24px">♜</div><div class="grow"><div class="h big">Aurelholt</div><div class="mute small">Seat of the Ember Crown · Keep Lv ${G.b.keep}</div></div><button class="btn sm" data-act="enterCity">Walk In ⟶</button></div>
+  let h = `<div class="card hero"><div class="row"><div class="bicon" style="width:48px;height:48px;font-size:24px">♜</div><div class="grow"><div class="h big">${CN()}</div><div class="mute small">Seat of the Ember Crown · Keep Lv ${G.b.keep}</div></div><button class="btn sm" data-act="enterCity">Walk In ⟶</button></div>
   <div class="prodgrid">${RES.map(r => `<div>${ic(r)}<b>${fmt(prodRate(r) * 60)}</b><small>per min</small></div>`).join('')}</div></div>`;
   h += `<div class="sect">Construction</div>`;
   h += q ? `<div class="card"><div class="row sp"><span class="h">${BUILDINGS[q.id].name} → Lv ${G.b[q.id] + 1}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn('build')}</div>` : `<div class="card idle">The builders await your command.</div>`;
@@ -168,7 +168,7 @@ function realmsTab() {
     <div class="grow"><div class="row sp"><span class="h big">${G.alliance ? G.alliance.name : 'No Alliance'}</span>${G.alliance ? '<button class="btn ghost sm" data-act="renameAlliance" title="Rename">✎</button>' : ''}</div>
     <div class="mute small">${al.length ? `${al.length} sworn realm${al.length > 1 ? 's' : ''} · founded ${fmtWhen(wallAt(G.alliance.founded))}` : 'Swear a pact, then an alliance, to found your coalition.'}</div></div></div>
     <div class="kv"><div><small>Honor</small><b style="color:${hc}">${Math.round(G.honor)} · ${honorTitle(G.honor)}</b></div><div><small>Trade</small><b>${tp} route${tp === 1 ? '' : 's'} · +${tp * 6}%</b></div><div><small>Allies</small><b>${al.length}</b></div></div>
-    ${al.length ? `<div class="mute small">Perks: shared sight · 25% of allied garrisons defend Aurelholt · Alliance Help on queues · Call to Arms on marches</div>` : ''}</div>`;
+    ${al.length ? `<div class="mute small">Perks: shared sight · 25% of allied garrisons defend ${CN()} · Alliance Help on queues · Call to Arms on marches</div>` : ''}</div>`;
   h += `<div class="sect">The Web of Crowns</div><canvas id="politics" width="704" height="330"></canvas>
     <div class="legend">${Object.values(STANCE).map(s => `<span><i style="background:${s.col}"></i>${s.name}</span>`).join('')}</div>`;
   if (G.envoys.length) {
@@ -226,7 +226,7 @@ function drawPolitics() {
     x.font = '700 21px Cinzel,serif'; x.lineWidth = 5; x.strokeStyle = 'rgba(6,9,16,.9)'; x.strokeText(label, px, py + r + 22); x.fillStyle = col; x.fillText(label, px, py + r + 22);
   };
   for (const k of list) node(k.id, k.color, k.short, 24);
-  node('you', '#f2c14e', 'Aurelholt', 32);
+  node('you', '#f2c14e', '' + CN() + '', 32);
 }
 const TABS = { city: cityTab, army: armyTab, cmd: cmdTab, research: researchTab, realms: realmsTab, fleet: fleetTab, reports: reportsTab };
 function renderPanel(force) {
@@ -321,7 +321,7 @@ function renderInspect() {
       <div class="row end"><button class="btn grn" data-act="gather" ${occ ? 'disabled' : ''}>⛏ Gather</button></div>`;
   } else if (UI.sel.kind === 'city') {
     if (e.id === 'you') {
-      h = head('♜', '#f2c14e', 'Aurelholt', `Your seat · Keep Lv ${G.b.keep} · Walls Lv ${G.b.wall}`) +
+      h = head('♜', '#f2c14e', '' + CN() + '', `Your seat · Keep Lv ${G.b.keep} · Walls Lv ${G.b.wall}`) +
         `<div class="kv"><div><small>Garrison</small><b>${fmt(sum(G.troops))}</b></div><div><small>Defense</small><b>${fmt(troopPower(G.troops) * wallMult())}</b></div><div><small>Realm Power</small><b>${fmt(realmPower())}</b></div></div>
         <div class="row end"><button class="btn ghost" data-act="tab" data-id="city">Manage</button><button class="btn" data-act="enterCity">Walk Into the City ⟶</button></div>`;
     } else {
@@ -573,7 +573,7 @@ const DEV = {
     if (sub === 'pause') { G.dev.aiPaused = true; return 'Rivals frozen in indecision.'; }
     if (sub === 'resume') { G.dev.aiPaused = false; return 'Rivals stir once more.'; }
     const k = kingdomById(id); if (!k || k.id === 'you') throw Error('ai raid|boost <vharr|sylv>');
-    if (sub === 'raid') { delete G.intents[k.id]; planAI(k, 'you'); return `${k.name} turns its gaze on Aurelholt…`; }
+    if (sub === 'raid') { delete G.intents[k.id]; planAI(k, 'you'); return `${k.name} turns its gaze on ${CN()}…`; }
     if (sub === 'boost') { n = Number(n) || 2000; for (const t of TT) k.troops[t] += Math.round(n / 4); return `${k.name} +${fmt(n)} troops`; }
     throw Error('ai pause|resume|raid|boost');
   },
@@ -604,7 +604,7 @@ const DEV = {
   honor([n]) { G.honor = clamp(Number(n) || 0, -100, 100); return `Honor → ${G.honor} (${honorTitle(G.honor)})`; },
   politics() { const l = ais(); return l.map(a => `${a.short.padEnd(11)} you:${STANCE[a.stance].name.padEnd(8)} rel ${String(Math.round(a.rel)).padStart(4)}  ` + l.filter(b => b !== a).map(b => `${b.short}:${aiRelOf(a.id, b.id)}`).join(' ')).join('\n'); },
   alliance([sub, ...rest]) { if (sub === 'name') { if (!G.alliance) G.alliance = { name: 'The Ember Accord', founded: G.t }; G.alliance.name = rest.join(' ') || G.alliance.name; return `Alliance renamed: ${G.alliance.name}`; } throw Error('alliance name <text>'); },
-  city() { if (window.City3D) { City3D.enter(); return 'Entering Aurelholt…'; } throw Error('3D city not loaded'); },
+  city() { if (window.City3D) { City3D.enter(); return 'Entering ' + CN() + '…'; } throw Error('3D city not loaded'); },
   save() { saveGame(); return 'Realm saved.'; },
   load() { const id = Saves.current(); if (!id) throw Error('no save'); Saves.load(id); return 'Reloading…'; },
   reset() { Saves.newGame('Fresh Realm'); return 'A new world is being forged…'; },

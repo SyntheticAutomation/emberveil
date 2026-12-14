@@ -229,10 +229,10 @@ function onKeepLevel(L) {
   const P = G.prog; giveSigils(5, `City Level ${L}`);
   const prevEra = eraOf(P.keepSeen || 1); P.keepSeen = L;
   const era = eraOf(L);
-  if (era !== prevEra) { annal(`Aurelholt enters Era ${era.n}: the ${era.name}.`, era.col); stewardTip('era' + era.n, `Era ${era.n}: ${era.name}`, `Your city takes on a new look (${era.look.toLowerCase()}). Tier ${ERAS.indexOf(era) + 1} troops are now available in the War Hall, and older troops can be promoted.`); }
+  if (era !== prevEra) { annal(`${CN()} enters Era ${era.n}: the ${era.name}.`, era.col); stewardTip('era' + era.n, `Era ${era.n}: ${era.name}`, `Your city takes on a new look (${era.look.toLowerCase()}). Tier ${ERAS.indexOf(era) + 1} troops are now available in the War Hall, and older troops can be promoted.`); }
   if (L === 30 || L === 60) stewardTip('builder' + L, 'A new builder joins', `You now have ${builderSlots()} builders. Keep them all busy: idle builders are the most common way to fall behind.`);
   if (L === 60) stewardTip('endgame', 'The Legacy opens', 'Rift Sieges, Wonders and the Starborne Campaign are open in the Legacy tab. They pay Ascension Shards for the endgame.');
-  if (L === MAX_LV) stewardTip('ascend', 'City Level 100', 'Aurelholt is complete. Ascension is open: spend Ascension Shards to push troop lines and commanders past their limits, and earn the Realm Points to finish every tree.');
+  if (L === MAX_LV) stewardTip('ascend', 'City Level 100', '' + CN() + ' is complete. Ascension is open: spend Ascension Shards to push troop lines and commanders past their limits, and earn the Realm Points to finish every tree.');
 }
 
 /* ================= daily / weekly tasks ================= */
@@ -314,7 +314,7 @@ const FESTIVALS = {
   spring: { id: 'spring', name: 'Bloomtide', months: [2, 3, 4], col: '#8fe08a', icon: '❀', how: 'Gather resources and grow your farms. Every 1,000 gathered and every Sunfields upgrade earn points.', cmd: 'caerwyn', outfit: 'bloomtide' },
   summer: { id: 'summer', name: 'The Sunspear Games', months: [5, 6, 7], col: '#ffd166', icon: '☀', how: 'Fight the tournament: eight champions, each stronger than the last. Three attempts per day.', cmd: 'kenji', outfit: 'sunspear' },
   autumn: { id: 'autumn', name: 'Ember Harvest', months: [8, 9, 10], col: '#ff9a3d', icon: '🏮', how: 'Lantern camps appear across the Reach. Defeat them to collect lanterns. The festival also opens Kassandra\'s legend.', cmd: 'kassandra', outfit: 'lantern' },
-  winter: { id: 'winter', name: 'Frostfire Vigil', months: [11, 0, 1], col: '#9ad0ff', icon: '❄', how: 'The Long Night sends raider waves against Aurelholt. Every wave you repel earns points.', cmd: 'lumi', outfit: 'frostfire' },
+  winter: { id: 'winter', name: 'Frostfire Vigil', months: [11, 0, 1], col: '#9ad0ff', icon: '❄', how: 'The Long Night sends raider waves against ' + CN() + '. Every wave you repel earns points.', cmd: 'lumi', outfit: 'frostfire' },
 };
 const FEST_MILESTONES = [50, 150, 300, 500, 800, 1200];
 const currentFestival = () => { const m = new Date().getMonth(); return Object.values(FESTIVALS).find(f => f.months.includes(m)); };
@@ -382,14 +382,14 @@ function festivalTick(dt) {
     const D = makeSide('you', G.troops, null); D.isCity = true; D.def *= wallMult();
     const res = battle(makeSide('camp', fullTroops(foe), null), D);
     for (const k of TT) if (res.d0[k] > 0) G.troops[k] = Math.round(G.troops[k] - (res.d0[k] - res.d1[k]) * .3); // the Vigil's healers save most of the fallen
-    if (!res.win) { E.points += 50 + E.round * 10; E.round++; G.prog.tokens += 4; notify('A Long Night wave broke against Aurelholt\'s walls!', 'good'); }
+    if (!res.win) { E.points += 50 + E.round * 10; E.round++; G.prog.tokens += 4; notify('A Long Night wave broke against ' + CN() + '\'s walls!', 'good'); }
     else notify('A Long Night wave slipped past the walls. Shore up your defenses.', 'bad');
   }
 }
 
 /* ================= Eternal Ladder ================= */
 const aiSeasonBoost = () => Math.min(1, (G.prog ? G.prog.seasons : 0) * .02);
-function ladderRows() { const rows = [{ id: 'you', name: 'Aurelholt (you)', p: realmPower(), col: '#f2c14e' }]; for (const k of G.kingdoms) if (k.id !== 'you') rows.push({ id: k.id, name: k.name, p: kingdomPower(k), col: k.color }); return rows.sort((a, b) => b.p - a.p); }
+function ladderRows() { const rows = [{ id: 'you', name: '' + CN() + ' (you)', p: realmPower(), col: '#f2c14e' }]; for (const k of G.kingdoms) if (k.id !== 'you') rows.push({ id: k.id, name: k.name, p: kingdomPower(k), col: k.color }); return rows.sort((a, b) => b.p - a.p); }
 function ladderTick() {
   const L = G.prog.ladder, wk = weekKey();
   if (L.week !== wk) {
@@ -416,7 +416,7 @@ function riftTick() {
 }
 function onCampHit(t, res, m) {
   if (t.rift) { const dealt = sum(res.d0) - sum(res.d1), sh = Math.round(dealt / Math.max(1, t.max) * 400); G.prog.asc.shards += sh; if (res.win) { G.prog.stats.rifts = (G.prog.stats.rifts || 0) + 1; G.prog.asc.shards += 300; giveSigils(40, 'Rift Siege'); notify(`Rift sealed! +${300 + sh} Ascension Shards`, 'season'); } else if (sh) notify(`The Rift weakens: +${sh} Ascension Shards`, 'good'); }
-  if (t.wonder && res.win) { const W = WONDERS.find(w => w.id === t.wonder); G.prog.wonders[W.id] = { until: G.t + DAY * 3 }; G.prog.stats.wonders = (G.prog.stats.wonders || 0) + 1; G.prog.asc.shards += 150; _rm = null; annal(`Aurelholt claims the ${W.name}.`, '#ffd166'); notify(`${W.name} claimed: ${W.buff}`, 'season'); }
+  if (t.wonder && res.win) { const W = WONDERS.find(w => w.id === t.wonder); G.prog.wonders[W.id] = { until: G.t + DAY * 3 }; G.prog.stats.wonders = (G.prog.stats.wonders || 0) + 1; G.prog.asc.shards += 150; _rm = null; annal(`${CN()} claims the ${W.name}.`, '#ffd166'); notify(`${W.name} claimed: ${W.buff}`, 'season'); }
 }
 const WONDERS = [
   { id: 'sunspire', name: 'Sunspire', buff: '+10% all production', lvl: 32 },
@@ -431,7 +431,7 @@ function wonderTick() {
   for (const W of WONDERS) {
     const held = wonderActive(W.id), site = G.camps.find(c => c.wonder === W.id);
     if (!held && !site) { const c = spawnCamp(W.lvl); if (c) { c.wonder = W.id; c.label = W.name; const t = campTroops(W.lvl); for (const k in t) t[k] *= 6; c.troops = t; } }
-    if (held && Math.random() < .5 / (DAY / 2) * 1) { const rival = pick(G.kingdoms.filter(k => k.id !== 'you')); G.prog.wonders[W.id].until = G.t; _rm = null; notify(`${rival.name} has seized the ${W.name}!`, 'bad'); annal(`${rival.name} seizes the ${W.name} from Aurelholt.`, rival.color); }
+    if (held && Math.random() < .5 / (DAY / 2) * 1) { const rival = pick(G.kingdoms.filter(k => k.id !== 'you')); G.prog.wonders[W.id].until = G.t; _rm = null; notify(`${rival.name} has seized the ${W.name}!`, 'bad'); annal(`${rival.name} seizes the ${W.name} from ${CN()}.`, rival.color); }
   }
 }
 // Starborne Campaign: 40 chapters across the known systems and three beyond them

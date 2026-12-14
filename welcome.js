@@ -26,7 +26,7 @@ const Welcome = (() => {
   function html() {
     const err = Cloud.err ? `<div class="small mt" style="color:var(--red,#ff6b5e)">${esc(Cloud.err)}</div>` : '';
     const top = `<div class="wltitle">EMBERVEIL</div><div class="wlsub">Crowns of the Ashen Reach</div>`;
-    if (step === 'start') return top + `<p class="wlintro">Raise Aurelholt from a palisade and a granary into a realm that reaches the stars. First, choose how to keep your progress.</p>
+    if (step === 'start') return top + `<p class="wlintro">Raise ${CN()} from a palisade and a granary into a realm that reaches the stars. First, choose how to keep your progress.</p>
       <div class="wlopts">
         <div class="wlopt rec"><div class="grow"><b>Sign in with Google</b> <span class="tag">recommended</span><div class="small mute">Your realm is kept in your own Google Drive, so you can play on any computer or browser. Emberveil only sees its own hidden folder there.</div></div>${Cloud.configured ? gBtn('signin', busy === 'signin' ? 'Waiting for Google…' : 'Sign in with Google') : '<span class="small mute">Not set up on this copy</span>'}</div>
         <div class="wlopt"><div class="grow"><b>No Google account?</b><div class="small mute">Create one on Google's site (a new tab opens), then come back and sign in above.</div></div><button class="btn ghost" data-wl="create">Create an account</button></div>

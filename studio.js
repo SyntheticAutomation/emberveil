@@ -7,7 +7,7 @@
 
 /* ---------------- service records, titles and veterancy ---------------- */
 const TITLES = [
-  { id: 'warden', name: 'Ember Warden', text: 'Lead 5 successful defenses of Aurelholt', test: r => r.defWins >= 5 },
+  { id: 'warden', name: 'Ember Warden', text: 'Lead 5 successful defenses of ' + CN() + '', test: r => r.defWins >= 5 },
   { id: 'pass', name: 'Defender of the Pass', text: 'Win 10 battles in the hills or highlands', test: r => (r.terrain.hills || 0) + (r.terrain.highland || 0) >= 10 },
   { id: 'bane', name: 'Bane of Marauders', text: 'Win 25 battles against marauder camps', test: r => r.campWins >= 25 },
   { id: 'wall', name: 'Wallbreaker', text: 'Win 3 assaults on enemy cities', test: r => r.cityWins >= 3 },
@@ -690,7 +690,7 @@ function sagaText(id) {
   if (lines.length) out.push(`On the road of learning ${first} ${lines.join(', ').replace(/, ([^,]*)$/, ' and $1')}.`);
   if (r.titles.length) out.push(`The realm has given ${first} the names ${r.titles.map(t => '“' + TITLES.find(x => x.id === t).name + '”').join(', ')}.`);
   const gear = Object.values(c.eq || {}).map(itemById).filter(Boolean); if (gear.length) out.push(`${first} goes to war with ${gear.map(g => g.name + (g.plus ? ' +' + g.plus : '')).join(', ')}.`);
-  const last = r.hist.slice(0, 3).map(h => `${h.won ? 'a victory' : 'a defeat'} ${h.kind === 'defend' ? 'defending Aurelholt' : h.kind === 'camp' ? 'against marauders' : 'against a city'}${h.routed === 'them' ? ', with the enemy put to flight' : h.routed === 'us' ? ', ending in a retreat' : ''}`);
+  const last = r.hist.slice(0, 3).map(h => `${h.won ? 'a victory' : 'a defeat'} ${h.kind === 'defend' ? 'defending ' + CN() + '' : h.kind === 'camp' ? 'against marauders' : 'against a city'}${h.routed === 'them' ? ', with the enemy put to flight' : h.routed === 'us' ? ', ending in a retreat' : ''}`);
   if (last.length) out.push(`Most recently: ${last.join('; then ')}.`);
   out.push(`${VET_RANKS[vetRank(r)]} of the field.`);
   return out;

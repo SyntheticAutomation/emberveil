@@ -17,7 +17,7 @@ const RELICS = [
   ['pilgrimshell', 'Pilgrim\'s Ember-Shell', '🐚', 0, 'march', 'Pilgrims walking to the eternal flame wore these. The road was long; the shell is worn smooth where a thumb rubbed it every mile.'],
   ['slingstone', 'Carved Sling-Stone', '◉', 0, 'archer_atk', 'Someone carved a name into it before throwing it. Ironhollow script, very old. Whoever it hit kept it.'],
   ['brokenspur', 'Broken Spur of Vharr', '✶', 0, 'rider_atk', 'Vharr riders break a spur over the grave of a horse that carried them through a war. This one was broken twice.'],
-  ['mason', 'Mason\'s Plumb of Old Aurel', '⟟', 0, 'bspeed', 'Bronze, true to a hair. The guild mark is the first ever struck in Aurelholt, a century before the Keep had a name.'],
+  ['mason', 'Mason\'s Plumb of Old Aurel', '⟟', 0, 'bspeed', 'Bronze, true to a hair. The guild mark is the first ever struck in ' + CN() + ', a century before the Keep had a name.'],
   ['ledger', 'Waterlogged Ledger', '📜', 0, 'prod_gold', 'A Sylvan trader\'s accounts, written in a cipher of leaves. Most pages are ruined. The ones that survive show a profit.'],
   ['rations', 'Tin of Iron Rations', '▣', 0, 'hp', 'Sealed in the Long Winter and still sealed. Nobody has been brave enough to open it, and the soldiers who carry it never seem to starve.'],
   ['whetstone', 'Whetstone of the Ninth Wall', '◆', 1, 'atk', 'Every sentry on the Ninth Wall of Duskmere sharpened their blade on this stone before their watch. The wall fell. The stone did not.'],
@@ -31,11 +31,11 @@ const RELICS = [
   ['lantern', 'The Lantern of Long Night', '🏮', 2, 'hp', 'It burned through the forty days without sun, and nobody ever filled it. Hold it in the dark and you can hear the wind of that winter.'],
   ['compass', 'Sylvan Root-Compass', '☸', 2, 'gather', 'A living root in a glass case that always turns toward water, ore or grain. Sylvan foresters would trade a forest for it.'],
   ['crown', 'Ash-Crown of the Last Marauder King', '♛', 2, 'atk', 'The marauders once had a king. His crown was forged from the hinges of every gate he broke. They have not had a king since; they still carry the crown.'],
-  ['seal', 'Seal of the First Chancellor', '✉', 2, 'bcost', 'Every charter of Aurelholt\'s first century bears this seal. Builders who see it on their contract somehow find the stone cheaper.'],
-  ['heart', 'The Ember Heart', '♥', 3, 'prod', 'A coal that has not gone out since the Reach was settled. The first fire of Aurelholt was lit from it, and every hearth since, if you trace it back.'],
+  ['seal', 'Seal of the First Chancellor', '✉', 2, 'bcost', 'Every charter of ' + CN() + '\'s first century bears this seal. Builders who see it on their contract somehow find the stone cheaper.'],
+  ['heart', 'The Ember Heart', '♥', 3, 'prod', 'A coal that has not gone out since the Reach was settled. The first fire of ' + CN() + ' was lit from it, and every hearth since, if you trace it back.'],
   ['blade', 'Kesh-Blade, the Unbroken', '⚔', 3, 'atk', 'The sword of the first Warlord of Vharr. It has been lost in nine battles and found after every one, always by whoever won.'],
   ['astrolabe', 'Astrolabe of the Drowned Observatory', '✺', 3, 'rspeed', 'Recovered from an observatory that slid into the sea. The rings still turn on their own, tracking stars that have not yet risen.'],
-  ['aegis', 'Aegis of the Founding Wall', '⛨', 3, 'def', 'A shield built into the first wall of Aurelholt, then pried out by raiders when the wall fell. Brought home, it remembers.'],
+  ['aegis', 'Aegis of the Founding Wall', '⛨', 3, 'def', 'A shield built into the first wall of ' + CN() + ', then pried out by raiders when the wall fell. Brought home, it remembers.'],
 ].map(([id, name, icon, r, key, lore]) => ({ id, name, icon, r, key, lore }));
 const RELIC = Object.fromEntries(RELICS.map(x => [x.id, x]));
 // Ember Sigil caches: a rare drop of the realm's own currency, each with a line of its own

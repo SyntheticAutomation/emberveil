@@ -14,7 +14,7 @@
     const inc = incomingArmies(), show = inc.length > 0 && !document.getElementById('welcome');
     if (show !== on) { on = show; el.classList.toggle('on', on); tag.classList.toggle('on', on); }
     if (on) { const m = inc.slice().sort((a, b) => marchETA(a) - marchETA(b))[0], k = kingdomById(m.owner);
-      tag.innerHTML = `⚔ ${inc.length > 1 ? inc.length + ' armies' : esc(k ? k.name : 'An army')} marching on Aurelholt · <b>${fmtT(marchETA(m))}</b>`; }
+      tag.innerHTML = `⚔ ${inc.length > 1 ? inc.length + ' armies' : esc(k ? k.name : 'An army')} marching on ${CN()} · <b>${fmtT(marchETA(m))}</b>`; }
   }
   setInterval(tick, 500);
   tag.addEventListener('click', () => { if ('asub' in UI) UI.asub = 'defend'; setTab('army'); });

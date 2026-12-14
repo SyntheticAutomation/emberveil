@@ -23,7 +23,7 @@ const DIST_IDS = Object.keys(DISTRICTS);
 
 // the catalogue entries the City tab reads: look by Age, purpose, milestones (10 / 40 / 70) and two specializations
 const DIST_CAT = {
-  market: { role: 'Trade and markets', look: ['Market stalls', 'Covered market', 'Merchant exchange', 'Grand bazaar', 'Ember exchange'], purpose: 'Where Aurelholt buys and sells. Each level adds 0.5% gold production.', supports: ['Gold production', 'Commerce identity'],
+  market: { role: 'Trade and markets', look: ['Market stalls', 'Covered market', 'Merchant exchange', 'Grand bazaar', 'Ember exchange'], purpose: 'Where ' + CN() + ' buys and sells. Each level adds 0.5% gold production.', supports: ['Gold production', 'Commerce identity'],
     ms: [[10, 'Weighmasters', 'Honest scales draw honest trade.', { prod_gold: .02 }], [40, 'Letters of credit', 'Gold that travels on paper.', { prod_gold: .03 }], [70, 'Bourse of the Reach', 'Every coin in the Reach passes through here once.', { prod_gold: .04 }]],
     spec: [{ id: 'bazaar', name: 'Grand Bazaar', tag: 'commerce', desc: 'Everything has a price.', mods: { prod_gold: .1 }, cons: 'No military benefit.' }, { id: 'grainex', name: 'Grain Exchange', tag: 'agri', desc: 'Harvests sold forward.', mods: { prod_food: .08, prod_gold: .03 }, cons: 'Less gold than the Bazaar.' }] },
   stables: { role: 'Horses and riders', look: ['Paddock', 'Stone stables', 'Royal stud', 'Cavalry school', 'Ember-mane stud'], purpose: 'Warhorses for your riders. Each level adds 0.4% cavalry attack and defense and 0.2% march speed.', supports: ['Cavalry', 'March speed'],

@@ -61,7 +61,7 @@ const DOCTRINE = {
   collective: { name: 'Collective Security', icon: '✦', desc: 'Stand with your allies. Trust grows faster, coalitions gather around you, and you answer calls to arms.', threat: .9, trade: 1, intel: 5, respect: 5, tension: 0, trust: 1.5 },
   imperial: { name: 'Imperial Expansion', icon: '♛', desc: 'Claim the free lands and press old claims. Cheaper conquests and more respect, but neighbours grow tense.', threat: 1.25, trade: 1, intel: 0, respect: 10, tension: 14 },
 };
-const NOTIF_CATS = { you: 'Threats to Aurelholt', steward: 'Your steward\'s routine envoy business', war: 'Wars between other realms', siege: 'Sieges and conquests', politics: 'Treaties and alliances', succession: 'Rulers and successions', rebellion: 'Rebellions and crises', economy: 'Markets and trade' };
+const NOTIF_CATS = { you: 'Threats to ' + CN() + '', steward: 'Your steward\'s routine envoy business', war: 'Wars between other realms', siege: 'Sieges and conquests', politics: 'Treaties and alliances', succession: 'Rulers and successions', rebellion: 'Rebellions and crises', economy: 'Markets and trade' };
 const NOTIF_DEF = { you: 'toast', steward: 'annals', war: 'annals', siege: 'annals', politics: 'annals', succession: 'toast', rebellion: 'annals', economy: 'off' };
 const MRES = ['food', 'wood', 'stone'];
 
@@ -150,7 +150,7 @@ function genWorld() {
     const e = el[p.i] / Math.max(1, n[p.i]), h = hash01(p.id + G.seed);
     p.cells = n[p.i]; p.coast = coast[p.i]; p.adj = [...adj[p.i]];
     p.type = p.coast && e < .2 ? 'coast' : e < .17 ? (h < .55 ? 'farmland' : 'woodland') : e < .34 ? (h < .4 ? 'woodland' : 'hills') : 'highland';
-    p.name = p.seat ? (p.seat === 'you' ? 'Aurelholt Crownlands' : `${kingdomById(p.seat).short} Heartland`) : provNameGen(used);
+    p.name = p.seat ? (p.seat === 'you' ? '' + CN() + ' Crownlands' : `${kingdomById(p.seat).short} Heartland`) : provNameGen(used);
     p.dev = p.seat ? 3 : 1 + (h > .8 ? 1 : 0); p.unrest = 0; p.fort = p.seat ? 2 : 0; p.mil = 0; p.siege = null; p.core = p.seat || null; p.mkt = false; p.choke = false;
   }
   // chokepoints: provinces whose loss would cut the land in two (articulation points), or narrow highland passes
@@ -548,7 +548,7 @@ function politicsStep() {
       const age = W.clock - t.war.since, A = kingdomById(a), B = kingdomById(b);
       if (age > 5 * DAY || W.clock - (t.war.last || t.war.since) > 2 * DAY && age > DAY || (A && A.civ && B && B.civ && A.civ.weary > 85 && B.civ.weary > 85)) {
         // with you: an envoy sues for peace; while you are away nobody can answer, so the war simply burns out
-        if (yk) { if (W.offline) makePeace(a, b, 'exhausted while Aurelholt\'s court was away'); else if (W.clock - (t.war.envoy || 0) > DAY) { t.war.envoy = W.clock; spawnEnvoy(yk.id); } }
+        if (yk) { if (W.offline) makePeace(a, b, 'exhausted while ' + CN() + '\'s court was away'); else if (W.clock - (t.war.envoy || 0) > DAY) { t.war.envoy = W.clock; spawnEnvoy(yk.id); } }
         else makePeace(a, b, 'exhausted by the long war');
       }
     }
@@ -702,7 +702,7 @@ const DEC = {
     opts: () => [['join', 'Join the coalition'], ['decline', 'Stay out']], def: () => G.world.doctrine === 'collective' ? 'join' : 'decline', safe: 'decline' },
   vassal: { title: d => `${nameOf(d.realm)} offers fealty`, text: d => `Broken in war, ${nameOf(d.realm)} offers to become your vassal: peace, a share of its gold, and its sword at your side.`,
     opts: () => [['accept', 'Accept their fealty'], ['decline', 'Refuse']], def: () => 'accept', safe: 'accept' },
-  rebels: { title: d => `${provById(d.prov).name} asks for your protection`, text: d => `The rebels of ${provById(d.prov).name} want to join Aurelholt. Accepting angers the crown they threw off.`,
+  rebels: { title: d => `${provById(d.prov).name} asks for your protection`, text: d => `The rebels of ${provById(d.prov).name} want to join ${CN()}. Accepting angers the crown they threw off.`,
     opts: () => [['annex', 'Annex the province'], ['decline', 'Leave them be']], def: () => G.world.doctrine === 'imperial' ? 'annex' : 'decline', safe: 'decline' },
   general: { title: d => `${genById(d.gen).name} seeks service`, text: d => { const g = genById(d.gen); return `A level ${g.lvl} general, once of ${nameOf(g.realm)} (${g.wins} victories, ${g.losses} defeats), offers their sword.`; },
     opts: d => [['hire', `Hire them · ${fmt(hireCost(genById(d.gen)))} Gold`], ['decline', 'Let them go']], def: () => 'decline', safe: 'decline' },
@@ -724,11 +724,11 @@ function decide(id, choice, auto) {
     case 'siege:ransom': { const c = ransomOf(D); if (G.res.gold < c) return `You need ${fmt(c)} Gold.`; const h = W.hosts.find(x => x.id === D.host); G.res.gold -= c; const k = kingdomById(D.by); if (k) k.res.gold += c; if (h) hostRetreat(h); wlog('you', `${by} pay${auto ? 's' : ''} ${fmt(c)} Gold; the ${shortOf(D.by)} host lifts the siege of ${provById(D.prov).name}.`, '#bdb49e', 2, ['you', D.by]); break; }
     case 'warcall:join': declareWar('you', D.foe, ''); tieOf('you', D.ally).trust += 15; wlog('you', `${by} honour${auto ? 's' : ''} the alliance and declare${auto ? 's' : ''} war on ${nameOf(D.foe)}.`, '#ff6b5e', 2, ['you', D.foe]); break;
     case 'warcall:decline': { const t = tieOf('you', D.ally); t.trust = clamp(t.trust - (W.offline ? 0 : 12), -100, 100); break; }
-    case 'coalition:join': if (W.coal) { W.coal.members.push('you'); for (const m of W.coal.members) if (m !== 'you') { const k = kingdomById(m); if (k) addRel(k, 12); tieOf('you', m).trust += 15; } tieOf('you', W.coal.vs).griev += 20; wlog('you', `Aurelholt joins the coalition against ${nameOf(W.coal.vs)}.`, '#72e3a6', 2, ['you', W.coal.vs]); } break;
-    case 'vassal:accept': { const k = kingdomById(D.realm); makePeace('you', D.realm, 'on bended knee'); k.civ.overlord = 'you'; if (k.stance === 'neutral') setStance(k, 'pact'); wlog('you', `${k.name} becomes the vassal of Aurelholt.`, '#f2c14e', 3, ['you', k.id]); break; }
+    case 'coalition:join': if (W.coal) { W.coal.members.push('you'); for (const m of W.coal.members) if (m !== 'you') { const k = kingdomById(m); if (k) addRel(k, 12); tieOf('you', m).trust += 15; } tieOf('you', W.coal.vs).griev += 20; wlog('you', `${CN()} joins the coalition against ${nameOf(W.coal.vs)}.`, '#72e3a6', 2, ['you', W.coal.vs]); } break;
+    case 'vassal:accept': { const k = kingdomById(D.realm); makePeace('you', D.realm, 'on bended knee'); k.civ.overlord = 'you'; if (k.stance === 'neutral') setStance(k, 'pact'); wlog('you', `${k.name} becomes the vassal of ${CN()}.`, '#f2c14e', 3, ['you', k.id]); break; }
     case 'rebels:annex': { const p = provById(D.prov); if (p.owner) break; const old = p.core; capture(p, 'you'); p.unrest = 20; if (old && old !== 'you') tieOf(old, 'you').griev += 15; break; }
     case 'general:hire': { const g = genById(D.gen), c = hireCost(g); if (G.res.gold < c) return `You need ${fmt(c)} Gold.`; G.res.gold -= c; recruitGeneral(g); break; }
-    case 'succession:crown': case 'succession:pretender': { const k = kingdomById(D.realm); if (!k.civ.civil) break; if (G.res.gold < 1200) return 'You need 1,200 Gold.'; G.res.gold -= 1200; k.civ.civil.back = choice; wlog('you', `Aurelholt quietly backs the ${choice === 'crown' ? 'crown' : 'claimant'} in ${k.name}'s civil war.`, '#e8d9a8', 1, ['you', k.id]); break; }
+    case 'succession:crown': case 'succession:pretender': { const k = kingdomById(D.realm); if (!k.civ.civil) break; if (G.res.gold < 1200) return 'You need 1,200 Gold.'; G.res.gold -= 1200; k.civ.civil.back = choice; wlog('you', `${CN()} quietly backs the ${choice === 'crown' ? 'crown' : 'claimant'} in ${k.name}'s civil war.`, '#e8d9a8', 1, ['you', k.id]); break; }
   }
   const i = W.dec.indexOf(d); if (i >= 0) W.dec.splice(i, 1); return null;
 }
@@ -750,12 +750,12 @@ function recruitGeneral(g) {
   const fac = { vharr: 'vharr', sylv: 'sylvan', dusk: 'dusk', iron: 'iron' }[g.realm] || 'wander', h = hash01(g.id + g.name);
   const o = { id: 'fg_' + g.id, gen: g.id, name: g.name, title: `Once of ${shortOf(g.realm)}`, faction: fac, rarity: g.lvl >= 20 ? 3 : g.lvl >= 10 ? 2 : 1, spec: g.spec, trees: roads, glyph: { spear: 'shield', archer: 'bow', rider: 'horse', siege: 'hammer' }[g.spec] || 'star',
     color: colOf(g.realm), skin: Math.floor(h * 9), hair: ['short', 'long', 'braid', 'tail', 'bun'][Math.floor(h * 5)], hairCol: ['#120d0a', '#4a2d1a', '#2a1a12', '#c89a5a', '#9a9aa2'][Math.floor(h * 97) % 5], face: h < .5 ? 'm' : 'f', mark: '', persona: null,
-    lore: `${g.name} served ${nameOf(g.realm)} for years: ${g.wins} victories, ${g.losses} defeats${g.vsYou ? `, and ${g.vsYou} battles against Aurelholt itself` : ''}. Now they ride under your banner.` };
+    lore: `${g.name} served ${nameOf(g.realm)} for years: ${g.wins} victories, ${g.losses} defeats${g.vsYou ? `, and ${g.vsYou} battles against ${CN()} itself` : ''}. Now they ride under your banner.` };
   W.recruits.push(o); g.status = 'yours';
   if (!COMMANDERS.some(d => d.id === o.id)) COMMANDERS.push(customDef(o));
   G.cmds.push({ id: o.id, level: Math.min(60, g.lvl * 2), xp: 0, busy: false, stars: 1, tal: {}, builds: [], asc: 0, talV: typeof TALENT_V !== 'undefined' ? TALENT_V : 1 });
   if (typeof ensureProgression === 'function') ensureProgression();
-  wlog('you', `${g.name} swears service to Aurelholt.`, '#f2c14e', 2, ['you', g.realm]);
+  wlog('you', `${g.name} swears service to ${CN()}.`, '#f2c14e', 2, ['you', g.realm]);
 }
 
 /* ---------- your steward: answers routine envoys and contracts per your doctrine ---------- */

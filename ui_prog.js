@@ -72,7 +72,7 @@ const LINE_NAME = { spear: 'Infantry', archer: 'Archers', rider: 'Cavalry', sieg
 /* ---------- City ---------- */
 function cityTabP() {
   const L = G.b.keep, era = eraOf(L), eraPct = (L - era.from) / (era.to - era.from + 1) * 100, slots = builderSlots(), qs = buildQueues(), blk = keepBlocker();
-  let h = `<div class="card hero"><div class="row"><div class="bicon" style="width:48px;height:48px;font-size:24px">♜</div><div class="grow"><div class="h big">Aurelholt</div><div class="mute small">City Level <b style="color:var(--gold2)">${L}</b> / ${MAX_LV} · <span style="color:${era.col}">Era ${era.n}: ${era.name}</span></div></div><button class="btn sm" data-act="enterCity">Walk In ⟶</button></div>
+  let h = `<div class="card hero"><div class="row"><div class="bicon" style="width:48px;height:48px;font-size:24px">♜</div><div class="grow"><div class="h big">${CN()}</div><div class="mute small">City Level <b style="color:var(--gold2)">${L}</b> / ${MAX_LV} · <span style="color:${era.col}">Era ${era.n}: ${era.name}</span></div></div><button class="btn sm" data-act="enterCity">Walk In ⟶</button></div>
   <div class="prog era"><i style="width:${eraPct}%;background:${era.col}"></i></div><div class="dim small">${era.look} · next Era at City Level ${Math.min(MAX_LV, era.to + 1)}</div>
   ${peaceActive() ? `<div class="small mt" style="color:#8fd6a4">${peaceText()}</div>` : ''}
   <div class="prodgrid">${RES.map(r => `<div>${ic(r)}<b>${fmt(prodRate(r) * 60)}</b><small>per min</small></div>`).join('')}</div></div>`;
@@ -208,7 +208,7 @@ function legendsHTML() {
   h += `<div class="sect">Great deeds</div>`;
   for (const d of COMMANDERS.filter(x => x.unlock.startsWith('deed:'))) {
     const [, k, n] = d.unlock.split(':'), cur = k === 'keep' ? G.b.keep : k === 'charted' ? (G.space ? G.space.known.length : 0) : (G.prog.stats[k] || 0);
-    h += `<div class="card row">${face(d.id, 40)}<div class="grow"><b style="color:${RARITY[d.rarity].col}">${d.name}</b><div class="small mute">${{ keep: 'Reach City Level', campWins: 'Win camp battles', gathered: 'Gather resources', cityWins: 'Win battles against cities', defends: 'Repel attacks on Aurelholt', charted: 'Chart star systems' }[k]}: ${fmt(Math.min(cur, +n))} / ${fmt(+n)}</div></div>${owned(d.id) ? '<span class="tag idle">Joined</span>' : ''}</div>`;
+    h += `<div class="card row">${face(d.id, 40)}<div class="grow"><b style="color:${RARITY[d.rarity].col}">${d.name}</b><div class="small mute">${{ keep: 'Reach City Level', campWins: 'Win camp battles', gathered: 'Gather resources', cityWins: 'Win battles against cities', defends: 'Repel attacks on ' + CN() + '', charted: 'Chart star systems' }[k]}: ${fmt(Math.min(cur, +n))} / ${fmt(+n)}</div></div>${owned(d.id) ? '<span class="tag idle">Joined</span>' : ''}</div>`;
   }
   h += `<div class="sect">Festival commanders</div>`;
   for (const d of COMMANDERS.filter(x => x.unlock.startsWith('festival:'))) { const f = FESTIVALS[d.unlock.split(':')[1]]; h += `<div class="card row">${face(d.id, 40)}<div class="grow"><b style="color:${RARITY[d.rarity].col}">${d.name}</b><div class="small mute">Returns every ${f.name}</div></div>${owned(d.id) ? '<span class="tag idle">Joined</span>' : ''}</div>`; }
@@ -383,7 +383,7 @@ function eventsTab() {
   h += `</div><div class="sect">Festival shop · tokens only</div>` + FEST_SHOP.map(it => `<div class="card row sp"><span class="small">${it.text(f)}</span><button class="btn ghost sm" data-pa="shop" data-id="${it.id}" ${P.tokens >= it.cost ? '' : 'disabled'}>${it.cost} tokens</button></div>`).join('');
   h += `<div class="sect">Weekly event</div><div class="card"><div class="row sp"><span class="h">${w.name}</span><span class="dim small">ends Monday</span></div><div class="mute small">${w.how}</div><div class="small mt">Points <b>${fmt(E.week.points)}</b></div>${msTrack(E.week.points, WEEK_MILESTONES, E.week.claimed, 'week')}</div>`;
   const rows = ladderRows(), me = rows.findIndex(r => r.id === 'you');
-  h += `<div class="sect">Eternal Ladder <span class="dim small">· weekly rewards by rank</span></div><div class="card ladder">${rows.slice(0, 8).map((r, i) => `<div class="row sp ${r.id === 'you' ? 'me' : ''}"><span><b>${i + 1}.</b> <span style="color:${r.col}">${r.name}</span></span><b>${fmt(r.p)}</b></div>`).join('')}${me >= 8 ? `<div class="row sp me"><span><b>${me + 1}.</b> Aurelholt (you)</span><b>${fmt(rows[me].p)}</b></div>` : ''}
+  h += `<div class="sect">Eternal Ladder <span class="dim small">· weekly rewards by rank</span></div><div class="card ladder">${rows.slice(0, 8).map((r, i) => `<div class="row sp ${r.id === 'you' ? 'me' : ''}"><span><b>${i + 1}.</b> <span style="color:${r.col}">${r.name}</span></span><b>${fmt(r.p)}</b></div>`).join('')}${me >= 8 ? `<div class="row sp me"><span><b>${me + 1}.</b> ${CN()} (you)</span><b>${fmt(rows[me].p)}</b></div>` : ''}
     <div class="dim small mt">Rank 1 earns ✦80 and 2 Realm Points; 2nd ✦50, 3rd ✦35. Rival realms grow a little stronger each season.</div></div>`;
   return h;
 }
@@ -479,7 +479,7 @@ setInterval(() => { if (G && G.prog) showTip(); }, 1500);
 setTimeout(function welcome() {
   if (!G || !G.prog || !$('#modal').classList.contains('hidden') || UI.inCity || UI.inSpace || (window.Avatar && Avatar.active)) return setTimeout(welcome, 1000);
   const o = window.__offline; if (!o) return; window.__offline = null;
-  openModal(`<div class="h big" style="font-size:22px">Welcome back</div><div class="mute">You were away for ${fmtT(o.away)}. Aurelholt kept working.</div>
+  openModal(`<div class="h big" style="font-size:22px">Welcome back</div><div class="mute">You were away for ${fmtT(o.away)}. ${CN()} kept working.</div>
     <div class="sect">Gathered</div><div class="small">${o.gained}</div>${o.ups.length ? `<div class="sect">Finished</div><div class="small">${o.ups.join(', ')}</div>` : ''}${o.world || ''}
     <div class="dim small mt">Up to 12 hours of production and construction carry over while you are away.</div><div class="row end mt"><button class="btn" data-act="close">To work</button></div>`);
 }, 2500);

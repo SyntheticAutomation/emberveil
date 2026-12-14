@@ -670,7 +670,7 @@ function refreshBar() {
   q('#cityHint').innerHTML = edit
     ? (placing ? `Placing <b>${DECOR[placing.type].name}</b>. Click to place, drag to paint roads, <b>R</b> rotates, <b>Esc</b> or right-click cancels.`
       : `<b>Edit mode.</b> Drag any building to move it (it snaps to the grid). Green means it fits; red means something is in the way. <b>R</b> rotates · <b>arrows</b> nudge · <b>Del</b> removes decor · <b>Ctrl+Z</b> undoes.`)
-    : `<b>Aurelholt.</b> Drag to pan · right-drag or <b>Q/E</b> to turn · scroll to zoom · click a building to inspect · <b>B</b> edits the layout.`;
+    : `<b>${CN()}.</b> Drag to pan · right-drag or <b>Q/E</b> to turn · scroll to zoom · click a building to inspect · <b>B</b> edits the layout.`;
 }
 function setEdit(on) {
   edit = on; if (!on) { cancelPlacing(); hidePlate(); }

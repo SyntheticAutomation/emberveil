@@ -58,7 +58,7 @@ const SYSTEMS = [
 ];
 // orbit radius in render units around the star
 const BODIES = [
-  { id: 'aurel',     sys: 'aurel',   name: 'Aurel',            type: 'planet', biome: 'verdant', r: 5,   orbit: 42, home: true, desc: 'Your homeworld: the Ashen Reach and the city of Aurelholt.' },
+  { id: 'aurel',     sys: 'aurel',   name: 'Aurel',            type: 'planet', biome: 'verdant', r: 5,   orbit: 42, home: true, desc: 'Your homeworld: the Ashen Reach and the city of ' + CN() + '.' },
   { id: 'cinder',    sys: 'aurel',   name: 'Pyrelith',           type: 'planet', biome: 'volcanic', r: 3,  orbit: 22, desc: 'A molten inner world.' },
   { id: 'veyra',     sys: 'aurel',   name: 'Thundercrown',            type: 'planet', biome: 'gas', r: 9,      orbit: 82, ring: true, desc: 'A storm-banded gas giant crowned with bright rings.' },
   { id: 'aurelbelt', sys: 'aurel',   name: 'The Goldwrack',       type: 'belt', r: 60, orbit: 60, mine: 1, desc: 'A sparse belt. Safe, steady starmetal.' },

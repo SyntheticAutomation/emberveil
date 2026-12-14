@@ -27,7 +27,7 @@ function cityHeroHTML() {
   const L = G.b.keep, A = ageOf(L), ai = AGES.indexOf(A), next = AGES[ai + 1], pctAge = (L - A.from + 1) / (A.to - A.from + 1) * 100;
   const idn = cityIdentity(), bn = bottleneck(), gate = next && next.gate.length ? next.gate : [];
   return `<div class="card hero cityhero" style="--ac:${A.col}">
-    <div class="row">${bTile('keep', L)}<div class="grow"><div class="h big">Aurelholt</div>
+    <div class="row">${bTile('keep', L)}<div class="grow"><div class="h big cnlink" data-cn="open" title="Rename your city">${CN()} <span class="cnpen">✎</span></div>
       <div class="mute small">City Level <b style="color:var(--gold2)">${L}</b> · <b style="color:${A.col}" title="${A.motto}">${A.name}</b></div></div>
       <div class="cicons"><button class="btn ghost sm" data-ci="roadmap" title="Roadmap: every Age and what it opens">🗺</button><button class="btn ghost sm" data-ci="treasury" title="Treasury: income, spending and bottlenecks">⚖</button></div></div>
     <div class="prog era" title="${Math.round(pctAge)}% through ${A.name}"><i style="width:${pctAge}%;background:${A.col}"></i></div>
@@ -172,7 +172,7 @@ function roadmap() {
 function treasury() {
   const C = ensureCity(), fc = planForecast(), day = 86400;
   const draw = {}; for (const s of fc) if (s.start < day) { const c = bCost(s.id, s.L); for (const r in c) draw[r] = (draw[r] || 0) + c[r]; }
-  let h = `<div class="h big" style="font-size:24px">The Treasury of Aurelholt</div><div class="dim small">Production now, what the next day of planned construction will draw, and what limits growth.</div><table class="citab wide"><tr><th></th><th>Per hour</th><th>Per day</th><th>Stock</th><th>Plan, next 24h</th><th>Balance in 24h</th><th>Trend</th></tr>`;
+  let h = `<div class="h big" style="font-size:24px">The Treasury of ${CN()}</div><div class="dim small">Production now, what the next day of planned construction will draw, and what limits growth.</div><table class="citab wide"><tr><th></th><th>Per hour</th><th>Per day</th><th>Stock</th><th>Plan, next 24h</th><th>Balance in 24h</th><th>Trend</th></tr>`;
   for (const r of RES) { const p = prodRate(r), bal = G.res[r] + p * day - (draw[r] || 0), hist = C.hist.map(x => x.p[RES.indexOf(r)]);
     h += `<tr><td>${ic(r)} ${RES_NAME[r]}</td><td>${fmt(p * 3600)}</td><td>${fmt(p * day)}</td><td>${fmt(G.res[r])}</td><td>${draw[r] ? '−' + fmt(draw[r]) : '—'}</td><td class="${bal < 0 ? 'neg' : ''}">${fmt(bal)}</td><td>${cspark(hist)}</td></tr>`; }
   h += `</table>`;

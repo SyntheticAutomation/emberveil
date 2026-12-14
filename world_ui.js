@@ -250,7 +250,7 @@ function marketsTab() {
 }
 function chronTab() {
   const W = G.world; W.look = W.clock;
-  const cats = { all: 'All', you: 'Aurelholt', steward: 'Steward', war: 'Wars', siege: 'Sieges', politics: 'Politics', succession: 'Rulers', rebellion: 'Crises', economy: 'Trade' };
+  const cats = { all: 'All', you: '' + CN() + '', steward: 'Steward', war: 'Wars', siege: 'Sieges', politics: 'Politics', succession: 'Rulers', rebellion: 'Crises', economy: 'Trade' };
   const list = W.chron.filter(e => UI.wcf === 'all' ? e.imp >= 1 : e.cat === UI.wcf).slice(0, 70);
   const S = W.stats;
   return `<div class="wcfil">${Object.entries(cats).map(([c, n]) => `<button class="btn sm ${UI.wcf === c ? '' : 'ghost'}" data-w="cf" data-v="${c}">${n}</button>`).join('')}</div>
@@ -292,7 +292,7 @@ drawPolitics = function () {
     x.lineWidth = 2.5; x.strokeStyle = 'rgba(255,255,255,.85)'; if (!you && I < 35) x.setLineDash([4, 4]); x.beginPath(); x.arc(px, py, r, 0, TAU); x.stroke(); x.setLineDash([]);
     if (!you && k.civ) { x.strokeStyle = k.civ.stab < 35 ? '#ff6b5e' : '#72e3a6'; x.lineWidth = 3; x.beginPath(); x.arc(px, py, r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * (I >= 30 ? k.civ.stab / 100 : 0)); x.stroke(); }
     x.fillStyle = '#fff'; x.font = `700 ${Math.round(r * .9)}px Cinzel,serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(you ? 'A' : I < 15 ? '?' : (k.short || k.name)[0], px, py + 2);
-    const label = you ? 'Aurelholt' : k.short, sub = you ? DOCTRINE[G.world.doctrine].name : k.civ.civil ? 'civil war' : k.warlord;
+    const label = you ? '' + CN() + '' : k.short, sub = you ? DOCTRINE[G.world.doctrine].name : k.civ.civil ? 'civil war' : k.warlord;
     x.font = '700 26px Cinzel,serif'; x.lineWidth = 6; x.strokeStyle = 'rgba(6,9,16,.9)'; x.strokeText(label, px, py + r + 26); x.fillStyle = col; x.fillText(label, px, py + r + 26);
     x.font = '17px sans-serif'; x.strokeText(sub, px, py + r + 48); x.fillStyle = 'rgba(230,220,200,.85)'; x.fillText(sub, px, py + r + 48);
   }
@@ -308,7 +308,7 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'sub': UI.wsub = v; break;
     case 'lens': W.lens = v; W.mapDirty = true; break;
-    case 'doctrine': if (v === W.doctrine) break; if (W.clock - W.docAt < DAY) { err = 'Your court needs time before changing doctrine again.'; break; } W.doctrine = v; W.docAt = W.clock; wlog('you', `Aurelholt adopts a doctrine of ${DOCTRINE[v].name}.`, '#f2c14e', 2, ['you']); W.mapDirty = true; break;
+    case 'doctrine': if (v === W.doctrine) break; if (W.clock - W.docAt < DAY) { err = 'Your court needs time before changing doctrine again.'; break; } W.doctrine = v; W.docAt = W.clock; wlog('you', `${CN()} adopts a doctrine of ${DOCTRINE[v].name}.`, '#f2c14e', 2, ['you']); W.mapDirty = true; break;
     case 'deleg': W.deleg[v] = !W.deleg[v]; break;
     case 'notif': W.notif[v] = { toast: 'annals', annals: 'off', off: 'toast' }[W.notif[v]]; break;
     case 'dec': err = decide(+id, v); break;
@@ -318,7 +318,7 @@ document.addEventListener('click', e => {
     case 'goto': { const p = provById(id); R.cam.tx = p.x; R.cam.ty = p.y; UI.sel = { kind: 'prov', id }; if (UI.inCity && window.City3D) City3D.exit(); break; }
     case 'gohost': { const h = W.hosts.find(x => x.id === +id); if (h) { const [hx, hy] = hostPos(h); R.cam.tx = hx; R.cam.ty = hy; UI.sel = { kind: 'host', id: h.id }; } break; }
     case 'spy': { const lv = W.spies[id] || 0; if (lv >= 3) break; err = pay({ gold: 700 * (lv + 1) }); if (!err) { W.spies[id] = lv + 1; notify(`Your agents settle into ${nameOf(id)}`, 'good'); } break; }
-    case 'embargo': { const k = kingdomById(id), t = tieOf(id, 'you'); if (W.sanc[id]) { delete W.sanc[id]; addRel(k, 3); wlog('you', `Aurelholt lifts its embargo on ${k.name}.`, '#bdb49e', 1, ['you', id]); } else { W.sanc[id] = W.clock; k.trade = false; t.griev = clamp(t.griev + 12, 0, 100); t.trust = clamp(t.trust - 10, -100, 100); addRel(k, -10); wlog('you', `Aurelholt embargoes ${k.name}: no caravan of theirs may enter your markets.`, '#ffb070', 2, ['you', id]); if (W.doctrine === 'collective') for (const al of allies()) { tieOf(al.id, id).trade = false; } } break; }
+    case 'embargo': { const k = kingdomById(id), t = tieOf(id, 'you'); if (W.sanc[id]) { delete W.sanc[id]; addRel(k, 3); wlog('you', `${CN()} lifts its embargo on ${k.name}.`, '#bdb49e', 1, ['you', id]); } else { W.sanc[id] = W.clock; k.trade = false; t.griev = clamp(t.griev + 12, 0, 100); t.trust = clamp(t.trust - 10, -100, 100); addRel(k, -10); wlog('you', `${CN()} embargoes ${k.name}: no caravan of theirs may enter your markets.`, '#ffb070', 2, ['you', id]); if (W.doctrine === 'collective') for (const al of allies()) { tieOf(al.id, id).trade = false; } } break; }
     case 'amt': UI.wAmt = +v; break;
     case 'buy': err = marketTrade(+id, v, UI.wAmt, true); break;
     case 'sell': err = marketTrade(+id, v, UI.wAmt, false); break;

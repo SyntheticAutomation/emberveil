@@ -129,7 +129,7 @@ function expedTick(dt) {
   _xpT += dt; if (_xpT < _xpWait) return; _xpT = 0;
   const X = ensureExped(); if (!X.on) return;
   if (X.until && Date.now() > X.until) { X.on = false; xpLog('Duration over: expeditions stand down. Marches in the field come home.', '#f2c14e'); notify('Auto-expeditions finished their run', 'good'); return; }
-  if (X.hold && xpThreat()) { _xpWhy = 'holding: an enemy army is marching on Aurelholt'; return; }
+  if (X.hold && xpThreat()) { _xpWhy = 'holding: an enemy army is marching on ' + CN() + ''; return; }
   const n = xpMine().length; if (n >= Math.min(X.marches, xpMaxMarches())) { _xpWhy = ''; return; }
   const slot = X.slots[n] || X.slots[0], plan = X.mode === 'gather' ? xpPlanGather(slot) : xpPlanCamp(slot);
   if (plan.why) { _xpWhy = 'waiting: ' + plan.why; _xpWait = Math.min(60, _xpWait * 2); return; }
@@ -163,13 +163,13 @@ function openExped() {
       <label>Marches at once <b>${X.marches}</b> <span class="dim small">(up to ${maxM} at City Level ${G.b.keep})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
       <label>Duration <b>${!X.dur ? 'Unlimited' : X.dur + ' h'}</b>${slider('dur', 0, XP_DUR.length - 1, di < 0 ? 2 : di)}</label>
       <label>Keep at home to defend <b>${Math.round(X.keepHome * 100)}%</b>${slider('keepHome', 0, 80, Math.round(X.keepHome * 100), 5)}</label>
-      ${X.mode === 'camps' ? `${(() => { const { lo, hi, R } = xpRange(); return `<label>Camp levels <b>${xpRangeText()}</b>${slider('lvMin', 1, CAMP_MAX, lo)}${slider('lvMax', 1, CAMP_MAX, hi)}<span class="dim small">Any level from 1 to ${CAMP_MAX}. If no free camp in this range is on the map, one rises near Aurelholt.${R.hi ? ` The map has camps from level ${R.lo} to ${R.hi} right now.` : ''}</span></label>`; })()}
+      ${X.mode === 'camps' ? `${(() => { const { lo, hi, R } = xpRange(); return `<label>Camp levels <b>${xpRangeText()}</b>${slider('lvMin', 1, CAMP_MAX, lo)}${slider('lvMax', 1, CAMP_MAX, hi)}<span class="dim small">Any level from 1 to ${CAMP_MAX}. If no free camp in this range is on the map, one rises near ${CN()}.${R.hi ? ` The map has camps from level ${R.lo} to ${R.hi} right now.` : ''}</span></label>`; })()}
       <label>Only attack when the Oracle foresees at least <b>${Math.round(X.odds * 100)}%</b> victory${slider('odds', 60, 99, Math.round(X.odds * 100))}</label>`
       : `<label>Resource</label><div class="cpol">${chip('res', 'auto', 'Whatever is lowest', X.res === 'auto')}${RES.map(r => chip('res', r, RES_NAME[r], X.res === r)).join('')}</div>
       <label>Smallest deposit worth the trip <b>${fmt(X.minAmt)}</b>${slider('minAmt', 0, 20000, X.minAmt, 1000)}</label>`}
     </div>
     ${X.mode === 'camps' ? `<label class="toggle mt" data-xp="spare"><span class="sw ${X.spare ? 'on' : ''}"></span><span><b>Spare my troops</b> <span class="dim small">· send enough that about 85% come home (off: the leanest force that still wins, more wounded)</span></span></label>` : ''}
-    <label class="toggle" data-xp="hold"><span class="sw ${X.hold ? 'on' : ''}"></span><span>Hold new marches while an enemy army marches on Aurelholt</span></label>
+    <label class="toggle" data-xp="hold"><span class="sw ${X.hold ? 'on' : ''}"></span><span>Hold new marches while an enemy army marches on ${CN()}</span></label>
     <label class="toggle" data-xp="auto"><span class="sw ${X.auto ? 'on' : ''}"></span><span><b>Autopilot</b> <span class="dim small">· the Oracle picks each march's commander, troop mix and the smallest force that wins at your odds${X.mode === 'gather' ? ' (for gathering: the best gatherer and just enough carrying load)' : ''}</span></span></label>
     ${X.auto && X.mode === 'camps' ? `<div class="sect">Commanders</div><div class="xpcmds">
       <div class="cpol">${Object.entries(XP_FOCUS).map(([k, [n, d]]) => `<button class="tchip ${(X.focus || 'raise') === k ? 'on' : ''}" data-xp="focus" data-v="${k}" title="${d}">${n}</button>`).join('')}</div>

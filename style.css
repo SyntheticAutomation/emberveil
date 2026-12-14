@@ -1057,3 +1057,5 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .xpc span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
 .xpc small{color:#9a937f;font-size:10px}
 .xpc img,.xpc .face{width:30px;height:30px;border-radius:8px}
+.cnlink{cursor:pointer}.cnpen{font-size:12px;opacity:.45}.cnlink:hover .cnpen{opacity:1}
+#cnInput{color:#f4e9cc;background:rgba(255,255,255,.06);border:1px solid rgba(242,193,78,.4);border-radius:10px}

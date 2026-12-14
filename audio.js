@@ -144,7 +144,7 @@ Iron and Ember|war|43|harmonic|96|4|1 6 4 5 1 6 2 5|strings|harp|cello|horn|cell
 The Burning Gate|war|45|phrygian|104|3|1 2 1 7 1 2 3 2|choir|none|horn|cello|cello|taiko|IAABAO
 Riders of the Cinder Plain|war|50|aeolian|120|4|1 7 6 5 1 7 6 7|strings|dulcimer|horn|flute|cello|march|IABABO
 Shieldwall|war|41|dorian|92|4|1 1 7 7 6 6 7 5|choir|none|cello|horn|cello|taiko|IAABAO
-Aurelholt Market|city|55|ionian|96|4|1 4 5 1 6 4 5 1|glass|dulcimer|flute|harp|sine|frame|IAABAO
+${CN()} Market|city|55|ionian|96|4|1 4 5 1 6 4 5 1|glass|dulcimer|flute|harp|sine|frame|IAABAO
 The Baker's Lane|city|57|mixolydian|104|3|1 4 1 7 1 4 5 1|strings|harp|flute|dulcimer|sine|frame|IABABO
 Fountain Square|city|53|lydian|88|4|1 2 3 2 1 2 6 5|glass|harp|bell|flute|sine|soft|IAABAO
 Guildhall Dance|city|50|dorian|116|3|1 7 1 4 1 7 4 5|strings|dulcimer|flute|harp|cello|frame|IABABO
@@ -172,7 +172,7 @@ Steel on Steel|battle|43|harmonic|132|4|1 6 5 1 1 6 4 5|choir|dulcimer|horn|cell
     const [name, mood, root, mode, bpm, beats, prog, pad, arp, lead, lead2, bass, drums, form] = l.split('|');
     return { id: i, name, mood, root: +root, scale: MODES[mode], mode, bpm: +bpm, beats: +beats, prog: prog.split(' ').map(n => +n - 1), pad, arp, lead, lead2, bass, drums, form, seed: 1013 * (i + 7) };
   });
-  const MOOD_NAME = { realm: 'The Realm', war: 'War', city: 'Aurelholt', night: 'Night', space: 'The Stars', quarters: "Captain's Quarters", heroes: 'Hall of Heroes', battle: 'Battle' };
+  const MOOD_NAME = { realm: 'The Realm', war: 'War', city: '' + CN() + '', night: 'Night', space: 'The Stars', quarters: "Captain's Quarters", heroes: 'Hall of Heroes', battle: 'Battle' };
   const rngOf = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
   // ----- instruments -----

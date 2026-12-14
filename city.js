@@ -135,7 +135,7 @@ const BCAT = {
       { id: 'beacons', name: 'Beacon Network', tag: 'military', desc: 'Armies that are never surprised.', mods: { def: .04, march: .04 }, cons: 'Less intelligence.' },
       { id: 'carto', name: 'Cartographers\' Guild', tag: 'explore', desc: 'Every road and ford mapped.', mods: { gather: .1, load: .06 }, cons: 'Less intelligence.' } ] },
   wall: { role: 'City fortifications', cls: 'military', look: ['Palisade', 'Curtain wall', 'Bastion ring', 'Star fort', 'Ember ramparts'],
-    purpose: 'Adds 5% defence per level whenever Aurelholt is attacked. Walls decide sieges before swords do.',
+    purpose: 'Adds 5% defence per level whenever ' + CN() + ' is attacked. Walls decide sieges before swords do.',
     supports: ['City defence', 'Deterrence (rivals weigh your walls)', 'Ages (gates)'],
     ms: [[10, 'Gatehouse', 'One way in.', { def: .02 }], [40, 'Towers and hoardings', 'Arrows from three sides.', { archer_def: .05, def: .02 }], [70, 'Bastions', 'No blind corners.', { def: .03 }], [90, 'Ember ramparts', 'Walls that glow in the night.', { def: .03, hp: .02 }]],
     spec: [
@@ -378,7 +378,7 @@ function chooseSpec(id, sid) {
   if (C.spec[id] === sid) return 'Already on that path.';
   if (C.spec[id]) { if (G.t - (C.specAt[id] || 0) < REAL_DAY) return 'The guilds need a day before changing course again.'; const c = specCost(id); if (!afford(c)) return 'Not enough resources to retool.'; pay(c); }
   C.spec[id] = sid; C.specAt[id] = G.t; _cm = null;
-  cityLog(`${BUILDINGS[id].name} becomes ${s.name}`, '#f2c14e'); if (typeof annal === 'function') annal(`${BUILDINGS[id].name} of Aurelholt becomes the ${s.name}.`, '#f2c14e');
+  cityLog(`${BUILDINGS[id].name} becomes ${s.name}`, '#f2c14e'); if (typeof annal === 'function') annal(`${BUILDINGS[id].name} of ${CN()} becomes the ${s.name}.`, '#f2c14e');
   return null;
 }
 const specCost = id => { if (typeof atlasHas === 'function' && atlasHas('retool')) return {}; const c = bCost(id, G.b[id]), o = {}; for (const r in c) o[r] = Math.round(c[r] * .5 / 10) * 10; return o; };

@@ -80,7 +80,7 @@ function garrisonReport() {
     if (mine >= .3) good.push(`${LINE_LABEL[foe]}-heavy armies (your ${LINE_LABEL[LINE_LOSES[foe]]} are ${Math.round(mine * 100)}% of your strength)`);
     if (prey >= .45 && mine < .2) bad.push(`${LINE_LABEL[foe]}-heavy armies (${Math.round(prey * 100)}% of your strength is ${LINE_LABEL[LINE_BEATS[foe]]}, which they beat, and you have few ${LINE_LABEL[LINE_LOSES[foe]]})`);
   }
-  if (!total) bad.push('everything: Aurelholt has no garrison');
+  if (!total) bad.push('everything: ' + CN() + ' has no garrison');
   if ((sh.siege || 0) > .25) bad.push(`defense in general: siege engines are ${Math.round(sh.siege * 100)}% of your strength and are fragile when defending`);
   const tiers = {}; for (const t of TT) if (G.troops[t]) tiers[TROOPS[t].tier] = (tiers[TROOPS[t].tier] || 0) + G.troops[t];
   return { lp, sh, total, defense: total * wallMult(), good, bad, tiers };
@@ -92,16 +92,16 @@ function garrisonHTML() {
     const comp = known ? Object.entries(shares(linePower(m.troops))).filter(([, v]) => v > .05).map(([l, v]) => `${Math.round(v * 100)}% ${LINE_LABEL[l]}`).join(', ') : 'composition unknown (build a Skywatch Spire)';
     return `<div class="gthreat"><div class="row sp"><b>${k ? k.name : 'A host'}</b><span class="time">⧗ ${fmtT(marchETA(m))}</span></div>
       <div class="small">${known ? fmt(troopPower(m.troops)) + ' power' : '??? power'} · ${comp}</div>
-      <div class="small">Oracle: Aurelholt holds <b style="color:${col}">${Math.round(p * 100)}%</b> of the time${p < .5 && R.total ? ` · train ${LINE_LABEL[Object.entries(shares(linePower(m.troops))).sort((a, b) => b[1] - a[1]).map(([l]) => LINE_LOSES[l]).find(Boolean) || 'spear']} to answer it` : ''}</div></div>`; }).join('');
+      <div class="small">Oracle: ${CN()} holds <b style="color:${col}">${Math.round(p * 100)}%</b> of the time${p < .5 && R.total ? ` · train ${LINE_LABEL[Object.entries(shares(linePower(m.troops))).sort((a, b) => b[1] - a[1]).map(([l]) => LINE_LOSES[l]).find(Boolean) || 'spear']} to answer it` : ''}</div></div>`; }).join('');
   return `<div class="sect">Garrison report</div><div class="card cgarrison">
     <div class="kv"><div><small>At home</small><b>${fmt(sum(G.troops))}</b></div><div><small>Power</small><b>${fmt(R.total)}</b></div><div><small>Defense (walls +${G.b.wall * 5}%)</small><b>${fmt(R.defense)}</b></div></div>
-    ${typeof youShielded === 'function' && youShielded() ? `<div class="shieldline">🛡 <b>Shield up</b> · no realm will attack Aurelholt for <b>${fmtT(G.youShield - G.t)}</b></div>` : typeof youUnderAttack === 'function' && youUnderAttack() ? `<div class="shieldline warn">⚔ <b>Under attack</b> · no other realm will march on you meanwhile, and a 3-day shield goes up as soon as this battle is over</div>` : ''}
+    ${typeof youShielded === 'function' && youShielded() ? `<div class="shieldline">🛡 <b>Shield up</b> · no realm will attack ${CN()} for <b>${fmtT(G.youShield - G.t)}</b></div>` : typeof youUnderAttack === 'function' && youUnderAttack() ? `<div class="shieldline warn">⚔ <b>Under attack</b> · no other realm will march on you meanwhile, and a 3-day shield goes up as soon as this battle is over</div>` : ''}
     ${typeof wallCmdBonus === 'function' ? `<div class="small dim">⛨ Wall commanders: <b style="color:#8fd6a4">+${Math.round(wallCmdBonus() * 100)}%</b> defense${wallCmdBonus() ? '' : ' · appoint two at the Bastion Walls'}</div>` : ''}
     ${['spear', 'archer', 'rider', 'siege'].map(bar).join('')}
     <div class="small mt">Tiers at home: ${Object.entries(R.tiers).map(([t, n]) => `T${t} ${fmt(n)}`).join(' · ') || 'none'} · defense led by ${ward ? `<b>${cmdDef(ward).name}</b>` : '<span style="color:#ff8f7a">no idle commander</span>'} · ${fmt(Math.max(0, woundCap() - woundedTotal()))} free beds</div>
     ${R.good.length ? `<div class="small mt" style="color:#8fd6a4">✔ Strong against ${R.good.join('; ')}.</div>` : ''}
     ${R.bad.length ? `<div class="small" style="color:#ff9a86">✘ Weak against ${R.bad.join('; ')}.</div>` : ''}
-    <div class="sect" style="margin-top:8px">Marching on Aurelholt</div>${threats || `<div class="dim small">No army is marching on you.${typeof peaceActive === 'function' && peaceActive() ? ' Newcomer\'s Peace still protects you.' : ''}</div>`}
+    <div class="sect" style="margin-top:8px">Marching on ${CN()}</div>${threats || `<div class="dim small">No army is marching on you.${typeof peaceActive === 'function' && peaceActive() ? ' Newcomer\'s Peace still protects you.' : ''}</div>`}
   </div>`;
 }
 
@@ -109,7 +109,7 @@ function garrisonHTML() {
 // the target mix is always shown and stored as percentages of new troops that add up to 100
 const MUSTER_PRESETS = {
   balanced: ['Balanced', { spear: 34, archer: 33, rider: 33, siege: 0 }, 'Equal infantry, archers and cavalry: no line to exploit.'],
-  wall: ['Shield wall', { spear: 60, archer: 30, rider: 10, siege: 0 }, 'Mostly infantry: best at holding Aurelholt and beating cavalry.'],
+  wall: ['Shield wall', { spear: 60, archer: 30, rider: 10, siege: 0 }, 'Mostly infantry: best at holding ' + CN() + ' and beating cavalry.'],
   volley: ['Archer line', { spear: 30, archer: 60, rider: 10, siege: 0 }, 'Mostly archers behind a screen of spears: best against infantry.'],
   riders: ['Riders', { spear: 15, archer: 15, rider: 70, siege: 0 }, 'Mostly cavalry: fast raids and camps, best against archers.'],
   siege: ['Siege train', { spear: 35, archer: 25, rider: 10, siege: 30 }, 'Engines with an escort: for taking rival cities.'],
@@ -137,7 +137,7 @@ function musterHTML() {
     <div class="msub">2 · How much to spend</div>
     <div class="mrow"><span class="mname">Troops per batch</span><input type="range" min="10" max="100" step="10" value="${Math.round(M.batch * 100)}" data-ms="batch"><b class="mpct">${fmt(per)}</b><span class="dim small">of ${fmt(batchMax())} the War Hall allows</span></div>
     <div class="mrow"><span class="mname">Always keep</span><input type="range" min="0" max="90" step="5" value="${Math.round(M.reserve * 100)}" data-ms="reserve"><b class="mpct">${Math.round(M.reserve * 100)}%</b><span class="dim small">of each resource untouched for buildings and research</span></div>
-    <label class="toggle mt" data-msx="threats"><span class="sw ${M.threats ? 'on' : ''}"></span><span><b>Answer threats</b> <span class="dim small">· when an army marches on Aurelholt, train the troops that beat it</span></span></label>
+    <label class="toggle mt" data-msx="threats"><span class="sw ${M.threats ? 'on' : ''}"></span><span><b>Answer threats</b> <span class="dim small">· when an army marches on ${CN()}, train the troops that beat it</span></span></label>
     </details>
     <div class="small mt">${G.q.train ? '⧗ The War Hall is busy; the next batch starts when it frees.' : p.why ? p.why : `Next batch: <b>${fmt(p.n)} ${TROOPS[p.type].name}</b> (${LINE_NAME[p.line]}, the line furthest below its target)`}${M.trained ? ` · ${fmt(M.trained)} trained so far` : ''}</div>
   </div>`;

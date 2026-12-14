@@ -24,7 +24,7 @@ const TCLASS = {
 const TKEY = {   // effects beyond plain stats, read during battle
   opener: 'Opening strike: attack in the first 3 rounds', secondwind: 'Second wind: attack from round 7 of a long fight', laststand: 'Last stand: defense once below half strength',
   outnum: 'Defense while outnumbered', mixed: 'Attack for each extra troop line in the march', camp: 'Attack against marauder camps', loot: 'Spoils from victories',
-  xp: 'Commander XP', mend: 'More of your fallen are wounded, not killed', ward: 'Defense when leading the defense of Aurelholt',
+  xp: 'Commander XP', mend: 'More of your fallen are wounded, not killed', ward: 'Defense when leading the defense of ' + CN() + '',
   skill: 'Ability power', cd: 'Repeating abilities recharge a round faster', early: 'Timed abilities fire a round sooner',
   plains: 'Attack and defense on open plains', hills: 'Attack and defense in the hills', highland: 'Attack and defense in the highlands',
   fort: 'Attack against walls, and defense behind them', flank: 'Attack when your host fields more troop lines than the enemy', vengeance: 'Attack for every 10% of the host lost (up to 4 times)',
@@ -103,8 +103,8 @@ const actOf = s => Math.min(ACTS, Math.floor(s / ACT_LEN));
 const CAP_NAME = ['Evolution', 'Keystone', 'Doctrine', 'Legend'];
 const ROADS = {
   vanguard: { title: "The Shieldbearer's Road", role: 'Infantry defense', tagline: 'Hold the line: infantry that will not break',
-    pitch: 'The defensive road. Infantry take less damage, the whole host survives longer and rarely routs. Choose it for the commander who defends Aurelholt or anchors a big mixed army.',
-    best: ['Defending Aurelholt', 'Infantry-heavy armies', 'Long fights against bigger armies'], weak: ['Killing quickly', 'Fast raids and far marches'],
+    pitch: 'The defensive road. Infantry take less damage, the whole host survives longer and rarely routs. Choose it for the commander who defends ' + CN() + ' or anchors a big mixed army.',
+    best: ['Defending ' + CN() + '', 'Infantry-heavy armies', 'Long fights against bigger armies'], weak: ['Killing quickly', 'Fast raids and far marches'],
     acts: ['The Muster Field', 'The Narrow Pass', 'The Unbroken Gate', 'The Iron Bastion'], focus: ['shields and health', 'fighting outnumbered', 'walls and home ground', 'an army that cannot break'],
     env: ['meadow', 'pass', 'gate', 'forge', 'summit'], summitName: 'The Unbroken Gate',
     evo: [['Last Bastion', { pMul: 1.35, later: true }, 'Waits until the very brink, then refuses to give an inch.'], ['Unyielding Formation', { pMul: .72, dur: 2, sooner: true }, 'Holds earlier and longer, a little less firmly.'], ['Vengeful Guard', { extra: { fx: 'burst', p: .25 } }, 'Every blocked blow is answered.']],
@@ -132,7 +132,7 @@ const ROADS = {
       ['Longbows|archer_atk 2|3', 'Ridge Runners|march 2|3', 'Plunging Fire|hills 12 || Sweeping Fire|plains 12', 'Pinning Shots|formation 3|2', 'Wind Reading|atk 1|3', 'Behind the Spears|mixed 4, pair 8 || Lone Hunter|solo 12, camp 6', 'Stakes and Pits|archer_def 2|3', 'Second Quiver|secondwind 6|2', 'Eyes on the Ridge|highland 14 || Eyes on the Road|march 8, opener 6 || Eyes on the Flank|flank 10']],
     more: [
       ['Broadheads|archer_atk 2|3', 'Hawk Eyes|atk 1.2|3', 'Volley First|opener 14 || Volley Last|laststand 14', 'Answering Arrows|counter 5|2', 'Hide and Draw|hp 1.2|3', 'Trophy Hunters|loot 20 || Hunting Lessons|xp 20', 'Draw Weight|archer_atk 1.5|3', 'Arrow Wall|formation 3|2', 'Quick Nock|cd 1 || Ready Strings|early 1 || Heavy Shafts|archer_atk 8'],
-      ['Bodkin Points|archer_atk 2|3', 'Thousand Bows|atk 1.2|3', 'Rain on the Walls|fort 12 || Rain on the Field|plains 8, hills 8', 'Echoing Volleys|counter 6|2', 'Ranger Cloaks|archer_def 2|3', 'Never Outshot|outnum 14 || Never Outpaced|march 10', 'Master Archers|archer_atk 1.5|3', 'Clear Orders|morale 8|2', 'Bowmen of Aurelholt|ward 14 || Bowmen of the Wilds|camp 14 || Bowmen of the Host|pair 12']],
+      ['Bodkin Points|archer_atk 2|3', 'Thousand Bows|atk 1.2|3', 'Rain on the Walls|fort 12 || Rain on the Field|plains 8, hills 8', 'Echoing Volleys|counter 6|2', 'Ranger Cloaks|archer_def 2|3', 'Never Outshot|outnum 14 || Never Outpaced|march 10', 'Master Archers|archer_atk 1.5|3', 'Clear Orders|morale 8|2', 'Bowmen of ' + CN() + '|ward 14 || Bowmen of the Wilds|camp 14 || Bowmen of the Host|pair 12']],
     doctrine: 'Doctrine of the Volley|archer_atk 8, opener 10 || Doctrine of the Long Fight|archer_atk 6, secondwind 14 || Doctrine of Cover|archer_def 8, mixed 4',
     legend: 'Legend of the Bow|archer_atk 12 || Legend of the Eyrie|atk 5, highland 12 || Legend of the Hunt|atk 4, camp 14' },
 
@@ -149,7 +149,7 @@ const ROADS = {
       ['Lance Drill|rider_atk 2|3', 'Remounts|march 2|3', 'Flank Riders|flank 12 || Shock Riders|opener 14', 'Feigned Retreat|counter 5|2', 'Saddle-Hardened|hp 1.2|3', 'Steppe Born|plains 12 || Hill Riders|hills 12', 'Horse Archers|archer_atk 2|3', 'Wedge Formation|formation 3|2', 'Ride to the Camps|camp 12 || Ride for Spoils|loot 20 || Ride to Learn|xp 20']],
     more: [
       ['Heavy Lances|rider_atk 2|3', 'Warhorses|rider_def 2|3', 'First Charge|opener 16 || Last Charge|laststand 14, vengeance 3', 'Rally the Squadrons|reinforce 4|2', "Riders' Grit|atk 1.2|3", 'Run Them Down|flank 10, plains 6 || Cut Through Them|outnum 12', 'Horse Lords|rider_atk 1.5|3', 'Steady Mounts|morale 8|2', 'Swift Wheel|cd 1 || Quick Bugle|early 1 || Crushing Weight|rider_atk 8'],
-      ['Endless Stride|march 2|3', 'Steppe Fury|rider_atk 2|3', 'Ride at the Walls|fort 10 || Ride Through Storms|secondwind 14', 'Counter-Charge|counter 6|2', 'Lamellar|rider_def 2|3', 'Bring the Wounded|mend 14 || Never Look Back|vengeance 4', "Khan's Host|atk 1.2|3", 'Close Ranks|formation 3|2', 'Riders of Aurelholt|ward 14 || Riders of the Wild|camp 14 || Riders Beside You|pair 14']],
+      ['Endless Stride|march 2|3', 'Steppe Fury|rider_atk 2|3', 'Ride at the Walls|fort 10 || Ride Through Storms|secondwind 14', 'Counter-Charge|counter 6|2', 'Lamellar|rider_def 2|3', 'Bring the Wounded|mend 14 || Never Look Back|vengeance 4', "Khan's Host|atk 1.2|3", 'Close Ranks|formation 3|2', 'Riders of ' + CN() + '|ward 14 || Riders of the Wild|camp 14 || Riders Beside You|pair 14']],
     doctrine: 'Doctrine of the Hammer|rider_atk 8, opener 12 || Doctrine of the Wind|march 10, flank 8 || Doctrine of the Escort|rider_def 8, pair 10',
     legend: 'Legend of the Charge|rider_atk 12 || Legend of the Horizon|march 14, plains 10 || Legend of the Raid|atk 4, loot 25' },
 
@@ -166,7 +166,7 @@ const ROADS = {
       ['Sapper Picks|city 2|3', 'Mantlets|siege_def 2|3', 'Undermine|fort 14 || Earthworks|formation 6, def 3', 'Counter-Battery|counter 5|2', 'Heavy Timbers|hp 1.2|3', 'Hill Emplacements|hills 12 || Plains Emplacements|plains 12', 'Trebuchet Arms|siege_atk 2|3', 'Trench Lines|formation 3|2', 'Sack the City|loot 25 || Study the Walls|xp 20 || Guard the Crews|mend 12']],
     more: [
       ['Fire Pots|siege_atk 2|3', 'Breaching Rams|city 2|3', 'Firestorm Opening|opener 16 || Endless Bombardment|secondwind 14', 'Covering Fire|counter 5|2', 'Engineer Corps|def 1.2|3', 'Spear Escort|spear_def 6, mixed 3 || Archer Escort|archer_atk 6, mixed 3', 'Siege Masters|siege_atk 1.5|3', 'Discipline Under Fire|morale 8|2', 'Rapid Reload|cd 1 || Pre-Sighted Range|early 1 || Heavier Stones|city 8'],
-      ['Grand Engines|siege_atk 2|3', 'Siege Towers|city 2|3', 'Storm the Walls|fort 14 || Starve the City|secondwind 14', 'Reload Drill|reinforce 4|2', 'Iron Plating|siege_def 2|3', 'Last Barrage|laststand 14 || Measured Fire|formation 6, morale 10', "Conqueror's Artillery|atk 1.2|3", 'Return Fire|counter 5|2', 'Guns of Aurelholt|ward 14, fort 6 || Guns of the Host|pair 14 || Guns for Hire|loot 25']],
+      ['Grand Engines|siege_atk 2|3', 'Siege Towers|city 2|3', 'Storm the Walls|fort 14 || Starve the City|secondwind 14', 'Reload Drill|reinforce 4|2', 'Iron Plating|siege_def 2|3', 'Last Barrage|laststand 14 || Measured Fire|formation 6, morale 10', "Conqueror's Artillery|atk 1.2|3", 'Return Fire|counter 5|2', 'Guns of ' + CN() + '|ward 14, fort 6 || Guns of the Host|pair 14 || Guns for Hire|loot 25']],
     doctrine: 'Doctrine of the Breach|city 10, fort 10 || Doctrine of the Field Gun|siege_atk 8, plains 8 || Doctrine of the Escort|siege_def 8, pair 10',
     legend: 'Legend of the Breach|city 14 || Legend of the Forge|siege_atk 12 || Legend of the Siege|atk 4, fort 14' },
 
@@ -200,7 +200,7 @@ const ROADS = {
       ['Hidden Knives|atk 1.2|3', 'Woodcraft|march 2|3', 'Strike from Cover|opener 16 || Strike as They Strike|counter 12', 'Melt Away|morale 8|2', 'Archer Skirmishers|archer_atk 2|3', 'Forest Fighters|hills 12 || Plains Raiders|plains 12', 'Poisoned Blades|atk 1|3', 'Drawn Into Traps|flank 5|2', 'Camp Raiders|camp 14 || Saddlebag Thieves|loot 25 || Outnumbered Again|outnum 14']],
     more: [
       ['Shadow Cloaks|def 1.2|3', 'Swift Riders|rider_atk 2|3', 'Vanish|laststand 16 || Linger|secondwind 12', 'Ambush Counter|counter 5|2', 'Hardy Scouts|hp 1.2|3', 'Leave No One|mend 14 || Spare No One|vengeance 4', 'Knife Work|atk 1|3', 'Regroup|reinforce 4|2', 'First to Move|early 1 || Again and Again|cd 1 || Deep Cuts|atk 4'],
-      ['Night March|march 2|3', 'Moonlit Blades|atk 1.2|3', 'Raid the Walls|fort 10 || Raid the Roads|march 10', 'Ghost Formation|formation 3|2', 'Spare Horses|load 3|3', 'Lone Wolves|solo 14 || Pack Hunters|pair 14', 'Shadow Lords|def 1|3', 'Steady Nerves|morale 8|2', 'Shadow over the Camps|camp 16 || Shadow over Aurelholt|ward 14 || Shadow of a Legend|xp 25']],
+      ['Night March|march 2|3', 'Moonlit Blades|atk 1.2|3', 'Raid the Walls|fort 10 || Raid the Roads|march 10', 'Ghost Formation|formation 3|2', 'Spare Horses|load 3|3', 'Lone Wolves|solo 14 || Pack Hunters|pair 14', 'Shadow Lords|def 1|3', 'Steady Nerves|morale 8|2', 'Shadow over the Camps|camp 16 || Shadow over ' + CN() + '|ward 14 || Shadow of a Legend|xp 25']],
     doctrine: 'Doctrine of the Ambush|atk 4, opener 14 || Doctrine of the Ghost|def 4, outnum 14 || Doctrine of the Raid|camp 14, loot 15',
     legend: 'Legend of the Ambush|atk 6, opener 10 || Legend of the Vanishing|def 5, outnum 14 || Legend of the Night March|march 14, camp 10' },
 
@@ -234,12 +234,12 @@ const ROADS = {
       ['Veil Sight|skill 2|3', 'Ash Skin|hp 1.2|3', 'See the Blow|counter 12 || See the End|secondwind 12', 'Smoke Screen|formation 3|2', 'Star Charts|atk 1|3', 'Shared Sight|pair 12 || Solitary Sight|solo 12', 'Deeper Trance|skill 1.5|3', 'Healing Hands|mend 5|2', 'Visions of Camps|camp 12 || Visions of Gold|loot 20 || Visions of the Gate|ward 14']],
     more: [
       ['Starfire|skill 2|3', 'Burning Blades|atk 1.2|3', 'Kindle the Host|opener 14 || Fan the Embers|vengeance 4', 'Flame Counter|counter 5|2', 'Starlit Armour|def 1.2|3', 'Fire on the Walls|fort 12 || Fire on the Fields|plains 6, hills 6', 'Starwell Rites|skill 1.5|3', 'Inner Calm|morale 8|2', 'Faster Chants|cd 1 || Sooner Signs|early 1 || Hotter Flames|skill 8'],
-      ['Phoenix Feathers|hp 1.5|3', 'Phoenix Song|skill 2|3', 'Rise Again|reinforce 12 || Burn Brighter|laststand 18', 'Warm Hearth|morale 8|2', 'Ashen Armour|def 1.2|3', 'Twin Flames|pair 14 || Single Flame|solo 14', 'Ember Lords|skill 1.5|3', 'Searing Answer|counter 5|2', 'Flame of Aurelholt|ward 16 || Flame of Learning|xp 25 || Flame of War|atk 4']],
+      ['Phoenix Feathers|hp 1.5|3', 'Phoenix Song|skill 2|3', 'Rise Again|reinforce 12 || Burn Brighter|laststand 18', 'Warm Hearth|morale 8|2', 'Ashen Armour|def 1.2|3', 'Twin Flames|pair 14 || Single Flame|solo 14', 'Ember Lords|skill 1.5|3', 'Searing Answer|counter 5|2', 'Flame of ' + CN() + '|ward 16 || Flame of Learning|xp 25 || Flame of War|atk 4']],
     doctrine: 'Doctrine of the Flame|skill 12 || Doctrine of the Veil|def 4, laststand 14 || Doctrine of Healing|mend 16, hp 3',
     legend: 'Legend of the Phoenix|skill 14, hp 3 || Legend of the Veil|def 6, laststand 12 || Legend of the Starwell|skill 8, atk 4' },
 
   starward: { title: 'The Star Road', role: 'Starfleet', tagline: 'Starships, fleets and swift travel',
-    pitch: 'The fleet road. It raises the power of your starships in space battles and speeds up every march. Choose it for the commander who will lead your fleet once Aurelholt reaches the stars.',
+    pitch: 'The fleet road. It raises the power of your starships in space battles and speeds up every march. Choose it for the commander who will lead your fleet once ' + CN() + ' reaches the stars.',
     best: ['Fleet battles in space', 'Fast marches', 'Fighting bigger fleets'], weak: ['Ground sieges', 'Gathering'],
     acts: ['The Launch Field', 'The Black Between', 'The Nebula Gate', 'The Far Stars'], focus: ['navigation', 'fleet discipline', 'strike and cloak', 'dominion among the stars'],
     env: ['ridge', 'void', 'void', 'void', 'summit'], summitName: 'Supernova',
@@ -251,18 +251,18 @@ const ROADS = {
       ['Hull Plating|fleet 2|3', 'Deck Crews|hp 1.2|3', 'Broadside|opener 14 || Long Patrol|secondwind 14', 'Shield Rotation|formation 2.5|2', 'Fast Burn|march 2|3', 'Squadron Leader|pair 14 || Lone Ship|solo 14', 'Gunnery|fleet 1.5|3', 'Calm Bridge|morale 8|2', 'Pirate Hunter|camp 12 || Prize Crews|loot 25 || Flight School|xp 25']],
     more: [
       ['Ion Cannons|fleet 2|3', 'Boarding Parties|atk 1.2|3', 'Strike from the Dark|opener 16 || Hide in the Dust|outnum 14', 'Counter-Battery|counter 5|2', 'Armoured Bulkheads|def 1.2|3', 'Repair Drones|mend 14 || Reserve Wings|reinforce 10', 'Fleet Admiral|fleet 1.5|3', 'Tight Formation|formation 2.5|2', 'Fast Capacitors|cd 1 || Pre-Plotted Jumps|early 1 || Overcharge|skill 8'],
-      ['Capital Ships|fleet 2|3', 'Star Lanes|march 2|3', 'Hold the Gate|ward 14 || Raid the Stars|loot 25', 'Steady Helm|morale 8|2', 'Crew Quarters|hp 1.2|3', 'Last Broadside|laststand 16 || Endless Sortie|secondwind 14', 'Star Marshal|atk 1|3', 'Answer Every Shot|counter 5|2', 'Admiral of Aurelholt|fleet 8 || Explorer|xp 30 || Escort Fleet|pair 14']],
+      ['Capital Ships|fleet 2|3', 'Star Lanes|march 2|3', 'Hold the Gate|ward 14 || Raid the Stars|loot 25', 'Steady Helm|morale 8|2', 'Crew Quarters|hp 1.2|3', 'Last Broadside|laststand 16 || Endless Sortie|secondwind 14', 'Star Marshal|atk 1|3', 'Answer Every Shot|counter 5|2', 'Admiral of ' + CN() + '|fleet 8 || Explorer|xp 30 || Escort Fleet|pair 14']],
     doctrine: 'Doctrine of the Lance|fleet 12 || Doctrine of the Cloak|def 4, outnum 14 || Doctrine of the Swift|march 12, opener 8',
     legend: 'Legend of the Fleet|fleet 16 || Legend of the Void|def 5, outnum 14 || Legend of the Comet|march 14, opener 10' },
 };
 // short labels for the map, and plain "helps most when" hints for every effect
 const KEY_SHORT = { opener: 'Attack, first 3 rounds', secondwind: 'Attack from round 7', laststand: 'Defense when below half', outnum: 'Defense when outnumbered', mixed: 'Attack per extra troop type', camp: 'Attack vs camps', loot: 'Spoils', xp: 'Commander XP',
-  mend: 'Fallen who are only wounded', ward: 'Defense of Aurelholt', skill: 'Ability power', plains: 'Plains fighting', hills: 'Hills fighting', highland: 'Highland fighting', fort: 'Wall fighting', flank: 'Flanking attack', vengeance: 'Attack per 10% lost',
+  mend: 'Fallen who are only wounded', ward: 'Defense of ' + CN() + '', skill: 'Ability power', plains: 'Plains fighting', hills: 'Hills fighting', highland: 'Highland fighting', fort: 'Wall fighting', flank: 'Flanking attack', vengeance: 'Attack per 10% lost',
   reinforce: 'Fallen who return in round 5', solo: 'Leading alone', pair: 'Partner commander strength', morale: 'Morale held', formation: 'Damage reduction while strong', counter: 'Counterattack', cd: 'Abilities recharge faster', early: 'Abilities fire sooner' };
 const KEY_WHEN = { atk: 'every battle', def: 'every battle', hp: 'every battle', march: 'far targets and quick returns', gather: 'gathering marches', load: 'gathering and carrying spoils', city: 'attacking cities', skill: 'commanders with strong abilities', fleet: 'space battles',
   spear_atk: 'infantry-heavy armies', spear_def: 'infantry-heavy armies', archer_atk: 'archer-heavy armies', archer_def: 'archer-heavy armies', rider_atk: 'cavalry-heavy armies', rider_def: 'cavalry-heavy armies', siege_atk: 'armies with siege engines', siege_def: 'armies with siege engines',
   opener: 'short battles you start strong', secondwind: 'long battles', laststand: 'battles that go badly', outnum: 'fighting bigger armies', mixed: 'armies with several troop types', camp: 'farming marauder camps', loot: 'raids and camps', xp: 'levelling this commander faster',
-  mend: 'keeping soldiers alive', ward: 'defending Aurelholt', plains: 'battles on open plains', hills: 'battles in the hills', highland: 'battles in the highlands', fort: 'sieges and walls', flank: 'mixed armies against simpler foes', vengeance: 'bloody, even fights',
+  mend: 'keeping soldiers alive', ward: 'defending ' + CN() + '', plains: 'battles on open plains', hills: 'battles in the hills', highland: 'battles in the highlands', fort: 'sieges and walls', flank: 'mixed armies against simpler foes', vengeance: 'bloody, even fights',
   reinforce: 'long battles with heavy losses', solo: 'marching without a second commander', pair: 'marching with a partner commander', morale: 'avoiding routs', formation: 'big, healthy armies', counter: 'enemies who use abilities', cd: 'ability-heavy commanders', early: 'ability-heavy commanders' };
 
 // parse "Name|atk 1.2, march 2|3" into a talent; effects are percent, except whole-round ones (cd, early)

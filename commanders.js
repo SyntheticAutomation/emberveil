@@ -34,7 +34,7 @@ thrainn|Thráinn Steinsson|Stonebreaker|iron|0|siege|siegecraft|hammer|#9aa7b4|0
 ailsa|Ailsa Glencairn|Glen Scout|iron|0|archer|skirmish|bow|#8fb0c8|0|tail|#b0401e|f|27|freckles|Knows every sheep path in the Holds by name.|
 haru|Haru Minase|Dock Pilot|star|0|rider|starward|star|#7fd8ff|1|short|#120d0a|m|25||Flew cargo skiffs before he could legally buy a drink.|
 cassia|Cassia Valeria|Road Centurion|wander|0|spear|warlord|crown|#d6b98c|2|bun|#4a2d1a|f|35||Marches the old imperial roads for whoever pays on time.|
-godric|Godric Ashford|Siege Reeve|reach|1|siege|siegecraft,warlord|hammer|#e0a050|2|short|#4a2d1a|m|44|beard|Rebuilt Aurelholt's walls twice; burned an enemy's once.|
+godric|Godric Ashford|Siege Reeve|reach|1|siege|siegecraft,warlord|hammer|#e0a050|2|short|#4a2d1a|m|44|beard|Rebuilt ${CN()}'s walls twice; burned an enemy's once.|
 hild|Hild Emberlay|Hearthrider|reach|1|rider|cavalry,steward|flame|#ff9a52|3|braid|#c89a5a|f|30||Carries embers from the Keep's hearth to every new village.|
 altan|Altan Khesig|Guard of the Yurt|vharr|1|rider|cavalry,vanguard|horse|#e08a3a|5|tail|#120d0a|m|38|beard|Sworn bodyguard to three warlords, and outlived all of them.|
 borte|Börte Ulaankhan|Red Horizon|vharr|1|archer|marksman,skirmish|sun|#e05a3a|4|braid|#1a120c|f|34||Her red banner is the last thing her enemies see on the horizon.|
@@ -96,7 +96,7 @@ const LEGEND_QUESTS = {
   temurek: [['campWins', 100, 'Win 100 camp battles'], ['tier', 3, 'Field Tier 3 cavalry'], ['cityWins', 15, 'Win 15 battles against rival cities']],
   branwen: [['gathered', 2000000, 'Gather 2 million resources'], ['research', 30, 'Complete 30 research levels'], ['keep', 50, 'Raise the Keep to City Level 50']],
   kassandra: [['envoys', 25, 'Answer 25 envoys'], ['festival', 'autumn', 'Take part in the Ember Harvest festival'], ['keep', 55, 'Raise the Keep to City Level 55']],
-  asdis: [['defends', 10, 'Repel 10 attacks on Aurelholt'], ['built', 300, 'Complete 300 building upgrades'], ['keep', 60, 'Raise the Keep to City Level 60']],
+  asdis: [['defends', 10, 'Repel 10 attacks on ' + CN() + ''], ['built', 300, 'Complete 300 building upgrades'], ['keep', 60, 'Raise the Keep to City Level 60']],
   inti: [['charted', 7, 'Chart all seven known systems'], ['campaign', 10, 'Clear chapter 10 of the Starborne Campaign'], ['keep', 65, 'Raise the Keep to City Level 65']],
   meera: [['ships', 10, 'Command 10 starships'], ['campaign', 20, 'Clear chapter 20 of the Starborne Campaign'], ['keep', 70, 'Raise the Keep to City Level 70']],
   octavia: [['owned', 40, 'Recruit 40 commanders'], ['wonders', 3, 'Claim 3 Wonders'], ['keep', 80, 'Raise the Keep to City Level 80']],

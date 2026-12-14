@@ -92,13 +92,13 @@ const DIP = {
     const k = kingdomById(id);
     if (k.trade) return 'Trade routes already open.'; if (k.stance === 'war') return 'Not while at war.';
     if (dipScore(k, 'trade') < DIP_NEED.trade) return `${k.short} declines. They need more trust.`;
-    k.trade = true; addRel(k, 5); annal(`Aurelholt and ${k.name} open trade routes.`, '#ffd166'); notify(`Trade routes opened with ${k.name}`, 'good'); return null;
+    k.trade = true; addRel(k, 5); annal(`${CN()} and ${k.name} open trade routes.`, '#ffd166'); notify(`Trade routes opened with ${k.name}`, 'good'); return null;
   },
   pact(id) {
     const k = kingdomById(id);
     if (k.stance !== 'neutral') return 'A pact requires neutral relations.';
     if (dipScore(k, 'pact') < DIP_NEED.pact) return `${k.short} declines the pact.`;
-    setStance(k, 'pact'); addRel(k, 8); annal(`Aurelholt and ${k.name} swear a Non-Aggression Pact.`, '#7cc4ff'); notify(`Pact sworn with ${k.name}`, 'good'); return null;
+    setStance(k, 'pact'); addRel(k, 8); annal(`${CN()} and ${k.name} swear a Non-Aggression Pact.`, '#7cc4ff'); notify(`Pact sworn with ${k.name}`, 'good'); return null;
   },
   alliance(id) {
     const k = kingdomById(id);
@@ -111,7 +111,7 @@ const DIP = {
     const was = k.stance; setStance(k, 'war'); addRel(k, -40); k.provoked = true; // ends Newcomer's Peace with this kingdom
     if (was === 'pact' || was === 'alliance') oathbreak(k);
     for (const a of allies()) if (aiStance(a.id, k.id) === 'alliance') addRel(a, -15);
-    annal(`Aurelholt declares war on ${k.name}.`, '#ff6b5e'); notify(`War declared on ${k.name}`, 'bad'); return null;
+    annal(`${CN()} declares war on ${k.name}.`, '#ff6b5e'); notify(`War declared on ${k.name}`, 'bad'); return null;
   },
   peace(id) {
     const k = kingdomById(id); if (k.stance !== 'war') return 'You are not at war.';
@@ -120,7 +120,7 @@ const DIP = {
       G.res.gold -= c; k.res.gold += c;
     }
     setStance(k, 'neutral'); k.rel = Math.max(k.rel, -10);
-    annal(`Aurelholt and ${k.name} make peace.`, '#bdb49e'); notify(`Peace with ${k.name}`, 'good'); return null;
+    annal(`${CN()} and ${k.name} make peace.`, '#bdb49e'); notify(`Peace with ${k.name}`, 'good'); return null;
   },
   tribute(id) {
     const k = kingdomById(id);
@@ -134,7 +134,7 @@ const DIP = {
     addRel(k, -20); G.honor = clamp(G.honor - 3, -100, 100);
     notify(`${k.short} pays tribute: ${RES.map(r => fmt(got[r]) + ' ' + RES_NAME[r]).join(', ')}`, 'good'); return null;
   },
-  breakPact(id) { const k = kingdomById(id); if (k.stance !== 'pact') return 'No pact to break.'; setStance(k, 'neutral'); addRel(k, -15); G.honor = clamp(G.honor - 8, -100, 100); annal(`Aurelholt dissolves its pact with ${k.name}.`); return null; },
+  breakPact(id) { const k = kingdomById(id); if (k.stance !== 'pact') return 'No pact to break.'; setStance(k, 'neutral'); addRel(k, -15); G.honor = clamp(G.honor - 8, -100, 100); annal(`${CN()} dissolves its pact with ${k.name}.`); return null; },
   leave(id) { const k = kingdomById(id); if (k.stance !== 'alliance') return 'Not allied.'; setStance(k, 'pact'); addRel(k, -15); G.honor = clamp(G.honor - 5, -100, 100); annal(`${k.name} leaves ${G.alliance ? G.alliance.name : 'the alliance'}.`); return null; },
 };
 
@@ -208,22 +208,22 @@ function resolveEnvoy(id, accept) {
   const i = G.envoys.findIndex(e => e.id === id); if (i < 0) return;
   const e = G.envoys[i]; G.envoys.splice(i, 1); emit('envoy', { accept });
   const k = kingdomById(e.from); if (!k) return;
-  const refuseWar = () => { if (k.stance === 'war' || inTruce(k)) { addRel(k, -10); return; } setStance(k, 'war'); addRel(k, -20); annal(`${k.name} declares war after Aurelholt refused tribute.`, '#ff6b5e'); notify(`${k.name} declares war!`, 'bad'); };
+  const refuseWar = () => { if (k.stance === 'war' || inTruce(k)) { addRel(k, -10); return; } setStance(k, 'war'); addRel(k, -20); annal(`${k.name} declares war after ${CN()} refused tribute.`, '#ff6b5e'); notify(`${k.name} declares war!`, 'bad'); };
   if (!accept) {
     if (e.type === 'demand') return refuseWar();
     addRel(k, { aid: -10, arms: -12 }[e.type] ?? -3); return;
   }
   switch (e.type) {
-    case 'offerPact': setStance(k, 'pact'); addRel(k, 8); annal(`Aurelholt and ${k.name} swear a Non-Aggression Pact.`, '#7cc4ff'); notify(`Pact sworn with ${k.name}`, 'good'); break;
+    case 'offerPact': setStance(k, 'pact'); addRel(k, 8); annal(`${CN()} and ${k.name} swear a Non-Aggression Pact.`, '#7cc4ff'); notify(`Pact sworn with ${k.name}`, 'good'); break;
     case 'offerAlliance': joinAlliance(k); break;
-    case 'offerTrade': k.trade = true; addRel(k, 6); annal(`Aurelholt and ${k.name} open trade routes.`, '#ffd166'); notify(`Trade routes opened with ${k.name}`, 'good'); break;
+    case 'offerTrade': k.trade = true; addRel(k, 6); annal(`${CN()} and ${k.name} open trade routes.`, '#ffd166'); notify(`Trade routes opened with ${k.name}`, 'good'); break;
     case 'demand':
       if (G.res[e.res] < e.amt) { notify('You cannot pay. They take it as refusal.', 'bad'); return refuseWar(); }
       G.res[e.res] -= e.amt; k.res[e.res] += e.amt; addRel(k, 6); G.honor = clamp(G.honor - 2, -100, 100); notify(`Tribute paid to ${k.short}`); break;
     case 'deal':
       if (G.res[e.giveRes] < e.give) { notify('Not enough to complete the trade.', 'bad'); return; }
       G.res[e.giveRes] -= e.give; G.res[e.getRes] += e.get; addRel(k, 4); notify(`Trade complete: +${fmt(e.get)} ${RES_NAME[e.getRes]}`, 'good'); break;
-    case 'peace': setStance(k, 'neutral'); k.rel = Math.max(k.rel, -10); G.res.gold += e.amt; annal(`Aurelholt and ${k.name} make peace.`, '#bdb49e'); notify(`Peace with ${k.name} (+${fmt(e.amt)} Gold)`, 'good'); break;
+    case 'peace': setStance(k, 'neutral'); k.rel = Math.max(k.rel, -10); G.res.gold += e.amt; annal(`${CN()} and ${k.name} make peace.`, '#bdb49e'); notify(`Peace with ${k.name} (+${fmt(e.amt)} Gold)`, 'good'); break;
     case 'aid':
       if (G.res[e.res] < e.amt) { notify('Not enough to send.', 'bad'); return; }
       G.res[e.res] -= e.amt; k.res[e.res] += e.amt; addRel(k, 12); G.honor = clamp(G.honor + 2, -100, 100); notify(`Aid sent to ${k.short}`, 'good'); break;
@@ -231,7 +231,7 @@ function resolveEnvoy(id, accept) {
       const en = kingdomById(e.enemy); if (!en) return;
       if (en.stance === 'pact' || en.stance === 'alliance') oathbreak(en);
       setStance(en, 'war'); addRel(en, -25); addRel(k, 15); G.honor = clamp(G.honor + 3, -100, 100);
-      annal(`Aurelholt joins ${k.short}'s war against ${en.name}.`, '#ff6b5e'); notify(`You march with ${k.short} against ${en.short}`, 'good'); break;
+      annal(`${CN()} joins ${k.short}'s war against ${en.name}.`, '#ff6b5e'); notify(`You march with ${k.short} against ${en.short}`, 'good'); break;
     }
   }
 }

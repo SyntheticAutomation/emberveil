@@ -2,6 +2,8 @@
 /* =====================================================================
    EMBERVEIL — game state, economy, combat, marches, rival AI
    ===================================================================== */
+// your city's name, as it stands (named for your nation at founding; you rename it at City Level 3)
+function CN() { const k = typeof G !== 'undefined' && G && G.kingdoms ? G.kingdoms.find(x => x.id === 'you') : null; return (k && k.name) || 'Aurelholt'; }
 const DAY = 360, SEASON_LEN = DAY * 2, FOG = 150, SAVE_KEY = 'emberveil.save.v1';
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 const SEASON_COL = ['#9be37a', '#ffd166', '#ff9a4a', '#bfe3ff'];
@@ -617,7 +619,7 @@ function arrive(m) {
       dt = { ...G.troops };
       for (const a of allies()) { const c = {}; for (const k of TT) { c[k] = Math.floor(a.troops[k] * .25); dt[k] += c[k]; } helpers.push([a, c]); }
       const atk = kingdomById(m.owner);
-      if (atk && atk.stance !== 'war') { setStance(atk, 'war'); addRel(atk, -30); annal(`${atk.name} attacked Aurelholt. War is declared.`, '#ff6b5e'); }
+      if (atk && atk.stance !== 'war') { setStance(atk, 'war'); addRel(atk, -30); annal(`${atk.name} attacked ${CN()}. War is declared.`, '#ff6b5e'); }
     }
     const ward = isYou ? wardCommander() : null; m._ward = ward;
     D = makeSide(t.id, dt, ward); D.isCity = true; if (!isYou) D.abil = cityAbilities(t.lvl); if (ward && D.ward) D.def *= 1 + D.ward;
@@ -635,7 +637,7 @@ function arrive(m) {
     m._wound = woundTroops(lost, Math.min(1, WOUND_SHARE.defend + (D.mend || 0)));
     if (m._ward) gainXP(m._ward, res.win ? 120 : 400);
     for (const [a, c] of helpers) for (const k of TT) a.troops[k] = Math.max(0, a.troops[k] - (c[k] - Math.round(c[k] * surv[k])));
-    if (helpers.length) notify(`${helpers.map(h => h[0].short).join(' & ')} rode to Aurelholt's defense!`, 'good');
+    if (helpers.length) notify(`${helpers.map(h => h[0].short).join(' & ')} rode to ${CN()}'s defense!`, 'good');
   } else if (t.kind === 'city' && m.owner !== 'you') {
     const atk = kingdomById(m.owner);
     if (atk && atk.aiRel) setAiRel(atk.id, t.id, aiRelOf(atk.id, t.id) - 10);
@@ -668,7 +670,7 @@ function arrive(m) {
   m.loot = loot;
   if (m.owner === 'you' || isYou) makeReport(m, t, res, loot, helpers);
   if (isYou) {
-    notify(res.win ? `${ownerName(m.owner)} breached Aurelholt and seized supplies!` : `Aurelholt repelled the ${kingdomById(m.owner).short} assault!`, res.win ? 'bad' : 'good');
+    notify(res.win ? `${ownerName(m.owner)} breached ${CN()} and seized supplies!` : `${CN()} repelled the ${kingdomById(m.owner).short} assault!`, res.win ? 'bad' : 'good');
     if (m._wound && (m._wound.wounded || m._wound.died)) notify(`${fmt(m._wound.wounded)} wounded are recovering in the Healing Halls${m._wound.died ? `, ${fmt(m._wound.died)} fell` : ''}${m._wound.overflow ? ' (the Halls are full: build more beds)' : ''}.`, m._wound.overflow ? 'bad' : '');
     R.flash = res.win ? .6 : 0;
   }
@@ -699,8 +701,8 @@ function homecoming(m) {
 function makeReport(m, t, res, loot, helpers = []) {
   const youAtk = m.owner === 'you';
   const rep = {
-    id: G.nextId++, t: G.t, at: Date.now(), win: youAtk ? res.win : !res.win, youAtk,
-    title: youAtk ? `${t.kind === 'camp' ? `Marauder Camp Lv ${t.lvl}` : t.name}` : `Defense of Aurelholt`,
+    id: G.nextId++, t: G.t, at: Date.now(), win: youAtk ? res.win : !res.win, youAtk, home: !youAtk && t.kind === 'city' && t.id === 'you',
+    title: youAtk ? `${t.kind === 'camp' ? `Marauder Camp Lv ${t.lvl}` : t.name}` : `Defense of ${CN()}`,
     att: { name: ownerName(m.owner), color: ownerColor(m.owner), cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, warlord: m.cmd === 'ai' ? kingdomById(m.owner).warlord : null, t0: res.a0, t1: res.a1 },
     def: { cmd: m._ward || null, name: t.kind === 'camp' ? `Marauders (Lv ${t.lvl})` : t.name + (helpers.length ? ' + ' + helpers.map(h => h[0].short).join(', ') : ''), color: t.kind === 'camp' ? '#ff7a6b' : t.color, t0: res.d0, t1: res.d1 },
     loot, tl: res.tl, rounds: res.rounds, wound: m._wound || null, log: res.log, mtl: res.mtl || null, routed: res.routed || null, terrain: res.terrain || null, doctrine: res.doctrine || null,
@@ -754,7 +756,7 @@ function planAI(k, force) {
   }
   if (!tKind) return;
   G.intents[k.id] = { tKind, tId, at: G.t + (force ? 8 : 18 + Math.random() * 25), force: !!force };
-  if (tId === 'you' && G.b.watchtower >= 1) notify(`Skywatch: ${k.name} is massing troops against Aurelholt!`, 'bad');
+  if (tId === 'you' && G.b.watchtower >= 1) notify(`Skywatch: ${k.name} is massing troops against ${CN()}!`, 'bad');
 }
 // an attack on Aurelholt is sized to your defence (garrison, walls and warden), not to the rival's whole host, so it
 // is a real fight at every stage. The Oracle picks the share of their host that gives them these odds of winning:
@@ -785,7 +787,7 @@ function shieldCity(k) {
 // when Aurelholt last fought off (or lost to) a realm's attack, from the ledger and the reports
 function lastCityDefenseT() {
   let t = -Infinity;
-  for (const r of G.reports || []) if (r && !r.youAtk && /Aurelholt/.test(r.title || '') && r.t > t) t = r.t;
+  for (const r of G.reports || []) if (r && !r.youAtk && (r.home || /Aurelholt/.test(r.title || '')) && r.t > t) t = r.t;
   for (const e of G.pvplog || []) if (e && e.dir === 'defense' && e.place === 'city' && e.t > t) t = e.t;
   return t;
 }
@@ -795,7 +797,7 @@ function enforceShield() {
   if (last > -Infinity && last + YOU_GRACE > (G.youShield || 0) && last + YOU_GRACE > G.t) G.youShield = last + YOU_GRACE;
   if (!youShielded()) return;
   for (const m of G.marches) if (m.owner !== 'you' && m.tId === 'you' && m.phase === 'out') {
-    m.phase = 'back'; const k = kingdomById(m.owner); notify(`🛡 ${k ? k.name : 'A rival'}'s army turns back: Aurelholt is under a shield for ${fmtT(G.youShield - G.t)}.`, 'good');
+    m.phase = 'back'; const k = kingdomById(m.owner); notify(`🛡 ${k ? k.name : 'A rival'}'s army turns back: ${CN()} is under a shield for ${fmtT(G.youShield - G.t)}.`, 'good');
   }
   for (const id in G.intents) if (G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id];
 }
@@ -812,7 +814,7 @@ function launchAI(k, it) {
   if (sum(troops) <= 0) return;
   const m = createMarch(k.id, 'ai', troops, k, tg, 'attack');
   if (it.tId === 'you') for (const id in G.intents) if (id !== k.id && G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id];   // one attack at a time
-  if (it.tId === 'you') notify(`${k.name} marches on Aurelholt! ETA ${fmtT(marchETA(m))}. 🛡 Once this battle is over, no realm attacks you for 3 days.`, 'bad');
+  if (it.tId === 'you') notify(`${k.name} marches on ${CN()}! ETA ${fmtT(marchETA(m))}. 🛡 Once this battle is over, no realm attacks you for 3 days.`, 'bad');
 }
 
 /* ---------- weather / main update ---------- */

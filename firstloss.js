@@ -16,11 +16,11 @@ function flAdvice(e) {
   if (theirSent > sent * 1.3) out.push({ i: '⚑', t: 'Grow the garrison', d: `They came with ${fmt(theirSent)} troops against your ${fmt(sent)}. Keep the barracks busy, or turn on the Muster to train without thinking about it.`, go: 'train' });
   const posts = typeof wallCmds === 'function' ? wallCmds().filter(Boolean).length : 2;
   if (posts < 2) out.push({ i: '⛨', t: posts ? 'Fill the second wall post' : 'Put two commanders on the walls', d: 'Commanders posted on the Bastion Walls add a large defense bonus (up to +150%) from their defense, level, stars and talents.', go: 'wall' });
-  if (G.b.wall < Math.max(3, G.b.keep - 2)) out.push({ i: '▦', t: 'Raise the Bastion Walls', d: `Every level adds 5% defense whenever Aurelholt is attacked. Yours are at level ${G.b.wall}.`, go: 'wall' });
+  if (G.b.wall < Math.max(3, G.b.keep - 2)) out.push({ i: '▦', t: 'Raise the Bastion Walls', d: `Every level adds 5% defense whenever ${CN()} is attacked. Yours are at level ${G.b.wall}.`, go: 'wall' });
   if (!e.cmd) out.push({ i: '★', t: 'Keep a commander at home', d: 'No commander was home to lead the defense. The best idle commander always takes command of the city, with their bonuses and abilities.', go: 'heroes' });
-  if (typeof allies === 'function' && !allies().length) out.push({ i: '🤝', t: 'Find an ally', d: 'Allies send a quarter of their host to defend Aurelholt. Treaties and gifts in the Realms tab open the way.', go: 'realms' });
+  if (typeof allies === 'function' && !allies().length) out.push({ i: '🤝', t: 'Find an ally', d: 'Allies send a quarter of their host to defend ' + CN() + '. Treaties and gifts in the Realms tab open the way.', go: 'realms' });
   if (!(G.b.watchtower >= 1)) out.push({ i: '👁', t: 'Build a Skywatch Spire', d: 'It warns you when a realm masses troops against you and shows the Oracle\'s odds against every army on its way.', go: 'city' });
-  out.push({ i: '🛡', t: 'You have a 3-day shield', d: typeof youShielded === 'function' && youShielded() ? `No realm will attack Aurelholt for ${fmtT(G.youShield - G.t)}. Use it to rebuild.` : 'When an attack on Aurelholt is over, no realm attacks for 3 days. Use it to rebuild.', go: 'defend' });
+  out.push({ i: '🛡', t: 'You have a 3-day shield', d: typeof youShielded === 'function' && youShielded() ? `No realm will attack ${CN()} for ${fmtT(G.youShield - G.t)}. Use it to rebuild.` : 'When an attack on ' + CN() + ' is over, no realm attacks for 3 days. Use it to rebuild.', go: 'defend' });
   return out.slice(0, 5);
 }
 function firstLossHTML(e) {
@@ -31,7 +31,7 @@ function firstLossHTML(e) {
   const W = e.wound || { wounded: 0, died: 0 }, rate = typeof healRate === 'function' ? healRate() : 0, halls = BUILDINGS.infirmary ? BUILDINGS.infirmary.name : 'Healing Halls';
   const free = typeof woundCap === 'function' ? Math.max(0, woundCap() - woundedTotal()) : 0, healT = rate > 0 ? W.wounded / rate : 0;
   const foeCol = e.foe.color || '#ff8f7a';
-  return `<div class="flmodal"><div class="flhead"><div class="flicon">🏚</div><div><div class="h big" style="font-size:22px">Aurelholt has fallen</div>
+  return `<div class="flmodal"><div class="flhead"><div class="flicon">🏚</div><div><div class="h big" style="font-size:22px">${CN()} has fallen</div>
       <div class="mute small"><b style="color:${foeCol}">${esc(e.foe.name)}</b> broke through your defenses after ${e.rounds || '?'} rounds. Every ruler loses a city fight sooner or later. Here is what happened, and how to come back stronger.</div></div></div>
     <div class="flkv"><div><small>You felled</small><b class="w">${fmt(e.felled)}</b><span>${flPct(e.felled, theirSent)}% of their ${fmt(theirSent)}</span></div>
       <div><small>You lost</small><b class="l">${fmt(e.lost)}</b><span>${flPct(e.lost, e.sent)}% of your ${fmt(e.sent)}</span></div>

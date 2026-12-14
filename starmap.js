@@ -366,7 +366,7 @@ function cardHTML() {
   const b = bodyById(S.id), sy = sysById(b.sys), known = G.space.known.includes(b.sys), here = G.space.ships.filter(s => s.at === b.id && s.status !== 'travel');
   let h = `<div class="row sp"><div class="h big">${known ? b.name : 'Uncharted'}</div><button class="btn ghost sm" data-sa="clear">✕</button></div><div class="mute small">${TYPE_NAME[b.type]} · ${known ? sy.name : 'unknown system'}</div><div class="small mt">${known ? b.desc : 'Uncharted. The first ship to arrive charts the whole system.'}</div>
     <div class="facts"><div><small>Danger</small><b class="${b.danger ? 'warnc' : ''}">${b.danger || 'None'}</b></div><div><small>Starmetal</small><b>${b.mine ? '×' + b.mine : '—'}</b></div><div><small>From home</small><b>${sysDist(sysById('aurel'), sy).toFixed(1)} ly</b></div></div>`;
-  if (b.home) h += `<div class="note">⟁ Aurelholt Spaceport orbits here. Ships dock, unload and refit at home.</div>`;
+  if (b.home) h += `<div class="note">⟁ ${CN()} Spaceport orbits here. Ships dock, unload and refit at home.</div>`;
   else if (b.type === 'planet') h += `<div class="note dim">An orbital station circles this world. Docking and colonies arrive in Phase 3.</div>`;
   if (here.length) h += `<div class="sect">Your ships here</div>` + here.map(s => `<div class="sfrow"><span>${HULLS[s.hull].line === 'war' ? '⟁' : '▣'}</span><span class="grow"><b>${s.name}</b><small>${statusText(s)}${shipStats(s).cargo ? ` · hold ${fmt(s.cargo)}/${fmt(shipStats(s).cargo)}` : ''}</small></span>${b.home ? '' : `<button class="btn ghost sm" data-sa="home" data-id="${s.id}">↩</button>`}</div>`).join('');
   const avail = idleShips().filter(s => s.at !== b.id);

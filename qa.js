@@ -403,6 +403,24 @@ const QA = (() => {
       goToCamp(r.camp); if (!UI.sel || UI.sel.id !== r.camp.id) throw 'did not take you to the camp';
     } finally { G.camps = keep; G.cfNext = nx; G.cfLvl = lv; UI.sel = sel; renderInspect(); const pp = $('#cfPop'); if (pp) pp.classList.add('hidden'); }
   });
+  test('Realm', "Your city carries your nation's name, is named at City Level 3, and every mention uses the current name", () => {
+    const k = kingdomById('you'), n0 = k.name, cn0 = G.prog.cityNamed, kp = G.b.keep, nf = window.__noNationPrompt;
+    try {
+      if (nationCityName(NATIONS.rome) !== 'Roman Republic') throw 'nation name not used for the city';
+      if (setCityName('x') === null) throw 'a one-letter name was accepted';
+      const rival = G.kingdoms.find(x => x.id !== 'you'); if (setCityName(rival.name) === null) throw "a rival's name was accepted";
+      if (setCityName('  Ember   Hollow <b> ') !== null || CN() !== 'Ember Hollow b') throw 'name not cleaned: ' + CN();
+      const tb = UI.tab, cs = UI.citysub; UI.citysub = 'home'; setTab('city'); const shown = $('[data-cn=open]') && $('[data-cn=open]').textContent.includes('Ember Hollow b'); UI.citysub = cs; setTab(tb); if (!shown) throw 'the new name does not show in the City tab';
+      const rp = G.reports.slice(), pl = (G.pvplog || []).slice(), fl = G.prog.firstLoss; G.prog.firstLoss = G.prog.firstLoss || 1;
+      makeReport({ owner: rival.id, troops: { spear: 1 }, cmd: null }, k, { a0: { spear: 1 }, a1: { spear: 0 }, d0: { spear: 1 }, d1: { spear: 1 }, win: false, rounds: 1, log: [], tl: [] }, {});
+      const rep = G.reports[0]; G.reports = rp; G.pvplog = pl; G.prog.firstLoss = fl;
+      if (!rep || !/Ember Hollow b/.test(rep.title) || !rep.home) throw 'reports do not use the current name';
+      G.prog.cityNamed = 0; G.b.keep = 3; window.__noNationPrompt = false; closeModal(); openRename(true);
+      if (!$('#cnInput') || !$('[data-cn=keep]')) throw 'no naming prompt'; $('#cnInput').value = 'Stormhaven'; $('[data-cn=save]').click();
+      if (CN() !== 'Stormhaven' || !G.prog.cityNamed) throw 'naming prompt did not name the city';
+      if (!$('[data-cn=open]')) { renderPanel(true); }
+    } finally { k.name = n0; G.prog.cityNamed = cn0; G.b.keep = kp; window.__noNationPrompt = nf; closeModal(); renderPanel(true); }
+  });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
     try {

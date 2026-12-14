@@ -205,7 +205,7 @@ function atlasComplete(q) {
   A.v++; _am = null; if (typeof _rm !== 'undefined') _rm = null;
   A.hist.unshift({ t: G.t, id: t.id, rank: t.kind === 'mastery' ? tech(t.id) : 0 }); if (A.hist.length > 200) A.hist.length = 200;
   notify(`Discovery: ${t.name}${t.kind === 'mastery' ? ' rank ' + tech(t.id) : ''}${t.cap ? '. ' + CAPS[t.cap] : ''}`, 'good');
-  if (t.key && typeof annal === 'function') annal(`The scholars of Aurelholt complete ${t.name}.`, DISC[t.d].col);
+  if (t.key && typeof annal === 'function') annal(`The scholars of ${CN()} complete ${t.name}.`, DISC[t.d].col);
   emit('research', { id: t.id }); if (t.id === 'carto') revealHome();
 }
 // the original queue handler knows only the old studies; atlas projects are finished here first

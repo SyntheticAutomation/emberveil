@@ -131,7 +131,7 @@ function chooseNation(id) {
   const rel = N.fx.relations || 0, rep = N.rep === 'feared' ? -8 : N.rep === 'trusted' ? 6 : 0;
   for (const k of G.kingdoms) if (k.id !== 'you') k.rel = clamp((k.rel || 0) + rel + rep, -100, 100);
   if (!owned(N.cmd.id)) grantCommander(N.cmd.id, 0, 'nation');
-  if (typeof annal === 'function') annal(`Aurelholt's people trace their line to ${N.name}. ${N.cmd.name} answers the call.`, N.col);
+  if (typeof annal === 'function') annal(`${CN()}'s people trace their line to ${N.name}. ${N.cmd.name} answers the call.`, N.col);
   if (typeof _rmReset === 'function') _rmReset();
   return null;
 }
@@ -156,10 +156,10 @@ function openNationPicker() {
 }
 function renderNationPicker() {
   const el = document.getElementById('nationPick'); if (!el) return; const sy = el.querySelector('.ngrid')?.scrollTop || 0; const sel = _natSel && NATIONS[_natSel];
-  el.innerHTML = `<div class="npick"><div class="row sp"><div><div class="h big">Choose your nation</div><div class="dim small">Aurelholt's people came to the Ashen Reach from one of fifteen nations. Your nation sets your strengths, your weaknesses, when you are strongest, and how rivals first see you, and its greatest captain joins you as an <b style="color:#cf8cff">Epic</b> commander. Every nation is worth the same in total; they differ in shape and timing. This choice is permanent.</div></div></div>
+  el.innerHTML = `<div class="npick"><div class="row sp"><div><div class="h big">Choose your nation</div><div class="dim small">${CN()}'s people came to the Ashen Reach from one of fifteen nations. Your nation sets your strengths, your weaknesses, when you are strongest, and how rivals first see you, and its greatest captain joins you as an <b style="color:#cf8cff">Epic</b> commander. Every nation is worth the same in total; they differ in shape and timing. This choice is permanent.</div></div></div>
     <div class="ngrid">${Object.keys(NATIONS).map(id => nationCardHTML(id, id === _natSel)).join('')}</div>
     <div class="row sp mt"><span class="small">${sel ? `<b>${sel.name}</b> with ${sel.cmd.name}: ${sel.cmd.lore}` : 'Select a nation to read more.'}</span>
-      <button class="btn grn" data-natgo ${sel ? '' : 'disabled'}>${sel ? `Found Aurelholt as ${sel.name}` : 'Choose a nation'}</button></div></div>`;
+      <button class="btn grn" data-natgo ${sel ? '' : 'disabled'}>${sel ? `Found ${CN()} as ${sel.name}` : 'Choose a nation'}</button></div></div>`;
   el.querySelector('.ngrid').scrollTop = sy;
 }
 function nationCityLine() {

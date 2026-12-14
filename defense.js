@@ -68,9 +68,9 @@ function defenseTick(dt) {
   const gain = vaultInterestPerHour() * span / 3600; if (gain > 0) { V.interest += gain; if (V.interest >= 1) { const n = Math.floor(V.interest); V.interest -= n; G.res.gold += n; V.earned += n; } }
   // Newcomer's Peace: a day's warning, then the end
   if (peaceActive()) { const left = Math.max(peaceEndsAt() - Date.now(), 0); if (!G.peaceWarned && G.b.keep >= PEACE_KEEP - 1 && left < 864e5) { G.peaceWarned = true; notify("Newcomer's Peace ends soon. Raise your walls, fill the Healing Halls and train while you can.", 'season'); } }
-  else if (!G.peaceOver) { G.peaceOver = true; if (G.t > 60) { notify("Newcomer's Peace has ended. Rival kingdoms may now march on Aurelholt.", 'bad'); annal("Newcomer's Peace ends. The Reach now sees Aurelholt as a rival.", '#ff9a3d'); } }
+  else if (!G.peaceOver) { G.peaceOver = true; if (G.t > 60) { notify("Newcomer's Peace has ended. Rival kingdoms may now march on " + CN() + ".", 'bad'); annal("Newcomer's Peace ends. The Reach now sees " + CN() + " as a rival.", '#ff9a3d'); } }
   // the city grows every 10 City Levels
-  if (typeof ensureCityGrid === 'function' && ensureCityGrid()) notify(`Aurelholt's walls move outward: the city now spans ${cityGrid()} × ${cityGrid()} tiles, with room for more.`, 'good');
+  if (typeof ensureCityGrid === 'function' && ensureCityGrid()) notify(`${CN()}'s walls move outward: the city now spans ${cityGrid()} × ${cityGrid()} tiles, with room for more.`, 'good');
 }
 { const _s = step; step = function (dt) { _s(dt); defenseTick(dt); }; }
 { const _ep = ensureProgression; ensureProgression = function () { _ep(); ensureVault(); if (!peaceActive()) G.peaceOver = true; ensureCityGrid(); }; }
@@ -90,5 +90,5 @@ function vaultCardHTML() {
 /* the City tab places this card itself (citytabs.js) */
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-vault]'); if (v) { const err = vaultRepair(); notify(err || 'The Royal Vault is repaired.', err ? 'bad' : 'good'); renderPanel(true); return; }
-  const p = e.target.closest('[data-peace]'); if (p && confirm("Lift Newcomer's Peace now? Rival kingdoms may attack Aurelholt and raider waves begin. This cannot be undone.")) { G.peaceLifted = true; renderPanel(true); }
+  const p = e.target.closest('[data-peace]'); if (p && confirm("Lift Newcomer's Peace now? Rival kingdoms may attack " + CN() + " and raider waves begin. This cannot be undone.")) { G.peaceLifted = true; renderPanel(true); }
 });
