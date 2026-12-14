@@ -74,6 +74,14 @@ function xpBestLevel(pool, cmd, cmd2, mixes, slot) {
   let lo = 1, hi = CAMP_MAX; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (wins(mid)) lo = mid; else hi = mid; }
   return wins(hi) ? hi : lo;
 }
+// the second commander (every march takes two when it can): under "Raise my best" / "Lowest level first" the next of
+// your picks in that order, so both share the XP (the second earns ~65%); under "Strongest first" the most Leadership.
+// If none of your picks is free, any idle commander rides along rather than leave the post empty.
+function xpSecond(cmd, order) {
+  const X = ensureExped(), rest = order.filter(id => id !== cmd && !cmdState(id).busy);
+  if (rest.length) return (X.focus || 'raise') === 'strong' ? rest.slice().sort((a, b) => leadCap(b) - leadCap(a))[0] : rest[0];
+  const any = xpIdle().filter(c => c.id !== cmd).sort((a, b) => leadCap(b.id) - leadCap(a.id))[0]; return any ? any.id : null;
+}
 // plan one camp march. No level range: each launch works out the highest camp the chosen commanders can beat
 // (Oracle odds at your setting, and at least 60% of the march coming home) and goes for the nearest free one of that level.
 function xpPlanCamp(slot) {
@@ -86,7 +94,7 @@ function xpPlanCamp(slot) {
   if (!cmds.length) return { why: 'the chosen commander is busy' };
   const mixes = X.auto || slot.mix === 'oracle' ? ['balanced', 'spear', 'archer', 'rider'] : [slot.mix];
   for (const cmd of cmds) {
-    const cmd2 = auto && cmd ? (order.filter(id => id !== cmd).sort((a, b) => leadCap(b) - leadCap(a))[0] || null) : null;
+    const cmd2 = cmd ? xpSecond(cmd, auto ? order : []) : null;
     const L = xpBestLevel(pool, cmd, cmd2, mixes, slot); if (!L) continue;
     // the nearest free camps at that level (or just below), then one raised on demand
     for (let lv = L; lv >= Math.max(1, L - 3); lv--) {
@@ -133,7 +141,7 @@ function xpLaunch(plan, kind) {
   if (plan.cmd) cmdState(plan.cmd).busy = true; if (plan.cmd2) cmdState(plan.cmd2).busy = true;
   const m = createMarch('you', plan.cmd, plan.tr, player(), target, kind === 'gather' ? 'gather' : 'attack'); m.auto = true; if (plan.cmd2) m.cmd2 = plan.cmd2;
   ensureExped().stats.runs++;
-  xpLog(kind === 'gather' ? `⛏ ${fmt(sum(plan.tr))} troops to ${NODE_NAME[target.type]} (${fmt(target.amount)})${plan.cmd ? ' with ' + cmdDef(plan.cmd).name : ''}` : `⚔ ${fmt(sum(plan.tr))} troops${plan.cmd ? ' under ' + cmdDef(plan.cmd).name : ''} → camp Lv ${target.lvl} (Oracle ${Math.round(plan.p * 100)}%)`, '#bdb49e');
+  xpLog(kind === 'gather' ? `⛏ ${fmt(sum(plan.tr))} troops to ${NODE_NAME[target.type]} (${fmt(target.amount)})${plan.cmd ? ' with ' + cmdDef(plan.cmd).name : ''}` : `⚔ ${fmt(sum(plan.tr))} troops${plan.cmd ? ' under ' + cmdDef(plan.cmd).name + (plan.cmd2 ? ' + ' + cmdDef(plan.cmd2).name : '') : ''} → camp Lv ${target.lvl} (Oracle ${Math.round(plan.p * 100)}%)`, '#bdb49e');
   return m;
 }
 // planning runs thousands of quick battles, so after a plan finds nothing it waits longer each time (6s, 12s ... 60s)

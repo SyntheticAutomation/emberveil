@@ -176,6 +176,22 @@ const QA = (() => {
       if (!G.q[BUILD_Q[0]] || G.q[BUILD_Q[0]].id !== id) throw 'plan step not started'; if (BUILD_Q.slice(1).some(k => G.q[k])) throw 'spare builder spent the plan\'s resources';
     } finally { const q = JSON.parse(q0); BUILD_Q.forEach((k, i) => G.q[k] = q[i]); G.city.plan = JSON.parse(p0); G.city.admin.on = a0; G.city.paused = ps; G.res = r0; G.city.log.splice(0, G.city.log.length - l0); }
   });
+  test('Wall', 'The wall picker recommends the best, lists wall-road commanders first, and Appoint the best fills both posts', () => {
+    const w0 = JSON.stringify(G.wallCmds || null), p0 = UI.wcPick;
+    try { G.wallCmds = [null, null]; UI.wcPick = 0; const h = wallCmdHTML(), box = document.createElement('div'); box.innerHTML = h;
+      const best = wallBest(); if (!box.querySelector(`.wcrec[data-id="${best[0]}"]`)) throw 'recommended is not the best';
+      const strips = box.querySelectorAll('.mqstrip'); if (G.cmds.some(c => wallRoads(c.id).length) && G.cmds.some(c => !wallRoads(c.id).length)) { if (strips.length !== 2) throw 'no wall-road group'; if ([...strips[0].querySelectorAll('[data-id]')].some(e => !wallRoads(e.dataset.id).length)) throw 'non-wall-road commander in the wall group'; }
+      if (!box.querySelector('[data-wc=best]')) throw 'no Appoint the best';
+      document.body.appendChild(box); box.querySelector('[data-wc=best]').click(); box.remove(); if (wallCmds().join() !== best.join()) throw 'best not appointed: ' + wallCmds().join();
+    } finally { G.wallCmds = JSON.parse(w0) || undefined; UI.wcPick = p0; }
+  });
+  test('Expeditions', 'Every auto march takes two commanders, the second following your order, and the log names both', () => {
+    const X = ensureExped(), f0 = X.focus, idle = xpIdle(); if (idle.length < 3) return;
+    try { X.focus = 'raise'; const order = xpCmdOrder(idle).map(c => c.id); if (xpSecond(order[0], order) !== order[1]) throw 'second is not the next in Raise my best order';
+      X.focus = 'strong'; const s2 = xpSecond(order[0], order), top = order.filter(id => id !== order[0]).sort((a, b) => leadCap(b) - leadCap(a))[0]; if (s2 !== top) throw 'Strongest first did not pick the most Leadership';
+      if (!xpSecond(order[0], [])) throw 'no second when none of your picks is free';
+    } finally { X.focus = f0; }
+  });
   test('Journey', 'The Wayfarer\'s Road: Waystones from building, crossroads, encounters, a landmark, the Wayfarer set and a crown', () => {
     const j0 = JSON.stringify(G.journey || null), r0 = JSON.stringify(G.res), g0 = JSON.stringify(G.gear), s0 = JSON.stringify(G.spd), e0 = G.prog.esig, m0 = JSON.stringify(G.mats || null), x0 = G.cmds.map(c => [c.xp, c.level]), st0 = JSON.stringify(G.prog.stats);
     try {

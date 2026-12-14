@@ -1143,3 +1143,8 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .jbless{color:#ffd166}
 .jlog{margin-top:10px;font-size:12px;opacity:.8;display:flex;flex-direction:column;gap:3px}
 .jwhere{margin-top:10px}.jwhere summary{cursor:pointer;opacity:.8}.jwhere div div{margin-top:4px}
+
+.wallcmd .wcgrp{margin-top:8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#cfd6e6}
+.wallcmd .wcgrp .dim{text-transform:none;letter-spacing:0}
+.wallcmd .wcroad{color:#ffd166}
+.wallcmd .mqc.wcrec{box-shadow:0 0 0 2px #ffd166 inset;border-radius:10px}
