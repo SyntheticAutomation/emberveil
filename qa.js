@@ -135,6 +135,27 @@ const QA = (() => {
       if (cityGridFor(100) !== CITY_GRID + 40) throw 'City 100 size';
     } finally { G.city = JSON.parse(c0); G.b.keep = k0; }
   });
+  test('Realm', 'Time away: marches and auto-expeditions are played out when the page wakes, rivals stay put', () => {
+    const snap = JSON.stringify({ X: ensureExped(), troops: G.troops, wounded: G.wounded, res: G.res, cmds: G.cmds, camps: G.camps, nodes: G.nodes, marches: G.marches, reports: G.reports || null, last: G.prog.lastReal, nc: G.nextDemandCamp });
+    const t0 = G.t, rival = { id: 'qa_rival', owner: 'qa', kind: 'attack', tKind: 'city', tId: 'you', phase: 'out', p: .1, len: 1e6, troops: {}, loot: {} };
+    try {
+      const X = ensureExped(); X.on = true; X.mode = 'camps'; X.auto = true; X.pick = null; X.marches = 2; X.until = 0; X.odds = .8; X.surv = .85; X.keepHome = 0; X.hold = true; X.log = [];
+      for (const t of TT) if (TROOPS[t].tier === 1) G.troops[t] = 5e4;
+      G.marches = G.marches.filter(m => m.owner !== 'you'); G.marches.push(rival);
+      window.__xpReplayed = null; G.prog.lastReal = Date.now() - 20 * 60 * 1000;
+      const o = offlineCatchUp(); if (!o || !o.exped) throw 'no replay started for 20 minutes away';
+      const before = G.t; update(5); if (G.t !== before) throw 'the realm moved while the replay ran';
+      xpReplayNow(); const r = window.__xpReplayed;
+      if (!r || r.runs < 2) throw 'replay sent ' + (r ? r.runs : 0) + ' marches';
+      if (G.t !== t0) throw 'game time drifted by ' + (G.t - t0);
+      if (!G.marches.includes(rival) || rival.p !== .1) throw 'a rival march moved or vanished';
+      const away = X.log.find(l => /While you were away/.test(l.msg)); if (!away) throw 'no away line in the log';
+      const sent = X.log.filter(l => /^⚔/.test(l.msg)); if (!sent.length || sent.some(l => l.at > Date.now() || l.at < Date.now() - 21 * 60 * 1000)) throw 'log times are not the real times of the away period';
+      if (_xpRep || _xpFast) throw 'replay state left behind';
+    } finally {
+      const S = JSON.parse(snap); G.exped = S.X; G.troops = S.troops; G.wounded = S.wounded; G.res = S.res; G.cmds = S.cmds; G.camps = S.camps; G.nodes = S.nodes; G.marches = S.marches; if (S.reports) G.reports = S.reports; G.prog.lastReal = S.last; G.nextDemandCamp = S.nc; G.t = t0; _xpRep = null; _xpFast = null;
+    }
+  });
   test('Realm', 'Auto-expeditions plan winning camp marches and full gathering loads', () => {
     const X0 = JSON.stringify(ensureExped()), t0 = { ...G.troops }, X = G.exped, busy = G.cmds.map(c => c.busy);
     try { X.auto = true; X.keepHome = 0; X.odds = .8; for (const t of TT) if (TROOPS[t].tier === 1) G.troops[t] = 2e5;

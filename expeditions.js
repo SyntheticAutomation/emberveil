@@ -5,7 +5,8 @@
    range or a resource, and a duration (up to unlimited). On autopilot
    the Oracle chooses each march's commander, troop mix and the smallest
    force that still wins at the chosen odds; every part of that can be
-   set by hand instead. Runs while the game is open.
+   set by hand instead. Runs while the game is open, and time away (a sleeping
+   tab or computer, or the game closed, up to 12 hours) is replayed when you come back.
    ===================================================================== */
 const XP_MIX = {   // troop mixes by line (shares); 'oracle' lets the Oracle compare them
   balanced: { name: 'Balanced', w: { spear: 1, archer: 1, rider: 1 } },
@@ -28,7 +29,9 @@ function ensureExped() {
   return X;
 }
 const xpMine = () => G.marches.filter(m => m.owner === 'you' && m.auto);
-const xpLog = (msg, col) => { const L = ensureExped().log; L.unshift({ at: Date.now(), msg, col }); if (L.length > 12) L.length = 12; };
+let _xpClock = 0;   // while catching up time away, the wall-clock moment being replayed (0 = now)
+const xpNow = () => _xpClock || Date.now();
+const xpLog = (msg, col) => { const L = ensureExped().log; L.unshift({ at: xpNow(), msg, col }); if (L.length > 12) L.length = 12; };
 const xpThreat = () => G.marches.some(m => m.owner !== 'you' && m.tId === 'you' && m.phase === 'out');
 const xpIdle = () => G.cmds.filter(c => !c.busy && !c.drill);
 // which commanders Autopilot may send (X.pick: null = all), and who it raises first (X.focus)
@@ -54,7 +57,8 @@ function xpForce(pool, w, n) {
 }
 const poolOfLines = (pool, w) => Object.keys(w).filter(l => w[l] > 0).reduce((s, l) => s + TT.filter(t => TROOPS[t].line === l).reduce((a, t) => a + (pool[t] || 0), 0), 0);
 // the Oracle's verdict for one army against one camp (quick: 30 battles)
-const xpOdds = (tr, cmd, camp, n = 30, cmd2 = null) => oracle(() => marchSide('you', tr, cmd, cmd2, 'camp', terrainAt(camp.x, camp.y)), enemySide(camp), n);
+// (while replaying time away it asks half as many: the 80-battle confirmation still guards the edge)
+const xpOdds = (tr, cmd, camp, n = 30, cmd2 = null) => oracle(() => marchSide('you', tr, cmd, cmd2, 'camp', terrainAt(camp.x, camp.y)), enemySide(camp), _xpFast && n < 80 ? Math.ceil(n / 2) : n);
 // a launch counts only if at least this share of the march comes home (your setting, 60–95%; 85% by default)
 const xpSurv = () => { const X = ensureExped(); return X.surv == null ? (X.surv = .85) : X.surv; };
 // the smallest force of mix w (with commander cmd) that wins at the target odds; null if even the whole pool cannot
@@ -72,10 +76,22 @@ function xpBestLevel(pool, cmd, cmd2, mixes, slot) {
   const X = ensureExped(), me = player(), cap = typeof marchCap === 'function' ? marchCap(cmd, cmd2) : Infinity;
   const forces = mixes.map(mk => { const w = mk === 'custom' ? slot.share : XP_MIX[mk].w; return xpForce(pool, w, Math.min(poolOfLines(pool, w), cap, !X.auto && slot.size === 'fixed' ? slot.n : Infinity)); }).filter(f => sum(f) > 0);
   const wins = L => { const v = { kind: 'camp', id: '_v', lvl: L, troops: campTroops(L), x: me.x, y: me.y }; return forces.some(f => { const o = xpOdds(f, cmd, v, 24, cmd2); return o.p >= X.odds && o.surv >= xpSurv(); }); };
-  if (!forces.length || !wins(1)) return 0;
-  let lo = 1, hi = CAMP_MAX; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (wins(mid)) lo = mid; else hi = mid; }
-  return wins(hi) ? hi : lo;
+  if (!forces.length) return 0;
+  // start from where this pair stood last time (a few steps either way), and search the whole range only if it moved far
+  const key = cmd + '+' + cmd2, h = _xpLvHint[key];
+  let L = 0;
+  if (h) {
+    if (wins(h)) { L = h; while (L < CAMP_MAX && L < h + 4 && wins(L + 1)) L++; if (L === h + 4) L = 0; }
+    else { for (let l = h - 1; l >= Math.max(1, h - 4); l--) if (wins(l)) { L = l; break; } if (!L && h <= 5) return 0; }
+  }
+  if (!L) {
+    if (!wins(1)) return 0;
+    let lo = 1, hi = CAMP_MAX; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (wins(mid)) lo = mid; else hi = mid; }
+    L = wins(hi) ? hi : lo;
+  }
+  _xpLvHint[key] = L; return L;
 }
+const _xpLvHint = {};   // commander pair -> the camp level it could last beat
 // the second commander (every march takes two when it can): under "Raise my best" / "Lowest level first" the next of
 // your picks in that order, so both share the XP (the second earns ~65%); under "Strongest first" the most Leadership.
 // If none of your picks is free, any idle commander rides along rather than leave the post empty.
@@ -86,25 +102,38 @@ function xpSecond(cmd, order) {
 }
 // plan one camp march. No level range: each launch works out the highest camp the chosen commanders can beat
 // (Oracle odds at your setting, and at least 60% of the march coming home) and goes for the nearest free one of that level.
+const _xpNoWin = {};   // commander pair + settings -> { troops on hand, game time } when it last found no camp it could take
 function xpPlanCamp(slot) {
   const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
   const idle = xpIdle(), auto = X.auto || slot.cmd === 'auto';
   // Autopilot goes down your chosen commanders in focus order; the next-strongest of your picks rides along as second commander
   const order = auto ? xpCmdOrder(idle.filter(xpAllowed)).map(c => c.id) : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
-  const cmds = auto ? [...order.slice(0, 4), ...(X.pick && X.pick.length ? [] : order.length ? [] : [null])] : order;
+  // the first four in your focus order; if none of them can win, your strongest free picks get a turn, so a march
+  // never sits idle just because the commanders being raised are still too weak
+  const strong = auto ? order.slice(4).sort((a, b) => leadCap(b) - leadCap(a)).slice(0, 3) : [];
+  const cmds = auto ? [...order.slice(0, 4), ...strong, ...(X.pick && X.pick.length ? [] : order.length ? [] : [null])] : order;
   if (auto && !cmds.length) return { why: 'all the commanders you chose are busy' };
   if (!cmds.length) return { why: 'the chosen commander is busy' };
   const mixes = X.auto || slot.mix === 'oracle' ? ['balanced', 'spear', 'archer', 'rider'] : [slot.mix];
+  const have = sum(pool);
   for (const cmd of cmds) {
     const cmd2 = cmd ? xpSecond(cmd, auto ? order : []) : null;
-    const L = xpBestLevel(pool, cmd, cmd2, mixes, slot); if (!L) continue;
-    // the nearest free camps at that level (or just below), then one raised on demand
-    for (let lv = L; lv >= Math.max(1, L - 3); lv--) {
-      let camps = xpCamps().filter(c => c.lvl === lv && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 3);
-      if (!camps.length && lv === L && typeof campOnDemand === 'function') { const c = campOnDemand(L, L); if (c) camps = [c]; }
+    // a pair that just failed is not asked again for five minutes, unless it has 10% more troops or levels up
+    const nk = [cmd, cmd2, cmd ? cmdState(cmd).level : 0, cmd2 ? cmdState(cmd2).level : 0, X.odds, xpSurv(), mixes.join()].join('|');
+    const nw = _xpNoWin[nk]; if (nw && have <= nw.have * 1.1 && G.t < nw.t + 300) continue;
+    const L = xpBestLevel(pool, cmd, cmd2, mixes, slot); if (!L) { _xpNoWin[nk] = { have, t: G.t }; continue; }
+    // the nearest free camps at that level, then lower ones (real camps ride with bands that can be tougher than the
+    // estimate), raising one on demand where a level has none; at most 12 camps are weighed per pair
+    let tried = 0;
+    for (let lv = L; lv >= 1 && tried < 12; lv--) {
+      let camps = xpCamps().filter(c => c.lvl === lv && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, lv === L ? 3 : 2);
+      if (!camps.length && (L - lv) % 3 === 0 && typeof campOnDemand === 'function') { const c = campOnDemand(lv, lv); if (c) camps = [c]; }
+      tried += camps.length;
       for (const camp of camps) {
         let best = null;
-        for (const mk of mixes) {
+        // with Autopilot sizing, only the two mixes whose full march does best here are sized down to the smallest
+        const ranked = X.auto || slot.size !== 'fixed' ? mixes.map(mk => { const w = mk === 'custom' ? slot.share : XP_MIX[mk].w, f = xpForce(pool, w, Math.min(poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd, cmd2) : Infinity)); if (sum(f) <= 0) return null; const o = xpOdds(f, cmd, camp, 30, cmd2); return o.p >= X.odds && o.surv >= xpSurv() ? { mk, v: o.p + o.surv } : null; }).filter(Boolean).sort((a, b) => b.v - a.v).slice(0, 2).map(r => r.mk) : mixes;
+        for (const mk of ranked) {
           const w = mk === 'custom' ? slot.share : XP_MIX[mk].w;
           if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity)); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (o.p >= X.odds && o.surv >= xpSurv() && (!best || o.p > best.p)) best = { tr, p: o.p, surv: o.surv }; continue; }
           const sm = xpSmallest(pool, w, cmd, camp, X.odds, cmd2); if (sm && (!best || sum(sm.tr) < sum(best.tr))) best = sm;
@@ -112,6 +141,7 @@ function xpPlanCamp(slot) {
         if (best) return { camp, cmd, cmd2, top: L, ...best };
       }
     }
+    _xpNoWin[nk] = { have, t: G.t };
   }
   return { why: `the commanders you chose can't yet beat even a Lv 1 camp at ${Math.round(X.odds * 100)}% odds with ${Math.round(xpSurv() * 100)}% coming home` };
 }
@@ -172,19 +202,114 @@ let _xpT = 0, _xpWhy = '', _xpWait = 3;
 function expedTick(dt) {
   _xpT += dt; if (_xpT < _xpWait) return; _xpT = 0;
   const X = ensureExped(); if (!X.on) return;
-  if (X.until && Date.now() > X.until) { X.on = false; xpLog('Duration over: expeditions stand down. Marches in the field come home.', '#f2c14e'); notify('Auto-expeditions finished their run', 'good'); return; }
+  if (X.until && xpNow() > X.until) { X.on = false; xpLog('Duration over: expeditions stand down. Marches in the field come home.', '#f2c14e'); notify('Auto-expeditions finished their run', 'good'); return; }
   if (X.hold && xpThreat()) { _xpWhy = 'holding: an enemy army is marching on ' + CN() + ''; return; }
   const n = xpMine().length; if (n >= Math.min(X.marches, xpMaxMarches())) { _xpWhy = ''; return; }
   if (marchesOut() >= marchSlots()) { _xpWhy = `all ${marchSlots()} march slots are in use`; return; }
-  const slot = X.slots[n] || X.slots[0], plan = X.mode === 'gather' ? xpPlanGather(slot) : xpPlanCamp(slot);
-  if (plan.why) { _xpWhy = 'waiting: ' + plan.why; _xpWait = Math.min(60, _xpWait * 2); return; }
+  const slot = X.slots[n] || X.slots[0], plan = X.mode === 'gather' ? xpPlanGather(slot) : _xpFast ? xpPlanCampFast(slot) : xpPlanCamp(slot);
+  if (plan.why) { const w = typeof woundedTotal === 'function' ? woundedTotal() : 0; _xpWhy = 'waiting: ' + plan.why + (w ? ` (${fmt(w)} wounded are healing)` : ''); _xpWait = Math.min(60, _xpWait * 2); return; }
   _xpWhy = ''; _xpWait = 3; xpLaunch(plan, X.mode === 'gather' ? 'gather' : 'camps');
 }
 { const _s = step; step = function (dt) { _s(dt); expedTick(dt); }; }
 // results: battle reports and homecomings of auto marches
-{ const _mr = makeReport; makeReport = function (m, t, res, loot, helpers) { const r = _mr.apply(this, arguments); if (m.auto && m.owner === 'you') { const S = ensureExped().stats; res.win ? S.wins++ : S.losses++; S.lost += sum(res.a0) - sum(res.a1); if (!res.win) xpLog(`✗ Lost at camp Lv ${t.lvl || '?'}: the camp was stronger than foreseen`, '#ff9a8a'); } return r; }; }
+{ const _mr = makeReport; makeReport = function (m, t, res, loot, helpers) { const r = _mr.apply(this, arguments); if (m.auto && m.owner === 'you') { const S = ensureExped().stats; res.win ? S.wins++ : S.losses++; S.lost += sum(res.a0) - sum(res.a1); if (!res.win && _xpFast) delete _xpFast[(m.cmd || '-') + '+' + (m.cmd2 || '-')]; if (!res.win) xpLog(`✗ Lost at camp Lv ${t.lvl || '?'}: the camp was stronger than foreseen`, '#ff9a8a'); } return r; }; }
 { const _hc = homecoming; homecoming = function (m) { if (m.owner === 'you') _xpWait = 3; if (m.auto && m.owner === 'you') { const S = ensureExped().stats; for (const r of RES) if (m.loot[r] > 0) S.loot[r] = (S.loot[r] || 0) + m.loot[r]; const got = RES.filter(r => m.loot[r] > 0).map(r => `${fmt(m.loot[r])} ${RES_NAME[r]}`).join(', '); if (got) xpLog('↩ Home with ' + got, '#8fd6a4'); } return _hc.apply(this, arguments); }; }
 { const _ep = ensureProgression; ensureProgression = function () { _ep(); ensureExped(); }; }
+
+/* ---------- time away: your marches and the expedition loop keep going ----------
+   When the page sleeps (a hidden tab, a sleeping computer) or the game was closed, the catch-up used to settle
+   production and queues only: marches froze where they stood and the loop sent nothing. Now your own marches
+   (and, if it is on, the auto-expedition loop) are replayed over the time away, up to the same 12 hours.
+   Rival armies stay where they were: nobody attacks you while you're away. Replaying is quick because a
+   commander pair that won keeps its plan (camp level and army) until it loses or its troops run short. */
+let _xpFast = null;   // pair -> last winning camp plan, used only while replaying
+function xpPlanCampFast(slot) {
+  const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
+  for (const k in _xpFast) {
+    const c = _xpFast[k]; if ((c.cmd && cmdState(c.cmd).busy) || (c.cmd2 && cmdState(c.cmd2).busy)) continue;
+    if (c.cmd && !xpAllowed({ id: c.cmd })) continue;
+    // fewer troops than last time: the same shape scaled down (no further than 60% of it)
+    const f = Math.min(1, ...TT.filter(t => c.tr[t] > 0).map(t => (pool[t] || 0) / c.tr[t])); if (f < .6) continue;
+    const tr = {}; for (const t of TT) tr[t] = Math.floor((c.tr[t] || 0) * f);
+    // the same camp level, or one below when the army had to shrink; every camp rides with its own band, so the
+    // Oracle still checks the army against that camp (80 battles), adding a fifth and then two fifths more (as far
+    // as troops and Leadership allow) if the band is tougher
+    const cap = typeof marchCap === 'function' ? marchCap(c.cmd, c.cmd2) : Infinity;
+    let won = null;
+    for (const lv of f < 1 && c.top > 1 ? [c.top, c.top - 1] : [c.top]) {
+      let camp = xpCamps().filter(x => x.lvl === lv && !taken.has(x.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y))[0];
+      if (!camp && typeof campOnDemand === 'function') camp = campOnDemand(lv, lv);
+      if (!camp) continue;
+      for (const g of [1, 1.2, 1.4]) {
+        const t2 = {}; for (const t of TT) t2[t] = Math.min(pool[t] || 0, Math.floor((tr[t] || 0) * g));
+        if (g > 1 && sum(t2) > cap) break;
+        const o = xpOdds(t2, c.cmd, camp, 80, c.cmd2); if (o.p >= X.odds && o.surv >= xpSurv()) { won = { ...c, top: lv, tr: t2, camp, p: o.p, surv: o.surv }; break; }
+      }
+      if (won) break;
+    }
+    if (won) { _xpFast[k] = { ...c, top: won.top, tr: { ...won.tr } }; return won; }
+    delete _xpFast[k];
+  }
+  const p = xpPlanCamp(slot); if (!p.why) _xpFast[(p.cmd || '-') + '+' + (p.cmd2 || '-')] = { cmd: p.cmd, cmd2: p.cmd2, top: p.camp.lvl, tr: { ...p.tr }, p: p.p, surv: p.surv };
+  return p;
+}
+// The replay runs in slices of ~40 ms so the page stays responsive; the realm holds still until it is done.
+// Slices are chained through a message channel, which background tabs don't slow down the way they slow timers.
+let _xpRep = null;
+const _xpCh = typeof MessageChannel === 'function' ? new MessageChannel() : null;
+if (_xpCh) _xpCh.port1.onmessage = () => xpReplaySlice();
+const xpNext = () => _xpCh ? _xpCh.port2.postMessage(0) : setTimeout(xpReplaySlice, 0);
+function xpReplayStart(fromMs, away) {
+  const X = ensureExped(), mine = G.marches.filter(m => m.owner === 'you');
+  if (!mine.length && !X.on) return false;
+  const S = X.stats;
+  _xpRep = { fromMs, away, done: 0, t0: G.t, others: G.marches.filter(m => m.owner !== 'you'), before: { runs: S.runs, wins: S.wins, losses: S.losses, loot: { ...S.loot } } };
+  G.marches = mine; _xpFast = {};
+  setTimeout(() => { if (_xpRep) notify(`Catching up ${fmtT(away)} of marches and auto-expeditions…`, 'info'); }, 300);
+  xpNext();
+  return true;
+}
+function xpReplaySlice() {
+  const R = _xpRep; if (!R) return;
+  const X = ensureExped(), quiet = window.notify, t = performance.now(); window.notify = () => { };
+  try {
+    while (R.done < R.away && performance.now() - t < 40) {
+      const s = Math.min(2, R.away - R.done); R.done += s; G.t += s; _xpClock = R.fromMs + R.done * 1000;
+      updateMarches(s); healTick(s); expedTick(s);
+      if (!X.on && !G.marches.length) R.done = R.away;
+    }
+  } catch (e) { console.error(e); R.done = R.away; }
+  finally { window.notify = quiet; _xpClock = 0; }
+  if (R.done < R.away) { _xpWhy = `catching up the time away: ${Math.round(R.done / R.away * 100)}%`; xpNext(); return; }
+  xpReplayEnd();
+}
+function xpReplayEnd() {
+  const R = _xpRep; if (!R) return; _xpRep = null; _xpFast = null; _xpWhy = '';
+  for (const k in _xpNoWin) delete _xpNoWin[k];   // its times were in the replayed hours
+  const dT = G.t - R.t0; G.t = R.t0;
+  for (const m of G.marches) { if (m.gEnd != null) m.gEnd -= dT; if (m.gStart != null) m.gStart -= dT; }
+  G.marches = G.marches.concat(R.others); _xpT = 0; _xpWait = 3;
+  const S = ensureExped().stats, runs = S.runs - R.before.runs, won = S.wins - R.before.wins, lost = S.losses - R.before.losses;
+  const got = RES.filter(r => (S.loot[r] || 0) > (R.before.loot[r] || 0)).map(r => `${fmt((S.loot[r] || 0) - (R.before.loot[r] || 0))} ${RES_NAME[r]}`).join(', ');
+  if (runs || won || lost) {
+    xpLog(`☾ While you were away (${fmtT(R.away)}): ${runs} marches sent${won + lost ? `, ${won} won, ${lost} lost` : ''}${got ? ' · brought home ' + got : ''}`, '#9fc3ff');
+    notify(`Auto-expeditions kept going while you were away: ${runs} marches${got ? ', ' + got : ''}`, 'good');
+  }
+  window.__xpReplayed = { runs, won, lost, away: R.away };
+}
+// nothing else moves while the replay runs
+{ const _u = update; update = function () { if (_xpRep) return; return _u.apply(this, arguments); }; }
+{ const _oc = offlineCatchUp; offlineCatchUp = function () {
+  if (_xpRep) return null;
+  const last = G.prog && G.prog.lastReal, away = last ? Math.min(12 * 3600, (Date.now() - last) / 1000) : 0;
+  const gathering = away >= 120 ? G.marches.filter(m => m.owner === 'you' && m.phase === 'gather') : [];
+  const o = _oc.apply(this, arguments); if (!o) return o;
+  for (const m of gathering) m.gEnd += o.away;   // the replay moves gathering marches on itself
+  o.exped = xpReplayStart(Date.now() - o.away * 1000, o.away);
+  return o;
+}; }
+// for tests: run a replay to the end right now
+function xpReplayNow() { while (_xpRep) { const R = _xpRep; const t = R.done; xpReplaySlice(); if (_xpRep && _xpRep.done === t) break; } }
 
 /* ---------- the Expeditions panel ---------- */
 function expedStatus() {
@@ -202,7 +327,7 @@ function openExped() {
   const slider = (k, min, max, v, step = 1) => `<input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-xps="${k}">`;
   const cmdOpts = sel => `<option value="auto" ${sel === 'auto' ? 'selected' : ''}>Oracle picks</option><option value="none" ${sel === 'none' ? 'selected' : ''}>No commander</option>${G.cmds.map(c => `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>${cmdDef(c.id).name} (Lv ${c.level})</option>`).join('')}`;
   const mixOpts = sel => `<option value="oracle" ${sel === 'oracle' ? 'selected' : ''}>Oracle's best mix</option>${Object.entries(XP_MIX).map(([k, m]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${m.name}</option>`).join('')}`;
-  let h = `<div class="row sp"><div><div class="h big" style="font-size:22px">Auto-expeditions</div><div class="mute small">Marches go out on their own, again and again, while the game is open. ${expedStatus()}</div></div><button class="btn ghost sm" data-xp="close">✕</button></div>
+  let h = `<div class="row sp"><div><div class="h big" style="font-size:22px">Auto-expeditions</div><div class="mute small">Marches go out on their own, again and again. If the page sleeps or the game is closed, the time away (up to 12 hours) is played out when you return. ${expedStatus()}</div></div><button class="btn ghost sm" data-xp="close">✕</button></div>
     <div class="sect">What to do</div><div class="cpol">${chip('mode', 'camps', '⚔ Farm marauder camps', X.mode === 'camps')}${chip('mode', 'gather', '⛏ Gather resources', X.mode === 'gather')}</div>
     <div class="xpgrid">
       <label>Marches at once <b>${X.marches}</b> <span class="dim small">(${maxM} march slots${nextMarchSlotAt() ? `; another at City Level ${nextMarchSlotAt()}` : ', the most there are'})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
