@@ -207,6 +207,10 @@ const Tut = (() => {
     { title: 'The Healing Halls', enter: () => { closeModal(); setTab('army'); UI.asub = 'heal'; renderPanel(true); }, target: () => vis('.armynav [data-asub=heal]') || vis('.armynav'), text: 'The Army tab\'s <b>✚ Healing</b> sub-tab holds the Healing Halls. Its badge counts your wounded.' },
     { title: 'Beds and healing', target: () => card('#tabBody .card') || vis('#tabBody'), text: 'Fallen defenders, and most fallen attackers, are <b>wounded, not killed</b>, while there are beds. They heal for free over time, or now for resources. Upgrade the Halls for more beds and faster healing.', final: true },
   ];
+  const SLOTS_T = [
+    { title: 'March slots', enter: () => { closeModal(); setTab('army'); UI.asub = 'field'; renderPanel(true); }, target: () => vis('#tabBody .sect') || vis('#tabBody'), text: 'You can have a limited number of armies out at once, sent by hand or by Auto-expeditions. The <b>Field Armies</b> header shows how many slots are in use.' },
+    { title: 'More with each Age', target: () => vis('#tabBody .sect') || vis('#tabBody'), text: 'You start with <b>2</b>. Each Age adds one: City Level 11, 26, 41 and 56, up to <b>6</b> armies in the field.', final: true },
+  ];
   const RAID_T = [
     { title: 'An army is coming', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'While an enemy army marches on ' + CN() + ', the edges of the screen pulse <b>red</b> and this tag shows who is coming and when they arrive.' },
     { title: 'Get ready', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'Tap the tag for the <b>Defend</b> tab: the garrison report and the Oracle\'s odds for every army on its way. The red fades as soon as the last army arrives or turns back.', final: true },
@@ -293,6 +297,7 @@ const Tut = (() => {
     journey: { name: 'The Wayfarer\'s Road', icon: '🥾', desc: 'The board-game road you walk with Waystones from building, research, gathering and tasks, for speedups, blessings and rewards found nowhere else.', steps: JOURNEY_T, when: () => !!el('#jyBtn') && G.b.keep >= 2 },
     space: { name: 'Into the stars', icon: '⟁', desc: 'The Astral Spaceport (from the Age of Discovery), your first ship, the star map, mining and the cockpit.', steps: SPACE_T, when: () => G.b.keep >= SPACEPORT_AT },
     heal: { name: 'The Healing Halls', icon: '✚', desc: 'The Army tab\'s Healing sub-tab: wounded troops, beds and healing.', steps: HEAL_T, when: () => UI.tab === 'army' && UI.asub === 'heal' },
+    slots: { name: 'March slots', icon: '⚑', desc: 'How many armies can be out at once, and the Ages that add more (up to 6).', steps: SLOTS_T, when: () => UI.tab === 'army' && UI.asub === 'field' },
     raidglow: { name: 'Armies marching on you', icon: '⚠', desc: 'The red screen edge and the tag that warn you an enemy is on the way.', steps: RAID_T, when: () => !!(window.RaidGlow && RaidGlow.on) },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },

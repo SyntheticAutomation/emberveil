@@ -115,7 +115,7 @@ function armyTab() {
       <button class="btn sm" data-act="train" data-id="${t}" ${q || !v ? 'disabled' : ''}>Train</button></div></div>`;
   }
   const mine = G.marches.filter(m => m.owner === 'you');
-  h += `<div class="sect">Field Armies · ${mine.length}</div>`;
+  h += `<div class="sect">Field Armies · ${mine.length} / ${marchSlots()}${nextMarchSlotAt() ? ` <span class="dim small" style="text-transform:none;letter-spacing:0">· march slot ${marchSlots() + 1} at City Level ${nextMarchSlotAt()}</span>` : ''}</div>`;
   if (!mine.length) h += `<div class="card idle">No armies in the field.</div>`;
   for (const m of mine) {
     const tg = findTarget(m.tKind, m.tId), tn = tg ? (tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? NODE_NAME[tg.type] : tg.name) : 'Unknown';
@@ -417,6 +417,7 @@ function dispatch() {
   if (sum(M.troops) <= 0) return notify('Assign some troops first.', 'bad');
   if (M.kind === 'gather' && e.occupied) return notify('That deposit is occupied.', 'bad');
   if (M.cmd && cmdState(M.cmd).busy) return notify('That hero is already in the field.', 'bad');
+  if (marchesOut() >= marchSlots()) return notify(`All ${marchSlots()} march slots are in use.${nextMarchSlotAt() ? ` Another opens at City Level ${nextMarchSlotAt()}.` : ''} Recall a march or wait for one to return.`, 'bad');
   if (e.kind === 'city' && e.stance !== 'war') DIP.war(e.id);
   const tr = {}; for (const t of TT) { tr[t] = Math.min(M.troops[t], G.troops[t]); G.troops[t] -= tr[t]; }
   if (M.cmd) cmdState(M.cmd).busy = true;

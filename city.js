@@ -25,6 +25,9 @@ const AGES = [
   { id: 'legacy', name: 'The Age of Legacy', from: 86, to: 100, day: 1200, col: '#9ad0ff', motto: 'What the Reach will remember.', gate: [['wall', 75], ['mint', 70], ['academy', 75]],
     opens: ['Crowning works (level 90)', 'Ascension at City Level 100', 'Endless horizontal growth: Wonders, Rifts and commander ascension'] },
 ];
+// each Age from Settlement to Empires opens one more march slot
+for (const [i, l] of MARCH_SLOT_AT.entries()) { const A = AGES.find(a => a.from === l); if (A && i >= 2) A.opens.unshift(`A ${['', '', 'third', 'fourth', 'fifth', 'sixth'][i]} march slot (${i + 1} armies out at once)`); }
+
 const ageOf = L => AGES.find(a => L >= a.from && L <= a.to) || AGES[AGES.length - 1];
 const ageIdx = L => AGES.indexOf(ageOf(L));
 

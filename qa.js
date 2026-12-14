@@ -190,6 +190,11 @@ const QA = (() => {
     const k0 = G.b.keep, s0 = G.b.spaceport, q0 = JSON.stringify(BUILD_Q.map(k => G.q[k])); try { G.b.keep = SPACEPORT_AT - 1; G.b.spaceport = 0; for (const k of BUILD_Q) G.q[k] = null; const e = startBuild('spaceport'); if (!e || !/City Level 41/.test(e)) throw 'built early: ' + e; } finally { G.b.keep = k0; G.b.spaceport = s0; const q = JSON.parse(q0); BUILD_Q.forEach((k, i) => G.q[k] = q[i]); }
     if (Tut.TOURS.space.steps.length < 2) throw 'no space tour'; if (Tut.STEPS.some(s => /Spaceport/.test(s.title))) throw 'opening tutorial still builds the Spaceport';
   });
+  test('Marches', 'March slots: 2 at the start, one more each Age to 6 at City Level 56, and they bind hand and Auto marches alike', () => {
+    const want = { 1: 2, 10: 2, 11: 3, 26: 4, 41: 5, 55: 5, 56: 6, 100: 6 }; for (const k in want) if (marchSlots(+k) !== want[k]) throw `City Level ${k}: ${marchSlots(+k)} slots`;
+    if (xpMaxMarches() !== marchSlots()) throw 'Auto-expeditions use a different cap';
+    if (!AGES.find(a => a.from === 11).opens.some(o => /third march slot/.test(o))) throw 'Ages do not list the new slots';
+  });
   test('Wall', 'The wall picker recommends the best, lists wall-road commanders first, and Appoint the best fills both posts', () => {
     const w0 = JSON.stringify(G.wallCmds || null), p0 = UI.wcPick;
     try { G.wallCmds = [null, null]; UI.wcPick = 0; const h = wallCmdHTML(), box = document.createElement('div'); box.innerHTML = h;

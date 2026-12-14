@@ -15,7 +15,7 @@ const XP_MIX = {   // troop mixes by line (shares); 'oracle' lets the Oracle com
   custom: { name: 'Custom shares', w: null },
 };
 const XP_DUR = [1, 2, 4, 8, 12, 24, 48, 72, 0];   // hours; 0 = unlimited (the last stop)
-const xpMaxMarches = () => Math.min(6, 2 + Math.floor(G.b.keep / 15));
+const xpMaxMarches = () => marchSlots();
 // the camp-level slider always spans every camp level, 1 to 100: pick any range and, if the map has no free camp in it,
 // one rises near Aurelholt (campOnDemand in campscale.js)
 function xpTopLevel() { return CAMP_MAX; }
@@ -154,6 +154,7 @@ function expedTick(dt) {
   if (X.until && Date.now() > X.until) { X.on = false; xpLog('Duration over: expeditions stand down. Marches in the field come home.', '#f2c14e'); notify('Auto-expeditions finished their run', 'good'); return; }
   if (X.hold && xpThreat()) { _xpWhy = 'holding: an enemy army is marching on ' + CN() + ''; return; }
   const n = xpMine().length; if (n >= Math.min(X.marches, xpMaxMarches())) { _xpWhy = ''; return; }
+  if (marchesOut() >= marchSlots()) { _xpWhy = `all ${marchSlots()} march slots are in use`; return; }
   const slot = X.slots[n] || X.slots[0], plan = X.mode === 'gather' ? xpPlanGather(slot) : xpPlanCamp(slot);
   if (plan.why) { _xpWhy = 'waiting: ' + plan.why; _xpWait = Math.min(60, _xpWait * 2); return; }
   _xpWhy = ''; _xpWait = 3; xpLaunch(plan, X.mode === 'gather' ? 'gather' : 'camps');
@@ -183,7 +184,7 @@ function openExped() {
   let h = `<div class="row sp"><div><div class="h big" style="font-size:22px">Auto-expeditions</div><div class="mute small">Marches go out on their own, again and again, while the game is open. ${expedStatus()}</div></div><button class="btn ghost sm" data-xp="close">✕</button></div>
     <div class="sect">What to do</div><div class="cpol">${chip('mode', 'camps', '⚔ Farm marauder camps', X.mode === 'camps')}${chip('mode', 'gather', '⛏ Gather resources', X.mode === 'gather')}</div>
     <div class="xpgrid">
-      <label>Marches at once <b>${X.marches}</b> <span class="dim small">(up to ${maxM} at City Level ${G.b.keep})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
+      <label>Marches at once <b>${X.marches}</b> <span class="dim small">(${maxM} march slots${nextMarchSlotAt() ? `; another at City Level ${nextMarchSlotAt()}` : ', the most there are'})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
       <label>Duration <b>${!X.dur ? 'Unlimited' : X.dur + ' h'}</b>${slider('dur', 0, XP_DUR.length - 1, di < 0 ? 2 : di)}</label>
       <label>Keep at home to defend <b>${Math.round(X.keepHome * 100)}%</b>${slider('keepHome', 0, 80, Math.round(X.keepHome * 100), 5)}</label>
       ${X.mode === 'camps' ? `<div class="small xprule">⚔ <b>Each launch goes for the highest camp your commanders can beat</b>: the Oracle tries every level and picks the top one it wins at your odds with at least ${Math.round(xpSurv() * 100)}% of the march coming home, then sends the smallest force that does it.</div>

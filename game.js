@@ -362,6 +362,11 @@ function addKingdom(d) {
   G.camps = G.camps.filter(c => dist(c.x, c.y, p.x, p.y) > 70);
   G.nodes = G.nodes.filter(n => n.occupied || dist(n.x, n.y, p.x, p.y) > 60);
 }
+// march slots: how many of your armies can be out at once (by hand or on Auto-expeditions), one more with each Age
+const MARCH_SLOT_AT = [1, 1, 11, 26, 41, 56];   // the City Level that opens the 1st … 6th march
+const marchSlots = (keep = G.b.keep) => MARCH_SLOT_AT.filter(l => keep >= l).length;
+const nextMarchSlotAt = () => MARCH_SLOT_AT.find(l => G.b.keep < l) || null;
+const marchesOut = () => G.marches.filter(m => m.owner === 'you').length;
 const sightRadius = () => 210 + G.b.watchtower * 35 + tech('carto') * 20;
 function revealHome() { const p = player(); reveal(p.x, p.y, sightRadius()); }
 function reveal(x, y, r) {
