@@ -364,13 +364,44 @@ const QA = (() => {
       const f = G.camps.filter(x => x.fledgling); if (f.length < 3 || f.some(x => x.lvl > 5)) throw 'fledgling camps missing';
       const ff = f[0]; G.camps.splice(G.camps.indexOf(ff), 1); const fr = campReplaced(ff); if (!fr || !fr.fledgling || fr.lvl > 5) throw 'a cleared fledgling was not replaced by a fledgling';
       // bolder camps
-      const low = spawnCamp(1, findLand((x, y) => clearOf(x, y) && dist(x, y, me.x, me.y) > 600)); if (low) { for (let i = 0; i < 40; i++) growCamps(); if (low.lvl <= 1) throw 'a camp far below its lands never grows'; }
+      const low = spawnCamp(1, findLand((x, y) => clearOf(x, y) && dist(x, y, me.x, me.y) > 600)); if (low) { const all = G.camps; G.camps = [low]; for (let i = 0; i < 10; i++) growCamps(); G.camps = all; if (low.lvl <= 1) throw 'a camp far below its lands never grows'; }
       // expeditions: any range, a camp rises when none is free
       const X = ensureExped(); X.lvMin = 1; X.lvMax = 1; G.camps = G.camps.filter(x => x.lvl !== 1); G.nextDemandCamp = 0;
       if (xpRange().lo !== 1 || xpRange().hi !== 1) throw 'range 1-1 not kept';
       const d = campOnDemand(1, 1); if (!d || d.lvl !== 1) throw 'no Lv 1 camp on demand';
       X.lvMin = 97; X.lvMax = 100; if (xpRange().hi !== 100) throw 'slider does not reach 100';
     } finally { G.camps = keep; G.exped = JSON.parse(X0); G.nextDemandCamp = nd; ks.forEach((k, i) => { k.lvl = kt[i].l; k.troops = kt[i].t; }); G.b.keep = gk; }
+  });
+  test('Expeditions', 'Autopilot sends only the commanders you choose, raising your best (rarest, starred, below cap) first', () => {
+    const X0 = JSON.stringify(ensureExped()), X = ensureExped(), cs = G.cmds.map(c => ({ id: c.id, l: c.level, b: c.busy, d: c.drill }));
+    try {
+      if (G.cmds.length < 2) return 'needs two commanders';
+      G.cmds.forEach(c => { c.busy = null; c.drill = null; });
+      X.auto = true; X.mode = 'camps'; X.focus = 'raise'; X.pick = null; X.odds = .6;
+      const below = G.cmds.filter(c => c.level < levelCap(c));
+      const ord = xpCmdOrder(G.cmds), rmax = Math.max(...below.map(c => (cmdDef(c.id) || {}).rarity));
+      if (below.length && (cmdDef(ord[0].id) || {}).rarity !== rmax) throw 'Raise my best does not put the rarest first';
+      X.focus = 'low'; const lo = xpCmdOrder(G.cmds); if (below.length && lo[0].level > Math.min(...below.map(c => c.level))) throw 'Lowest level first is not lowest';
+      const only = G.cmds[G.cmds.length - 1]; X.pick = [only.id]; X.focus = 'raise';
+      for (let i = 0; i < 5; i++) { const p = xpPlanCamp({ cmd: 'auto', mix: 'oracle', size: 'oracle' }); if (p.cmd && p.cmd !== only.id) throw 'sent a commander you did not choose'; }
+      X.pick = []; const p2 = xpPlanCamp({ cmd: 'auto', mix: 'oracle', size: 'oracle' }); if (p2.cmd) throw 'Clear still sent a commander';
+      openExped(); if (!$('#modalCard .xpcmds') || document.querySelectorAll('#modalCard .xpc').length !== G.cmds.length) throw 'no commander picker on the screen'; closeModal(); UI.exped = false;
+    } finally { G.exped = JSON.parse(X0); cs.forEach(o => { const c = cmdState(o.id); c.level = o.l; c.busy = o.b; c.drill = o.d; }); closeModal(); }
+  });
+  test('Realm', 'Find a camp: a map button, a 1-100 slider, and a camp of that level in explored land (found or raised)', () => {
+    const keep = G.camps.slice(), nx = G.cfNext, lv = G.cfLvl, sel = UI.sel;
+    try {
+      if (!$('#cfBtn')) throw 'no Find a camp button on the map';
+      CampFinder.open(); const pop = $('#cfPop'); if (pop.classList.contains('hidden')) throw 'the popover did not open';
+      const sl = pop.querySelector('[data-cf=lvl]'); if (+sl.min !== 1 || +sl.max !== 100) throw 'slider is not 1-100';
+      pop.classList.add('hidden');
+      G.cfNext = 0; G.camps = G.camps.filter(c => c.lvl !== 37); const r = findCamp(37);
+      if (!r.camp || r.camp.lvl !== 37 || !r.made) throw 'no Lv 37 camp raised: ' + (r.why || '');
+      if (!isExplored(r.camp.x, r.camp.y)) throw 'camp raised outside explored land';
+      const r2 = findCamp(37); if (r2.camp !== r.camp || r2.made) throw 'did not find the existing camp';
+      G.camps = G.camps.filter(c => c.lvl !== 12); const r3 = findCamp(12); if (!r3.why) throw 'no cooldown between raised camps';
+      goToCamp(r.camp); if (!UI.sel || UI.sel.id !== r.camp.id) throw 'did not take you to the camp';
+    } finally { G.camps = keep; G.cfNext = nx; G.cfLvl = lv; UI.sel = sel; renderInspect(); const pp = $('#cfPop'); if (pp) pp.classList.add('hidden'); }
   });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));

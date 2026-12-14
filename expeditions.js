@@ -34,6 +34,15 @@ const xpMine = () => G.marches.filter(m => m.owner === 'you' && m.auto);
 const xpLog = (msg, col) => { const L = ensureExped().log; L.unshift({ at: Date.now(), msg, col }); if (L.length > 12) L.length = 12; };
 const xpThreat = () => G.marches.some(m => m.owner !== 'you' && m.tId === 'you' && m.phase === 'out');
 const xpIdle = () => G.cmds.filter(c => !c.busy && !c.drill);
+// which commanders Autopilot may send (X.pick: null = all), and who it raises first (X.focus)
+const XP_FOCUS = { raise: ['Raise my best', 'highest rarity and stars first, while they are below their level cap'], low: ['Lowest level first', 'evens out the roster'], strong: ['Strongest first', 'biggest leadership, fastest clears'] };
+const xpAllowed = c => { const X = ensureExped(); return !X.pick || X.pick.includes(c.id); };
+function xpCmdOrder(list) {
+  const f = ensureExped().focus || 'raise', room = c => c.level < levelCap(c) ? 1 : 0, rar = c => (cmdDef(c.id) || {}).rarity || 0;
+  return list.slice().sort((a, b) => f === 'strong' ? (typeof leadCap === 'function' ? leadCap(b.id) - leadCap(a.id) : 0) || b.level - a.level
+    : f === 'low' ? room(b) - room(a) || a.level - b.level || rar(b) - rar(a)
+    : room(b) - room(a) || rar(b) - rar(a) || (b.stars || 1) - (a.stars || 1) || (levelCap(b) - b.level) - (levelCap(a) - a.level));
+}
 // troops free for expeditions: what is home, minus the share kept back to defend Aurelholt
 function xpPool() { const X = ensureExped(), p = {}; for (const t of TT) p[t] = Math.floor((G.troops[t] || 0) * (1 - X.keepHome)); return p; }
 // a force of n troops shaped by line weights, drawn from the best tiers available
@@ -64,17 +73,21 @@ function xpPlanCamp(slot) {
   let camps = xpCamps().filter(c => xpInRange(c) && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 4);
   if (!camps.length && typeof campOnDemand === 'function') { const { lo, hi } = xpRange(), c = campOnDemand(lo, hi); if (c) camps = [c]; }
   if (!camps.length) { const { lo, hi } = xpRange(); return { why: `no free camps between level ${lo} and ${hi}` }; }
-  const idle = xpIdle().sort((a, b) => (typeof leadCap === 'function' ? leadCap(b.id) - leadCap(a.id) : 0) || b.level - a.level);
-  const cmds = X.auto || slot.cmd === 'auto' ? [...idle.slice(0, 3).map(c => c.id), null] : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
+  const idle = xpIdle(), auto = X.auto || slot.cmd === 'auto';
+  // Autopilot goes down your chosen commanders in focus order and sends the first one that can win: XP goes where you want it,
+  // instead of always to whoever needs the smallest army (which kept feeding the same high-level commanders)
+  const cmds = auto ? [...xpCmdOrder(idle.filter(xpAllowed)).slice(0, 4).map(c => c.id), ...(X.pick && X.pick.length ? [] : [null])] : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
+  if (auto && !cmds.length) return { why: 'all the commanders you chose are busy' };
   if (!cmds.length) return { why: 'the chosen commander is busy' };
   const mixes = X.auto || slot.mix === 'oracle' ? ['balanced', 'spear', 'archer', 'rider'] : [slot.mix];
   for (const camp of camps) {
     let best = null;
-    for (const cmd of cmds) for (const mk of mixes) {
+    for (const cmd of cmds) { if (auto && best && best.p >= X.odds) break;   // the first commander in focus order that wins takes the march
+    for (const mk of mixes) {
       const w = mk === 'custom' ? slot.share : XP_MIX[mk].w;
       if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity)); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (!best || o.p > best.p) best = { tr, p: o.p, surv: o.surv, cmd }; continue; }
-      const s = xpSmallest(pool, w, cmd, camp, X.odds); if (s && (!best || sum(s.tr) < sum(best.tr))) best = { ...s, cmd };
-    }
+      const s = xpSmallest(pool, w, cmd, camp, X.odds); if (s && (!best || (best.cmd === cmd ? sum(s.tr) < sum(best.tr) : best.p < X.odds && s.p >= X.odds))) best = { ...s, cmd };
+    } }
     if (best && (best.p >= X.odds || (!X.auto && slot.size === 'fixed'))) return { camp, ...best };
   }
   return { why: `even the full available army wins less than ${Math.round(X.odds * 100)}% of the time` };
@@ -158,6 +171,11 @@ function openExped() {
     ${X.mode === 'camps' ? `<label class="toggle mt" data-xp="spare"><span class="sw ${X.spare ? 'on' : ''}"></span><span><b>Spare my troops</b> <span class="dim small">· send enough that about 85% come home (off: the leanest force that still wins, more wounded)</span></span></label>` : ''}
     <label class="toggle" data-xp="hold"><span class="sw ${X.hold ? 'on' : ''}"></span><span>Hold new marches while an enemy army marches on Aurelholt</span></label>
     <label class="toggle" data-xp="auto"><span class="sw ${X.auto ? 'on' : ''}"></span><span><b>Autopilot</b> <span class="dim small">· the Oracle picks each march's commander, troop mix and the smallest force that wins at your odds${X.mode === 'gather' ? ' (for gathering: the best gatherer and just enough carrying load)' : ''}</span></span></label>
+    ${X.auto && X.mode === 'camps' ? `<div class="sect">Commanders</div><div class="xpcmds">
+      <div class="cpol">${Object.entries(XP_FOCUS).map(([k, [n, d]]) => `<button class="tchip ${(X.focus || 'raise') === k ? 'on' : ''}" data-xp="focus" data-v="${k}" title="${d}">${n}</button>`).join('')}</div>
+      <div class="dim small">${XP_FOCUS[X.focus || 'raise'][1]}. The Oracle sends the first of your picks, in this order, that can win at your odds.</div>
+      <div class="xppick">${xpCmdOrder(G.cmds).map(c => { const d = cmdDef(c.id), on = xpAllowed(c); return `<button class="xpc ${on ? 'on' : ''}" data-xp="pick" data-v="${c.id}" title="${d.name} · Lv ${c.level}/${levelCap(c)}${c.busy ? ' · away' : ''}">${typeof face === 'function' ? face(c.id, 30) : ''}<span><b style="color:${RARITY[d.rarity].col || '#ddd'}">${d.name.split(' ')[0]}</b><small>Lv ${c.level}/${levelCap(c)}</small></span></button>`; }).join('')}</div>
+      <div class="row" style="gap:6px"><button class="btn ghost xs" data-xp="pickall">Use all</button><button class="btn ghost xs" data-xp="picknone">Clear</button><span class="dim small">${X.pick ? `${X.pick.length} chosen` : 'all commanders'}</span></div></div>` : ''}
     ${X.auto ? '' : `<div class="sect">Each march</div><div class="xpslots">${X.slots.slice(0, X.marches).map((s, i) => `<div class="xpslot"><b>March ${i + 1}</b>
       <select class="winput" data-xpc="cmd" data-i="${i}">${cmdOpts(s.cmd)}</select>
       <select class="winput" data-xpc="mix" data-i="${i}">${mixOpts(s.mix)}</select>
@@ -174,10 +192,13 @@ document.addEventListener('click', e => {
   if (a === 'open') return openExped();
   if (a === 'close') { UI.exped = false; return closeModal(); }
   if (a === 'mode') X.mode = v; if (a === 'res') X.res = v; if (a === 'hold') X.hold = !X.hold; if (a === 'spare') X.spare = !X.spare; if (a === 'auto') X.auto = !X.auto;
+  if (a === 'focus') X.focus = v;
+  if (a === 'pick') { const cur = X.pick || G.cmds.map(c => c.id); X.pick = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; if (X.pick.length === G.cmds.length) X.pick = null; }
+  if (a === 'pickall') X.pick = null; if (a === 'picknone') X.pick = [];
   if (a === 'reset') { X.stats = { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }; X.log = []; }
   if (a === 'toggle') { X.on = !X.on; if (X.on) { X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; _xpWait = 3; _xpT = 3; xpLog(`Expeditions begin: ${X.mode === 'gather' ? 'gathering' : `camps Lv ${xpRange().lo}–${xpRange().hi}`}, ${X.marches} march${X.marches > 1 ? 'es' : ''}, ${!X.dur ? 'no time limit' : X.dur + ' h'}`, '#f2c14e'); } else xpLog('Expeditions stopped. Marches in the field come home on their own.', '#f2c14e'); }
   if (a === 'preview') { const p = xpPlanCamp(X.slots[0]); const el = $('#xpPreview'); if (el) el.innerHTML = p.why ? `<span style="color:#ff9a8a">${p.why}</span>` : `Next: camp Lv ${p.camp.lvl} with ${fmt(sum(p.tr))} troops${p.cmd ? ' under ' + cmdDef(p.cmd).name : ''} · ${Math.round(p.p * 100)}% victory, ~${Math.round(p.surv * 100)}% survive`; return; }
-  if (['mode', 'res', 'hold', 'spare', 'auto', 'reset', 'toggle'].includes(a)) { openExped(); renderPanel(true); }
+  if (['mode', 'res', 'hold', 'spare', 'auto', 'reset', 'toggle', 'focus', 'pick', 'pickall', 'picknone'].includes(a)) { openExped(); renderPanel(true); }
 });
 document.addEventListener('input', e => {
   const s = e.target.closest('[data-xps]'); if (!s || !G) return; const X = ensureExped(), k = s.dataset.xps, v = +s.value;

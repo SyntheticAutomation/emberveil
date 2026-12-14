@@ -151,6 +151,15 @@ const Tut = (() => {
     { title: 'Fledgling camps', target: () => vis('#inspect'), text: 'A few <b>Fledgling Camps</b> (Lv 1–5) always stay on the map, in the weakest lands, so a brand-new realm always has something to fight.' },
     { title: 'Any level you want', enter: () => { UI.sel = null; renderInspect(); if (!el('#modalCard .xpgrid')) openExped(); }, target: () => vis('#modalCard .xpgrid'), text: 'In <b>Auto-expeditions</b> the camp-level slider spans every level, 1 to 100. Pick any range: if no free camp in it is on the map, one rises near Aurelholt.', final: true },
   ];
+  const CF_T = [
+    { title: 'Find a camp', enter: () => { closeModal(); const p = el('#cfPop'); if (p) p.classList.add('hidden'); }, target: () => vis('#cfBtn'), text: 'This button under the map lenses finds a marauder camp of <b>any level from 1 to 100</b>.' },
+    { title: 'Pick a level', enter: () => { const p = el('#cfPop'); if (p && p.classList.contains('hidden')) CampFinder.open(); }, target: () => vis('#cfPop'), text: 'Slide to the level you want. It tells you how many such camps are in the land you have explored, and the highest level your army comfortably beats.' },
+    { title: 'Take me there', target: () => vis('#cfPop [data-cf=go]') || vis('#cfPop'), text: 'The camera flies to a camp of that level in explored land. If there is none, one rises at a random explored spot (one every 20 seconds). Raise the <b>Skywatch Spire</b> to explore further.', final: true, done: () => { const p = el('#cfPop'); if (p) p.classList.add('hidden'); } },
+  ];
+  const XPC_T = [
+    { title: 'Who goes on expeditions', enter: () => { if (!el('#modalCard .xpcmds')) { ensureExped().auto = true; ensureExped().mode = 'camps'; openExped(); } }, target: () => vis('#modalCard .xpcmds'), text: 'With Autopilot on, choose <b>which commanders</b> Auto-expeditions may send: tap a face to leave them out or bring them back. <b>Clear</b> sends marches with no commander.' },
+    { title: 'Who gets raised first', target: () => vis('#modalCard .xpcmds .cpol'), text: '<b>Raise my best</b> sends your highest-rarity, highest-star commanders first while they are below their level cap, so new Epics and Legendaries catch up. <b>Lowest level first</b> evens out the roster. <b>Strongest first</b> clears fastest. The Oracle sends the first of your picks, in this order, that can win at your odds.', final: true },
+  ];
   const RAID_T = [
     { title: 'An army is coming', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'While an enemy army marches on Aurelholt, the edges of the screen pulse <b>red</b> and this tag shows who is coming and when they arrive.' },
     { title: 'Get ready', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'Tap the tag for the <b>Defend</b> tab: the garrison report and the Oracle\'s odds for every army on its way. The red fades as soon as the last army arrives or turns back.', final: true },
@@ -225,6 +234,8 @@ const Tut = (() => {
     wallcmd: { name: 'Wall commanders and the shield', icon: '⛨', desc: 'Two commanders on the walls for a large defense bonus, and the 3-day shield after an attack.', steps: WALLCMD_T, when: () => !!el('#modalCard .wallcmd') },
     firstloss: { name: 'After a defeat at home', icon: '🏚', desc: 'The letter that opens when Aurelholt falls: losses, the wounded, and how to come back.', steps: FIRSTLOSS_T, when: () => !!el('.flmodal') },
     camps: { name: 'Marauder camps', icon: '⛺', desc: 'Camp levels 1–100 that follow their lands, instant respawns, fledgling camps, and picking any level for expeditions.', steps: CAMPS_T, when: () => G.camps.some(c => c.lvl > 1) && (G.prog && G.prog.campWins > 0 || (G.reports || []).some(r => r.youAtk && /Camp/.test(r.title || ''))) },
+    campfinder: { name: 'Find a camp', icon: '⛺', desc: 'The map button that finds or raises a camp of any level in the land you have explored.', steps: CF_T, when: () => !!el('#cfBtn') && G.b.keep >= 3 },
+    xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Choose which commanders Auto-expeditions sends, and who it raises first.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
     raidglow: { name: 'Armies marching on you', icon: '⚠', desc: 'The red screen edge and the tag that warn you an enemy is on the way.', steps: RAID_T, when: () => !!(window.RaidGlow && RaidGlow.on) },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
