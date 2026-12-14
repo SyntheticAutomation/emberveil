@@ -129,7 +129,7 @@ function armyTabP() {
   h += `<div class="sect">Field Armies · ${mine.length}</div>`;
   if (!mine.length) h += `<div class="card idle">No armies in the field.</div>`;
   for (const m of mine) {
-    const tg = findTarget(m.tKind, m.tId), tn = tg ? (tg.kind === 'camp' ? `${tg.label || 'Camp'} Lv ${tg.lvl}` : tg.kind === 'node' ? NODE_NAME[tg.type] : tg.name) : 'Unknown';
+    const tg = findTarget(m.tKind, m.tId), tn = tg ? (tg.kind === 'camp' ? `${tg.label || 'Camp'} Lv ${tg.lvl}` : tg.kind === 'node' ? nodeName(tg) : tg.name) : 'Unknown';
     const ph = { out: m.kind === 'gather' ? 'Marching to gather' : 'Marching to attack', gather: 'Gathering', back: 'Returning home' }[m.phase];
     h += `<div class="card"><div class="row sp"><span class="h">${m.cmd ? cmdDef(m.cmd).name : 'Unled host'}${m.cmd2 ? ` <span class="dim small">+ ${cmdDef(m.cmd2).name.split(' ')[0]}</span>` : ''}</span><span class="time">⧗ ${fmtT(marchETA(m))}</span></div>
       <div class="mute small">${ph} · ${tn} · ${fmt(sum(m.troops))} troops</div>

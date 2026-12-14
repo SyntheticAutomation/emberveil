@@ -42,6 +42,7 @@ const DocsData = {
         xpHand: XP_HAND, xpAuto: XP_AUTO, surv: .85,
       },
       speedups: SPD_SIZES,
+      nodes: typeof nodeAmount === 'function' ? { lv: [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100], amount: Object.fromEntries(RES.map(r => [r, [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(L => nodeAmount(r, L))])), rate: [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(L => +nodeRateMul(L).toFixed(2)) } : null,
       crafting: typeof MATS === 'undefined' ? null : { mats: Object.entries(MATS).map(([k, m]) => ({ id: k, name: m.name, icon: m.icon, band: BANDS[m.band] ? BANDS[m.band].name : m.band, q: m.q, set: m.set ? GSETS[m.set].name : null })), max: CRAFT_MAX, master: MASTERWORK, rarities: GRAR.map(r => r.name),
         odds: [1, 3, 5, 10].flatMap(n => [['pelt', 'Common materials'], ['glass', 'Ashen Glass']].map(([k, label]) => ({ n, label, p: craftOdds({ [k]: n }, 1).map(v => +v.toFixed(4)) }))) },
     };

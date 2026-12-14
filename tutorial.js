@@ -211,6 +211,11 @@ const Tut = (() => {
     { title: 'March slots', enter: () => { closeModal(); setTab('army'); UI.asub = 'field'; renderPanel(true); }, target: () => vis('#tabBody .sect') || vis('#tabBody'), text: 'You can have a limited number of armies out at once, sent by hand or by Auto-expeditions. The <b>Field Armies</b> header shows how many slots are in use.' },
     { title: 'More with each Age', target: () => vis('#tabBody .sect') || vis('#tabBody'), text: 'You start with <b>2</b>. Each Age adds one: City Level 11, 26, 41 and 56, up to <b>6</b> armies in the field.', final: true },
   ];
+  const NODES_T = [
+    { title: 'Deposit levels', enter: () => { closeModal(); if (window.NodeFinder) NodeFinder.close(); }, target: () => vis('#nfBtn'), text: 'Every gathering deposit has a <b>level</b>, 1 to 100, like the marauder camps. Higher levels hold far more and gather faster; the richest lie farther from ' + CN() + '. You can gather deposits up to your City Level.' },
+    { title: 'Find a deposit', enter: () => { if (window.NodeFinder) NodeFinder.open(); }, target: () => vis('#nfPop') || vis('#nfBtn'), text: 'Pick a resource and a level: the camera flies to a free deposit of it, and if there is none in the land you have explored, your prospectors find one.' },
+    { title: 'Auto-gathering', target: () => vis('#nfPop') || vis('#nfBtn'), text: 'In <b>Auto-expeditions → Gather</b>, the Oracle weighs every deposit against your best gathering commanders, each with the biggest march they can lead, and sends the trip that brings home the most per second. <b>Whatever is lowest</b> goes for the resource you have the fewest hours of.', final: true, done: () => window.NodeFinder && NodeFinder.close() },
+  ];
   const RAID_T = [
     { title: 'An army is coming', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'While an enemy army marches on ' + CN() + ', the edges of the screen pulse <b>red</b> and this tag shows who is coming and when they arrive.' },
     { title: 'Get ready', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'Tap the tag for the <b>Defend</b> tab: the garrison report and the Oracle\'s odds for every army on its way. The red fades as soon as the last army arrives or turns back.', final: true },
@@ -298,6 +303,7 @@ const Tut = (() => {
     space: { name: 'Into the stars', icon: '⟁', desc: 'The Astral Spaceport (from the Age of Discovery), your first ship, the star map, mining and the cockpit.', steps: SPACE_T, when: () => G.b.keep >= SPACEPORT_AT },
     heal: { name: 'The Healing Halls', icon: '✚', desc: 'The Army tab\'s Healing sub-tab: wounded troops, beds and healing.', steps: HEAL_T, when: () => UI.tab === 'army' && UI.asub === 'heal' },
     slots: { name: 'March slots', icon: '⚑', desc: 'How many armies can be out at once, and the Ages that add more (up to 6).', steps: SLOTS_T, when: () => UI.tab === 'army' && UI.asub === 'field' },
+    nodes: { name: 'Gathering deposits', icon: '⛏', desc: 'Deposit levels 1–100, Find a deposit, and how auto-gathering picks the best trip.', steps: NODES_T, when: () => !!el('#nfBtn') && G.b.keep >= 3 },
     raidglow: { name: 'Armies marching on you', icon: '⚠', desc: 'The red screen edge and the tag that warn you an enemy is on the way.', steps: RAID_T, when: () => !!(window.RaidGlow && RaidGlow.on) },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },

@@ -14,7 +14,7 @@ function leadParts(id) {
 }
 const leadCap = id => { const p = id && leadParts(id); return p ? p.total : NO_LEAD; };
 function marchCap(cmd, cmd2) { if (!cmd) return NO_LEAD; return leadCap(cmd) + (cmd2 && cmd2 !== cmd ? Math.round(leadCap(cmd2) * .5) : 0); }
-const marchCapOf = M => marchCap(M.cmd, M.kind === 'gather' ? null : M.cmd2);
+const marchCapOf = M => marchCap(M.cmd, M.cmd2);   // gathering marches take two commanders too
 // scale a troop set down to fit a cap, keeping its mix
 function fitCap(tr, cap) {
   const n = sum(tr); if (n <= cap) return tr; const f = cap / n; let left = cap; const out = {};

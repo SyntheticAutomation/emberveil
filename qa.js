@@ -141,7 +141,7 @@ const QA = (() => {
       
       const p = xpPlanCamp(X.slots[0]); if (p.why) throw 'camp plan: ' + p.why; if (p.p < X.odds) throw 'odds ' + p.p; if (sum(p.tr) >= 2e5 * 3) throw 'used the whole army instead of the smallest winning force';
       const node = G.nodes.find(n => !n.occupied) || spawnNode('food'); X.res = node.type; X.minAmt = 0;
-      const g = xpPlanGather(X.slots[0]); if (g.why) throw 'gather plan: ' + g.why; if (capacity(g.tr, g.cmd) < g.node.amount && sum(g.tr) < (typeof marchCap === 'function' ? marchCap(g.cmd) : Infinity)) throw 'not enough load to empty the deposit';
+      const g = xpPlanGather(X.slots[0]); if (g.why) throw 'gather plan: ' + g.why; if (capacity(g.tr, g.cmd) < g.node.amount && sum(g.tr) < (typeof marchCap === 'function' ? marchCap(g.cmd, g.cmd2) : Infinity)) throw 'not enough load to empty the deposit';
       const m = xpLaunch(p, 'camps'); if (!m.auto || !G.marches.includes(m)) throw 'launch'; G.marches.splice(G.marches.indexOf(m), 1);
     } finally { G.exped = JSON.parse(X0); G.troops = t0; G.cmds.forEach((c, i) => c.busy = busy[i]); }
   });
@@ -194,6 +194,24 @@ const QA = (() => {
     const want = { 1: 2, 10: 2, 11: 3, 26: 4, 41: 5, 55: 5, 56: 6, 100: 6 }; for (const k in want) if (marchSlots(+k) !== want[k]) throw `City Level ${k}: ${marchSlots(+k)} slots`;
     if (xpMaxMarches() !== marchSlots()) throw 'Auto-expeditions use a different cap';
     if (!AGES.find(a => a.from === 11).opens.some(o => /third march slot/.test(o))) throw 'Ages do not list the new slots';
+  });
+  test('Gathering', 'Deposits have levels 1-100 that grow richer and faster; you gather up to your City Level; Find a deposit raises the level you ask for', () => {
+    for (const r of RES) { let last = 0; for (const L of [1, 5, 10, 25, 50, 100]) { const a = nodeAmount(r, L); if (!(a > last)) throw `${r} Lv ${L} holds ${a}`; last = a; } }
+    if (!(nodeRateMul(50) > nodeRateMul(10) && nodeRateMul(1) === 1)) throw 'richness';
+    const n0 = G.nodes.length, nf = G.nfNext; try { G.nfNext = 0; const L = Math.max(1, gatherCap() - 1), r = findNode('stone', L); if (r.why) throw r.why; if (r.node.lvl !== L || r.node.type !== 'stone') throw 'found the wrong deposit';
+      if (!findNode('gold', gatherCap() + 1).why) throw 'found a deposit above City Level';
+      if (G.nodes.some(n => !(n.lvl >= 1))) throw 'a deposit without a level';
+      if (!document.getElementById('nfBtn')) throw 'no Find a deposit button';
+    } finally { G.nfNext = nf; while (G.nodes.length > n0) G.nodes.pop(); }
+  });
+  test('Gathering', 'Auto-gather picks the resource you are lowest on, two commanders, the biggest march and the deposit that pays most per second', () => {
+    const X = ensureExped(), X0 = JSON.stringify(X), t0 = { ...G.troops }, r0 = { ...G.res }, n0 = G.nodes.length;
+    try { X.auto = true; X.keepHome = 0; X.mode = 'gather'; X.res = 'auto'; X.minAmt = 0; for (const t of TT) if (TROOPS[t].tier === 1) G.troops[t] = 2e5;
+      for (const r of RES) G.res[r] = 1e9; G.res.stone = 0; const g = xpPlanGather(X.slots[0]); if (g.why) throw g.why;
+      if (g.node.type !== 'stone') throw 'went for ' + g.node.type + ', not the lowest (stone)'; if ((g.node.lvl || 1) > gatherCap()) throw 'deposit above City Level';
+      if (G.cmds.filter(c => !c.busy).length >= 2 && !g.cmd2) throw 'only one commander';
+      const lim = marchCap(g.cmd, g.cmd2); if (sum(g.tr) < Math.min(lim, 2e5) * .95 && capacity(g.tr, g.cmd) < g.node.amount) throw 'not the biggest march';
+    } finally { G.exped = JSON.parse(X0); G.troops = t0; G.res = r0; while (G.nodes.length > n0) G.nodes.pop(); }
   });
   test('Wall', 'The wall picker recommends the best, lists wall-road commanders first, and Appoint the best fills both posts', () => {
     const w0 = JSON.stringify(G.wallCmds || null), p0 = UI.wcPick;

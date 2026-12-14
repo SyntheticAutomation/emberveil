@@ -471,7 +471,7 @@ function drawLabels(ctx) {
     if (!visibleAt(n.x, n.y)) continue;
     const [px, py] = w2s(n.x, n.y); if (!onScreen(px, py)) continue;
     const c = rgba(NODE_COL[n.type] || [255, 255, 255], 1);
-    pill(ctx, px, py + 22 * s, z > 1.1 ? `${NODE_ICON[n.type]} ${RES_NAME[n.type]} ${fmt(n.amount)}${n.occupied ? ' · ⛏' : ''}` : `${NODE_ICON[n.type]} ${fmt(n.amount)}`, c, 9.5);
+    pill(ctx, px, py + 22 * s, z > 1.1 ? `${NODE_ICON[n.type]} Lv ${n.lvl || 1} ${RES_NAME[n.type]} ${fmt(n.amount)}${n.occupied ? ' · ⛏' : ''}` : `${NODE_ICON[n.type]} ${n.lvl || 1} · ${fmt(n.amount)}`, c, 9.5);
   }
   // your marches: what they are doing and time left
   for (const m of G.marches) {

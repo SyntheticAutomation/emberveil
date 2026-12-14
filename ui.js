@@ -118,7 +118,7 @@ function armyTab() {
   h += `<div class="sect">Field Armies · ${mine.length} / ${marchSlots()}${nextMarchSlotAt() ? ` <span class="dim small" style="text-transform:none;letter-spacing:0">· march slot ${marchSlots() + 1} at City Level ${nextMarchSlotAt()}</span>` : ''}</div>`;
   if (!mine.length) h += `<div class="card idle">No armies in the field.</div>`;
   for (const m of mine) {
-    const tg = findTarget(m.tKind, m.tId), tn = tg ? (tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? NODE_NAME[tg.type] : tg.name) : 'Unknown';
+    const tg = findTarget(m.tKind, m.tId), tn = tg ? (tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? nodeName(tg) : tg.name) : 'Unknown';
     const ph = { out: m.kind === 'gather' ? 'Marching to gather' : 'Marching to attack', gather: 'Gathering', back: 'Returning home' }[m.phase];
     h += `<div class="card"><div class="row sp"><span class="h">${m.cmd ? cmdDef(m.cmd).name : 'Unled host'}</span><span class="time">⧗ ${fmtT(marchETA(m))}</span></div>
       <div class="mute small">${ph} · ${tn} · ${fmt(sum(m.troops))} troops</div>
@@ -318,9 +318,9 @@ function renderInspect() {
       <div class="row end"><button class="btn red" data-act="attack">⚔ Attack</button></div>`;
   } else if (UI.sel.kind === 'node') {
     const occ = e.occupied && G.marches.find(m => m.id === e.occupied);
-    h = head(ic(e.type), '#f2c14e', NODE_NAME[e.type], `${RES_NAME[e.type]} deposit`) +
-      `<div class="kv"><div><small>Remaining</small><b>${fmt(e.amount)}</b></div><div><small>Yield</small><b>${RES_NAME[e.type]}</b></div><div><small>Gathering</small><b>${{ food: 'Fast', wood: 'Normal', stone: 'Slow', gold: 'Slowest' }[e.type] || 'Normal'} ×${GATHER_RES[e.type] || 1}</b></div><div><small>Status</small><b>${occ ? 'Occupied' : 'Free'}</b></div></div>
-      <div class="row end"><button class="btn grn" data-act="gather" ${occ ? 'disabled' : ''}>⛏ Gather</button></div>`;
+    h = head(ic(e.type), '#f2c14e', NODE_NAME[e.type], `Lv ${e.lvl || 1} ${RES_NAME[e.type]} deposit`) +
+      `<div class="kv"><div><small>Level</small><b>${e.lvl || 1}${(e.lvl || 1) > gatherCap() ? ` <span style="color:#ff9a8a">(needs City Level ${e.lvl})</span>` : ''}</b></div><div><small>Remaining</small><b>${fmt(e.amount)}</b></div><div><small>Richness</small><b>gathers ×${nodeRateMul(e.lvl).toFixed(2)}</b></div><div><small>Yield</small><b>${RES_NAME[e.type]}</b></div><div><small>Gathering</small><b>${{ food: 'Fast', wood: 'Normal', stone: 'Slow', gold: 'Slowest' }[e.type] || 'Normal'} ×${GATHER_RES[e.type] || 1}</b></div><div><small>Status</small><b>${occ ? 'Occupied' : 'Free'}</b></div></div>
+      <div class="row end"><button class="btn grn" data-act="gather" ${occ || (e.lvl || 1) > gatherCap() ? 'disabled' : ''}>⛏ Gather</button></div>`;
   } else if (UI.sel.kind === 'city') {
     if (e.id === 'you') {
       h = head('♜', '#f2c14e', '' + CN() + '', `Your seat · Keep Lv ${G.b.keep} · Walls Lv ${G.b.wall}`) +
@@ -337,7 +337,7 @@ function renderInspect() {
     }
   } else {
     const m = e, tg = findTarget(m.tKind, m.tId);
-    const tn = tg ? (m.tName = tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? NODE_NAME[tg.type] : tg.name) : m.tName || 'the field';   // a cleared camp is gone, so remember its name
+    const tn = tg ? (m.tName = tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? nodeName(tg) : tg.name) : m.tName || 'the field';   // a cleared camp is gone, so remember its name
     const mine = m.owner === 'you';
     h = head(mine ? '⚑' : '☠', ownerColor(m.owner), mine ? (m.cmd ? cmdDef(m.cmd).name : 'Your Army') : `${ownerName(m.owner)} Host`, `${{ out: 'En route to', gather: 'Gathering at', back: 'Returning from' }[m.phase]} ${tn}`) +
       `<div class="kv"><div><small>Troops</small><b>${fmt(sum(m.troops))}</b></div><div><small>Power</small><b>${fmt(troopPower(m.troops))}</b></div><div><small>${m.phase === 'gather' ? 'Done in' : 'ETA'}</small><b>${fmtT(Math.max(0, m.phase === 'gather' ? m.gEnd - G.t : marchETA(m)))}</b></div></div>
@@ -360,7 +360,7 @@ function openMarch(kind) {
   UI.march = { kind, tKind: e.kind, tId: e.id, cmd: idle ? idle.id : null, troops, summon: false };
   renderMarch();
 }
-function marchTargetName(e) { return e.kind === 'camp' ? `${typeof campTitle === 'function' ? campTitle(e) : e.label || 'Marauder Camp'} · Lv ${e.lvl}` : e.kind === 'node' ? NODE_NAME[e.type] : e.name; }
+function marchTargetName(e) { return e.kind === 'camp' ? `${typeof campTitle === 'function' ? campTitle(e) : e.label || 'Marauder Camp'} · Lv ${e.lvl}` : e.kind === 'node' ? nodeName(e) : e.name; }
 function renderMarch() {
   const M = UI.march, e = findTarget(M.tKind, M.tId); if (!e) return closeModal();
   const h = `<div class="row sp"><div><div class="h big" style="font-size:22px">${M.kind === 'gather' ? 'Gathering Expedition' : 'Dispatch the Host'}</div><div class="mute">⟶ ${marchTargetName(e)}</div></div><button class="btn ghost sm" data-act="close">✕</button></div>
@@ -416,6 +416,7 @@ function dispatch() {
   if (M.kind !== 'gather' && cityShielded(e)) return notify(`${e.name} is under a shield for ${fmtT(e.shield - G.t)}. No army can march on it until then.`, 'bad');
   if (sum(M.troops) <= 0) return notify('Assign some troops first.', 'bad');
   if (M.kind === 'gather' && e.occupied) return notify('That deposit is occupied.', 'bad');
+  if (M.kind === 'gather' && (e.lvl || 1) > gatherCap()) return notify(`A Lv ${e.lvl} deposit needs City Level ${e.lvl}.`, 'bad');
   if (M.cmd && cmdState(M.cmd).busy) return notify('That hero is already in the field.', 'bad');
   if (marchesOut() >= marchSlots()) return notify(`All ${marchSlots()} march slots are in use.${nextMarchSlotAt() ? ` Another opens at City Level ${nextMarchSlotAt()}.` : ''} Recall a march or wait for one to return.`, 'bad');
   if (e.kind === 'city' && e.stance !== 'war') DIP.war(e.id);

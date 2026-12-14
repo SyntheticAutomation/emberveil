@@ -115,26 +115,47 @@ function xpPlanCamp(slot) {
   }
   return { why: `the commanders you chose can't yet beat even a Lv 1 camp at ${Math.round(X.odds * 100)}% odds with ${Math.round(xpSurv() * 100)}% coming home` };
 }
-// plan one gathering march: richest suitable deposit, enough carrying load to empty it
-function xpPlanGather(slot) {
-  const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
-  const want = X.res === 'auto' ? RES.slice().sort((a, b) => G.res[a] / Math.max(1, prodRate(a)) - G.res[b] / Math.max(1, prodRate(b))) : [X.res];
-  const nodes = G.nodes.filter(n => !n.occupied && !taken.has(n.id) && n.amount >= X.minAmt && want.includes(n.type))
-    .sort((a, b) => want.indexOf(a.type) - want.indexOf(b.type) || dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y));
-  if (!nodes.length) return { why: 'no free deposits of that kind' };
-  const node = nodes[0], idle = xpIdle();
-  let cmd = null;
-  if (X.auto || slot.cmd === 'auto') { const g = typeof gatherEdge === 'function' ? idle.map(c => ({ id: c.id, e: gatherEdge(c.id) })).sort((a, b) => b.e - a.e)[0] : null; cmd = g && g.e > 0 ? g.id : null; }
-  else if (slot.cmd !== 'none') { if (!idle.some(c => c.id === slot.cmd)) return { why: 'the chosen commander is busy' }; cmd = slot.cmd; }
-  // carriers: the units that carry the most per head first (siege engines stay home)
-  const tr = {}; for (const t of TT) tr[t] = 0; let need = node.amount;
-  if (!X.auto && slot.size === 'fixed') { const w = slot.mix === 'custom' ? slot.share : (XP_MIX[slot.mix] || XP_MIX.balanced).w || XP_MIX.balanced.w; Object.assign(tr, xpForce(pool, w, slot.n)); }
-  else for (const t of TT.filter(t => TROOPS[t].line !== 'siege').sort((a, b) => TROOPS[b].load - TROOPS[a].load)) {
-    if (need <= 0) break; const per = capacity({ [t]: 1 }, cmd); const n = Math.min(pool[t] || 0, Math.ceil(need / Math.max(1, per))); tr[t] = n; need -= n * per;
+// plan one gathering march. The resource: yours, or "whatever is lowest" (fewest hours of stock first). The Oracle then
+// weighs every free deposit you can gather (up to your City Level; a top-level one is found if none is near) against
+// your best gathering commanders, each with the biggest march their Leadership allows (best carriers first), and
+// sends the pair, march and deposit that bring home the most per second of the whole trip.
+const xpResOrder = () => { const X = ensureExped(); return X.res === 'auto' ? RES.slice().sort((a, b) => G.res[a] / Math.max(1, prodRate(a)) - G.res[b] / Math.max(1, prodRate(b))) : [X.res]; };
+// the biggest march a commander pair can lead, carriers first (siege engines stay home); `need` stops at what the deposit holds
+function xpCarriers(pool, cap, cmd, need = Infinity) {
+  const tr = {}; for (const t of TT) tr[t] = 0; let room = cap, left = need;
+  for (const t of TT.filter(t => TROOPS[t].line !== 'siege').sort((a, b) => TROOPS[b].load - TROOPS[a].load)) {
+    if (room <= 0 || left <= 0) break; const per = Math.max(1, capacity({ [t]: 1 }, cmd)); const n = Math.min(pool[t] || 0, room, Math.ceil(left / per)); tr[t] = n; room -= n; left -= n * per;
   }
-  if (typeof fitCap === 'function') Object.assign(tr, fitCap(tr, marchCap(cmd)));
-  if (sum(tr) <= 0) return { why: 'no troops free to gather' };
-  return { node, tr, cmd };
+  return tr;
+}
+function xpPlanGather(slot) {
+  const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player(), cap = gatherCap();
+  const idle = xpIdle(), auto = X.auto || slot.cmd === 'auto';
+  let leads;
+  if (auto) { const ok = idle.filter(xpAllowed).sort((a, b) => (typeof gatherEdge === 'function' ? gatherEdge(b.id) - gatherEdge(a.id) : 0) || leadCap(b.id) - leadCap(a.id)); leads = ok.length ? ok.slice(0, 3).map(c => c.id) : [null]; }
+  else if (slot.cmd === 'none') leads = [null];
+  else { if (!idle.some(c => c.id === slot.cmd)) return { why: 'the chosen commander is busy' }; leads = [slot.cmd]; }
+  const allowed = idle.filter(c => !auto || xpAllowed(c)).map(c => c.id);
+  for (const type of xpResOrder()) {
+    let nodes = G.nodes.filter(n => n.type === type && !n.occupied && !taken.has(n.id) && (n.lvl || 1) <= cap && n.amount >= X.minAmt);
+    if (!nodes.some(n => (n.lvl || 1) >= cap - 2) && typeof findNode === 'function') { const r = findNode(type, cap); if (r.node && !nodes.includes(r.node)) nodes.push(r.node); }
+    if (!nodes.length) continue;
+    let best = null;
+    for (const cmd of leads) {
+      const cmd2 = cmd ? xpSecond(cmd, allowed) : null, lim = typeof marchCap === 'function' ? marchCap(cmd, cmd2) : 1e9;
+      for (const n of nodes) {
+        let tr;
+        if (!X.auto && slot.size === 'fixed') { const w = slot.mix === 'custom' ? slot.share : (XP_MIX[slot.mix] || XP_MIX.balanced).w || XP_MIX.balanced.w; tr = xpForce(pool, w, Math.min(slot.n, lim)); }
+        else tr = xpCarriers(pool, lim, cmd, n.amount);
+        if (sum(tr) <= 0) continue;
+        const got = Math.min(capacity(tr, cmd), n.amount), rate = gatherRate(tr, cmd, n.type) * nodeRateMul(n.lvl), d = dist(n.x, n.y, me.x, me.y);
+        const trip = 2 * d / Math.max(.1, marchSpeed(tr, cmd, 'you')) + got / Math.max(1, rate), score = got / trip;
+        if (!best || score > best.score) best = { node: n, tr, cmd, cmd2, score, got, trip };
+      }
+    }
+    if (best) return best;
+  }
+  return { why: sum(pool) <= 0 ? 'no troops free to gather' : 'no free deposits of that kind you can gather' };
 }
 function xpLaunch(plan, kind) {
   const target = kind === 'gather' ? plan.node : plan.camp;
@@ -143,7 +164,7 @@ function xpLaunch(plan, kind) {
   if (plan.cmd) cmdState(plan.cmd).busy = true; if (plan.cmd2) cmdState(plan.cmd2).busy = true;
   const m = createMarch('you', plan.cmd, plan.tr, player(), target, kind === 'gather' ? 'gather' : 'attack'); m.auto = true; if (plan.cmd2) m.cmd2 = plan.cmd2;
   ensureExped().stats.runs++;
-  xpLog(kind === 'gather' ? `⛏ ${fmt(sum(plan.tr))} troops to ${NODE_NAME[target.type]} (${fmt(target.amount)})${plan.cmd ? ' with ' + cmdDef(plan.cmd).name : ''}` : `⚔ ${fmt(sum(plan.tr))} troops${plan.cmd ? ' under ' + cmdDef(plan.cmd).name + (plan.cmd2 ? ' + ' + cmdDef(plan.cmd2).name : '') : ''} → camp Lv ${target.lvl} (Oracle ${Math.round(plan.p * 100)}%)`, '#bdb49e');
+  xpLog(kind === 'gather' ? `⛏ ${fmt(sum(plan.tr))} troops to a Lv ${target.lvl || 1} ${NODE_NAME[target.type]} for ~${fmt(plan.got || 0)} ${RES_NAME[target.type].toLowerCase()} (${fmtT(plan.trip || 0)} round trip)${plan.cmd ? ' with ' + cmdDef(plan.cmd).name + (plan.cmd2 ? ' + ' + cmdDef(plan.cmd2).name : '') : ''}` : `⚔ ${fmt(sum(plan.tr))} troops${plan.cmd ? ' under ' + cmdDef(plan.cmd).name + (plan.cmd2 ? ' + ' + cmdDef(plan.cmd2).name : '') : ''} → camp Lv ${target.lvl} (Oracle ${Math.round(plan.p * 100)}%)`, '#bdb49e');
   return m;
 }
 // planning runs thousands of quick battles, so after a plan finds nothing it waits longer each time (6s, 12s ... 60s)
@@ -187,6 +208,7 @@ function openExped() {
       <label>Marches at once <b>${X.marches}</b> <span class="dim small">(${maxM} march slots${nextMarchSlotAt() ? `; another at City Level ${nextMarchSlotAt()}` : ', the most there are'})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
       <label>Duration <b>${!X.dur ? 'Unlimited' : X.dur + ' h'}</b>${slider('dur', 0, XP_DUR.length - 1, di < 0 ? 2 : di)}</label>
       <label>Keep at home to defend <b>${Math.round(X.keepHome * 100)}%</b>${slider('keepHome', 0, 80, Math.round(X.keepHome * 100), 5)}</label>
+      ${X.mode === 'gather' ? `<div class="small xprule">⛏ <b>Each launch sends the most rewarding gathering trip</b>: for your resource (or whatever is lowest), the Oracle weighs every free deposit up to your City Level (Lv ${gatherCap()}; it finds a top-level one if none is near) against your best gathering commanders, each with the biggest march they can lead, and sends the pair, march and deposit that bring home the most per second of the trip.</div>` : ''}
       ${X.mode === 'camps' ? `<div class="small xprule">⚔ <b>Each launch goes for the highest camp your commanders can beat</b>: the Oracle tries every level and picks the top one it wins at your odds with at least ${Math.round(xpSurv() * 100)}% of the march coming home, then sends the smallest force that does it.</div>
       <label>Only attack when the Oracle foresees at least <b>${Math.round(X.odds * 100)}%</b> victory${slider('odds', 60, 99, Math.round(X.odds * 100))}</label>
       <label>Bring home at least <b>${Math.round(xpSurv() * 100)}%</b> of each march${slider('surv', 60, 95, Math.round(xpSurv() * 100))}<span class="dim small">Higher: fewer wounded, slightly lower camps.</span></label>`
@@ -194,7 +216,7 @@ function openExped() {
       <label>Smallest deposit worth the trip <b>${fmt(X.minAmt)}</b>${slider('minAmt', 0, 20000, X.minAmt, 1000)}</label>`}
     </div>
     <label class="toggle" data-xp="hold"><span class="sw ${X.hold ? 'on' : ''}"></span><span>Hold new marches while an enemy army marches on ${CN()}</span></label>
-    <label class="toggle" data-xp="auto"><span class="sw ${X.auto ? 'on' : ''}"></span><span><b>Autopilot</b> <span class="dim small">· the Oracle picks each march's commander, troop mix and the smallest force that wins at your odds${X.mode === 'gather' ? ' (for gathering: the best gatherer and just enough carrying load)' : ''}</span></span></label>
+    <label class="toggle" data-xp="auto"><span class="sw ${X.auto ? 'on' : ''}"></span><span><b>Autopilot</b> <span class="dim small">· the Oracle picks each march's commander, troop mix and the smallest force that wins at your odds${X.mode === 'gather' ? ' (for gathering: the best gatherers, the biggest march and the richest deposit for the trip)' : ''}</span></span></label>
     ${X.auto && X.mode === 'camps' ? `<div class="sect">Commanders</div><div class="xpcmds">
       <div class="cpol">${Object.entries(XP_FOCUS).map(([k, [n, d]]) => `<button class="tchip ${(X.focus || 'raise') === k ? 'on' : ''}" data-xp="focus" data-v="${k}" title="${d}">${n}</button>`).join('')}</div>
       <div class="dim small">${XP_FOCUS[X.focus || 'raise'][1]}. The Oracle sends the first of your picks, in this order, that can win at your odds.</div>

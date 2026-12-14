@@ -60,7 +60,7 @@
 </header>
 <nav>
   <a href="#start">Getting started</a><a href="#ages">Ages &amp; the Keep</a><a href="#buildings">Buildings</a><a href="#troops">Troops</a>
-  <a href="#commanders">Commanders</a><a href="#marauders">Marauders</a><a href="#crafting">Crafting</a><a href="#road">The Road</a><a href="#speedups">Speedups</a>
+  <a href="#commanders">Commanders</a><a href="#marauders">Marauders</a><a href="#crafting">Crafting</a><a href="#deposits">Deposits</a><a href="#road">The Road</a><a href="#speedups">Speedups</a>
 </nav>
 <main>
   <section id="start">
@@ -140,6 +140,12 @@
     <h3>Rarity odds at the bench (City Level 1)</h3>
     <p class="tip">Every material raises the odds; Ashen Glass counts three times. Three or more of one set material steer the piece toward that set. A Masterwork roll adds one rarity.</p>
     <div class="card tw"><table id="tCraft"></table></div>
+  </section>
+
+  <section id="deposits">
+    <h2>Gathering deposits</h2>
+    <p class="lead">Every deposit has a level, 1 to 100, like the marauder camps: richer ones lie farther from your city. You can gather deposits up to your City Level. Higher levels hold far more and gather faster. <b>⛏ Find a deposit</b> (under the map lenses) finds or raises one of the resource and level you choose. Auto-gathering weighs every deposit against your best gathering commanders and the biggest march they can lead, and sends the trip that brings home the most per second.</p>
+    <div class="card tw"><table id="tNodes"></table></div>
   </section>
 
   <section id="road">
@@ -259,6 +265,7 @@
   if (D.crafting) { const Cr = D.crafting;
     $('#tMats').innerHTML = `<tr><th>Material</th><th>Dropped by</th><th class="n">Quality</th><th>Steers toward</th></tr>` + Cr.mats.map(m => `<tr><td>${m.icon} <b>${esc(m.name)}</b></td><td>${esc(m.band)}</td><td class="n">×${m.q}</td><td>${m.set ? esc(m.set) + ' set' : 'no set (pure quality)'}</td></tr>`).join('') + `<tr><td colspan="4" class="tip">Up to ${Cr.max} materials per craft · ${Math.round(Cr.master * 100)}% Masterwork chance · Iron chests add 2 materials, Gold chests 3 and an Ashen Glass, Ember chests 3 Ashen Glass; salvaging gear returns some.</td></tr>`;
     $('#tCraft').innerHTML = `<tr><th>Load</th>${Cr.rarities.map(r => `<th class="n">${r}</th>`).join('')}</tr>` + Cr.odds.map(o => `<tr><td>${o.n} × ${esc(o.label)}</td>${o.p.map(v => `<td class="n">${pc(v)}</td>`).join('')}</tr>`).join(''); }
+  if (D.nodes) { const N = D.nodes; $('#tNodes').innerHTML = `<tr><th class="n">Level</th>${D.res.map(r => `<th class="n">${esc(r.name || r)}</th>`).join('')}<th class="n">Gathers</th></tr>` + N.lv.map((L, i) => `<tr><td class="n">${L}</td>${D.res.map(r => `<td class="n">${fmt(N.amount[r.id || r][i])}</td>`).join('')}<td class="n">×${N.rate[i]}</td></tr>`).join(''); }
   $('#pSpd').innerHTML = D.speedups.map(s => `<span class="pill">${fmtT(s)}</span>`).join(' ');
 })();
 </script>
