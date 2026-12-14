@@ -73,6 +73,34 @@ Each commander can lead a limited number of troops: `(400 + 90 × level) × rari
 
 Resources gather at different speeds: grain ×1.3, timber ×1, stone ×0.75 and gold ×0.5. The deposit's info card and the gathering screen show it.
 
+## Marauder bands
+
+Every camp belongs to one of six bands (`marauders.js`). A band is as strong as any camp of its level, but shaped differently:
+
+| Band | Troops | Edge | Weak to | Known for |
+|---|---|---|---|---|
+| 🐺 Wolf Den | Dire wolves (cavalry) 70% | attack ×1.12, defense ×0.9 | Infantry | Grain ×1.6 |
+| 👺 Goblin Warren | Slingers (archers) 55%, spearlings 35% | ×0.95 / ×0.9 | Cavalry | Gold ×2, extra 15m speedups |
+| 👹 Orc Warband | Brutes (infantry) 65%, rams 20% | ×1.05 / ×1.15 | Archers | Stone ×1.7, gear odds ×1.5 |
+| 🪓 Barbarian Clan | Axemen 40%, horse-lords 35%, skirmishers 25% | ×1.1 / ×0.95 | Archers | Timber ×1.7, commander XP +10% |
+| 🏴 Raider Camp | Riders 45%, bowmen 45% | ×1.05 / ×1 | Infantry | All resources ×1.25, two chests |
+| 💀 Ashen Cult (Lv 12+) | Ash-priests 40%, bone engines 30%, hollow knights 30% | ×1.1 / ×1.1 | Cavalry | Rare chests ×3, relics ×2 |
+
+The map label shows the band's icon; the camp card shows its units, weakness, reward and chest odds. Fledgling camps are only wolves or goblins.
+
+**Chests.** Every victory opens one spoils chest (two for Raiders), rolled by camp level:
+
+| Chest | Odds at Lv 10 | Inside |
+|---|---|---|
+| 📦 Wooden | ~66% | one resource (30% of a camp's spoils), 50% a 5-minute speedup |
+| 🧰 Iron | ~26% | two resources (60%), 1-3 Ember Sigils, 60% a 15-minute speedup |
+| 💰 Gold | ~5.8% | all resources (120%), 3-6 Ember Sigils, 3 fragments of a commander, a 1-hour speedup |
+| 🔥 Ember | ~0.5% | 10 fragments of an Epic or Legendary commander (or 25 Ember Sigils), an 8-hour speedup |
+
+Gold and Ember odds rise with camp level (and ×3 against the Ashen Cult). Everything a fight turns up (resources, chest, speedups, gear, relics, sigil caches) is gathered into **one Spoils summary** on the toast and in the battle report; on Autopilot only Gold and Ember chests make a toast.
+
+**Commander XP.** A camp victory gives the leading commander 70 × camp level XP (45 × for the second): **×1.15 when you send the march by hand, ×0.92 on Autopilot**.
+
 ## Camp spoils
 
 A camp's spoils grow with level as `120 × lvl^1.75` of each resource (gold is 30% of that), a little faster than camp strength (about `lvl^1.6`), so a stronger camp is always worth more for the troops it costs: Lv 1 gives 120, Lv 10 about 6,700 and Lv 33 about 54,500. Commanders earn 70 XP per camp level on a win (45 for the second commander) and 15 on a loss. The camp's info card shows the expected spoils and its relic chance.

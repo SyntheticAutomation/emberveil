@@ -612,7 +612,7 @@ function arrive(m) {
   const A = marchSide(m.owner, m.troops, m.cmd, m.cmd2, t.kind, terrainAt(t.x, t.y));
   let D;
   const isYou = t.kind === 'city' && t.id === 'you', helpers = [];
-  if (t.kind === 'camp') { D = makeSide('camp', t.troops, null); D.abil = campAbilities(t.lvl); const wl = campWarlord(t.lvl); D.atk *= wl; D.def *= wl; }
+  if (t.kind === 'camp') { D = makeSide('camp', t.troops, null); D.abil = campAbilities(t.lvl); const wl = campWarlord(t.lvl); D.atk *= wl; D.def *= wl; if (typeof bandEdge === 'function') bandEdge(D, t); }
   else {
     let dt = t.troops;
     if (isYou) {
@@ -649,9 +649,10 @@ function arrive(m) {
     if (res.win) {
       G.camps.splice(G.camps.indexOf(t), 1); if (typeof campReplaced === 'function') campReplaced(t);   // another rises in the same lands
       for (const r of RES) loot[r] = Math.round(campLoot(t.lvl) * (.6 + Math.random() * .8) * (r === 'gold' ? .3 : 1) * (1 + (A.loot || 0)));
-      if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, 70 * t.lvl); if (m.cmd2) gainXP(m.cmd2, 45 * t.lvl); }
-      if (m.owner === 'you') emit('campWin', { lvl: t.lvl, camp: t });
-    } else if (m.cmd && m.cmd !== 'ai') gainXP(m.cmd, 15 * t.lvl);
+      const xm = m.owner === 'you' && typeof campXPMult === 'function' ? campXPMult(m, t) : 1;   // more XP leading by hand than on Autopilot
+      if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, Math.round(70 * t.lvl * xm)); if (m.cmd2) gainXP(m.cmd2, Math.round(45 * t.lvl * xm)); }
+      if (m.owner === 'you') { if (typeof spoilsBegin === 'function') spoilsBegin(); emit('campWin', { lvl: t.lvl, camp: t }); if (typeof campSpoils === 'function') campSpoils(m, t, loot); }
+    } else if (m.cmd && m.cmd !== 'ai') gainXP(m.cmd, Math.round(15 * t.lvl * (m.owner === 'you' && typeof campXPMult === 'function' ? campXPMult(m, t) : 1)));
     if (m.owner === 'you' && typeof onCampHit === 'function') onCampHit(t, res, m);
   } else {
     if (!isYou) t.troops = res.d1;
@@ -701,7 +702,7 @@ function homecoming(m) {
 function makeReport(m, t, res, loot, helpers = []) {
   const youAtk = m.owner === 'you';
   const rep = {
-    id: G.nextId++, t: G.t, at: Date.now(), win: youAtk ? res.win : !res.win, youAtk, home: !youAtk && t.kind === 'city' && t.id === 'you',
+    id: G.nextId++, t: G.t, at: Date.now(), win: youAtk ? res.win : !res.win, youAtk, home: !youAtk && t.kind === 'city' && t.id === 'you', spoils: m._spoils || null, band: t.kind === 'camp' ? t.band || null : null,
     title: youAtk ? `${t.kind === 'camp' ? `Marauder Camp Lv ${t.lvl}` : t.name}` : `Defense of ${CN()}`,
     att: { name: ownerName(m.owner), color: ownerColor(m.owner), cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, warlord: m.cmd === 'ai' ? kingdomById(m.owner).warlord : null, t0: res.a0, t1: res.a1 },
     def: { cmd: m._ward || null, name: t.kind === 'camp' ? `Marauders (Lv ${t.lvl})` : t.name + (helpers.length ? ' + ' + helpers.map(h => h[0].short).join(', ') : ''), color: t.kind === 'camp' ? '#ff7a6b' : t.color, t0: res.d0, t1: res.d1 },

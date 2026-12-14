@@ -440,6 +440,31 @@ const QA = (() => {
       if (!(settleFx(p, 2, 1).def > settleFx(p, 2, 0).def) || !(settleFx(p, 2, 1).siege > settleFx(p, 2, 0).siege)) throw 'walls do nothing';
     } finally { Object.assign(p, o); W.proj = JSON.parse(pj); G.res = r0; G.t = t0; closeModal(); }
   });
+  test('Realm', 'Marauder bands: identity, weakness and reward; a chest every win in one Spoils summary; more XP by hand than on Autopilot', () => {
+    const keep = G.camps.slice(), r0 = { ...G.res }, es = G.prog.esig, cs = JSON.stringify(G.prog.csig), mt = JSON.stringify(G.prog.met), sp = JSON.stringify(G.spd || {});
+    try {
+      const c = spawnCamp(14); if (!c.band || !BANDS[c.band]) throw 'a new camp has no band';
+      for (const k of Object.keys(BANDS)) { const t = bandTroops(20, k), pw = troopPower(t), base = troopPower(campTroops(20)); if (Math.abs(pw / base - 1) > .15) throw `${k} camps are not the same strength as others (${(pw / base).toFixed(2)})`;
+        const B = BANDS[k], top = Object.entries(B.mix).sort((a, b) => b[1] - a[1])[0][0], lines = {}; for (const [u, n] of Object.entries(t)) if (n) lines[TROOPS[u].line] = (lines[TROOPS[u].line] || 0) + n; if (!(lines[top] >= Math.max(...Object.values(lines)))) throw `${k} mix not led by ${top}`; }
+      const seen = new Set(); for (let i = 0; i < 300; i++) seen.add(rollBand(5)); if (seen.has('cult')) throw 'Ashen Cult below Lv 12'; if (seen.size < 5) throw 'bands missing';
+      for (let i = 0; i < 100; i++) if (!['wolves', 'goblins'].includes(rollBand(3, true))) throw 'a fledgling camp of a hard band';
+      // the card
+      UI.sel = { kind: 'camp', id: c.id }; renderInspect(); const t = $('#inspect').innerText; if (!/Weak to/.test(t) || !/Known for/.test(t) || !/Chest per win/.test(t)) throw 'camp card does not explain the band';
+      // chest odds sum to 1, rare ones are rare, higher levels richer
+      const o = chestOdds(10, c), o2 = chestOdds(60, c); if (Math.abs(o.wood + o.iron + o.gold + o.ember - 1) > 1e-9) throw 'chest odds do not add up';
+      if (!(o.wood > o.iron && o.iron > o.gold && o.gold > o.ember)) throw 'rarer chests are not rarer'; if (!(o2.gold > o.gold)) throw 'higher camps no better';
+      const n = { wood: 0, iron: 0, gold: 0, ember: 0 }; for (let i = 0; i < 4000; i++) n[rollChest(10, c)]++; if (n.ember > 80 || n.wood < 2000) throw 'chest roll off: ' + JSON.stringify(n);
+      for (const k of ['wood', 'iron', 'gold', 'ember']) if (!openChest(k, 10).length) throw `empty ${k} chest`;
+      // one summary: the separate drop toasts are gathered
+      spoilsBegin(); notify('Spoils of war: Test Blade (Rare). Equip it in a commander\'s Studio.', 'good'); giveSpd('any', 300, 1, 'a marauder camp');
+      const loot = { food: 100, wood: 100, stone: 100, gold: 100 }, m = { auto: false }, s = campSpoils(m, c, loot);
+      if (!s.chests.length || !s.drops.some(d => /speedup/.test(d))) throw 'drops not gathered into the Spoils summary';
+      if (!/CHESTS AND FINDS/.test(spoilsHTML(s))) throw 'no spoils section for the report';
+      // XP
+      if (!(campXPMult({ auto: false }, { band: 'wolves' }) / campXPMult({ auto: true }, { band: 'wolves' }) > 1.2)) throw 'hand vs Autopilot XP gap wrong';
+      if (Math.abs(campXPMult({ auto: true }, {}) - .92) > 1e-9 || Math.abs(campXPMult({}, {}) - 1.15) > 1e-9) throw 'XP multipliers not 0.92 / 1.15';
+    } finally { G.camps = keep; G.res = r0; G.prog.esig = es; G.prog.csig = JSON.parse(cs); G.prog.met = JSON.parse(mt); G.spd = JSON.parse(sp); UI.sel = null; renderInspect(); }
+  });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
     try {

@@ -465,7 +465,7 @@ function drawLabels(ctx) {
   if (z > .7) for (const c of G.camps) {
     if (!visibleAt(c.x, c.y)) continue;
     const [px, py] = w2s(c.x, c.y); if (!onScreen(px, py)) continue;
-    const [tc, tw] = campThreat(c); pill(ctx, px, py - 24 * s, z > 1.1 ? `☠ Lv ${c.lvl} · ${tw}` : `☠ ${c.lvl}`, tc, 10);
+    const [tc, tw] = campThreat(c); const bi = typeof bandOf === 'function' && bandOf(c) ? bandOf(c).icon : '☠'; pill(ctx, px, py - 24 * s, z > 1.1 ? `${bi} Lv ${c.lvl} · ${tw}` : `${bi} ${c.lvl}`, tc, 10);
   }
   if (z > .55) for (const n of G.nodes) {
     if (!visibleAt(n.x, n.y)) continue;

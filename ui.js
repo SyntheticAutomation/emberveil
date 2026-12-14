@@ -310,8 +310,10 @@ function renderInspect() {
   const head = (glyph, col, title, sub) => `<div class="ins-head"><div class="ins-glyph" style="background:radial-gradient(circle at 30% 25%,${col}55,${col}11);color:${col};border-color:${col}66">${glyph}</div><div class="grow"><div class="h big">${title}</div><div class="mute small">${sub}</div></div><button class="btn ghost sm" data-act="deselect">✕</button></div>`;
   if (UI.sel.kind === 'camp') {
     const p = troopPower(e.troops);
-    h = head('⛺', '#ff7a6b', `${e.label || 'Marauder Camp'}`, `Level ${e.lvl} · raiders of the wilds`) +
+    const B = typeof bandOf === 'function' ? bandOf(e) : null;
+    h = head(B ? B.icon : '⛺', B ? B.col : '#ff7a6b', typeof campTitle === 'function' ? campTitle(e) : e.label || 'Marauder Camp', `Level ${e.lvl} · ${B ? B.who.toLowerCase() : 'raiders of the wilds'}`) +
       `<div class="kv"><div><small>Raiders</small><b>${fmt(sum(e.troops))}</b></div><div><small>Power</small><b>${fmt(p)}</b></div><div><small>Your Power</small><b style="color:${troopPower(G.troops) > p ? 'var(--green)' : 'var(--red)'}">${fmt(troopPower(G.troops))}</b></div></div>
+      ${typeof bandCardHTML === 'function' ? bandCardHTML(e) : ''}
       <div class="small campspoil">Spoils if you win: about <b>${fmt(campLoot(e.lvl))}</b> of each resource and <b>${fmt(campLoot(e.lvl) * .3)}</b> gold${typeof relicChance === 'function' ? ` · <span style="color:#b88cff">${(relicChance(e.lvl) * 100).toFixed(1)}% relic chance</span>` : ''}</div>
       <div class="row end"><button class="btn red" data-act="attack">⚔ Attack</button></div>`;
   } else if (UI.sel.kind === 'node') {
@@ -357,7 +359,7 @@ function openMarch(kind) {
   UI.march = { kind, tKind: e.kind, tId: e.id, cmd: idle ? idle.id : null, troops, summon: false };
   renderMarch();
 }
-function marchTargetName(e) { return e.kind === 'camp' ? `${e.label || 'Marauder Camp'} · Lv ${e.lvl}` : e.kind === 'node' ? NODE_NAME[e.type] : e.name; }
+function marchTargetName(e) { return e.kind === 'camp' ? `${typeof campTitle === 'function' ? campTitle(e) : e.label || 'Marauder Camp'} · Lv ${e.lvl}` : e.kind === 'node' ? NODE_NAME[e.type] : e.name; }
 function renderMarch() {
   const M = UI.march, e = findTarget(M.tKind, M.tId); if (!e) return closeModal();
   const h = `<div class="row sp"><div><div class="h big" style="font-size:22px">${M.kind === 'gather' ? 'Gathering Expedition' : 'Dispatch the Host'}</div><div class="mute">⟶ ${marchTargetName(e)}</div></div><button class="btn ghost sm" data-act="close">✕</button></div>
@@ -440,7 +442,7 @@ function openReport(id) {
     <div class="banner ${r.win ? 'win' : 'loss'}">${r.win ? 'VICTORY' : 'DEFEAT'}</div>
     <div class="h" style="text-align:center;font-size:15px">${r.title}</div>
     <div class="sides">${side(r.att, true)}${side(r.def, false)}</div>
-    ${loot.length ? `<div class="card row" style="justify-content:center;gap:18px"><span class="mute small">${r.youAtk ? 'SPOILS' : 'PLUNDERED'}</span>${loot.map(k => `<span>${ic(k)} <b>${fmt(r.loot[k])}</b></span>`).join('')}</div>` : ''}
+    ${r.spoils && typeof spoilsHTML === 'function' ? spoilsHTML(r.spoils) : ''}${loot.length ? `<div class="card row" style="justify-content:center;gap:18px"><span class="mute small">${r.youAtk ? 'SPOILS' : 'PLUNDERED'}</span>${loot.map(k => `<span>${ic(k)} <b>${fmt(r.loot[k])}</b></span>`).join('')}</div>` : ''}
     ${r.wound && (r.wound.wounded || r.wound.died) ? `<div class="card row" style="justify-content:center;gap:18px"><span class="mute small">YOUR FALLEN</span><span>⚕ <b>${fmt(r.wound.wounded)}</b> wounded, healing</span><span>✝ <b>${fmt(r.wound.died)}</b> lost</span></div>` : ''}
     ${r.terrain || r.routed || (r.doctrine && (r.doctrine[0] || r.doctrine[1])) ? `<div class="card rfield small">${r.terrain ? `<span>⛰ Fought on <b>${TERRAIN_NAME[r.terrain]}</b></span>` : ''}${r.routed ? `<span style="color:${r.routed === 'A' ? r.att.color : r.def.color}">⚑ <b>${r.routed === 'A' ? r.att.name : r.def.name}</b> routed in round ${r.rounds + 1}</span>` : ''}${r.doctrine && r.doctrine[0] ? `<span>⚭ ${r.att.name}: <b>${r.doctrine[0]}</b></span>` : ''}${r.doctrine && r.doctrine[1] ? `<span>⚭ ${r.def.name}: <b>${r.doctrine[1]}</b></span>` : ''}</div>` : ''}
     ${r.log && r.log.length ? battleLogHTML(r) : ''}

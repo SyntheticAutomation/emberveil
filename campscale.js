@@ -75,7 +75,7 @@ function growCamps() {
   }
   if (!pick) return null;
   const [c, low] = pick, to = Math.min(low, c.lvl + 1 + Math.floor(Math.random() * 3));
-  c.lvl = to; c.troops = campTroops(to); return c;
+  c.lvl = to; c.troops = typeof campTroopsFor === 'function' ? campTroopsFor(c, to) : campTroops(to); return c;
 }
 
 function campTick() {

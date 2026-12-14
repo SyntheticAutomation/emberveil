@@ -169,6 +169,12 @@ const Tut = (() => {
     { title: 'What it does for you', target: () => vis('#modalCard .stwin .kv') || vis('#modalCard .stwin'), text: 'Each settlement adds to your <b>whole realm\'s production</b> (the percentages), keeps its own garrison, and slows any siege. Chokepoints guard passes; some host an Exchange.' },
     { title: 'Develop and fortify take time', target: () => vis('#modalCard .stcard') || vis('#modalCard .stwin'), text: 'Each card shows exactly what the next level changes, now → after, with its cost and how long the work takes (10 minutes to over an hour for development, 15 minutes to 2 hours for walls). One project per settlement; cancelling refunds everything; a siege halts new work.', final: true, done: () => closeModal() },
   ];
+  const BAND_T = [
+    { title: 'Six marauder bands', enter: () => { closeModal(); const c = G.camps.find(c => c.band); if (c) { UI.sel = { kind: 'camp', id: c.id }; R.cam.tx = c.x; R.cam.ty = c.y; renderInspect(); } }, target: () => vis('#inspect .bandcard') || vis('#inspect'), text: 'Every camp belongs to a band: 🐺 Wolf Den, 👺 Goblin Warren, 👹 Orc Warband, 🪓 Barbarian Clan, 🏴 Raider Camp, or (from Lv 12) the 💀 Ashen Cult. The map label shows which.' },
+    { title: 'Know your enemy', target: () => vis('#inspect .bandcard') || vis('#inspect'), text: 'Each band has its own troops and an edge in battle, and a <b>weakness</b>: bring more of that line. The card lists their units and what they are known for paying out.' },
+    { title: 'Chests', target: () => vis('#inspect .bandcard') || vis('#inspect'), text: 'Every victory opens a <b>spoils chest</b>: 📦 Wooden (common, resources and small speedups), 🧰 Iron (Ember Sigils), 💰 Gold (commander fragments, a 1-hour speedup) or the rare 🔥 Ember chest (Epic or Legendary fragments). Everything a fight turns up is gathered into one Spoils summary and the battle report.' },
+    { title: 'Lead by hand', target: () => vis('#inspect'), text: 'Commanders earn <b>15% more XP</b> in fights you send by hand, and 8% less on Autopilot.', final: true },
+  ];
   const RAID_T = [
     { title: 'An army is coming', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'While an enemy army marches on ' + CN() + ', the edges of the screen pulse <b>red</b> and this tag shows who is coming and when they arrive.' },
     { title: 'Get ready', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'Tap the tag for the <b>Defend</b> tab: the garrison report and the Oracle\'s odds for every army on its way. The red fades as soon as the last army arrives or turns back.', final: true },
@@ -247,6 +253,7 @@ const Tut = (() => {
     xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Choose which commanders Auto-expeditions sends, and who it raises first.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
     cityname: { name: 'Your city\'s name', icon: '✎', desc: 'Named for your nation, then named by you at City Level 3.', steps: CNAME_T, when: () => !!(G.prog && G.prog.cityNamed) && UI.tab === 'city' },
     settle: { name: 'Settlements', icon: '⌂', desc: 'What your provinces are, what they give you, and developing or fortifying them over time.', steps: SETTLE_T, when: () => !!(G.world && G.world.provs.some(q => q.owner === 'you' && !q.seat)) },
+    bands: { name: 'Marauder bands and chests', icon: '🐺', desc: 'Six bands with their own troops, weaknesses and rewards; chests on every win; more XP by hand.', steps: BAND_T, when: () => UI.sel && UI.sel.kind === 'camp' && G.camps.some(c => c.band) },
     raidglow: { name: 'Armies marching on you', icon: '⚠', desc: 'The red screen edge and the tag that warn you an enemy is on the way.', steps: RAID_T, when: () => !!(window.RaidGlow && RaidGlow.on) },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
