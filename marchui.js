@@ -31,7 +31,8 @@ renderMarch = function () {
   const have = TT.filter(t => G.troops[t] > 0);
   const troops = have.map(t => `<div class="mqtr"><span title="${gath ? `carries ${fmt(TROOPS[t].load * loadMult(M.cmd))} each` : ''}">${TROOPS[t].name}</span><input type="range" min="0" max="${G.troops[t]}" value="${Math.min(M.troops[t] || 0, G.troops[t])}" data-mt="${t}"><span class="v" id="mv_${t}"></span></div>`).join('') || '<div class="dim small">No troops at home.</div>';
   const summon = M.kind === 'attack' && allies().length ? `<label class="toggle mqarms" data-act="msummon" title="${esc(allies().filter(a => G.t >= a.armsCd).map(a => a.short).join(', ') || 'Allies are resting')} send 30% of their host (−4 relations each)"><span class="sw ${M.summon ? 'on' : ''}"></span><span class="small">Call allies</span></label>` : '';
-  const warn = e.kind === 'city' && e.stance !== 'war' ? `<div class="warnbox small">${e.stance === 'neutral' ? `Attacking ${esc(e.name)} declares war.` : `Breaks your oath to ${esc(e.name)}: −25 Honor.`}</div>` : '';
+  const shielded = !gath && typeof cityShielded === 'function' && cityShielded(e);
+  const warn = shielded ? `<div class="warnbox small">🛡 ${esc(e.name)} is under a shield for ${fmtT(e.shield - G.t)}. No army can march on it until then.</div>` : e.kind === 'city' && e.stance !== 'war' ? `<div class="warnbox small">${e.stance === 'neutral' ? `Attacking ${esc(e.name)} declares war.` : `Breaks your oath to ${esc(e.name)}: −25 Honor.`}</div>` : '';
 
   const h = `<div class="mqhead"><div><div class="h" style="font-size:18px">${gath ? '⛏ Gather' : '⚔ Attack'}</div><div class="mute small">${marchTargetName(e)}</div></div><button class="btn ghost sm" data-act="close">✕</button></div>
     <div class="mqslots">${slot('cmd', M.cmd)}${gath ? '' : slot('cmd2', M.cmd2)}<button class="btn ghost sm mqbest" data-pa="mbest" ${isBest ? 'disabled' : ''} title="${isBest ? 'The best picks are selected' : 'Pick the best commanders for this march'}">★ Best</button></div>
@@ -41,7 +42,7 @@ renderMarch = function () {
     <div class="summary mqsum" id="msum"></div>
     ${M.cmd ? `<details class="mqfx" ${M.fx ? 'open' : ''}><summary>Commander bonuses on this march</summary>${marchEffects(M)}</details>` : ''}
     ${warn}
-    <div class="mqfoot">${summon}<span class="grow"></span><button class="btn ghost" data-act="close">Cancel</button><button class="btn ${gath ? 'grn' : 'red'}" data-act="dispatch">${gath ? 'Gather ⟶' : 'March ⟶'}</button></div>`;
+    <div class="mqfoot">${summon}<span class="grow"></span><button class="btn ghost" data-act="close">Cancel</button><button class="btn ${gath ? 'grn' : 'red'}" data-act="dispatch" ${shielded ? 'disabled' : ''}>${gath ? 'Gather ⟶' : 'March ⟶'}</button></div>`;
   openModal(h); $('#modalCard').classList.add('mq');
   const fx = $('#modalCard .mqfx'); if (fx) fx.addEventListener('toggle', () => { M.fx = fx.open; });
   updateMarchSummary();

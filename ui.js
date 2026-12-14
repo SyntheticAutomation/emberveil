@@ -329,7 +329,8 @@ function renderInspect() {
       h = head('♛', e.color, e.name, `${e.warlord} · Citadel Lv ${e.lvl} · <span style="color:${S.col}">${S.icon} ${S.name}</span> · relations ${Math.round(e.rel)}`) +
         `<div class="kv"><div><small>Garrison</small><b>${known ? fmt(sum(e.troops)) : '???'}</b></div><div><small>Power</small><b>${known ? fmt(troopPower(e.troops)) : '???'}</b></div><div><small>Stores</small><b>${known ? fmt(sum(e.res)) : '???'}</b></div></div>
         ${known ? '' : '<div class="mute small" style="margin-bottom:8px">Build a Skywatch Spire to scout rival kingdoms.</div>'}
-        <div class="row end"><button class="btn ghost" data-act="tab" data-id="realms">Diplomacy</button>${e.stance === 'alliance' ? '' : '<button class="btn red" data-act="attack">⚔ Lay Siege</button>'}</div>`;
+        ${cityShielded(e) ? `<div class="shieldline">🛡 <b>Shield up</b> · no army can march on ${esc(e.name)} for <b>${fmtT(e.shield - G.t)}</b></div>` : ''}
+        <div class="row end"><button class="btn ghost" data-act="tab" data-id="realms">Diplomacy</button>${e.stance === 'alliance' ? '' : cityShielded(e) ? '<button class="btn red" disabled title="Shield up">🛡 Shielded</button>' : '<button class="btn red" data-act="attack">⚔ Lay Siege</button>'}</div>`;
     }
   } else {
     const m = e, tg = findTarget(m.tKind, m.tId);
@@ -409,6 +410,7 @@ function updateMarchSummary() {
 function dispatch() {
   const M = UI.march, e = findTarget(M.tKind, M.tId);
   if (!e) return closeModal();
+  if (M.kind !== 'gather' && cityShielded(e)) return notify(`${e.name} is under a shield for ${fmtT(e.shield - G.t)}. No army can march on it until then.`, 'bad');
   if (sum(M.troops) <= 0) return notify('Assign some troops first.', 'bad');
   if (M.kind === 'gather' && e.occupied) return notify('That deposit is occupied.', 'bad');
   if (M.cmd && cmdState(M.cmd).busy) return notify('That hero is already in the field.', 'bad');

@@ -623,6 +623,8 @@ function arrive(m) {
     D.def *= isYou ? wallMult() : 1 + .06 * t.lvl;
   }
   const res = battle(A, D);
+  if (isYou && m.owner !== 'you') raiseShield();   // the 3-day shield starts when the attack is over
+  else if (t.kind === 'city' && m.owner === 'you') shieldCity(t);
   if (typeof recordBattle === 'function') { if (m.owner === 'you' && m.cmd && m.cmd !== 'ai') { recordBattle(m.cmd, m.cmd2, res, { side: 'A', kind: t.kind }); if (m.cmd2) recordBattle(m.cmd2, m.cmd, res, { side: 'A', kind: t.kind }); } if (isYou && m._ward) recordBattle(m._ward, null, res, { side: 'D', kind: 'defend' }); }
   m.troops = res.a1;
   if (m.owner === 'you') { const lost = {}; for (const k of TT) lost[k] = (res.a0[k] || 0) - (res.a1[k] || 0); m._wound = woundTroops(lost, Math.min(.95, WOUND_SHARE.attack + (A.mend || 0))); }
@@ -741,7 +743,7 @@ function planAI(k, force) {
   const pow = troopPower(k.troops) * .6, me = player();
   const pDef = troopPower(G.troops) * wallMult();
   let tKind = null, tId = null;
-  const st = k.stance, canYou = !youShielded() && !newcomerPeace(k) && !(typeof inTruce === 'function' && inTruce(k)) && (st === 'war' || (st === 'neutral' && k.rel < 15));
+  const st = k.stance, canYou = !youShielded() && !youUnderAttack() && !newcomerPeace(k) && !(typeof inTruce === 'function' && inTruce(k)) && (st === 'war' || (st === 'neutral' && k.rel < 15));
   const enemies = G.kingdoms.filter(o => o.id !== 'you' && o.id !== k.id && aiStance(k.id, o.id) === 'war');
   if (force === 'you' || (canYou && G.t > DAY * .9 && G.t >= (k.youCd || 0) && Math.random() < (st === 'war' ? .35 : .12) && pow > pDef * (st === 'war' ? .8 : 1.05))) { tKind = 'city'; tId = 'you'; k.youCd = G.t + (st === 'war' ? 1800 : 3600); }   // at most one attack per rival every 30 min at war, an hour otherwise
   else if (enemies.length && G.t >= (k.warCd || 0) && Math.random() < .12) { tKind = 'city'; tId = pick(enemies).id; k.warCd = G.t + 900; }
@@ -768,16 +770,31 @@ function attackShare(k, it) {
   return Math.exp(b);
 }
 // after any realm marches on Aurelholt, a 3-day shield goes up: no realm plans or launches another attack until it ends
+// One attack at a time, then a rest: while a realm's army is on its way to Aurelholt no other realm launches
+// at you, and when that battle is over a 3-day shield goes up (every other army still on its way turns back).
 const YOU_GRACE = 3 * 86400;   // seconds of play
 const youShielded = () => !!(G.youShield && G.t < G.youShield);
+const youUnderAttack = () => G.marches.some(m => m.owner !== 'you' && m.tId === 'you' && m.phase === 'out');
+// a rival city gets the same 3-day shield once a siege of yours on it is over; no march can be sent at a shielded city
+const cityShielded = k => !!(k && k.kind === 'city' && (k.id === 'you' ? youShielded() : k.shield && G.t < k.shield));
+function shieldCity(k) {
+  k.shield = G.t + YOU_GRACE;
+  for (const m of G.marches) if (m.tKind === 'city' && m.tId === k.id && m.phase === 'out' && m.kind !== 'gather') { m.phase = 'back'; if (m.owner === 'you') notify(`${k.name} is under a shield: your army turns home.`, 'bad'); }
+}
+function raiseShield() {
+  G.youShield = G.t + YOU_GRACE;
+  for (const id in G.intents) if (G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id];
+  for (const m of G.marches) if (m.owner !== 'you' && m.tId === 'you' && m.phase === 'out') m.phase = 'back';
+}
 function launchAI(k, it) {
   const tg = findTarget(it.tKind, it.tId); if (!tg) return;
-  if (it.tId === 'you' && !it.force && (youShielded() || newcomerPeace(k) || (typeof inTruce === 'function' && inTruce(k)))) return;
+  if (it.tId !== 'you' && cityShielded(tg)) return;
+  if (it.tId === 'you' && !it.force && (youShielded() || youUnderAttack() || newcomerPeace(k) || (typeof inTruce === 'function' && inTruce(k)))) return;
   const troops = {}, f = it.tId === 'you' ? attackShare(k, it) : .6; for (const t of TT) { troops[t] = Math.floor(k.troops[t] * f); k.troops[t] -= troops[t]; }
   if (sum(troops) <= 0) return;
   const m = createMarch(k.id, 'ai', troops, k, tg, 'attack');
-  if (it.tId === 'you') { G.youShield = G.t + YOU_GRACE; for (const id in G.intents) if (G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id]; }   // every other planned attack is called off
-  if (it.tId === 'you') notify(`${k.name} marches on Aurelholt! ETA ${fmtT(marchETA(m))}. 🛡 After this, no realm attacks you for 3 days.`, 'bad');
+  if (it.tId === 'you') for (const id in G.intents) if (id !== k.id && G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id];   // one attack at a time
+  if (it.tId === 'you') notify(`${k.name} marches on Aurelholt! ETA ${fmtT(marchETA(m))}. 🛡 Once this battle is over, no realm attacks you for 3 days.`, 'bad');
 }
 
 /* ---------- weather / main update ---------- */

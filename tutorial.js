@@ -136,7 +136,18 @@ const Tut = (() => {
     { title: 'Wall commanders', enter: wcOpen, target: () => card('#modalCard .wallcmd') || vis('#modalCard'), text: 'The Bastion Walls have <b>two posts</b> for commanders. Tap a post and pick a commander: the best defender is starred and each shows what they would add.' },
     { title: 'What counts', enter: wcOpen, target: () => card('#modalCard .wallcmd') || vis('#modalCard'), text: 'A commander\'s <b>defense, health and warding</b> bonuses, their line defenses, level, stars, rarity and talents all count. The second post counts at 75%, and the two together add up to <b>+150% defense</b>.' },
     { title: 'Home to count', enter: wcOpen, target: () => card('#modalCard .wallcmd') || vis('#modalCard'), text: 'Wall commanders can still march, but a commander away on a march leaves their post empty until they return. Their bonus shows in the garrison report and in the Oracle\'s odds for every attack on Aurelholt.' },
-    { title: 'The 3-day shield', enter: () => { closeModal(); if (typeof UI.asub !== 'undefined') UI.asub = 'defend'; setTab('army'); }, target: () => card('.cgarrison') || vis('#panel'), text: 'When any realm marches on Aurelholt, a <b>3-day shield</b> goes up: no other realm plans or launches an attack until it ends. While it is up, the garrison report shows how long it has left.', final: true },
+    { title: 'The 3-day shield', enter: () => { closeModal(); if (typeof UI.asub !== 'undefined') UI.asub = 'defend'; setTab('army'); }, target: () => card('.cgarrison') || vis('#panel'), text: 'One attack at a time: while a realm\'s army is on its way, no other realm marches on you. When that battle is over, a <b>3-day shield</b> goes up, other armies on their way turn back, and no realm attacks until it ends. The garrison report shows how long it has left.', final: true },
+  ];
+  const flOpen = () => { closeModal(); const e = typeof lastCityLoss === 'function' && lastCityLoss(); if (e) showFirstLoss(e, true); };
+  const FIRSTLOSS_T = [
+    { title: 'When Aurelholt falls', enter: flOpen, target: () => card('.flhead') || vis('#modalCard'), text: 'The first time a realm breaks through your defenses, this letter opens. It shows who attacked and how many rounds it took.' },
+    { title: 'Both sides', enter: flOpen, target: () => card('.fltab') || card('.flkv'), text: 'How many of their troops you <b>felled</b> and how many you <b>lost</b>, line by line, and what they carried off.' },
+    { title: 'The wounded come back', enter: flOpen, target: () => card('.flsec') || vis('#modalCard'), text: 'Most of your fallen are only wounded. The <b>Healing Halls</b> heal them for free and show how long that takes.' },
+    { title: 'What to do now', enter: flOpen, target: () => card('.fladv') || vis('#modalCard'), text: 'Up to five steps chosen from this battle: the troop line that answers theirs, the garrison, wall commanders, the walls, allies and scouting. <b>Go</b> takes you there. You can reopen this from the Guide for your latest lost defense.', final: true },
+  ];
+  const RAID_T = [
+    { title: 'An army is coming', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'While an enemy army marches on Aurelholt, the edges of the screen pulse <b>red</b> and this tag shows who is coming and when they arrive.' },
+    { title: 'Get ready', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'Tap the tag for the <b>Defend</b> tab: the garrison report and the Oracle\'s odds for every army on its way. The red fades as soon as the last army arrives or turns back.', final: true },
   ];
   const LEAD_T = [
     { title: 'Leadership', enter: () => { closeModal(); setTab('cmd'); const c = G.cmds.slice().sort((a, b) => leadCap(b.id) - leadCap(a.id))[0]; if (c) openCmd(c.id); }, target: () => card('.leadcard') || vis('#modalCard'), text: 'A commander can only lead so many troops. <b>Leadership</b> grows with their <b>level</b>, <b>stars</b>, <b>rarity</b>, <b>ascension</b> and the rarity of their <b>gear</b>.' },
@@ -206,6 +217,8 @@ const Tut = (() => {
     signature: { name: 'Signature abilities', icon: '✦', desc: 'The one move each commander has that no one else does.', steps: SIG_TOUR, when: () => !!el('#modalCard .abil.sig') },
     nationunit: { name: 'Nation unit', icon: '⚔', desc: 'Your nation\'s signature troop and how the Barracks makes it stronger.', steps: NUNIT_T, when: () => !!el('.natunit') },
     wallcmd: { name: 'Wall commanders and the shield', icon: '⛨', desc: 'Two commanders on the walls for a large defense bonus, and the 3-day shield after an attack.', steps: WALLCMD_T, when: () => !!el('#modalCard .wallcmd') },
+    firstloss: { name: 'After a defeat at home', icon: '🏚', desc: 'The letter that opens when Aurelholt falls: losses, the wounded, and how to come back.', steps: FIRSTLOSS_T, when: () => !!el('.flmodal') },
+    raidglow: { name: 'Armies marching on you', icon: '⚠', desc: 'The red screen edge and the tag that warn you an enemy is on the way.', steps: RAID_T, when: () => !!(window.RaidGlow && RaidGlow.on) },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
     realmlog: { name: 'Realm battles', icon: '⚑', desc: 'Every attack on Aurelholt and every siege you launch, with your record against each realm.', steps: REALMLOG_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'realm' && !!el('.rltot') },

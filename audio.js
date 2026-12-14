@@ -101,6 +101,7 @@ const Sound = (() => {
     clash() { const t = now(); for (let i = 0; i < 6; i++) { const k = t + i * .07 + Math.random() * .05; noise(k, .09, .25, { f: 2500 + Math.random() * 2500, q: 6, verb: .3 }); osc('square', 900 + Math.random() * 1500, k, .07, .03, null, { lp: 5000 }); } drum(t, .5, 50); },
     victory() { const t = now(); drum(t, .5, 60); [[60, 0, .3], [64, .25, .3], [67, .5, .3], [72, .75, 1.4]].forEach(([n, k, d]) => horn(midi(n), t + k, d, .12)); bell(midi(84), t + .75, .06, 3); },
     defeat() { const t = now(); drum(t, .45, 45); [[57, 0, .6], [55, .55, .6], [52, 1.1, 1.6]].forEach(([n, k, d]) => horn(midi(n - 12), t + k, d, .12, null, { a: .1 })); },
+    lament() { const t = now(); drum(t, .35, 50); [[58, 0, .42], [57, .45, .42], [56, .9, .42], [55, 1.35, 1.6]].forEach(([n, k, d], i) => horn(midi(n - 12), t + k, d, .13, null, { a: .03, slide: i === 3 ? midi(n - 12) * .94 : undefined })); },
     gift() { const t = now(); for (let i = 0; i < 8; i++) osc('sine', 1800 + Math.random() * 2200, t + i * .045, .4, .03, null, { verb: .7 }); },
     launch() { const t = now(); noise(t, 2.2, .18, { type: 'lowpass', f: 200, fTo: 2400, q: .5, a: .4, verb: .4 }); osc('sawtooth', 50, t, 2.2, .1, null, { slide: 160, lp: 400, a: .3 }); },
     warpIn() { const t = now(); osc('sawtooth', 60, t, 1.6, .12, null, { slide: 900, lp: 300, lpTo: 6000, a: .3, verb: .5 }); noise(t, 1.6, .2, { type: 'bandpass', f: 200, fTo: 5000, q: 1.5, a: .5, verb: .6 }); bell(midi(96), t + 1.4, .05, 2); },

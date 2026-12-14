@@ -276,7 +276,7 @@ const QA = (() => {
   test('Progression', 'Eras cover 1-100', () => { for (let L = 1; L <= 100; L++) if (!eraOf(L) || eraOf(L).from > L || eraOf(L).to < L) throw 'gap at ' + L; });
   test('Progression', 'Upgrades reach level 100', () => { const s = { ...G.b }; give(); clearB(); for (const id of BIDS) G.b[id] = 99; G.b.wall = 99; const r0 = { ...G.res }; for (const [r, v] of Object.entries(bCost('keep', 99))) G.res[r] = Math.max(G.res[r], v); const e = startBuild('keep'); Object.assign(G.res, r0); if (e) { Object.assign(G.b, s); throw e; } G.q[buildQueues()[0].qk].end = G.t; advance(1); const L = G.b.keep, e2 = startBuild('keep'); Object.assign(G.b, s); clearB(); if (L !== 100 || !e2) throw `keep ${L}, second: ${e2}`; });
   test('Progression', 'Offline catch-up advances queues', () => { give(); clearB(); G.q.train = null; G.b.farm = Math.min(G.b.farm, G.b.keep - 1); startBuild('farm'); const L = G.b.farm, r = G.res.food; G.prog.lastReal = Date.now() - 3 * 3600e3; const o = offlineCatchUp(); clearB(); if (!o || G.b.farm !== L + 1 || !(G.res.food > r)) throw 'nothing happened'; });
-  test('Progression', "Newcomer's Peace holds through the Founding Era and two days", () => { const k = G.kingdoms.find(x => x.id !== 'you'), kp = G.b.keep, st = k.stance, pv = k.provoked, saveT = { ...k.troops }, f0 = G.founded, l0 = G.peaceLifted, tr0 = k.truce; G.peaceLifted = false; k.truce = 0; for (const t of TT) k.troops[t] = 1e6; G.b.keep = 10; G.founded = Date.now() - 10 * 864e5; k.stance = 'war'; k.provoked = false; let hit = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') hit++; } G.b.keep = 12; G.founded = Date.now(); if (!peaceActive()) throw 'peace ended inside the first two days'; G.founded = Date.now() - 4 * 864e5; let after = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') after++; } delete G.intents[k.id]; Object.assign(k.troops, saveT); G.b.keep = kp; k.stance = st; k.provoked = pv; G.founded = f0; G.peaceLifted = l0; k.truce = tr0; if (hit) throw `attacked ${hit}x before City Level 11`; if (!after) throw 'never attacks after the peace'; return `0 attacks before, ${after}/200 plans after`; });
+  test('Progression', "Newcomer's Peace holds through the Founding Era and two days", () => { const k = G.kingdoms.find(x => x.id !== 'you'), kp = G.b.keep, st = k.stance, pv = k.provoked, saveT = { ...k.troops }, f0 = G.founded, l0 = G.peaceLifted, tr0 = k.truce, ys0 = G.youShield, gm0 = G.marches; G.youShield = 0; G.marches = G.marches.filter(m => !(m.owner !== 'you' && m.tId === 'you')); G.peaceLifted = false; k.truce = 0; for (const t of TT) k.troops[t] = 1e6; G.b.keep = 10; G.founded = Date.now() - 10 * 864e5; k.stance = 'war'; k.provoked = false; let hit = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') hit++; } G.b.keep = 12; G.founded = Date.now(); if (!peaceActive()) throw 'peace ended inside the first two days'; G.founded = Date.now() - 4 * 864e5; let after = 0; for (let i = 0; i < 200; i++) { delete G.intents[k.id]; planAI(k); if (G.intents[k.id] && G.intents[k.id].tId === 'you') after++; } delete G.intents[k.id]; Object.assign(k.troops, saveT); G.b.keep = kp; k.stance = st; k.provoked = pv; G.founded = f0; G.peaceLifted = l0; k.truce = tr0; G.youShield = ys0; G.marches = gm0; if (hit) throw `attacked ${hit}x before City Level 11`; if (!after) throw 'never attacks after the peace'; return `0 attacks before, ${after}/200 plans after`; });
   /* ----- tiers ----- */
   test('Tiers', 'Twenty troop types in four lines', () => { if (TT.length !== 20) throw TT.length; for (const l of LINES) for (let t = 1; t <= 5; t++) { const k = t === 1 ? l : l + t; if (!TROOPS[k] || TROOPS[k].tier !== t || TROOPS[k].line !== l) throw k; } });
   test('Tiers', 'Higher tiers are stronger and pricier', () => { for (const l of LINES) for (let t = 2; t <= 5; t++) { const a = TROOPS[t === 2 ? l : l + (t - 1)], b = TROOPS[l + t]; if (!(b.atk > a.atk && b.hp > a.hp && sum(b.cost) > sum(a.cost))) throw l + t; } });
@@ -316,16 +316,35 @@ const QA = (() => {
       inspectBuilding('wall'); if (!$('#modalCard .wallcmd')) throw 'no wall commanders section'; closeModal();
     } finally { G.wallCmds = JSON.parse(w0) || [null, null]; G.cmds.forEach((c, i) => c.busy = busy[i]); }
   });
-  test('Defense', 'After any attack on Aurelholt, a 3-day shield stops every realm from attacking', () => {
-    const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), nm = G.marches.length, ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
+  test('Defense', 'No march can be sent at a city with a shield up; your siege gives the city a 3-day shield', () => {
+    const [k, k2] = G.kingdoms.filter(x => x.id !== 'you'), s0 = k.shield, keep = G.marches.slice(), tr = { ...G.troops }, M0 = UI.march, sel = UI.sel, t2 = k2 ? { ...k2.troops } : null;
     try {
-      const [a, b] = ks; G.youShield = 0; a.troops.spear = (a.troops.spear || 0) + 5000;
+      k.shield = 0; const out = createMarch('you', null, { spear: 1 }, player(), k, 'attack');
+      shieldCity(k); if (!cityShielded(k) || Math.abs(k.shield - G.t - 3 * 86400) > 1) throw 'no 3-day city shield';
+      if (out.phase !== 'back') throw 'your army already on its way did not turn back';
+      const n = G.marches.length; UI.sel = { kind: 'city', id: k.id }; G.troops.spear = (G.troops.spear || 0) + 100;
+      UI.march = { kind: 'attack', tKind: 'city', tId: k.id, cmd: null, troops: { spear: 50 }, summon: false }; dispatch();
+      if (G.marches.length !== n) throw 'a march was sent at a shielded city';
+      renderMarch(); const b = $('#modalCard [data-act=dispatch]'); if (!b || !b.disabled) throw 'March is not disabled on the march screen'; closeModal();
+      if (k2) { k2.troops.spear = (k2.troops.spear || 0) + 5000; const n2 = G.marches.length; launchAI(k2, { tKind: 'city', tId: k.id }); if (G.marches.length !== n2) throw 'a rival marched on a shielded city'; }
+      k.shield = G.t - 1; if (cityShielded(k)) throw 'shield never ends';
+    } finally { k.shield = s0; G.marches = keep; G.troops = tr; UI.march = M0; UI.sel = sel; if (k2) k2.troops = t2; closeModal(); }
+  });
+  test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
+    const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
+    try {
+      const [a, b] = ks; G.youShield = 0; G.marches = G.marches.filter(m => !(m.owner !== 'you' && m.tId === 'you')); a.troops.spear = (a.troops.spear || 0) + 5000;
       launchAI(a, { tKind: 'city', tId: 'you', force: true });
-      if (!youShielded() || Math.abs(G.youShield - G.t - 3 * 86400) > 1) throw 'no 3-day shield after the attack';
-      if (b) { G.intents[b.id] = { tKind: 'city', tId: 'you', at: G.t, force: false }; const n = G.marches.length; launchAI(b, G.intents[b.id]); if (G.marches.length !== n) throw 'another realm attacked through the shield'; }
-      for (let i = 0; i < 40; i++) for (const k of ks) { planAI(k); const it = G.intents[k.id]; if (it && it.tId === 'you') throw k.name + ' planned an attack while shielded'; }
+      if (youShielded()) throw 'the shield went up while their army was still marching';
+      if (!youUnderAttack()) throw 'no attack in flight';
+      if (b) { G.intents[b.id] = { tKind: 'city', tId: 'you', at: G.t, force: false }; const n = G.marches.length; launchAI(b, G.intents[b.id]); if (G.marches.length !== n) throw 'a second realm launched while an attack was on its way'; }
+      for (let i = 0; i < 30; i++) for (const k of ks) { planAI(k); const it = G.intents[k.id]; if (it && it.tId === 'you' && !it.force) throw k.name + ' planned an attack while one was on its way'; }
+      raiseShield();
+      if (!youShielded() || Math.abs(G.youShield - G.t - 3 * 86400) > 1) throw 'no 3-day shield after the battle';
+      if (youUnderAttack()) throw 'armies still marching on you under the shield';
+      for (let i = 0; i < 30; i++) for (const k of ks) { planAI(k); const it = G.intents[k.id]; if (it && it.tId === 'you' && !it.force) throw k.name + ' planned an attack while shielded'; }
       G.t += 3 * 86400 + 1; const ok = !youShielded(); G.t -= 3 * 86400 + 1; if (!ok) throw 'shield never ends';
-    } finally { G.marches.length = nm; const o = JSON.parse(snap); G.intents = o.i; G.youShield = o.s; ks.forEach((k, i) => k.troops = tr[i]); }
+    } finally { G.marches = keep; const o = JSON.parse(snap); G.intents = o.i; G.youShield = o.s; ks.forEach((k, i) => k.troops = tr[i]); }
   });
   test('Nations', 'Every nation has a signature unit that replaces a tier-1 troop and grows with the Barracks', () => {
     const n0 = G.nation, b0 = G.b.barracks;
@@ -435,6 +454,34 @@ const QA = (() => {
     } finally { $('#welcome')?.remove(); had ? localStorage.setItem(Welcome.KEY, had) : localStorage.removeItem(Welcome.KEY); Cloud.hold = false; }
   });
   test('Saves', 'The save file is an ordinary export that Import and Open a save file accept', () => { const id = Saves.current(); if (!Saves._.readSlot(id).best) return 'nothing saved yet in this browser'; const p = Saves.parseImport(SaveFile.textFor(id)); if (!p.data || !p.data.b) throw 'unreadable'; if (p.head.slot && p.head.slot !== id) throw 'file does not keep its game id'; });
+  test('Defense', 'The screen edge glows red while an enemy army marches on Aurelholt, and stops after', () => {
+    const k = G.kingdoms.find(x => x.id !== 'you'), keep = G.marches.slice();
+    try {
+      G.marches = G.marches.filter(m => !(m.owner !== 'you' && m.tId === 'you')); RaidGlow.tick(); if (RaidGlow.on) throw 'red with no army coming';
+      const m = createMarch(k.id, 'ai', { spear: 50 }, k, kingdomById('you'), 'attack'); RaidGlow.tick();
+      if (!RaidGlow.on || !$('#raidGlow').classList.contains('on')) throw 'no red edge with an army coming';
+      if (!$('#raidTag').innerText.includes(k.name)) throw 'tag does not name the attacker';
+      if (getComputedStyle($('#raidGlow')).pointerEvents !== 'none') throw 'the glow blocks clicks';
+      G.marches.splice(G.marches.indexOf(m), 1); RaidGlow.tick(); if (RaidGlow.on) throw 'still red after the army is gone';
+    } finally { G.marches = keep; RaidGlow.tick(); }
+  });
+  test('Realm', 'The first lost defense of Aurelholt opens a letter with losses, kills, the wounded and advice, once', async () => {
+    const k = G.kingdoms.find(x => x.id !== 'you'), me = kingdomById('you'), rp = G.reports.slice(), L0 = ensureRealmLog().slice(), f0 = G.prog.firstLoss;
+    const res = { a0: { rider: 900, spear: 100 }, a1: { rider: 600, spear: 80 }, d0: { spear: 300, archer: 200 }, d1: { spear: 0, archer: 20 }, win: true, rounds: 5, log: [], tl: [] };
+    try {
+      G.prog.firstLoss = null; closeModal();
+      makeReport({ owner: k.id, cmd: 'ai', troops: {}, _wound: { wounded: 300, died: 180 } }, me, res, { food: 900, gold: 120 }, []);
+      for (let i = 0; i < 4; i++) await Promise.resolve();
+      const m = $('#modalCard .flmodal'); if (!m || $('#modal').classList.contains('hidden')) throw 'no letter after the first lost defense';
+      const tx = m.innerText; if (!tx.includes(k.name)) throw 'attacker not named'; if (!/320/.test(tx)) throw 'enemy troops felled missing (320)'; if (!/480/.test(tx)) throw 'your losses missing (480)';
+      if (!/wounded/i.test(tx) || !/Healing Halls/.test(tx)) throw 'no word on the wounded and the Healing Halls';
+      if (m.querySelectorAll('.fladv').length < 2) throw 'too little advice'; if (!/infantry/i.test(m.querySelector('.fladv').innerText)) throw 'first advice should answer their cavalry with infantry';
+      if (/undefined|NaN/.test(m.innerHTML.replace(/data-[a-z]+="[^"]*"/g, ''))) throw 'undefined/NaN';
+      if (!G.prog.firstLoss) throw 'not remembered'; closeModal();
+      makeReport({ owner: k.id, cmd: 'ai', troops: {} }, me, res, {}, []); for (let i = 0; i < 4; i++) await Promise.resolve();
+      if (!$('#modal').classList.contains('hidden') && $('#modalCard .flmodal')) throw 'opened again on the second loss';
+    } finally { closeModal(); G.reports = rp; G.pvplog = L0; G.prog.firstLoss = f0; }
+  });
   test('Realm', 'Realm battles log attacks on Aurelholt and your sieges, by realm', async () => {
     const k = G.kingdoms.find(x => x.id !== 'you'), me = kingdomById('you'), rp = G.reports.slice(), L0 = ensureRealmLog().slice();
     const res = (win) => ({ a0: { spear: 100 }, a1: { spear: 60 }, d0: { spear: 80 }, d1: { spear: 20 }, win, rounds: 3, log: [], tl: [] });
