@@ -72,7 +72,8 @@
         <li>Grow the four producers (Sunfields, Timberworks, Stonecut, Gilded Mint) alongside it.</li>
         <li>Train a balanced army and beat <b>Fledgling Camps</b> (Lv 1–5) for spoils, chests and commander XP.</li>
         <li>Pick your <b>nation</b>: it sets strengths, a signature unit and an Epic commander.</li>
-        <li>Spend talent points down one road; each commander earns exactly one full road by their top level.</li>
+        <li>Roads grow with rarity: 2 Acts for Common up to 6 for Legendary. Every commander earns enough to reach their own Summit by their top level; max each stop before the next opens.</li>
+        <li>Every commander has a duty (Forager, Warden, Siegebreaker and more), a real effect scaled by rarity.</li>
       </ol></div>
       <div class="card"><h3>Habits that pay</h3><ol class="steps">
         <li>Read the map label: <b>easy / risky / too strong</b> compares a camp with your <i>best march</i>, not your whole army.</li>
@@ -248,7 +249,7 @@
   const C = D.commanders;
   $('#tRar').innerHTML = `<tr><th>Rarity</th><th class="n">Top level (6★)</th>${C.starFrac.map((_, i) => `<th class="n">${i + 1}★ cap</th>`).join('')}<th class="n">Talent points at Lv 1</th><th class="n">At top level</th><th class="n">Leadership ×</th><th class="n">Talent roads</th></tr>` +
     C.rarity.map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="n">${r.max}</td>${C.starFrac.map(f => `<td class="n">${Math.max(Math.min(20, r.max), Math.round(r.max * f))}</td>`).join('')}<td class="n">${r.start}</td><td class="n">${C.roadCost}</td><td class="n">×${r.lead}</td><td class="n">${r.trees}</td></tr>`).join('');
-  lineChart($('#cTal'), { title: 'Talent points by level', note: `Every rarity reaches ${C.roadCost} (one full road) at its top level.`, series: C.rarity.map((r, i) => ({ name: r.name, v: C.talent[i] })), xs: L100 });
+  lineChart($('#cTal'), { title: 'Talent points by level', note: `Every rarity reaches the Summit of its own road at its top level (Rare and up: plus a second road's first Act).`, series: C.rarity.map((r, i) => ({ name: r.name, v: C.talent[i] })), xs: L100 });
   lineChart($('#cLead'), { title: 'Leadership (troops led) by level, 1★', note: 'Stars add 12% each, ascension 5%, gear and realm bonuses more. A second commander adds half of theirs.', series: C.rarity.map((r, i) => ({ name: r.name, v: C.lead[i] })), xs: L100 });
   lineChart($('#cXP'), { title: 'XP to the next level', note: 'Log scale. Camp victories give 70 × camp level to the leader (45 × to the second commander).', series: [{ name: 'XP', v: C.xp, col: 'var(--series-1)' }], xs: L100, log: true });
 

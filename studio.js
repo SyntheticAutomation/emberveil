@@ -72,6 +72,7 @@ const CS = { id: null, tree: null, sel: null, zoom: .8, px: 0, py: 0, plan: null
 const CS_STEP = 150, CS_X0 = 130, CS_H = 660;
 const csX = s => CS_X0 + s * CS_STEP, csY = s => CS_H / 2 - 10 + 60 * Math.sin(s * .8 + .3);
 const CS_W = csX(MASTERY_STEP) + 160;
+const csA = () => actsOfR(cmdDef(CS.id) ? cmdDef(CS.id).rarity : 2), csSum = () => csA() * ACT_LEN;
 function csNodePos(n) {
   if (!n.fork) return [csX(n.step), csY(n.step)];
   const k = 'abc'.indexOf(n.id.slice(-1)), cnt = n.id.endsWith('c') || n.evo || CMD_TREES[n.id.replace(/\d.*$/, '')].some(x => x.step === n.step && x.id.endsWith('c')) ? 3 : 2, off = (k - (cnt - 1) / 2) * (cnt === 3 ? 135 : 150);
@@ -91,13 +92,13 @@ function openStudio(id, tree) {
   let el = document.getElementById('cstudio'); if (!el) { el = document.createElement('div'); el.id = 'cstudio'; document.body.appendChild(el); bindStudio(el); }
   el.className = 'cstudio' + (CS.rm ? ' rm' : ''); CS.zoom = Math.min(1, (innerWidth - 700) / CS_W * 1.6); CS.px = 20; CS.py = 0;
   if (typeof closeModal === 'function') closeModal();
-  renderStudio(); const v = el.querySelector('.cs-view'); CS.zoom = Math.max(.45, Math.min(.9, v.clientWidth / (CS_STEP * 6.5), v.clientHeight / CS_H)); csFocusNext(); renderStudio(); csCenter(CMD_TREES[CS.tree].find(n => n.id === CS.sel));
+  renderStudio(); const v = el.querySelector('.cs-view'); CS.zoom = Math.max(.45, Math.min(.9, v.clientWidth / (CS_STEP * 6.5), v.clientHeight / CS_H)); csFocusNext(); renderStudio(); csCenter(treeOf(CS.id, CS.tree).find(n => n.id === CS.sel));
 }
 function closeStudio() { const el = document.getElementById('cstudio'); if (el) el.remove(); }
 
 function csFocusNext() {
-  const tal = csTal(), nodes = CMD_TREES[CS.tree];
-  const n = nodes.find(n => { const s = nodeStateT(tal, CS.tree, n); return s.open && !s.closed && s.r < n.max; }) || nodes[0];
+  const tal = csTal(), nodes = treeOf(CS.id, CS.tree);
+  const n = nodes.find(n => { const s = nodeStateT(tal, CS.tree, n, CS.id); return s.open && !s.closed && s.r < n.max; }) || nodes[0];
   CS.sel = n.id; csCenter(n);
 }
 function csCenter(n) { const v = document.querySelector('#cstudio .cs-view'); if (!v) return; const [x, y] = csNodePos(n); CS.px = v.clientWidth / 2 - x * CS.zoom; CS.py = v.clientHeight / 2 - y * CS.zoom; csApplyView(); }
@@ -141,7 +142,7 @@ function renderStudio() {
   const el = document.getElementById('cstudio'); if (!el) return;
   const id = CS.id, c = cmdState(id), d = cmdDef(id), rc = RARITY[d.rarity].col, trees = d.trees.slice(0, RARITY[d.rarity].trees);
   if (!trees.includes(CS.tree)) CS.tree = trees[0];
-  const tal = csTal(), pts = csPoints(), spent = csSpent(tal), free = pts - spent, J = JOURNEY[CS.tree], nodes = CMD_TREES[CS.tree];
+  const tal = csTal(), pts = csPoints(), spent = csSpent(tal), free = pts - spent, J = JOURNEY[CS.tree], nodes = treeOf(CS.id, CS.tree);
   const r = recOf(id), title = titleOf(id), mt = masteryTitles(id);
   /* ----- left: profile ----- */
   const srcs = statSources(id, tal);
@@ -172,17 +173,17 @@ function renderStudio() {
   </div>`;
   /* ----- centre: canvas ----- */
   const env = J.env || ['meadow', 'pass', 'gate', 'forge', 'summit'];
-  const bands = [...Array(ACTS).keys()].map(k => [k * ACT_LEN, k * ACT_LEN + ACT_LEN - 1]).concat([[SUMMIT_STEP, MASTERY_STEP]]).map(([a, b], k) => { const E = ENV[env[k]] || ENV.meadow, x0 = k ? (csX(a) + csX(a - 1)) / 2 : 0, x1 = k === ACTS ? CS_W : (csX(b) + csX(b + 1)) / 2;
+  const bands = [...Array(csA()).keys()].map(k => [k * ACT_LEN, k * ACT_LEN + ACT_LEN - 1]).concat([[csSum(), (csSum() + 1)]]).map(([a, b], k) => { const E = ENV[k < csA() ? env[k] : env[env.length - 1]] || ENV.meadow, x0 = k ? (csX(a) + csX(a - 1)) / 2 : 0, x1 = k === csA() ? CS_W : (csX(b) + csX(b + 1)) / 2;
     return `<div class="cs-band fx-${E.fx}" data-cx="${(x0 + x1) / 2}" style="left:${x0}px;width:${x1 - x0}px;background:linear-gradient(${E.sky[0]},${E.sky[1]} 70%)">
       <svg class="cs-hills cs-far" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 L0 ${22 + k * 2} Q15 ${10 + k * 3} 30 ${20 + k} T60 ${16 + k * 2} T100 ${18 + k} L100 40Z" fill="${E.ground}" opacity=".5"/></svg>
       <svg class="cs-hills cs-mid" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 L0 ${27 + k} Q12 ${19 + k * 2} 26 ${25} T55 ${23 + k} T100 ${24} L100 40Z" fill="${E.ground}" opacity=".75"/></svg>
       <svg class="cs-hills cs-near" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40 L0 30 Q20 22 45 29 T100 27 L100 40Z" fill="${E.ground}"/></svg>
       <div class="cs-fx"></div><div class="cs-tint" style="background:${E.tint}"></div>
-      <div class="cs-actlbl"><small>${k < ACTS ? 'Act ' + ['I', 'II', 'III', 'IV'][k] + ' · ' + J.focus[k] : 'The Summit'}</small><b>${k < ACTS ? J.acts[k] : J.summitName}</b></div></div>`; }).join('');
-  const st = n => nodeStateT(tal, CS.tree, n);
+      <div class="cs-actlbl"><small>${k < csA() ? 'Act ' + ['I', 'II', 'III', 'IV', 'V', 'VI'][k] + ' · ' + J.focus[k] : 'The Summit'}</small><b>${k < csA() ? J.acts[k] : J.summitName}</b></div></div>`; }).join('');
+  const st = n => nodeStateT(tal, CS.tree, n, CS.id);
   const anchors = i => { const ns = nodes.filter(n => n.step === i), tk = ns.filter(n => (tal[CS.tree] || {})[n.id]); return (tk.length ? tk : ns).map(n => ({ p: csNodePos(n), on: !!(tal[CS.tree] || {})[n.id] })); };
   let roads = '';
-  for (let i = 1; i <= MASTERY_STEP; i++) for (const A of anchors(i - 1)) for (const B of anchors(i)) { const [x1, y1] = A.p, [x2, y2] = B.p, mx = (x1 + x2) / 2; roads += `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" class="${A.on && B.on ? 'walked' : A.on ? 'next' : ''}"/>`; }
+  for (let i = 1; i <= (csSum() + 1); i++) for (const A of anchors(i - 1)) for (const B of anchors(i)) { const [x1, y1] = A.p, [x2, y2] = B.p, mx = (x1 + x2) / 2; roads += `<path d="M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}" class="${A.on && B.on ? 'walked' : A.on ? 'next' : ''}"/>`; }
   const sel = nodes.find(n => n.id === CS.sel) || nodes[0]; CS.sel = sel.id;
   const nodeHTML = n => {
     const s = st(n), [x, y] = csNodePos(n), cls = n.cls || 'attribute', key = Object.keys(n.fx)[0];
@@ -245,11 +246,11 @@ function inspector(n, s, free) {
     body = `<div class="small">${s.r ? `Now: <b style="color:#8fd6a4">${talentText(n.fx, n.mastery ? masteryValue(1, s.r) : s.r)}</b><br>` : ''}${s.r < n.max ? `${s.r ? 'Next' : 'Grants'}: <b>${talentText(n.fx, n.mastery ? masteryValue(1, s.r + 1) : s.r + 1)}</b>` : ''}</div>`;
     if (n.mastery) body += `<div class="dim small">Each rank is worth a little less than the last. Titles at ${MASTERY_TITLES.map(([k, t]) => `${k} (${t})`).join(', ')}.</div>`;
   }
-  if (n.fork) { const alts = CMD_TREES[CS.tree].filter(x => x.step === n.step && x.id !== n.id); body += `<div class="cs-alt"><small>${n.evo ? 'Other evolutions' : 'The other road'}</small>${alts.map(a => `<button class="cs-altb" data-cs="sel" data-id="${a.id}"><b>${a.name}</b><span class="dim small">${a.cls === 'evolution' ? a.flavor : a.cls === 'keystone' ? KEYSTONE_TEXT[a.ks] : talentText(a.fx) + (fxWhen(a.fx) ? ' · best for ' + fxWhen(a.fx) : '')}</span></button>`).join('')}</div>`; }
+  if (n.fork) { const alts = treeOf(CS.id, CS.tree).filter(x => x.step === n.step && x.id !== n.id); body += `<div class="cs-alt"><small>${n.evo ? 'Other evolutions' : 'The other road'}</small>${alts.map(a => `<button class="cs-altb" data-cs="sel" data-id="${a.id}"><b>${a.name}</b><span class="dim small">${a.cls === 'evolution' ? a.flavor : a.cls === 'keystone' ? KEYSTONE_TEXT[a.ks] : talentText(a.fx) + (fxWhen(a.fx) ? ' · best for ' + fxWhen(a.fx) : '')}</span></button>`).join('')}</div>`; }
   const why = s.closed ? 'You chose another option at this crossroads. Respec (or plan) to choose again.' : !s.open ? 'Walk the road before this one first.' : s.r >= n.max ? 'Mastered.' : free <= 0 ? (CS.plan ? 'No points left at this level: raise the planning level.' : 'No free points. Commanders earn one per level.') : '';
   const can = s.open && !s.closed && s.r < n.max && free > 0;
   return `<div class="cs-insp"><div class="row" style="gap:10px"><div class="cs-bigmed c-${n.cls || 'attribute'}"><span>${n.cls === 'keystone' ? '✶' : n.cls === 'evolution' ? '⬡' : n.summit ? '▲' : TICON[Object.keys(n.fx)[0]] || '✧'}</span></div>
-    <div class="grow"><div class="h" style="font-size:17px">${n.name}</div><div class="dim small">${n.cap ? n.cap + ' (Act capstone)' : cls.name} · ${n.act < ACTS ? `Act ${['I', 'II', 'III', 'IV'][n.act]}: ${JOURNEY[CS.tree].acts[n.act]}` : 'The Summit'} · stop ${n.step + 1}${n.max > 1 ? ` · ${s.r}/${n.max}` : ''}</div></div></div>
+    <div class="grow"><div class="h" style="font-size:17px">${n.name}</div><div class="dim small">${n.cap ? n.cap + ' (Act capstone)' : cls.name} · ${n.act < csA() ? `Act ${['I', 'II', 'III', 'IV', 'V', 'VI'][n.act]}: ${JOURNEY[CS.tree].acts[n.act]}` : 'The Summit'} · stop ${n.step + 1}${n.max > 1 ? ` · ${s.r}/${n.max}` : ''}</div></div></div>
     <div class="cs-learnbar"><button class="btn ${can ? 'grn' : 'ghost'}" style="width:100%" data-cs="learn" data-id="${n.id}" ${can ? '' : 'disabled'}>${CS.plan ? 'Plan' : 'Learn'}${n.fork && !s.r ? ' · choose this' : ''} · 1 point${n.max > 1 ? ` <span class="dim">(${s.r}/${n.max})</span>` : ''}</button></div>
     <div class="dim small" style="margin:6px 0">${cls.desc}</div>${n.flavor ? `<div class="lore">“${n.flavor}”</div>` : ''}${body}${fxWhen(n.fx) ? `<div class="small" style="margin-top:6px">✔ <b>Helps most in:</b> ${fxWhen(n.fx)}.</div>` : ''}
     ${why ? `<div class="dim small" style="margin-top:8px">${why}</div>` : ''}
@@ -340,7 +341,7 @@ function csAct(a, id, el) {
       if (CS.plan) err = csMutate(() => talentAddT(CS.plan.tal, CS.id, CS.tree, id, csPoints()));
       else err = talentAdd(CS.id, CS.tree, id);
       if (!err) csFeedback(id);
-      if (!err) { const n = CMD_TREES[CS.tree].find(x => x.id === id), s = nodeStateT(csTal(), CS.tree, n); if (s.r >= n.max) { const nx = CMD_TREES[CS.tree].find(x => x.step === n.step + 1); if (nx) CS.sel = nx.id; } }
+      if (!err) { const n = treeOf(CS.id, CS.tree).find(x => x.id === id), s = nodeStateT(csTal(), CS.tree, n, CS.id); if (s.r >= n.max) { const nx = treeOf(CS.id, CS.tree).find(x => x.step === n.step + 1); if (nx) CS.sel = nx.id; } }
       break;
     case 'plan': if (CS.plan) { CS.plan = null; CS.undo = []; CS.redo = []; } else CS.plan = { tal: JSON.parse(JSON.stringify(c.tal)), level: c.level }; break;
     case 'undo': if (CS.undo.length) { CS.redo.push(JSON.stringify(CS.plan.tal)); CS.plan.tal = JSON.parse(CS.undo.pop()); } break;
@@ -360,8 +361,8 @@ function csAct(a, id, el) {
     case 'import': {
       const s = prompt('Paste a build string:'); if (!s) return; const r = importBuild(s); if (r.err) { err = r.err; break; }
       if (r.id !== CS.id) { err = `That build is for ${cmdDef(r.id) ? cmdDef(r.id).name : 'another commander'}.`; break; }
-      const e2 = validateBuild(CS.id, r.tal, 60 + (c.asc || 0) + RARITY_EDGE[cmdDef(CS.id).rarity].start); if (e2) { err = e2; break; }
-      CS.plan ||= { tal: {}, level: c.level }; csMutate(() => { CS.plan.tal = r.tal; return null; }); CS.plan.level = Math.max(CS.plan.level, Math.min(60, csSpent(r.tal) - (c.asc || 0) - RARITY_EDGE[cmdDef(CS.id).rarity].start)); notify('Imported into your plan. Apply it when you are ready.', 'good'); break;
+      const e2 = validateBuild(CS.id, r.tal, talentTotal(cmdDef(CS.id).rarity) + (c.asc || 0)); if (e2) { err = e2; break; }
+      CS.plan ||= { tal: {}, level: c.level }; csMutate(() => { CS.plan.tal = r.tal; return null; }); CS.plan.level = Math.max(CS.plan.level, (() => { const rr = cmdDef(CS.id).rarity, need = csSpent(r.tal) - (c.asc || 0); let L = 1; while (L < RARITY_MAX[rr] && talentPointsAt(rr, L, 0) < need) L++; return L; })()); notify('Imported into your plan. Apply it when you are ready.', 'good'); break;
     }
     case 'pane': CS.pane = CS.pane === id ? 'node' : id; if (id === 'compare') CS.compare = null; break;
     case 'simrun': {
@@ -417,7 +418,7 @@ function bindStudio(el) {
   el.addEventListener('wheel', e => { const v = e.target.closest('.cs-view'); if (!v) return; e.preventDefault(); const r = v.getBoundingClientRect(); csZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   addEventListener('keydown', e => {
     if (!document.getElementById('cstudio') || document.getElementById('ccreator') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-    const nodes = CMD_TREES[CS.tree], n = nodes.find(x => x.id === CS.sel); if (!n) return;
+    const nodes = treeOf(CS.id, CS.tree), n = nodes.find(x => x.id === CS.sel); if (!n) return;
     const at = s => nodes.filter(x => x.step === s);
     if (e.key === 'Escape') { csAct('close'); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const s = at(n.step + (e.key === 'ArrowRight' ? 1 : -1)); if (s.length) { const tk = s.find(x => (csTal()[CS.tree] || {})[x.id]) || s[0]; CS.sel = tk.id; renderStudio(); csCenter(tk); } }
@@ -521,7 +522,7 @@ function renderCreator() {
       </div></div></div>`;
 }
 // greedy build for a road set: walk each road in order, take option a at every crossroads
-function greedyBuild(id, points) { const d = cmdDef(id), tal = {}; for (const t of d.trees.slice(0, RARITY[d.rarity].trees)) for (const n of CMD_TREES[t]) { if (n.fork && !n.id.endsWith('a')) continue; for (let i = 0; i < n.max && i < 3; i++) if (talentAddT(tal, id, t, n.id, points)) break; } return tal; }
+function greedyBuild(id, points) { const d = cmdDef(id), tal = {}; for (const t of d.trees.slice(0, RARITY[d.rarity].trees)) for (const n of treeOf(id, t)) { if (n.fork && !n.id.endsWith('a')) continue; for (let i = 0; i < n.max && i < 3; i++) if (talentAddT(tal, id, t, n.id, points)) break; } return tal; }
 // power index: win rate of a level-30 commander with a greedy build, against a fixed test opponent
 function powerOf(id, n = 120) {
   const d = cmdDef(id); let c = cmdState(id), temp = false;
@@ -628,7 +629,7 @@ setInterval(() => { const el = document.getElementById('cstudio'); if (!el || !c
 /* ---------------- learning feedback ---------------- */
 function masteryTitles(id) { const c = cmdState(id), out = []; for (const road in (c && c.tal) || {}) { const n = CMD_TREES[road] && CMD_TREES[road].find(x => x.mastery), r = n ? c.tal[road][n.id] || 0 : 0, t = masteryTitle(r); if (t) out.push({ road: JOURNEY[road].title, title: t, r }); } return out; }
 function csFeedback(nodeId) {
-  const n = CMD_TREES[CS.tree].find(x => x.id === nodeId), s = nodeStateT(csTal(), CS.tree, n), big = n.cls === 'keystone' || n.cls === 'evolution' || n.summit;
+  const n = treeOf(CS.id, CS.tree).find(x => x.id === nodeId), s = nodeStateT(csTal(), CS.tree, n, CS.id), big = n.cls === 'keystone' || n.cls === 'evolution' || n.summit;
   CS.just = nodeId; setTimeout(() => { if (CS.just === nodeId) CS.just = null; }, 900);
   if (window.Sound) Sound.play(big ? 'levelup' : 'good');
   let msg = null;
@@ -641,14 +642,14 @@ function csFeedback(nodeId) {
 
 /* ---------------- build library: ready-made builds for each road ---------------- */
 function presetBuilds(id) {
-  const c = cmdState(id), d = cmdDef(id), roads = d.trees.slice(0, RARITY[d.rarity].trees), pts = 70 + (c.asc || 0) + RARITY_EDGE[d.rarity].start, out = [];
+  const c = cmdState(id), d = cmdDef(id), roads = d.trees.slice(0, RARITY[d.rarity].trees), pts = talentTotal(d.rarity) + (c.asc || 0), out = [];
   const STYLE = ['The Bold', 'The Steady', 'The Cunning'];
   for (const road of roads) for (let ch = 0; ch < 3; ch++) {
     const tal = {}, picks = [];
-    const walk = (rd, choice, stop) => { for (let step = 0; step <= SUMMIT_STEP; step++) { if (step > stop) break; const opts = CMD_TREES[rd].filter(n => n.step === step); const n = opts.length > 1 ? opts[Math.min(opts.length - 1, opts.length === 3 ? choice : choice % 2)] : opts[0]; for (let i = 0; i < n.max; i++) if (talentAddT(tal, id, rd, n.id, pts)) break; if (rd === road && opts.length > 1) picks.push(n.name); } };
-    walk(road, ch, SUMMIT_STEP); for (const r2 of roads) if (r2 !== road) walk(r2, 0, SUMMIT_STEP);
+    const walk = (rd, choice, stop) => { for (let step = 0; step <= summitStepOf(id); step++) { if (step > stop) break; const opts = treeOf(id, rd).filter(n => n.step === step); const n = opts.length > 1 ? opts[Math.min(opts.length - 1, opts.length === 3 ? choice : choice % 2)] : opts[0]; for (let i = 0; i < n.max; i++) if (talentAddT(tal, id, rd, n.id, pts)) break; if (rd === road && opts.length > 1) picks.push(n.name); } };
+    walk(road, ch, summitStepOf(id)); for (const r2 of roads) if (r2 !== road) walk(r2, 0, summitStepOf(id));
     const spent = csSpent(tal), ev = CMD_TREES[road].find(n => n.evo && (tal[road] || {})[n.id]), ks = CMD_TREES[road].find(n => n.cls === 'keystone' && (tal[road] || {})[n.id]);
-    out.push({ name: `${STYLE[ch]}: ${ev ? ev.name : JOURNEY[road].title} · ${ks ? ks.name : 'no keystone'}`, road, tal, picks, level: Math.max(1, spent - (c.asc || 0) - RARITY_EDGE[d.rarity].start), spent });
+    out.push({ name: `${STYLE[ch]}: ${ev ? ev.name : JOURNEY[road].title} · ${ks ? ks.name : 'no keystone'}`, road, tal, picks, level: (() => { let L = 1; while (L < RARITY_MAX[d.rarity] && talentPointsAt(d.rarity, L, c.asc || 0) < spent) L++; return L; })(), spent });
   }
   return out;
 }

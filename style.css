@@ -1154,3 +1154,4 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 #nfPop{position:fixed;left:180px;top:76px;z-index:31;width:270px;padding:12px 14px;border-radius:14px;background:rgba(14,18,30,.95);border:1px solid rgba(143,209,106,.35);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 #nfPop.hidden{display:none}
 #nfPop .cpol{display:flex;flex-wrap:wrap;gap:4px}
+.cduty{margin:4px 0;color:#f2c14e}

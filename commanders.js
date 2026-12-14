@@ -1,4 +1,4 @@
-/* Emberveil: the commander roster. 60 commanders across five rarities and seven
+/* Emberveil: the commander roster. The first 60 commanders (200 more in roster2.js) across five rarities and seven
    cultures. Names borrow the sound and roots of real-world languages that fit
    each faction; every commander is an adult with their own look and story.
 

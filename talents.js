@@ -97,10 +97,12 @@ const ENV = {
    Talent text below is "Name|effects|ranks", effects in percent ("atk 1.2" = +1.2% Attack).
    Crossroads options are separated by " || ". Later Acts are worth more (×1.1, ×1.2, ×1.3).
    --------------------------------------------------------------------- */
-const ACT_LEN = 10, ACTS = 4, SUMMIT_STEP = ACT_LEN * ACTS, MASTERY_STEP = SUMMIT_STEP + 1;
-const ACT_SCALE = [1, 1.1, 1.2, 1.3];
+const ACT_LEN = 10, ACTS = 6, SUMMIT_STEP = ACT_LEN * ACTS, MASTERY_STEP = SUMMIT_STEP + 1;
+const ACT_SCALE = [1, 1.1, 1.2, 1.3, 1.45, 1.6];
 const actOf = s => Math.min(ACTS, Math.floor(s / ACT_LEN));
-const CAP_NAME = ['Evolution', 'Keystone', 'Doctrine', 'Legend'];
+const CAP_NAME = ['Evolution', 'Keystone', 'Doctrine', 'Legend', 'Ascension', 'Mythic'];
+// how far each rarity's roads run: Common 2 Acts, Uncommon 3, Rare 4, Epic 5 (Ascendant), Legendary 6 (Mythic)
+const ROAD_ACTS = [2, 3, 4, 5, 6];
 const ROADS = {
   vanguard: { title: "The Shieldbearer's Road", role: 'Infantry defense', tagline: 'Hold the line: infantry that will not break',
     pitch: 'The defensive road. Infantry take less damage, the whole host survives longer and rarely routs. Choose it for the commander who defends ' + CN() + ' or anchors a big mixed army.',
@@ -255,6 +257,74 @@ const ROADS = {
     doctrine: 'Doctrine of the Lance|fleet 12 || Doctrine of the Cloak|def 4, outnum 14 || Doctrine of the Swift|march 12, opener 8',
     legend: 'Legend of the Fleet|fleet 16 || Legend of the Void|def 5, outnum 14 || Legend of the Comet|march 14, opener 10' },
 };
+// ---------- Acts V and VI: the Ascendant road (Epic and Legendary) and the Mythic road (Legendary only) ----------
+// Act V ends in an Ascension (pick 1 of 3: transforms the commander's own signature ability);
+// Act VI ends in a Mythic stop (pick 1 of 3: a battle mechanic no other stop gives).
+const ROAD_EXT = {
+  vanguard: { acts: ['The Ashen Ramparts', 'The Eternal Gate'], focus: ['the line that outlasts the war', 'a legend in iron'], env: ['gate', 'throne'],
+    v: ['Ashen Plate|hp 1.5|3', 'Wall of Spears|spear_def 2|3', 'Bend, Not Break|laststand 18, morale 10 || Iron Tide|spear_atk 8, counter 6', 'Interlocked|formation 4|2', 'Veteran Sergeants|def 1.2|3', 'Shelter the Wounded|mend 14 || Call the Reserves|reinforce 12', 'Oathbound|spear_def 1.5|3', 'Answer Every Blow|counter 6|2', 'Warden of Ages|ward 16, fort 8 || Bulwark of the March|outnum 16, march 6 || Shield of Kings|pair 16, def 2'],
+    vi: ['Mythic Bulwark|def 1.5|3', 'Unending Ranks|hp 1.5|3', 'The Last Gate|laststand 20 || The First Gate|opener 10, formation 6', 'Shield Echo|counter 6|2', 'Legion of Iron|spear_def 2|3', 'Never Rout|morale 25 || Never Fall|mend 16', 'Living Rampart|def 1.2|3', 'Steady to the End|secondwind 8|2', 'The Gate Itself|ward 18, fort 10 || The Pass Itself|outnum 18, highland 8 || The Host Itself|mixed 5, pair 16'],
+    ascend: [['Hearth Eternal', { pMul: 1.45 }, 'The signature holds with the weight of every shield before it.'], ['Second Wall', { again: 2 }, 'When the first wall falls, the second is already standing.'], ['Raised at Dawn', { sooner: true, dur: 1 }, 'Earlier, and longer.']],
+    mythic: [['The Gate That Never Fell', 'myth_aegis 100, def 4', 'The first quarter of the host might as well be stone.'], ['Phoenix Shield', 'myth_phoenix 100, hp 4', 'The line falls. The line stands up.'], ['Dread Rampart', 'myth_dread 100, spear_def 8', 'They look at the wall and lose heart.']] },
+  marksman: { acts: ['The Ember Sky', "The Sunpiercer's Tower"], focus: ['fire from above', 'arrows of legend'], env: ['storm', 'ridge'],
+    v: ['Ember Arrows|archer_atk 2|3', 'Eagle Sight|atk 1.2|3', 'Rain of Embers|opener 16 || Endless Quivers|secondwind 16', 'Loose on Command|counter 6|2', 'Wind Riders|march 2|3', 'Hunter of Kings|city 10, fort 8 || Hunter of Beasts|camp 16, loot 12', 'Deadeye|archer_atk 1.5|3', 'Hold the Draw|morale 10|2', 'Skyfire|archer_atk 8, highland 8 || Ground Fire|plains 12, flank 6 || Guard Fire|archer_def 10, mixed 4'],
+    vi: ['Mythic Fletching|archer_atk 2|3', 'Thousand Eyes|atk 1.5|3', 'Storm Volley|opener 18 || Patient Storm|secondwind 18', 'Answering Storm|counter 6|2', 'Ranger Legion|archer_def 2|3', 'Bowmen Eternal|mend 14 || Bowmen Unbroken|morale 22', 'Heartseeker|archer_atk 1.5|3', 'Clear Sky|early 1|1', 'Star Archer|archer_atk 12 || Ridge Archer|hills 14, highland 10 || Hunt Archer|camp 18, xp 15'],
+    ascend: [['Sunpiercer', { pMul: 1.5 }, 'One arrow, drawn for a year.'], ['Second Flight', { again: 2 }, 'The sky fills twice.'], ['Quickdraw', { sooner: true }, 'Loosed before the order is finished.']],
+    mythic: [['The Unending Storm', 'myth_echo 100, archer_atk 6', 'Every third breath, the sky falls again.'], ['Hawk of Dread', 'myth_dread 100, atk 3', 'They stop looking up. It does not help.'], ['Rising Gale', 'myth_tide 100, archer_atk 4', 'The wind is with them, and it grows.']] },
+  cavalry: { acts: ['The Dragon Steppe', 'The Thunder Without End'], focus: ['charges that shatter armies', 'the ride that never ends'], env: ['steppe', 'storm'],
+    v: ['Warhorse Lines|rider_atk 2|3', 'Iron Stirrups|rider_def 2|3', 'Thunder Charge|opener 18 || Wheeling Charge|flank 12, counter 6', 'Remount|reinforce 4|2', 'Far Riders|march 2.5|3', 'Raid the Herds|camp 14, loot 14 || Ride the Kings Down|city 8, opener 8', 'Lance Masters|rider_atk 1.5|3', 'Rally the Squadrons|morale 10|2', 'Steppe Wind|march 12, plains 8 || Hill Riders|hills 14 || Shield Riders|rider_def 10, pair 10'],
+    vi: ['Mythic Steeds|rider_atk 2|3', 'Windborn|march 2.5|3', 'Endless Charge|secondwind 18 || Breaking Charge|opener 20', 'Turn on a Coin|counter 6|2', 'Barding of Ash|rider_def 2|3', 'Ride Them Home|mend 14 || Ride Them Down|vengeance 4', 'Khan of Khans|atk 1.5|3', 'Hoofbeat|early 1|1', 'Horizon Lords|plains 16, flank 8 || Storm Riders|rider_atk 12 || Escort of Kings|pair 18'],
+    ascend: [['Hoofbeat of Thunder', { pMul: 1.45 }, 'The ground answers first.'], ['Wheel and Return', { again: 2 }, 'They ride through, turn, and ride through again.'], ['First on the Field', { sooner: true, dur: 1 }, 'The charge begins before the horn.']],
+    mythic: [['The Endless Horizon', 'myth_tide 100, march 8', 'The longer they ride, the harder they hit.'], ['Stampede', 'myth_echo 100, rider_atk 6', 'The earth shakes every third heartbeat.'], ['Rider of Dread', 'myth_dread 100, opener 10', 'They hear hooves in their sleep.']] },
+  siegecraft: { acts: ['The Siege of Ages', 'The Unmade Walls'], focus: ['engines that end wars', 'the citadel unbuilt'], env: ['gate', 'throne'],
+    v: ['Ember Pitch|siege_atk 2|3', 'Reinforced Frames|siege_def 2|3', 'Breach and Hold|city 12 || Shell the Field|plains 10, siege_atk 6', 'Counter-Battery|counter 6|2', 'Sapper Corps|fort 3|3', 'Mend the Engines|mend 14 || Spare Engines|reinforce 12', 'Master Gunners|siege_atk 1.5|3', 'Steady Crews|morale 10|2', 'Wallbreaker|city 14, fort 8 || Fieldbreaker|plains 12, flank 6 || Guarded Train|siege_def 10, pair 10'],
+    vi: ['Mythic Engines|siege_atk 2|3', 'Ironclad Towers|siege_def 2|3', 'The Long Siege|secondwind 18 || The Storming|opener 16, city 6', 'Return Fire|counter 6|2', 'Grand Battery|city 3|3', 'Keep the Crews|mend 16 || Feed the Guns|reinforce 12', 'Engineer-General|atk 1.5|3', 'Clockwork|cd 1|1', 'Fallen Crowns|city 16 || Burning Fields|plains 14, siege_atk 6 || Moving Fortress|siege_def 12, def 3'],
+    ascend: [['Citadel Breaker', { pMul: 1.5 }, 'Built for one wall. It will do for all of them.'], ['Second Salvo', { again: 2 }, 'Reloaded before the dust settles.'], ['Pre-Ranged', { sooner: true }, 'The guns were aimed last night.']],
+    mythic: [['The Fallen Citadel', 'myth_conquest 100, city 8', 'No wall was ever built that they could not unbuild.'], ['Thunder of Engines', 'myth_echo 100, siege_atk 8', 'Every third round, the great guns speak together.'], ['Iron Mountain', 'myth_aegis 100, siege_def 8', 'The engines stand like mountains, and the crews behind them.']] },
+  warlord: { acts: ['The Imperial Field', 'The Throne of Ages'], focus: ['commanding empires', 'the crown of conquerors'], env: ['ridge', 'throne'],
+    v: ['Grand Host|atk 1.2|3', 'Iron Host|def 1.2|3', 'Decisive Blow|opener 14, atk 2 || Long Campaign|secondwind 16', 'War Council|pair 6|2', 'Veteran Legions|hp 1.2|3', 'Spoils of Empire|loot 18 || School of War|xp 20', 'Field Marshal|mixed 1.5|3', 'Hold the Banner|morale 10|2', 'Emperor of the Field|atk 4, plains 8 || Emperor of Walls|fort 14, city 6 || Emperor of Many|mixed 5, pair 12'],
+    vi: ['Mythic Host|atk 1.5|3', 'Undying Host|def 1.5|3', 'Conqueror|vengeance 4, opener 8 || Preserver|mend 14, morale 10', 'Turn the Tide|counter 6|2', 'Iron Discipline|formation 1.5|3', 'Throne of Spears|city 10, fort 6 || Throne of Plenty|loot 18, gather 6', 'Living Legend|hp 1.5|3', 'The Legend Speaks|early 1|1', 'King of Kings|atk 6 || Shield of Empire|def 6 || Twin Thrones|pair 20'],
+    ascend: [['Crown of Command', { pMul: 1.45 }, 'Every order carries the weight of a crown.'], ['Second Banner', { again: 2 }, 'Where one banner falls, another is raised.'], ['Herald of War', { sooner: true, dur: 1 }, 'Their legend arrives before they do.']],
+    mythic: [['The Throne Road', 'myth_tide 100, atk 3', 'Every hour of war makes the conqueror stronger.'], ['Dread Sovereign', 'myth_dread 100, def 3', 'Armies have surrendered to the rumour alone.'], ['Undying Banner', 'myth_phoenix 100, morale 15', 'The banner went down. Then it rose.']] },
+  skirmish: { acts: ['The Moonless Road', 'The Unseen Kingdom'], focus: ['striking from nowhere', 'a war nobody sees'], env: ['shadow', 'storm'],
+    v: ['Shadow Blades|atk 1.2|3', 'Swift Feet|march 2.5|3', 'Strike First|opener 18 || Strike Last|laststand 18', 'Riposte|counter 7|2', 'Night Eyes|def 1.2|3', 'Raid the Caravans|loot 20, camp 8 || Burn the Stores|city 8, fort 8', 'Knife Work|flank 3|3', 'Melt Away|outnum 5|2', 'Ghost Host|outnum 16, def 2 || Raider King|camp 16, loot 14 || Shadow Twin|pair 14, opener 6'],
+    vi: ['Mythic Shadows|atk 1.5|3', 'Wind Walkers|march 2.5|3', 'A Thousand Cuts|vengeance 4 || One Cut|opener 20', 'Vanish|counter 7|2', 'Smoke and Mirrors|def 1.5|3', 'Rich Pickings|loot 22 || Lessons in Blood|xp 22', 'Hunter of Hunters|camp 3|3', 'Shadowstep|early 1|1', 'Night Kings|opener 14, atk 3 || Ghost Kings|outnum 20 || Raid Kings|camp 18, march 8'],
+    ascend: [['Knife in the Dark', { pMul: 1.5 }, 'One cut, and the fight is over.'], ['Twice Unseen', { again: 2 }, 'They strike, vanish, and strike again.'], ['Before the Dawn', { sooner: true }, 'Already among them when the sun rises.']],
+    mythic: [['The Night March', 'myth_echo 100, opener 10', 'From nowhere, again, and again.'], ['Fear in the Dark', 'myth_dread 100, outnum 10', 'Every shadow on the march is them. Some of them are.'], ['Never Caught', 'myth_aegis 100, march 8', 'You cannot wound what you cannot find.']] },
+  steward: { acts: ['The Silver Roads', 'The Golden Age'], focus: ['caravans across the realm', 'an age of plenty'], env: ['fields', 'meadow'],
+    v: ['Golden Sickles|gather 3|3', 'Ox Carts|load 3|3', 'Harvest Rush|gather 10, march 4 || Heavy Wagons|load 14', 'Guarded Fields|def 1|2', 'Caravan Masters|march 2.5|3', 'Field Hospitals|mend 16 || Home Guard|ward 12', 'Prospectors|gather 2.5|3', 'Safe Roads|morale 10|2', 'Lord of Harvests|gather 16 || Lord of Roads|load 14, march 8 || Lord of Granaries|loot 16, camp 8'],
+    vi: ['Mythic Bounty|gather 3|3', 'Endless Wagons|load 3|3', 'Golden Years|gather 14 || Silver Roads|march 12', 'Watchful Drovers|counter 5|2', 'Wealth of Ages|load 2.5|3', 'Bring Every One Home|mend 18 || Guard Every Gate|ward 14, fort 6', 'Harvest King|gather 2.5|3', 'Fair Weather|morale 10|1', 'Crown of Plenty|gather 20 || Crown of Roads|load 18, march 8 || Crown of Markets|loot 20, xp 10'],
+    ascend: [['Bountiful Hand', { pMul: 1.45 }, 'Everything they touch yields more.'], ['Second Harvest', { again: 2 }, 'The field gives twice.'], ['Early Reapers', { sooner: true, dur: 1 }, 'In the fields before the frost.']],
+    mythic: [['The Wealth of the Realm', 'myth_aegis 100, gather 10', 'The caravans are never touched.'], ['Phoenix Granary', 'myth_phoenix 100, load 10', 'Burn the fields; they grow back by morning.'], ['Endless Harvest', 'myth_tide 100, gather 12', 'Every hour in the fields is better than the last.']] },
+  mystic: { acts: ['The Ember Crown', 'The Undying Flame'], focus: ['the crowned flame', 'fire that cannot die'], env: ['void', 'shrine'],
+    v: ['Ember Sigils|skill 2.5|3', 'Inner Fire|hp 1.2|3', 'Flame Unbound|skill 10, opener 6 || Flame Banked|skill 8, secondwind 10', 'Wardsong|counter 6|2', 'Quick Rites|skill 2|3', 'Phoenix Feather|mend 16 || Ash Ward|laststand 18', 'Ember Mind|skill 2|3', 'Foresight|early 1|1', 'Starfire|skill 14 || Veilfire|def 4, outnum 10 || Hearthfire|ward 14, mend 8'],
+    vi: ['Mythic Embers|skill 2.5|3', 'Undying Flame|hp 1.5|3', 'Inferno|skill 14 || Ember Rain|skill 8, cd 1', 'Mirror Ward|counter 7|2', 'Phoenix Rites|mend 3|3', 'Rebirth|laststand 20 || Reckoning|vengeance 4', 'Ember Sage|skill 2|3', 'Ever-Ready|cd 1|1', 'Heart of the Phoenix|skill 18 || Phoenix Halls|mend 18, hp 4 || Phoenix Pair|pair 16, skill 6'],
+    ascend: [['Ember Crowned', { pMul: 1.55 }, 'The flame remembers its name.'], ['Twin Flame', { again: 2 }, 'The spell answers itself.'], ['Kindled Early', { sooner: true, dur: 1 }, 'The fire was lit before the battle.']],
+    mythic: [['Phoenix Reborn', 'myth_phoenix 100, skill 8', 'From ash, the host rises.'], ['Echo of Embers', 'myth_echo 100, skill 8', 'Every third round, the flame flares again.'], ['Pyre of Dread', 'myth_dread 100, skill 6', "Their fire burns in the enemy's dreams."]] },
+  starward: { acts: ['The Burning Stars', 'The Dominion of the Void'], focus: ['fleets that burn suns', 'lordship of the void'], env: ['void', 'void'],
+    v: ['Ion Drives|fleet 3|3', 'Ablative Hulls|def 1.2|3', 'Lance Run|fleet 10, opener 8 || Long Patrol|fleet 8, secondwind 10', 'Point Defense|counter 6|2', 'Jump Charts|march 2.5|3', 'Salvage Crews|loot 18 || Rescue Pods|mend 16', 'Fleet Admirals|fleet 2.5|3', 'Silent Running|outnum 5|2', 'Sun Lance|fleet 16 || Dark Fleet|outnum 16, def 2 || Twin Flagships|pair 16, fleet 6'],
+    vi: ['Mythic Hulls|fleet 3|3', 'Void Plating|def 1.5|3', 'Dominion Strike|fleet 14, opener 8 || Dominion Patrol|fleet 10, secondwind 14', 'Return Fire|counter 7|2', 'Warp Lanes|march 2.5|3', 'Lifeboats|mend 18 || Marines|reinforce 12', 'Star Marshal|fleet 2.5|3', 'Fire Control|cd 1|1', 'Lord of the Void|fleet 22 || Ghost of the Void|outnum 20, def 3 || Lances of the Void|opener 16, fleet 8'],
+    ascend: [['Starfall', { pMul: 1.5 }, 'Something bright falls from the sky.'], ['Broadside', { again: 2 }, 'Every gun, twice.'], ['Ahead of the Light', { sooner: true }, 'They fire before the enemy arrives.']],
+    mythic: [['Dominion Among the Stars', 'myth_tide 100, fleet 10', 'Each hour among the stars makes the fleet more sure.'], ['Supernova', 'myth_echo 100, fleet 10', 'Every third round, a star goes out.'], ['Event Horizon', 'myth_aegis 100, fleet 8', 'Nothing that reaches them gets out.']] },
+};
+for (const k in ROAD_EXT) { const R = ROADS[k], E = ROAD_EXT[k]; if (!R) continue;
+  R.acts = R.acts.concat(E.acts); R.focus = R.focus.concat(E.focus); R.env = R.env.slice(0, 4).concat(E.env, ['summit']);
+  R.more = R.more.concat([E.v, E.vi]); R.ascend = E.ascend; R.mythic = E.mythic; }
+// Mythic mechanics: read by battle() (see the stateRound wrapper in talents2.js)
+Object.assign(TKEY, {
+  myth_phoenix: 'Mythic: once a battle, below 30% strength, a fifth of the fallen rise again and morale returns to 80',
+  myth_dread: 'Mythic: the enemy loses morale every round, and their blows land 8% softer',
+  myth_echo: 'Mythic: every third round the host strikes again (attack +45% that round)',
+  myth_tide: 'Mythic: no fatigue, and attack climbs 3% every round (up to +45%)',
+  myth_aegis: 'Mythic: damage taken −30% while the host is above three quarters strength',
+  myth_conquest: 'Mythic: attack +35% against walls, +12% in every other battle',
+});
+Object.assign(TCLASS, {
+  ascension: { name: 'Ascension', shape: 'hex', desc: "Transforms the commander's own signature ability. Choose one of three. Epic and Legendary only." },
+  mythic: { name: 'Mythic', shape: 'star', desc: 'A battle mechanic no other stop gives. Choose one of three. Legendary only.' },
+});
+Object.assign(TICON, { myth_phoenix: '❂', myth_dread: '☠', myth_echo: '❖', myth_tide: '≋', myth_aegis: '⛨', myth_conquest: '♜' });
+
 // short labels for the map, and plain "helps most when" hints for every effect
 const KEY_SHORT = { opener: 'Attack, first 3 rounds', secondwind: 'Attack from round 7', laststand: 'Defense when below half', outnum: 'Defense when outnumbered', mixed: 'Attack per extra troop type', camp: 'Attack vs camps', loot: 'Spoils', xp: 'Commander XP',
   mend: 'Fallen who are only wounded', ward: 'Defense of ' + CN() + '', skill: 'Ability power', plains: 'Plains fighting', hills: 'Hills fighting', highland: 'Highland fighting', fort: 'Wall fighting', flank: 'Flanking attack', vengeance: 'Attack per 10% lost',
@@ -277,6 +347,8 @@ function roadSteps(R) {
       if (i === 7) {   // the act's capstone comes before the second tactical stop
         if (a === 0) out.push({ cls: 'evolution', options: R.evo.map(([name, mod, flavor]) => ({ name, mod, flavor })) });
         else if (a === 1) out.push(R.ks.map(([name, ks, flavor]) => tK(name, ks, flavor)));
+        else if (a === 4) out.push(R.ascend.map(([name, mod, flavor]) => ({ cls: 'ascension', name, mod, flavor, fx: {}, max: 1, cap: 'Ascension', asc: true })));
+        else if (a === 5) out.push(R.mythic.map(([name, fx, flavor]) => ({ cls: 'mythic', name, fx: parseFx(fx, sc), flavor, max: 1, cap: 'Mythic', myth: true })));
         else out.push((a === 2 ? R.doctrine : R.legend).split(' || ').map(o => ({ ...parseOpt(o, 'crossroads', sc), cap: CAP_NAME[a] })));
       }
       if (txt.includes(' || ')) out.push(txt.split(' || ').map(o => parseOpt(o, 'crossroads', sc)));
@@ -298,14 +370,21 @@ function cmdTree(arch) {
     const act = actOf(i);
     if (Array.isArray(st)) st.forEach((o, j) => nodes.push({ ...o, id: `${arch}${i}${'abc'[j]}`, step: i, act, fork: true }));
     else if (st.cls === 'evolution') st.options.forEach((o, j) => nodes.push({ cls: 'evolution', name: o.name, flavor: o.flavor, mod: o.mod, fx: {}, max: 1, id: `${arch}${i}${'abc'[j]}`, step: i, act, fork: true, evo: true }));
-    else nodes.push({ ...st, id: `${arch}${i}`, step: i, act, summit: st.cls === 'summit' });
+    else nodes.push({ ...st, id: st.cls === 'summit' ? `${arch}99` : `${arch}${i}`, step: i, act, summit: st.cls === 'summit' });
   });
   const mk = MASTERY_KEY[arch];
   nodes.push({ cls: 'mastery', id: `${arch}M`, step: MASTERY_STEP, act: ACTS, name: 'Mastery', fx: { [mk]: mk === 'gather' || mk === 'skill' ? .006 : .004 }, max: 99, mastery: true, flavor: 'The road goes on. So do you.' });
   return nodes;
 }
 const CMD_TREES = Object.fromEntries(Object.keys(ARCH).map(a => [a, cmdTree(a)]));
-const TALENT_V = 4;
+const TALENT_V = 5;
+// a commander's own roads: the Acts their rarity reaches, then the Summit and Mastery right after
+const actsOfR = r => ROAD_ACTS[clamp(r | 0, 0, 4)];
+const _treeCache = {};
+function treeForActs(A, arch) { const k = A + arch; if (_treeCache[k]) return _treeCache[k]; const T = CMD_TREES[arch]; if (!T) return null;
+  return (_treeCache[k] = T.filter(n => n.act < A || n.summit || n.mastery).map(n => n.summit ? { ...n, step: A * ACT_LEN, act: A } : n.mastery ? { ...n, step: A * ACT_LEN + 1, act: A + 1 } : n)); }
+const treeOf = (id, arch) => { const d = cmdDef(id); return treeForActs(actsOfR(d ? d.rarity : 2), arch); };
+const summitStepOf = id => { const d = cmdDef(id); return actsOfR(d ? d.rarity : 2) * ACT_LEN; };
 // rarity viability: lower rarities start with more points, learn faster, and focus harder on their one road
 const RARITY_EDGE = [{ start: 8, xp: 1.45, focus: .15 }, { start: 6, xp: 1.3, focus: .12 }, { start: 4, xp: 1.15, focus: .05 }, { start: 2, xp: 1, focus: 0 }, { start: 2, xp: 1, focus: 0 }];
 const TALENT_START = 2;
@@ -313,13 +392,18 @@ const treeSpent = (tal, arch) => CMD_TREES[arch] ? CMD_TREES[arch].reduce((s, n)
 // One road from its foot to its summit costs ROAD_COST points (Mastery aside). A commander earns exactly that by
 // their rarity's top level: a head start at Lv 1 (bigger for lower rarities), the rest spread evenly over the levels.
 // Ascension (after the top level) adds a point each, for Mastery.
-const ROAD_COST = (() => { const by = {}; for (const n of Object.values(CMD_TREES)[0]) if (!n.mastery) by[n.step] = Math.max(by[n.step] || 0, n.max); return Object.values(by).reduce((s, x) => s + x, 0); })();
+const roadCost = r => { const by = {}; for (const n of treeForActs(actsOfR(r), Object.keys(CMD_TREES)[0])) if (!n.mastery) by[n.step] = Math.max(by[n.step] || 0, n.max); return Object.values(by).reduce((s, x) => s + x, 0); };
+// points at the top level: the whole of their own road, plus (for commanders with more than one road) the first Act of another
+const actCost = (() => { const by = {}; for (const n of Object.values(CMD_TREES)[0]) if (n.act === 0) by[n.step] = Math.max(by[n.step] || 0, n.max); return Object.values(by).reduce((s, x) => s + x, 0); })();
+const talentTotal = r => roadCost(r) + (RARITY[r] && RARITY[r].trees > 1 ? actCost : 0);
+const ROAD_COST = roadCost(2);   // a Rare's four-Act road, for older text
 function talentPointsAt(rarity, level, asc) {
   const st = RARITY_EDGE[rarity] ? RARITY_EDGE[rarity].start : TALENT_START, top = RARITY_MAX[rarity] || 100, L = clamp(level || 1, 1, top);
-  return Math.min(ROAD_COST, st + Math.floor((L - 1) * (ROAD_COST - st) / Math.max(1, top - 1))) + (asc || 0);
+  const T = talentTotal(clamp(rarity | 0, 0, 4));
+  return Math.min(T, st + Math.floor((L - 1) * (T - st) / Math.max(1, top - 1))) + (asc || 0);
 }
 const talentPoints = c => { const d = cmdDef(c.id); return talentPointsAt(d ? d.rarity : 0, c.level, c.asc); };
-const talentPerLevel = r => (ROAD_COST - (RARITY_EDGE[r] ? RARITY_EDGE[r].start : TALENT_START)) / Math.max(1, (RARITY_MAX[r] || 100) - 1);
+const talentPerLevel = r => (talentTotal(r) - (RARITY_EDGE[r] ? RARITY_EDGE[r].start : TALENT_START)) / Math.max(1, (RARITY_MAX[r] || 100) - 1);
 // commanders who had spent more than the new count: take back the excess from the top of their roads
 function trimTalents() {
   let n = 0;
@@ -334,19 +418,23 @@ function trimTalents() {
 }
 const talentSpent = c => Object.keys(c.tal || {}).reduce((s, a) => s + (CMD_TREES[a] ? treeSpent(c.tal, a) : 0), 0);
 const stepTaken = (tal, arch, step) => CMD_TREES[arch].some(n => n.step === step && ((tal[arch] || {})[n.id] || 0) > 0);
-function nodeStateT(tal, arch, n) {
-  const r = (tal[arch] || {})[n.id] || 0;
-  if (n.fork) { const other = CMD_TREES[arch].filter(x => x.step === n.step && x.id !== n.id); if (other.some(o => (tal[arch] || {})[o.id])) return { r, open: false, closed: true }; }
-  return { r, open: n.step === 0 || stepTaken(tal, arch, n.step - 1), closed: false };
+// the stop below is done when its talent (or the road you took at a crossroads) has every rank
+const stepDone = (tal, T, step, arch) => T.some(n => n.step === step && ((tal[arch] || {})[n.id] || 0) >= n.max);
+function nodeStateT(tal, arch, n, id) {
+  const T = (id && treeOf(id, arch)) || CMD_TREES[arch], me = T.find(x => x.id === n.id) || n, r = (tal[arch] || {})[n.id] || 0;
+  if (me.fork) { const other = T.filter(x => x.step === me.step && x.id !== me.id); if (other.some(o => (tal[arch] || {})[o.id])) return { r, open: false, closed: true }; }
+  let prev = -1; for (const x of T) if (x.step < me.step && x.step > prev) prev = x.step;
+  return { r, open: prev < 0 || stepDone(tal, T, prev, arch), closed: false, step: me.step };
 }
-const nodeState = (c, arch, n) => nodeStateT(c.tal || {}, arch, n);
+const nodeState = (c, arch, n) => nodeStateT(c.tal || {}, arch, n, c.id);
 // works on any talent map, so the build lab can plan without touching the commander
 function talentAddT(tal, id, arch, nodeId, points) {
   const d = cmdDef(id); if (!d.trees.slice(0, RARITY[d.rarity].trees).includes(arch)) return 'Not one of this commander\'s roads.';
   const n = CMD_TREES[arch].find(x => x.id === nodeId); if (!n) return 'Unknown talent.';
-  const st = nodeStateT(tal, arch, n);
+  if (!treeOf(id, arch).some(x => x.id === nodeId)) return `${RARITY[d.rarity].name} commanders' roads end before this Act.`;
+  const st = nodeStateT(tal, arch, n, id);
   if (st.closed) return 'You took the other road here. Respec to choose again.';
-  if (!st.open) return 'Walk the road before this one first.';
+  if (!st.open) return 'Max out the talent below first: every rank of it.';
   if (st.r >= n.max) return 'Already mastered.';
   const spent = Object.keys(tal).reduce((s, a) => s + treeSpent(tal, a), 0); if (spent >= points) return 'No talent points left. Commanders earn more as they level.';
   (tal[arch] ||= {})[nodeId] = st.r + 1; return null;
@@ -377,16 +465,16 @@ function migrateTalents() {
   // a commander with no version tag but only today's talents was recruited mid-game, not carried from an old save
   const current = c => Object.entries(c.tal || {}).every(([a, t]) => CMD_TREES[a] && Object.keys(t).every(id => CMD_TREES[a].some(n => n.id === id)));
   let n = 0; for (const c of G.cmds) if ((c.talV || 1) < TALENT_V && !c.talV && current(c)) c.talV = TALENT_V;
-  for (const c of G.cmds) if ((c.talV || 1) < TALENT_V) { if (Object.keys(c.tal || {}).length) n++; c.tal = {}; c.builds = []; c.respec = null; c.talV = TALENT_V; }
+  for (const c of G.cmds) if ((c.talV || 1) < TALENT_V) { const has = Object.keys(c.tal || {}).some(a => Object.keys(c.tal[a] || {}).length); if (has && (!c.talV || c.talV < 4 || !cmdDef(c.id) || validateBuild(c.id, c.tal, talentPoints(c)))) { n++; c.tal = {}; c.respec = null; } c.builds = []; c.talV = TALENT_V; }
   for (const c of G.cmds) if (!Array.isArray(c.builds)) c.builds = []; else c.builds = c.builds.filter(Boolean);
   return n;
 }
-const fxShort = fx => Object.entries(fx).map(([k, v]) => ROUND_KEYS.has(k) ? `${KEY_SHORT[k]}${v > 1 ? ' ×' + v : ''}` : k.startsWith('ks_') ? 'Keystone' : `+${pctTxt(v)} ${KEY_SHORT[k] || KEY_NAME[k] || k}`).join(', ');
+const fxShort = fx => Object.entries(fx).map(([k, v]) => ROUND_KEYS.has(k) ? `${KEY_SHORT[k]}${v > 1 ? ' ×' + v : ''}` : k.startsWith('ks_') ? 'Keystone' : k.startsWith('myth_') ? '✦ Mythic' : `+${pctTxt(v)} ${KEY_SHORT[k] || KEY_NAME[k] || k}`).join(', ');
 const fxWhen = fx => [...new Set(Object.keys(fx).map(k => KEY_WHEN[k]).filter(Boolean))].join('; ');
 // what a road gives so far, in plain words
-function roadSoFar(tal, arch) { const o = talentKeysOf({ [arch]: (tal || {})[arch] || {} }); return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => k.startsWith('ks_') ? (KEYSTONE_TEXT[k] ? '✶ ' + CMD_TREES[arch].find(n => n.ks === k).name : '') : ROUND_KEYS.has(k) ? KEY_SHORT[k] : `+${pctTxt(v)} ${KEY_SHORT[k] || KEY_NAME[k] || k}`).filter(Boolean); }
+function roadSoFar(tal, arch) { const o = talentKeysOf({ [arch]: (tal || {})[arch] || {} }); return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => k.startsWith('myth_') ? '✦ ' + ((CMD_TREES[arch].find(n => n.myth && n.fx[k] && ((tal || {})[arch] || {})[n.id]) || {}).name || 'Mythic') : k.startsWith('ks_') ? (KEYSTONE_TEXT[k] ? '✶ ' + CMD_TREES[arch].find(n => n.ks === k).name : '') : ROUND_KEYS.has(k) ? KEY_SHORT[k] : `+${pctTxt(v)} ${KEY_SHORT[k] || KEY_NAME[k] || k}`).filter(Boolean); }
 const pctTxt = v => `${(v * 100).toFixed(Math.abs(v) < .1 ? 1 : 0)}%`;
-const talentText = (fx, mul = 1) => Object.entries(fx).map(([k, v]) => k === 'cd' || k === 'early' ? TKEY[k] + (v * mul > 1 ? ` (${v * mul} rounds)` : '') : k.startsWith('ks_') ? TKEY[k] : `${TKEY[k] || KEY_NAME[k] || k} +${pctTxt(v * mul)}`).join(' · ');
+const talentText = (fx, mul = 1) => Object.entries(fx).map(([k, v]) => k === 'cd' || k === 'early' ? TKEY[k] + (v * mul > 1 ? ` (${v * mul} rounds)` : '') : k.startsWith('ks_') || k.startsWith('myth_') ? TKEY[k] : `${TKEY[k] || KEY_NAME[k] || k} +${pctTxt(v * mul)}`).join(' · ');
 // talent keys of a commander (or of a planned build), with mastery's diminishing returns
 function talentKeysOf(tal) {
   const o = {};
