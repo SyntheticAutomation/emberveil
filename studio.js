@@ -189,7 +189,7 @@ function renderStudio() {
     const state = s.closed ? 'closed' : !s.open ? 'lock' : s.r >= n.max ? 'max' : s.r ? 'has' : 'open';
     const icon = cls === 'keystone' ? '✶' : cls === 'evolution' ? '⬡' : cls === 'summit' ? '▲' : TICON[key] || '✧';
     const pips = n.max > 1 && n.max < 10 ? `<i class="pips">${Array.from({ length: n.max }, (_, k) => `<u class="${k < s.r ? 'on' : ''}"></u>`).join('')}</i>` : n.mastery ? `<i class="pips">${s.r}${masteryTitle(s.r) ? ' · ' + masteryTitle(s.r) : ''}</i>` : '';
-    return `<button class="cs-n c-${cls} ${state} ${n.id === sel.id ? 'sel' : ''} ${CS.just === n.id ? 'just' : ''}" style="left:${x}px;top:${y}px" data-cs="sel" data-id="${n.id}"><span class="cs-med">${icon}</span>${pips}<span class="cs-nl">${n.name}${n.cls === 'evolution' || n.cls === 'keystone' || n.mastery ? '' : `<em>${fxShort(n.fx)}${n.max > 1 && !n.mastery ? ' /rank' : ''}</em>`}</span></button>`;
+    return `<button class="cs-n c-${cls} ${state} ${n.id === sel.id ? 'sel' : ''} ${CS.just === n.id ? 'just' : ''}" style="left:${x}px;top:${y}px" data-cs="sel" data-id="${n.id}">${n.id === sel.id ? '<span class="cs-selfx" aria-hidden="true"><b></b><i></i><i></i><i></i><u></u></span>' : ''}<span class="cs-med">${icon}</span>${pips}<span class="cs-nl">${n.name}${n.cls === 'evolution' || n.cls === 'keystone' || n.mastery ? '' : `<em>${fxShort(n.fx)}${n.max > 1 && !n.mastery ? ' /rank' : ''}</em>`}</span></button>`;
   };
   const mini = nodes.map(n => { const [x, y] = csNodePos(n), s = st(n), k = 180 / CS_W; return `<u class="${s.r ? 'on' : ''}" style="left:${x * k}px;top:${y * k}px"></u>`; }).join('');
   const centre = `<div class="cs-centre">
