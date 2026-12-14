@@ -1092,3 +1092,23 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .cbk .btn{margin-top:auto}
 #cbBtn.on{background:rgba(242,193,78,.2);color:#f2c14e}
 .xprule{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(242,193,78,.08);border-left:3px solid #f2c14e}
+#craftBench{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(5,6,10,.62);backdrop-filter:blur(3px)}
+#craftBench.hidden{display:none}
+.cb2-card{width:min(640px,94vw);max-height:92vh;overflow:auto;padding:18px 20px;border-radius:18px;background:linear-gradient(180deg,#1d2030,#151722);border:1px solid rgba(242,193,78,.25);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.cb2-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cb2-slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;font:inherit}
+.cb2-slot span{font-size:22px}.cb2-slot small{opacity:.6;font-size:10px;text-align:center}
+.cb2-slot.on{border-color:#f2c14e;background:rgba(242,193,78,.12);color:#f2c14e}
+.cb2-mats{display:flex;flex-direction:column;gap:6px}
+.cb2-mat{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.03);border-left:3px solid var(--mc)}
+.cb2-mat.none{opacity:.5}
+.cb2-mi{font-size:22px;width:30px;text-align:center}
+.cb2-ctl{display:flex;align-items:center;gap:8px}.cb2-ctl b{min-width:16px;text-align:center}
+.cb2-odds{display:flex;height:12px;border-radius:7px;overflow:hidden;gap:2px;background:rgba(255,255,255,.05)}
+.cb2-odds div{transition:flex .25s}
+.cb2-odds .r0{background:#8a8a8a}.cb2-odds .r1{background:#6cbf4a}.cb2-odds .r2{background:#3d8fe6}.cb2-odds .r3{background:#a070ef}.cb2-odds .r4{background:#ff9a3c}
+.cb2-oddl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:11px;margin-top:5px}
+.cb2-oddl .r0t{color:#c8c8c8}.cb2-oddl .r1t{color:#8fd16a}.cb2-oddl .r2t{color:#5aa9ff}.cb2-oddl .r3t{color:#b88cff}.cb2-oddl .r4t{color:#ffa94d}
+.cb2-last{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(155,227,122,.08);border:1px solid rgba(155,227,122,.25);font-size:13px}
+.cb2-last.master{background:rgba(255,169,77,.12);border-color:#ffa94d;animation:cbglow 1.6s ease-out}
+@keyframes cbglow{0%{box-shadow:0 0 0 0 rgba(255,169,77,.8)}100%{box-shadow:0 0 0 18px rgba(255,169,77,0)}}

@@ -10,6 +10,10 @@ An original browser strategy game about growing a medieval fantasy city into a s
 - **Long-term play.** Chapters, events, the Legacy, Ascension, and offline catch-up that never punishes absence.
 - **Tutorials.** Guided tours for every system. Every step can be skipped or reversed, and you can replay any tour from the Guide.
 
+## Player guide
+
+**[The player guide](https://syntheticautomation.github.io/emberveil/docs/)** has strategy for the opening, the Ages and what the Keep needs for each, and charts for every building's cost and build time from level 1 to 100, troops, commander talent points, Leadership and XP, camp power and spoils, bands, chests and speedups. Its numbers come from `docs/data.json`, built by `docsdata.js` from the game's own formulas; a QA test fails if they ever differ.
+
 ## Play it
 **Play in any browser: https://syntheticautomation.github.io/emberveil/**
 
@@ -93,9 +97,9 @@ The map label shows the band's icon and **easy / risky / too strong** measured a
 | Chest | Odds at Lv 10 | Inside |
 |---|---|---|
 | 📦 Wooden | ~66% | one resource (30% of a camp's spoils), 50% a 5-minute speedup |
-| 🧰 Iron | ~26% | two resources (60%), 1-3 Ember Sigils, 60% a 15-minute speedup |
-| 💰 Gold | ~5.8% | all resources (120%), 3-6 Ember Sigils, 3 fragments of a commander, a 1-hour speedup |
-| 🔥 Ember | ~0.5% | 10 fragments of an Epic or Legendary commander (or 25 Ember Sigils), an 8-hour speedup |
+| 🧰 Iron | ~26% | two resources (60%), 1-3 Ember Sigils, 2 crafting materials, 60% a 15-minute speedup |
+| 💰 Gold | ~5.8% | all resources (120%), 3-6 Ember Sigils, 3 fragments of a commander, 3 materials and an Ashen Glass, a 1-hour speedup |
+| 🔥 Ember | ~0.5% | 10 fragments of an Epic or Legendary commander (or 25 Ember Sigils), 3 Ashen Glass, an 8-hour speedup |
 
 Gold and Ember odds rise with camp level (and ×3 against the Ashen Cult). Everything a fight turns up (resources, chest, speedups, gear, relics, sigil caches) is gathered into **one Spoils summary** on the toast and in the battle report; on Autopilot only Gold and Ember chests make a toast.
 
@@ -130,6 +134,12 @@ The Army tab has three sub-tabs, each with a badge when something is happening t
 ## Buildings that open with City Level
 
 Twelve more buildings open as the Keep rises: the Grand Market (City Level 5), Royal Stables (12), Archery Range (16), Masons' Guild (20), Veterans' Tavern (24), Siege Workshop (30), Temple of the Ember (36), Star Observatory (45), Caravanserai (52), Ember Foundry (62), Hanging Gardens (75) and The Colossus (88). Each works like the original buildings (Keep-capped levels, milestones at 10, 40 and 70, two specializations at 25, the planner and administrator, its own 3D model) and adds a steady bonus every level: gold, cavalry, archers, construction, commander XP, siege, troop health, research, carry load, attack and training, production. The City tab's Buildings sub-tab shows the next two locked buildings and the level they need; an unlock announces itself and puts an empty lot in the city. They live in `districts.js`.
+
+## Equipment and crafting
+
+Commanders wear four pieces (`gear.js`): a weapon (attack), armor (defense and health), a helm (health, morale, ability power) and a standard (march speed, load, XP). Rarities: Worn, Tempered, Runed, Emberforged, Crownforged; sets add bonuses at 2 and 4 pieces; reforging goes +1 to +5. Pieces drop from camps and come from the Forge (a random piece for resources).
+
+**Crafting** (`crafting.js`, ⚒ on the Heroes tab and in the Studio's Armory). Each band leaves a material when beaten (`1 + level/15`, sometimes one more): 🐺 Wolf Pelt (steers Stormrider), ⚙ Goblin Scrap (Ironhollow Siegeworks), ⛓ Orc Iron (Ashen Warden), 🪓 Clan Leather (no set, 1.5× quality), 🧵 Raider Silk (Greenwood Hunter), 🔮 Ashen Glass (Ember Rite, 3× quality, from the Cult). Iron chests add 2 materials, Gold chests 3 and an Ashen Glass, Ember chests 3 Ashen Glass; salvaging gear returns 1 + rarity materials. At the bench pick a slot and up to 10 materials, for `200 + 50 × City Level` gold. Rarity bias = `0.03 × Σ(quality × count) + min(0.15, 0.004 × City Level)`, rolled like any drop; the bench shows the exact odds as you add. Three or more of one set material give that set with chance = its share of the load (Tempered or better). 5% of crafts are Masterworks (one rarity higher).
 
 ## Keep prerequisites
 

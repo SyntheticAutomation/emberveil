@@ -464,7 +464,7 @@ const QA = (() => {
       // the card
       UI.sel = { kind: 'camp', id: c.id }; renderInspect(); const t = $('#inspect').innerText; if (!/Weak to/.test(t) || !/Known for/.test(t) || !/Chest per win/.test(t)) throw 'camp card does not explain the band';
       // chest odds sum to 1, rare ones are rare, higher levels richer
-      const o = chestOdds(10, c), o2 = chestOdds(60, c); if (Math.abs(o.wood + o.iron + o.gold + o.ember - 1) > 1e-9) throw 'chest odds do not add up';
+      const o = chestOdds(10, {}), o2 = chestOdds(60, {}); if (Math.abs(o.wood + o.iron + o.gold + o.ember - 1) > 1e-9) throw 'chest odds do not add up';
       if (!(o.wood > o.iron && o.iron > o.gold && o.gold > o.ember)) throw 'rarer chests are not rarer'; if (!(o2.gold > o.gold)) throw 'higher camps no better';
       const n = { wood: 0, iron: 0, gold: 0, ember: 0 }; for (let i = 0; i < 4000; i++) n[rollChest(10, c)]++; if (n.ember > 80 || n.wood < 2000) throw 'chest roll off: ' + JSON.stringify(n);
       for (const k of ['wood', 'iron', 'gold', 'ember']) if (!openChest(k, 10).length) throw `empty ${k} chest`;
@@ -534,6 +534,32 @@ const QA = (() => {
     CityBuild.filter = 'all'; CityBuild.open(); const n = document.querySelectorAll('#cbDock .cbk').length; CityBuild.close();
     if (n < 5) throw 'only ' + n + ' cards';
     CityBuild.filter = 'ready'; CityBuild.open(); const ok = [...document.querySelectorAll('#cbDock .cbk')].every(c => c.classList.contains('ok')); CityBuild.close(); if (!ok) throw 'Ready now lists something you cannot start';
+  });
+  test('Docs', 'The public docs (docs/data.json) match the game\'s formulas: regenerate with DocsData if this fails', async () => {
+    const r = await fetch('docs/data.json?x=' + Date.now()); if (!r.ok) throw 'docs/data.json missing';
+    const saved = await r.text(), now = DocsData.json(); if (saved !== now) { const a = JSON.parse(saved), b = JSON.parse(now); const diff = Object.keys(b).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])); throw 'docs out of date: ' + diff.join(', '); }
+  });
+  test('Heroes', 'Crafting: band materials, odds that rise with what you put in, set steering, a crafted piece you can equip', () => {
+    const M0 = JSON.stringify(G.mats || null), r0 = { ...G.res }, g0 = JSON.stringify(gearState()), st = G.prog.stats.crafted, cw = G.prog.stats.campWins, sp0 = JSON.stringify(G.spd || null), es0 = G.prog.esig;
+    try {
+      G.mats = null; matState(); G.res.gold = 1e7;
+      if (!craft('armor', {}).err) throw 'crafted from nothing';
+      const o1 = craftOdds({ pelt: 1 }), o10 = craftOdds({ glass: 10 }); if (Math.abs(o1.reduce((a, b) => a + b, 0) - 1) > 1e-9) throw 'odds do not add up';
+      if (!(o10[4] + o10[3] > o1[4] + o1[3])) throw 'more and better materials do not raise the odds';
+      if (craftSet({ iron: 2, pelt: 2 })) throw 'set steering below 3 of a kind'; if (!craftSet({ iron: 5, pelt: 1 }) || craftSet({ iron: 5, pelt: 1 }).set !== 'warden') throw 'Orc Iron does not steer to Ashen Warden';
+      if (!craft('armor', { iron: 1 }).err) throw 'crafted without the materials';
+      giveMat('iron', 6); giveMat('glass', 4); const n0 = gearState().items.length, g = G.res.gold;
+      const r = craft('armor', { iron: 6, glass: 4 }); if (r.err) throw r.err;
+      if (gearState().items.length !== n0 + 1 || r.it.slot !== 'armor' || !r.it.crafted) throw 'no crafted armor';
+      if (G.mats.iron !== 0 || G.mats.glass !== 0 || !(G.res.gold < g)) throw 'materials or gold not spent';
+      const c = G.cmds.find(c => !c.busy); if (c && equip(c.id, r.it.id)) throw 'cannot equip the crafted piece';
+      if (c) unequip(c.id, 'armor');
+      // where materials come from
+      const before = G.mats.pelt; emit('campWin', { lvl: 20, camp: { band: 'wolves' } }); if (!(G.mats.pelt > before)) throw 'a wolf camp left no pelts';
+      const items = openChest('ember', 10).join(' '); if (!/Ashen Glass/.test(items)) throw 'ember chest has no Ashen Glass';
+      openBench('armor'); if (!/Crafting bench/.test($('#craftBench').innerText) || document.querySelectorAll('#craftBench .cb2-mat').length !== 6) throw 'bench does not show';
+      closeBench();
+    } finally { G.mats = JSON.parse(M0); G.res = r0; G.gear = JSON.parse(g0); G.prog.stats.crafted = st; G.prog.stats.campWins = cw; G.spd = JSON.parse(sp0); G.prog.esig = es0; closeBench(); }
   });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));

@@ -158,7 +158,7 @@ function renderPromote() {
 function cmdTabP() {
   const subs = [['roster', `Roster (${G.cmds.length})`], ['altar', 'Ember Altar'], ['exchange', 'Exchange'], ['legends', 'Legends']];
   let h = `<div class="subnav">${subs.map(([k, n]) => `<button class="${UI.csub === k ? 'on' : ''}" data-pa="csub" data-id="${k}">${n}</button>`).join('')}</div>
-    <div class="sigbar"><span>✦ <b>${fmt(G.prog.esig)}</b> Ember Sigils</span><span class="dim small" title="Commanders still to find">${G.cmds.length} / ${COMMANDERS.length}</span></div>`;
+    <div class="sigbar"><span>✦ <b>${fmt(G.prog.esig)}</b> Ember Sigils</span>${typeof openBench === 'function' ? `<button class="btn ghost xs cb2open" data-cb2="open" title="Craft equipment from marauder materials">⚒ Craft gear · ${Object.values(matState()).reduce((a, b) => a + b, 0)} materials</button>` : ''}<span class="dim small" title="Commanders still to find">${G.cmds.length} / ${COMMANDERS.length}</span></div>`;
   if (UI.csub === 'altar') return h + altarHTML();
   if (UI.csub === 'exchange') return h + exchangeHTML();
   if (UI.csub === 'legends') return h + legendsHTML();

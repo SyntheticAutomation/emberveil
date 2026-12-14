@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberveil · Player Guide</title>
+<style>
+  .viz-root{color-scheme:dark;--surface-0:#0f1118;--surface-1:#171a24;--surface-2:#1f2330;--line:#2c3142;--text-primary:#ece6d6;--text-secondary:#a19a8a;--accent:#f2c14e;
+    --series-1:#338ced;--series-2:#e76624;--series-3:#00a888;--series-4:#d28e05;--series-5:#e24d8b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--surface-0);color:var(--text-primary);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+  a{color:var(--accent)}
+  header{padding:42px 24px 26px;text-align:center;background:radial-gradient(ellipse at top,#2a2233 0%,var(--surface-0) 70%)}
+  header h1{font-family:Georgia,"Times New Roman",serif;letter-spacing:.06em;font-size:38px;margin:0;color:var(--accent)}
+  header p{margin:6px 0 0;color:var(--text-secondary)}
+  nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px;background:rgba(15,17,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav a{text-decoration:none;color:var(--text-secondary);padding:5px 12px;border-radius:20px;font-size:13px}
+  nav a:hover{color:var(--text-primary);background:var(--surface-2)}
+  main{max-width:1080px;margin:0 auto;padding:10px 20px 80px}
+  section{margin-top:44px}
+  h2{font-family:Georgia,serif;font-size:26px;margin:0 0 4px;color:var(--accent)}
+  h3{font-size:16px;margin:22px 0 6px}
+  .lead{color:var(--text-secondary);margin:0 0 14px}
+  .card{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--text-secondary);font-weight:600}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tw{overflow-x:auto;max-height:420px}
+  .tip{color:var(--text-secondary);font-size:13px}
+  ol.steps li{margin:4px 0}
+  /* charts */
+  .chart{position:relative}
+  .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .chart-head b{font-size:14px}
+  .ctrl{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
+  select,button.tog{background:var(--surface-2);color:var(--text-primary);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font:inherit;font-size:13px;cursor:pointer}
+  button.tog[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin:4px 0}
+  .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .grid line{stroke:var(--line);stroke-width:1}
+  .axis text{fill:var(--text-secondary);font-size:11px}
+  .dl{font-size:11px;fill:var(--text-primary)}
+  .hov{position:absolute;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.5);display:none;z-index:3}
+  .hov .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .tbl-view{display:none}
+  .chart.show-table .tbl-view{display:block}
+  .chart.show-table svg,.chart.show-table .legend{display:none}
+  .pill{display:inline-block;padding:1px 8px;border-radius:10px;background:var(--surface-2);font-size:12px;margin:1px 2px}
+  footer{text-align:center;color:var(--text-secondary);font-size:12px;padding:30px}
+</style>
+</head>
+<body class="viz-root">
+<header>
+  <h1>EMBERVEIL</h1>
+  <p>Player guide · strategy and mechanics · every chart computed from the game's own formulas</p>
+  <p><a href="../">▶ Play</a> · <a href="https://github.com/SyntheticAutomation/emberveil">Source</a></p>
+</header>
+<nav>
+  <a href="#start">Getting started</a><a href="#ages">Ages &amp; the Keep</a><a href="#buildings">Buildings</a><a href="#troops">Troops</a>
+  <a href="#commanders">Commanders</a><a href="#marauders">Marauders</a><a href="#crafting">Crafting</a><a href="#speedups">Speedups</a>
+</nav>
+<main>
+  <section id="start">
+    <h2>Getting started</h2>
+    <p class="lead">A calm opening wins long games. Rival realms leave you alone until City Level 11 (Newcomer's Peace), unless you strike first.</p>
+    <div class="grid2">
+      <div class="card"><h3>The first hour</h3><ol class="steps">
+        <li>Keep both builders busy. Raise the <b>Ember Keep</b>: it caps every other building.</li>
+        <li>Grow the four producers (Sunfields, Timberworks, Stonecut, Gilded Mint) alongside it.</li>
+        <li>Train a balanced army and beat <b>Fledgling Camps</b> (Lv 1–5) for spoils, chests and commander XP.</li>
+        <li>Pick your <b>nation</b>: it sets strengths, a signature unit and an Epic commander.</li>
+        <li>Spend talent points down one road; each commander earns exactly one full road by their top level.</li>
+      </ol></div>
+      <div class="card"><h3>Habits that pay</h3><ol class="steps">
+        <li>Read the map label: <b>easy / risky / too strong</b> compares a camp with your <i>best march</i>, not your whole army.</li>
+        <li>Fight camps by hand when you can: commanders learn 15% more than on Autopilot (which gives 8% less).</li>
+        <li>Bring the counter to a band's weakness (wolves break on infantry, goblins scatter before cavalry).</li>
+        <li>Plan the Keep's next Age early: buildings, army size, research and camps beaten are all required.</li>
+        <li>Scout a rival before a siege: the report names its thinnest line.</li>
+      </ol></div>
+    </div>
+  </section>
+
+  <section id="ages">
+    <h2>Ages &amp; the Keep</h2>
+    <p class="lead">City Levels 1–100 are grouped into seven Ages. Entering a new Age needs building levels <i>and</i> deeds.</p>
+    <div class="card tw"><table id="tAges"></table></div>
+  </section>
+
+  <section id="buildings">
+    <h2>Buildings</h2>
+    <p class="lead">Base cost and build time to raise each building from one level to the next, before research, nation and realm bonuses.</p>
+    <div class="ctrl"><label class="tip" for="selB">Building</label> <select id="selB"></select> <span class="tip" id="bInfo"></span></div>
+    <div class="grid2">
+      <div class="card" id="cCost"></div>
+      <div class="card" id="cTime"></div>
+    </div>
+    <div class="card"><h3>Totals to reach level 100</h3><div class="tw"><table id="tBTot"></table></div></div>
+  </section>
+
+  <section id="troops">
+    <h2>Troops</h2>
+    <p class="lead">Four lines, five tiers each. Counters: infantry beats cavalry, cavalry beats archers, archers beat infantry (×1.35). Siege engines hit cities twice as hard.</p>
+    <div class="card tw"><table id="tTroops"></table></div>
+  </section>
+
+  <section id="commanders">
+    <h2>Commanders</h2>
+    <p class="lead">Rarity sets a commander's top level, head start and Leadership. Stars open the top level in steps.</p>
+    <div class="card tw"><table id="tRar"></table></div>
+    <div class="grid2">
+      <div class="card" id="cTal"></div>
+      <div class="card" id="cLead"></div>
+    </div>
+    <div class="card" id="cXP"></div>
+  </section>
+
+  <section id="marauders">
+    <h2>Marauders</h2>
+    <p class="lead">Camps run from Lv 1 to 100 and follow the strength of the realms around them; a few Fledgling Camps always stay for newcomers.</p>
+    <div class="grid2">
+      <div class="card" id="cCampPow"></div>
+      <div class="card" id="cCampLoot"></div>
+    </div>
+    <h3>The six bands</h3>
+    <div class="card tw"><table id="tBands"></table></div>
+    <h3>Spoils chests</h3>
+    <p class="tip">One chest per victory (two from Raiders). Against the Ashen Cult, Gold and Ember odds are tripled.</p>
+    <div class="card tw"><table id="tChest"></table></div>
+    <div class="card"><h3>Auto-expeditions</h3><p class="tip" id="pAuto"></p></div>
+  </section>
+
+  <section id="crafting">
+    <h2>Equipment &amp; crafting</h2>
+    <p class="lead">Commanders wear a weapon (attack), armor (defense and health), a helm (health, morale, ability power) and a standard (march, load, XP). Gear drops from camps and chests, comes from the Forge, or is crafted at the bench from band materials.</p>
+    <div class="card tw"><table id="tMats"></table></div>
+    <h3>Rarity odds at the bench (City Level 1)</h3>
+    <p class="tip">Every material raises the odds; Ashen Glass counts three times. Three or more of one set material steer the piece toward that set. A Masterwork roll adds one rarity.</p>
+    <div class="card tw"><table id="tCraft"></table></div>
+  </section>
+
+  <section id="speedups">
+    <h2>Speedups</h2>
+    <p class="lead">Dropped by camps and chests, and given at City Level milestones, tasks and festivals. Build, research or general.</p>
+    <div class="card" id="pSpd"></div>
+  </section>
+</main>
+<footer>Generated from <code>docs/data.json</code>, which the game's test suite checks against the live formulas.</footer>
+
+<script>
+(async () => {
+  const D = await (await fetch('data.json', { cache: 'no-cache' })).json();
+  const $ = s => document.querySelector(s), SER = [1, 2, 3, 4, 5].map(i => `var(--series-${i})`);
+  const fmt = n => n == null ? '—' : n >= 1e9 ? (n / 1e9).toFixed(2) + 'B' : n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : Math.round(n).toLocaleString();
+  const fmtT = s => { s = Math.round(s); if (s >= 86400 && s % 86400 === 0) return s / 86400 + 'd'; if (s >= 3600 && s % 3600 === 0 && s < 86400) return s / 3600 + 'h'; if (s >= 60 && s % 60 === 0 && s < 3600) return s / 60 + 'm'; const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : m ? `${m}m ${s % 60}s` : `${s}s`; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* ---------- line chart: one y-axis, optional log scale, crosshair tooltip, legend, end labels, table view ---------- */
+  function lineChart(host, { title, note, series, xs, log, yfmt = fmt, xlabel = 'Level', tickVals }) {
+    const W = 520, H = 260, m = { l: 52, r: 74, t: 10, b: 28 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const all = series.flatMap(s => s.v.filter(v => v != null && (!log || v > 0)));
+    let lo = log ? Math.min(...all) : 0, hi = Math.max(...all);
+    if (tickVals) { lo = Math.max(...tickVals.filter(t => t <= lo)); hi = Math.min(...tickVals.filter(t => t >= hi)); }
+    else if (log) { lo = Math.pow(10, Math.floor(Math.log10(lo))); hi = Math.pow(10, Math.ceil(Math.log10(hi))); } else { const p = Math.pow(10, Math.floor(Math.log10(hi || 1))); hi = Math.ceil(hi / p) * p || 1; }
+    const X = i => m.l + (xs.length > 1 ? (xs[i] - xs[0]) / (xs[xs.length - 1] - xs[0]) : 0) * iw;
+    const Y = v => m.t + ih - (log ? (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) : v / hi) * ih;
+    const ticks = tickVals ? tickVals.filter(t => t >= lo && t <= hi) : log ? Array.from({ length: Math.log10(hi) - Math.log10(lo) + 1 }, (_, i) => lo * Math.pow(10, i)) : [0, .25, .5, .75, 1].map(f => f * hi);
+    const xt = [xs[0], ...[10, 20, 30, 40, 50, 60, 70, 80, 90, 100].filter(x => x > xs[0] && x <= xs[xs.length - 1])];
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}"><g class="grid">${ticks.map(t => `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(t)}" y2="${Y(t)}"/>`).join('')}</g>
+      <g class="axis">${ticks.map(t => `<text x="${m.l - 6}" y="${Y(t) + 4}" text-anchor="end">${yfmt(t)}</text>`).join('')}${xt.map(x => `<text x="${X(xs.indexOf(x))}" y="${H - 8}" text-anchor="middle">${x}</text>`).join('')}</g>`;
+    const ends = [];
+    series.forEach((s, k) => {
+      let d = '', pen = false; s.v.forEach((v, i) => { if (v == null || (log && v <= 0)) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
+      svg += `<path d="${d}" fill="none" stroke="${s.col || SER[k]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      let li = s.v.length - 1; while (li > 0 && (s.v[li] == null || (log && s.v[li] <= 0))) li--; ends.push({ y: Y(s.v[li]), x: X(li), name: s.name, col: s.col || SER[k] });
+    });
+    // end labels, nudged apart so they never collide
+    if (series.length > 1 && series.length <= 5) { ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+      svg += ends.map(e => `<circle cx="${e.x}" cy="${e.y}" r="0"/><text class="dl" x="${m.l + iw + 6}" y="${e.y + 4}">${esc(e.name)}</text>`).join(''); }
+    svg += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/>${series.map((s, k) => `<circle class="hp" r="4" fill="${s.col || SER[k]}" stroke="var(--surface-1)" stroke-width="2" visibility="hidden"/>`).join('')}
+      <rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent" class="hit"/></svg>`;
+    const tbl = `<div class="tbl-view tw"><table><tr><th>${xlabel}</th>${series.map(s => `<th class="n">${esc(s.name)}</th>`).join('')}</tr>${xs.map((x, i) => `<tr><td>${x}</td>${series.map(s => `<td class="n">${s.v[i] == null ? '—' : yfmt(s.v[i])}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    host.innerHTML = `<div class="chart"><div class="chart-head"><b>${esc(title)}</b><button class="tog" aria-pressed="false">Table</button></div>${note ? `<div class="tip">${note}</div>` : ''}
+      ${series.length > 1 ? `<div class="legend">${series.map((s, k) => `<span><i style="background:${s.col || SER[k]}"></i>${esc(s.name)}</span>`).join('')}</div>` : ''}${svg}${tbl}<div class="hov"></div></div>`;
+    const C = host.querySelector('.chart'), sv = C.querySelector('svg'), hov = C.querySelector('.hov'), xh = sv.querySelector('.xh'), hps = [...sv.querySelectorAll('.hp')];
+    C.querySelector('.tog').onclick = e => { const on = C.classList.toggle('show-table'); e.target.setAttribute('aria-pressed', on); };
+    sv.querySelector('.hit').addEventListener('mousemove', e => {
+      const r = sv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * W;
+      let i = Math.round((px - m.l) / iw * (xs.length - 1)); i = Math.max(0, Math.min(xs.length - 1, i));
+      xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+      series.forEach((s, k) => { const v = s.v[i], ok = v != null && (!log || v > 0); hps[k].setAttribute('visibility', ok ? 'visible' : 'hidden'); if (ok) { hps[k].setAttribute('cx', X(i)); hps[k].setAttribute('cy', Y(v)); } });
+      hov.innerHTML = `<b>${xlabel} ${xs[i]}</b>` + series.map((s, k) => `<div><span class="sw" style="background:${s.col || SER[k]}"></span>${series.length > 1 ? esc(s.name) + ': ' : ''}<b>${s.v[i] == null ? '—' : yfmt(s.v[i])}</b></div>`).join('');
+      hov.style.display = 'block'; const cr = C.getBoundingClientRect(); let lx = e.clientX - cr.left + 14; if (lx + hov.offsetWidth > cr.width) lx -= hov.offsetWidth + 28; hov.style.left = lx + 'px'; hov.style.top = (e.clientY - cr.top - 10) + 'px';
+    });
+    sv.querySelector('.hit').addEventListener('mouseleave', () => { hov.style.display = 'none'; xh.setAttribute('visibility', 'hidden'); hps.forEach(h => h.setAttribute('visibility', 'hidden')); });
+  }
+  const L100 = Array.from({ length: 100 }, (_, i) => i + 1);
+
+  /* ---------- ages ---------- */
+  $('#tAges').innerHTML = `<tr><th>Age</th><th>City Levels</th><th>Buildings needed to enter</th><th>Deeds needed to enter</th><th>Opens</th></tr>` + D.ages.map(a => `<tr><td><b>${esc(a.name)}</b><div class="tip">${esc(a.motto)}</div></td><td class="n">${a.from}–${a.to}</td>
+    <td>${a.gate.length ? a.gate.map(([n, l]) => `<span class="pill">${esc(n)} ${l}</span>`).join('') : '—'}</td>
+    <td>${a.deeds ? `<span class="pill">⚔ ${fmt(a.deeds.troops)} troops</span><span class="pill">📜 ${a.deeds.research} research</span><span class="pill">⛺ ${fmt(a.deeds.camps)} camps</span>` : '—'}</td>
+    <td class="tip">${a.opens.map(esc).join(' · ')}</td></tr>`).join('');
+
+  /* ---------- buildings ---------- */
+  const ids = Object.keys(D.buildings), sel = $('#selB');
+  sel.innerHTML = ids.map(id => `<option value="${id}">${esc(D.buildings[id].name)}</option>`).join('');
+  const resCol = { food: 'var(--series-4)', wood: 'var(--series-3)', stone: 'var(--series-1)', gold: 'var(--series-2)' };
+  function showB(id) {
+    const B = D.buildings[id], xs = L100.slice(0, B.time.length).map(l => l);   // upgrade to level x
+    $('#bInfo').textContent = `${B.desc}${B.open > 1 ? ` · opens at City Level ${B.open}` : ''}`;
+    const series = D.res.filter(r => B.cost[r.id].some(v => v > 0)).map(r => ({ name: r.name, v: B.cost[r.id], col: resCol[r.id] }));
+    lineChart($('#cCost'), { title: `Cost to reach each level`, note: 'Log scale: each gridline is ten times the one below.', series, xs, log: true, xlabel: 'To level' });
+    lineChart($('#cTime'), { title: 'Build time to reach each level', note: 'Log scale: 1 minute, 1 hour, 1 day, 10 days. Before research, nation and speedups.', series: [{ name: 'Time', v: B.time, col: 'var(--series-1)' }], xs, log: true, yfmt: fmtT, xlabel: 'To level', tickVals: [1, 60, 3600, 86400, 864000, 8640000, 86400000] });
+  }
+  sel.onchange = () => showB(sel.value); sel.value = 'keep' in D.buildings ? 'keep' : ids[0]; showB(sel.value);
+  $('#tBTot').innerHTML = `<tr><th>Building</th>${D.res.map(r => `<th class="n">${r.name}</th>`).join('')}<th class="n">Build time</th></tr>` + ids.map(id => { const B = D.buildings[id];
+    return `<tr><td>${esc(B.name)}</td>${D.res.map(r => `<td class="n">${fmt(B.cost[r.id].reduce((a, b) => a + b, 0))}</td>`).join('')}<td class="n">${fmtT(B.time.reduce((a, b) => a + b, 0))}</td></tr>`; }).join('');
+
+  /* ---------- troops ---------- */
+  const LINE = { spear: 'Infantry', archer: 'Archers', rider: 'Cavalry', siege: 'Siege' }, RN = Object.fromEntries(D.res.map(r => [r.id, r.name]));
+  $('#tTroops').innerHTML = `<tr><th>Unit</th><th>Line</th><th class="n">Tier</th><th class="n">Opens at City Lv</th><th class="n">Attack</th><th class="n">Defense</th><th class="n">Health</th><th class="n">Load</th><th class="n">Speed</th><th>Cost each</th></tr>` +
+    D.troops.slice().sort((a, b) => a.line.localeCompare(b.line) || a.tier - b.tier).map(t => `<tr><td>${esc(t.name)}</td><td>${LINE[t.line]}</td><td class="n">${t.tier}</td><td class="n">${t.opens}</td><td class="n">${t.atk}</td><td class="n">${t.def}</td><td class="n">${t.hp}</td><td class="n">${t.load}</td><td class="n">${t.spd}</td><td>${Object.entries(t.cost).map(([r, n]) => `${n} ${RN[r]}`).join(', ')}</td></tr>`).join('');
+
+  /* ---------- commanders ---------- */
+  const C = D.commanders;
+  $('#tRar').innerHTML = `<tr><th>Rarity</th><th class="n">Top level (6★)</th>${C.starFrac.map((_, i) => `<th class="n">${i + 1}★ cap</th>`).join('')}<th class="n">Talent points at Lv 1</th><th class="n">At top level</th><th class="n">Leadership ×</th><th class="n">Talent roads</th></tr>` +
+    C.rarity.map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="n">${r.max}</td>${C.starFrac.map(f => `<td class="n">${Math.max(Math.min(20, r.max), Math.round(r.max * f))}</td>`).join('')}<td class="n">${r.start}</td><td class="n">${C.roadCost}</td><td class="n">×${r.lead}</td><td class="n">${r.trees}</td></tr>`).join('');
+  lineChart($('#cTal'), { title: 'Talent points by level', note: `Every rarity reaches ${C.roadCost} (one full road) at its top level.`, series: C.rarity.map((r, i) => ({ name: r.name, v: C.talent[i] })), xs: L100 });
+  lineChart($('#cLead'), { title: 'Leadership (troops led) by level, 1★', note: 'Stars add 12% each, ascension 5%, gear and realm bonuses more. A second commander adds half of theirs.', series: C.rarity.map((r, i) => ({ name: r.name, v: C.lead[i] })), xs: L100 });
+  lineChart($('#cXP'), { title: 'XP to the next level', note: 'Log scale. Camp victories give 70 × camp level to the leader (45 × to the second commander).', series: [{ name: 'XP', v: C.xp, col: 'var(--series-1)' }], xs: L100, log: true });
+
+  /* ---------- marauders ---------- */
+  const K = D.camps;
+  lineChart($('#cCampPow'), { title: 'Camp power by level', note: 'Log scale. Compare with your best march (two commanders, filled with your strongest troops).', series: [{ name: 'Power', v: K.power, col: 'var(--series-2)' }], xs: L100, log: true, xlabel: 'Camp Lv' });
+  lineChart($('#cCampLoot'), { title: 'Spoils per victory, each resource', note: 'Log scale. Grain, timber and stone each; gold is 30% of this. Bands multiply their speciality.', series: [{ name: 'Each resource', v: K.loot, col: 'var(--series-3)' }], xs: L100, log: true, xlabel: 'Camp Lv' });
+  $('#tBands').innerHTML = `<tr><th>Band</th><th>Troops</th><th>Edge (atk / def)</th><th>Weak to</th><th>Known for</th></tr>` + K.bands.map(b => `<tr><td><b>${b.icon} ${esc(b.name)}</b>${b.minLvl > 1 ? `<div class="tip">from Lv ${b.minLvl}</div>` : ''}<div class="tip">${esc(b.desc)}</div></td>
+    <td>${Object.entries(b.mix).filter(([, v]) => v > 0).sort((a, c) => c[1] - a[1]).map(([l, v]) => `${esc(b.units[l] || LINE[l])} ${Math.round(v * 100)}%`).join('<br>')}</td><td class="n">×${b.edge.atk} / ×${b.edge.def}</td><td>${LINE[b.weak]}</td><td>${esc(b.reward)}</td></tr>`).join('');
+  const pc = v => v >= .1 ? Math.round(v * 100) + '%' : (v * 100).toFixed(1) + '%';
+  $('#tChest').innerHTML = `<tr><th class="n">Camp Lv</th><th class="n">📦 Wooden</th><th class="n">🧰 Iron</th><th class="n">💰 Gold</th><th class="n">🔥 Ember</th></tr>` + K.chest.map(c => `<tr><td class="n">${c.lvl}</td><td class="n">${pc(c.wood)}</td><td class="n">${pc(c.iron)}</td><td class="n">${pc(c.gold)}</td><td class="n">${pc(c.ember)}</td></tr>`).join('') +
+    `<tr><td colspan="5" class="tip">Wooden: one resource, maybe a 5-minute speedup · Iron: two resources, 1–3 Ember Sigils, 2 crafting materials, maybe a 15-minute speedup · Gold: every resource, 3–6 sigils, 3 commander fragments, 3 materials and an Ashen Glass, a 1-hour speedup · Ember: 10 Epic or Legendary fragments (or 25 sigils), 3 Ashen Glass, an 8-hour speedup.</td></tr>`;
+  $('#pAuto').innerHTML = `Each launch goes for the <b>highest camp your chosen commanders can beat</b>: the Oracle tests every level and takes the top one it wins at your odds with at least ${Math.round((K.surv || .6) * 100)}% of the march coming home, then sends the smallest force that does it. Commander XP is ×${K.xpHand} when you send a march by hand and ×${K.xpAuto} on Autopilot.`;
+  if (D.crafting) { const Cr = D.crafting;
+    $('#tMats').innerHTML = `<tr><th>Material</th><th>Dropped by</th><th class="n">Quality</th><th>Steers toward</th></tr>` + Cr.mats.map(m => `<tr><td>${m.icon} <b>${esc(m.name)}</b></td><td>${esc(m.band)}</td><td class="n">×${m.q}</td><td>${m.set ? esc(m.set) + ' set' : 'no set (pure quality)'}</td></tr>`).join('') + `<tr><td colspan="4" class="tip">Up to ${Cr.max} materials per craft · ${Math.round(Cr.master * 100)}% Masterwork chance · Iron chests add 2 materials, Gold chests 3 and an Ashen Glass, Ember chests 3 Ashen Glass; salvaging gear returns some.</td></tr>`;
+    $('#tCraft').innerHTML = `<tr><th>Load</th>${Cr.rarities.map(r => `<th class="n">${r}</th>`).join('')}</tr>` + Cr.odds.map(o => `<tr><td>${o.n} × ${esc(o.label)}</td>${o.p.map(v => `<td class="n">${pc(v)}</td>`).join('')}</tr>`).join(''); }
+  $('#pSpd').innerHTML = D.speedups.map(s => `<span class="pill">${fmtT(s)}</span>`).join(' ');
+})();
+</script>
+</body>
+</html>
