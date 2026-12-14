@@ -1059,3 +1059,10 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .xpc img,.xpc .face{width:30px;height:30px;border-radius:8px}
 .cnlink{cursor:pointer}.cnpen{font-size:12px;opacity:.45}.cnlink:hover .cnpen{opacity:1}
 #cnInput{color:#f4e9cc;background:rgba(255,255,255,.06);border:1px solid rgba(242,193,78,.4);border-radius:10px}
+.stwin .sttab{width:100%;margin-top:8px;font-size:12px}
+.stwin .sttab td{padding:3px 4px;vertical-align:top}
+.stwin .sttab td:nth-child(2),.stwin .sttab td:nth-child(4){text-align:right;white-space:nowrap}
+.stcard{margin-top:10px}
+.stprog{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.stprog i{display:block;height:100%;background:linear-gradient(90deg,#c9932f,#f2c14e)}
+.stline{margin:-2px 0 8px;font-size:13px;color:#e8d9a8}

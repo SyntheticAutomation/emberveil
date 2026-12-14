@@ -421,6 +421,25 @@ const QA = (() => {
       if (!$('[data-cn=open]')) { renderPanel(true); }
     } finally { k.name = n0; G.prog.cityNamed = cn0; G.b.keep = kp; window.__noNationPrompt = nf; closeModal(); renderPanel(true); }
   });
+  test('World', 'Settlements: a named kind of place, a window that explains it, and develop / fortify projects that take time', () => {
+    const W = G.world, p = W.provs.find(q => !q.seat && q.owner !== 'you' && !q.siege) || W.provs.find(q => !q.seat), o = { owner: p.owner, dev: p.dev, fort: p.fort, siege: p.siege }, pj = JSON.stringify(W.proj || {}), r0 = { ...G.res }, t0 = G.t;
+    try {
+      p.owner = 'you'; p.dev = 1; p.fort = 0; p.siege = null; for (const r of RES) G.res[r] = 1e9;
+      if (!settleName(p) || settleName(p) === settleName({ ...p, dev: 3 })) throw 'settlement kinds do not change with development';
+      openSettle(p.id); const t = $('#modalCard').innerText;
+      if (!t.includes(settleName(p)) || !/production/.test(t) || !/Garrison/.test(t) || !/siege lasts/i.test(t)) throw 'the window does not explain the place';
+      if (startProject(p, 'dev') !== null) throw 'could not start developing';
+      if (p.dev !== 1) throw 'development was instant';
+      if (startProject(p, 'fort') === null) throw 'two projects at once';
+      G.t = W.proj[p.id].end + 1; settleTick(); if (p.dev !== 2 || W.proj[p.id]) throw 'development never finished';
+      const before = settleFx(p).prod.food, before2 = settleFx(p).cap;
+      if (!(settleFx(p, 3).prod.food > before) || !(settleFx(p, 3).cap > before2)) throw 'developing does not raise output and garrison';
+      if (startProject(p, 'fort') !== null) throw 'could not fortify'; const g = { ...G.res }; $('#modalCard') && openSettle(p.id);
+      document.querySelector(`[data-st=cancel][data-id="${p.id}"]`).click(); if (W.proj[p.id] || p.fort !== 0) throw 'cancel did not stop the works';
+      p.siege = { by: 'x' }; if (startProject(p, 'dev') === null) throw 'built during a siege'; p.siege = null;
+      if (!(settleFx(p, 2, 1).def > settleFx(p, 2, 0).def) || !(settleFx(p, 2, 1).siege > settleFx(p, 2, 0).siege)) throw 'walls do nothing';
+    } finally { Object.assign(p, o); W.proj = JSON.parse(pj); G.res = r0; G.t = t0; closeModal(); }
+  });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
     try {

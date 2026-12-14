@@ -164,6 +164,11 @@ const Tut = (() => {
     { title: 'Your city\'s name', enter: () => { closeModal(); setTab('city'); }, target: () => vis('[data-cn=open]'), text: 'Your city was founded under your nation\'s name. At <b>City Level 3</b> you are asked to give it one of your own, and every report, letter and map label uses it.' },
     { title: 'Rename any time', target: () => vis('[data-cn=open]'), text: 'Tap the name here (✎) to rename it whenever you like.', final: true },
   ];
+  const SETTLE_T = [
+    { title: 'Your settlements', enter: () => { const p = G.world && G.world.provs.find(q => q.owner === 'you' && !q.seat); if (p) openSettle(p.id); }, target: () => vis('#modalCard .stwin'), text: 'Every province you hold is a <b>settlement</b>: a farming village, a mine town, a port. Its kind comes from the land, and it grows from a camp to a provincial seat (Development 1–5) and from open fields to a fortress (Fortifications 0–3).' },
+    { title: 'What it does for you', target: () => vis('#modalCard .stwin .kv') || vis('#modalCard .stwin'), text: 'Each settlement adds to your <b>whole realm\'s production</b> (the percentages), keeps its own garrison, and slows any siege. Chokepoints guard passes; some host an Exchange.' },
+    { title: 'Develop and fortify take time', target: () => vis('#modalCard .stcard') || vis('#modalCard .stwin'), text: 'Each card shows exactly what the next level changes, now → after, with its cost and how long the work takes (10 minutes to over an hour for development, 15 minutes to 2 hours for walls). One project per settlement; cancelling refunds everything; a siege halts new work.', final: true, done: () => closeModal() },
+  ];
   const RAID_T = [
     { title: 'An army is coming', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'While an enemy army marches on ' + CN() + ', the edges of the screen pulse <b>red</b> and this tag shows who is coming and when they arrive.' },
     { title: 'Get ready', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'Tap the tag for the <b>Defend</b> tab: the garrison report and the Oracle\'s odds for every army on its way. The red fades as soon as the last army arrives or turns back.', final: true },
@@ -241,6 +246,7 @@ const Tut = (() => {
     campfinder: { name: 'Find a camp', icon: '⛺', desc: 'The map button that finds or raises a camp of any level in the land you have explored.', steps: CF_T, when: () => !!el('#cfBtn') && G.b.keep >= 3 },
     xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Choose which commanders Auto-expeditions sends, and who it raises first.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
     cityname: { name: 'Your city\'s name', icon: '✎', desc: 'Named for your nation, then named by you at City Level 3.', steps: CNAME_T, when: () => !!(G.prog && G.prog.cityNamed) && UI.tab === 'city' },
+    settle: { name: 'Settlements', icon: '⌂', desc: 'What your provinces are, what they give you, and developing or fortifying them over time.', steps: SETTLE_T, when: () => !!(G.world && G.world.provs.some(q => q.owner === 'you' && !q.seat)) },
     raidglow: { name: 'Armies marching on you', icon: '⚠', desc: 'The red screen edge and the tag that warn you an enemy is on the way.', steps: RAID_T, when: () => !!(window.RaidGlow && RaidGlow.on) },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },
