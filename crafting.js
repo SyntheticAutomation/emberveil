@@ -50,7 +50,7 @@ function craft(slot, load, line) {
 /* ---------- where materials come from ---------- */
 on('campWin', ({ lvl, camp }) => {
   const B = camp && camp.band, k = Object.keys(MATS).find(m => MATS[m].band === B); if (!k) return;
-  const n = giveMat(k, 1 + Math.floor(lvl / 15) + (Math.random() < .35 ? 1 : 0));
+  const n = giveMat(k, (1 + Math.floor(lvl / 15) + (Math.random() < .35 ? 1 : 0)) * ((BANDS[B] && BANDS[B].scrap) || 1));   // goblins hoard: double scrap
   if (typeof _spoils !== 'undefined' && _spoils) _spoils.push(`${MATS[k].icon} ${n} ${MATS[k].name}`);
 });
 // chests carry materials too

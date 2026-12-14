@@ -65,9 +65,34 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Rivals keep pace.** They recruit the troop tier your City Level has opened.
 - **The Oracle sees what a battle sees.** Estimates include the enemy general, your allies' help and your doctrine, so the garrison report's odds match real defences.
 
+## Where rewards come from
+
+Each part of the realm pays in its own coin:
+
+| Activity | Gives |
+|---|---|
+| ⚔ Marauder camps | resources, commander XP, gear, crafting materials, relics, chests (Ember Sigils, commander fragments) |
+| 🏗 Building, research, gathering, tasks | 🥾 Waystones: +1 per building, research and gathering trip; +2 a daily task, +5 a weekly task, +3 a chapter. Plus speedups from City Levels, tasks and chapters |
+| 🥾 The Wayfarer's Road | speedups, shrine blessings, trades, encounters for XP; and only here: the Wayfarer set, road titles, Pilgrim's Crowns |
+
+## The Wayfarer's Road
+
+The 🥾 button under the map lenses opens a board-game road of **48 stops in four legs** (the Ember Fields, the Fenward Marches, the Greyspine Pass, the Ashen Reaches). Each step costs one **Waystone** (hold up to 40; you start with 5).
+
+- **Crossroads** every fourth stop: the **High Road** (encounters, treasure, wayside tales) or the **Low Road** (shrines, traders, tales, treasure). You see the next three stops before you choose.
+- **Encounters**: one commander against a foe, with the chance shown before you roll (level, rarity and stars raise it). A win pays resources and XP (sometimes treasure); another try costs a Waystone, or go around.
+- **Shrines**: pick one of three blessings for an hour of play: construction or research +15%, gathering +20%, attack +8%, commander XP +25%.
+- **Traders**: 5 common materials for an Ashen Glass, 12 Ember Sigils for a build speedup, or gold for 2 Waystones.
+- **Wayside tales**: two choices; one is safe, one is a gamble.
+- **Treasure**: speedups, Ember Sigils, resources or materials.
+- **Landmarks** end each leg with a **Wayfarer** set piece (standard, helm, armor, weapon; Runed on the first walk, Emberforged and Crownforged later; 2 pieces: commander XP +10%, 4: XP +15% and march speed +6%) and a title. The Wayfarer set drops nowhere else.
+- Finish all four legs for a **Pilgrim's Crown** (+1% production each, up to 5) and a new, harder and richer road.
+
+The code is in `journey.js`.
+
 ## Speedups
 
-Speedups cut time off **construction and research** (not training or the shipyard), in 12 sizes: 1m, 5m, 10m, 30m, 1h, 2h, 4h, 8h, 12h, 24h, 3d and 7d. **General** speedups work on both; **Building** and **Research** speedups only on their own. Every construction and research queue has a **Speed up** button: use them one at a time, or **Finish now**, which picks the fewest speedups that finish the queue and then drops any it doesn't need. They drop from marauder camps (45–70% of wins; the biggest size grows with camp level), daily and weekly tasks, chapters, event milestones and every City Level. Your stock is on the City tab's Overview. The code is in `speedups.js`.
+Speedups cut time off **construction and research** (not training or the shipyard), in 12 sizes: 1m, 5m, 10m, 30m, 1h, 2h, 4h, 8h, 12h, 24h, 3d and 7d. **General** speedups work on both; **Building** and **Research** speedups only on their own. Every construction and research queue has a **Speed up** button: use them one at a time, or **Finish now**, which picks the fewest speedups that finish the queue and then drops any it doesn't need. They come from building up, not fighting: the Wayfarer's Road, daily and weekly tasks, chapters, event milestones and every City Level. Camps and chests don't drop them. Your stock is on the City tab's Overview. The code is in `speedups.js`.
 
 ## Leadership
 
@@ -84,7 +109,7 @@ Every camp belongs to one of six bands (`marauders.js`). A band is as strong as 
 | Band | Troops | Edge | Weak to | Known for |
 |---|---|---|---|---|
 | 🐺 Wolf Den | Dire wolves (cavalry) 70% | attack ×1.12, defense ×0.9 | Infantry | Grain ×1.6 |
-| 👺 Goblin Warren | Slingers (archers) 55%, spearlings 35% | ×0.95 / ×0.9 | Cavalry | Gold ×2, extra 15m speedups |
+| 👺 Goblin Warren | Slingers (archers) 55%, spearlings 35% | ×0.95 / ×0.9 | Cavalry | Gold ×2, double Goblin Scrap |
 | 👹 Orc Warband | Brutes (infantry) 65%, rams 20% | ×1.05 / ×1.15 | Archers | Stone ×1.7, gear odds ×1.5 |
 | 🪓 Barbarian Clan | Axemen 40%, horse-lords 35%, skirmishers 25% | ×1.1 / ×0.95 | Archers | Timber ×1.7, commander XP +10% |
 | 🏴 Raider Camp | Riders 45%, bowmen 45% | ×1.05 / ×1 | Infantry | All resources ×1.25, two chests |
@@ -96,12 +121,12 @@ The map label shows the band's icon and **easy / risky / too strong** measured a
 
 | Chest | Odds at Lv 10 | Inside |
 |---|---|---|
-| 📦 Wooden | ~66% | one resource (30% of a camp's spoils), 50% a 5-minute speedup |
-| 🧰 Iron | ~26% | two resources (60%), 1-3 Ember Sigils, 2 crafting materials, 60% a 15-minute speedup |
-| 💰 Gold | ~5.8% | all resources (120%), 3-6 Ember Sigils, 3 fragments of a commander, 3 materials and an Ashen Glass, a 1-hour speedup |
-| 🔥 Ember | ~0.5% | 10 fragments of an Epic or Legendary commander (or 25 Ember Sigils), 3 Ashen Glass, an 8-hour speedup |
+| 📦 Wooden | ~66% | one resource (30% of a camp's spoils), 50% a crafting material |
+| 🧰 Iron | ~26% | two resources (60%), 1-3 Ember Sigils, 2 crafting materials |
+| 💰 Gold | ~5.8% | all resources (120%), 3-6 Ember Sigils, 3 fragments of a commander, 3 materials and an Ashen Glass |
+| 🔥 Ember | ~0.5% | 10 fragments of an Epic or Legendary commander (or 25 Ember Sigils), 3 Ashen Glass |
 
-Gold and Ember odds rise with camp level (and ×3 against the Ashen Cult). Everything a fight turns up (resources, chest, speedups, gear, relics, sigil caches) is gathered into **one Spoils summary** on the toast and in the battle report; on Autopilot only Gold and Ember chests make a toast.
+Gold and Ember odds rise with camp level (and ×3 against the Ashen Cult). Everything a fight turns up (resources, chest, materials, gear, relics, sigil caches) is gathered into **one Spoils summary** on the toast and in the battle report; on Autopilot only Gold and Ember chests make a toast.
 
 **Commander XP.** A camp victory gives the leading commander 70 × camp level XP (45 × for the second): **×1.15 when you send the march by hand, ×0.92 on Autopilot**.
 

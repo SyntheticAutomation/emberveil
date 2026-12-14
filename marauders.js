@@ -4,7 +4,7 @@
    an edge in battle, a weakness you can exploit, and a reward it is known
    for. Every victory also opens one spoils chest (Wooden, Iron, Gold or
    the rare Ember chest), and everything a fight turns up (resources,
-   chest, speedups, gear, relics, sigils) is gathered into one Spoils
+   chest, materials, gear, relics, sigils) is gathered into one Spoils
    summary on the toast and in the battle report.
    Commanders earn more XP leading a fight by hand than on Autopilot.
    ===================================================================== */
@@ -16,7 +16,7 @@ const BANDS = {
   goblins: { name: 'Goblin Warren', who: 'Goblins', icon: '👺', col: '#8fd16a', w: 18,
     mix: { archer: .55, spear: .35, rider: .1, siege: 0 }, units: { archer: 'Goblin slingers', spear: 'Goblin spearlings', rider: 'Wolf riders' },
     edge: { atk: .95, def: .9 }, weak: 'rider', desc: 'A swarm of slingers. Cavalry scatters them.',
-    reward: { gold: 2 }, spd: 1.5, rewardTxt: 'Stolen trinkets: extra gold and speedups' },
+    reward: { gold: 2 }, scrap: 2, rewardTxt: 'Stolen trinkets: extra gold and double Goblin Scrap' },
   orcs: { name: 'Orc Warband', who: 'Orcs', icon: '👹', col: '#c9774a', w: 17,
     mix: { spear: .65, archer: .15, siege: .2, rider: 0 }, units: { spear: 'Orc brutes', archer: 'Orc spearthrowers', siege: 'Battering rams' },
     edge: { atk: 1.05, def: 1.15 }, weak: 'archer', desc: 'Heavy, slow and hard to kill. Archers wear them down before they close.',
@@ -90,8 +90,8 @@ function fragDrop(minR, maxR, n) {
 // open a chest: returns the lines of what was inside
 function openChest(kind, lvl) {
   const L = campLoot(lvl), out = [], res = r => { const n = Math.round(L * (kind === 'wood' ? .3 : kind === 'iron' ? .6 : 1.2) * (r === 'gold' ? .3 : 1) * (.7 + Math.random() * .6)); G.res[r] += n; out.push(`${ic(r)} ${fmt(n)}`); };
-  const spd = (s, kind2) => { if (typeof giveSpd === 'function') { giveSpd(kind2 || 'any', s, 1, 'a spoils chest', true); out.push(`⏱ ${spdLong(s)} speedup`); } };
-  if (kind === 'wood') { res(pick(['food', 'wood', 'stone'])); if (Math.random() < .5) spd(300); }
+  const spd = () => {};   // chests no longer hold speedups (those come from building up and the Wayfarer's Road)
+  if (kind === 'wood') { res(pick(['food', 'wood', 'stone'])); if (Math.random() < .5 && typeof giveMat === 'function') { const k = pick(Object.keys(MATS).filter(x => x !== 'glass')); giveMat(k, 1); out.push(`${MATS[k].icon} 1 ${MATS[k].name}`); } }
   if (kind === 'iron') { const a = pick(RES), b = pick(RES.filter(r => r !== a)); res(a); res(b); out.push(`✦ ${giveSigils(1 + Math.floor(Math.random() * 3), 'an iron chest')} Ember Sigils`); if (Math.random() < .6) spd(900); }
   if (kind === 'gold') { for (const r of RES) res(r); out.push(`✦ ${giveSigils(3 + Math.floor(Math.random() * 4), 'a gold chest')} Ember Sigils`); const f = fragDrop(0, 3, 3); if (f) out.push('◈ ' + f); spd(3600); }
   if (kind === 'ember') { if (Math.random() < .6) { const f = fragDrop(3, 4, 10); if (f) out.push('◈ ' + f); } else out.push(`✦ ${giveSigils(25, 'an ember chest')} Ember Sigils`); spd(28800); }
@@ -106,7 +106,6 @@ function spoilsBegin() { _spoils = []; }
 function campSpoils(m, c, loot) {
   const B = bandOf(c), drops = _spoils || []; _spoils = null;
   if (B) for (const r in B.reward) if (loot[r]) loot[r] = Math.round(loot[r] * B.reward[r]);
-  if (B && B.spd && Math.random() < .35 * (B.spd - 1) * 2 && typeof giveSpd === 'function') { giveSpd('any', 900, 1, 'goblin trinkets', true); drops.push('⏱ 15m speedup'); }
   const chests = [];
   for (let i = 0; i < ((B && B.chests) || 1); i++) { const k = rollChest(c.lvl, c); chests.push({ kind: k, items: openChest(k, c.lvl) }); }
   const sp = { band: c.band || null, chests, drops };

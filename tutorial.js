@@ -117,7 +117,7 @@ const Tut = (() => {
   const SPEED_T = [
     { title: 'Speedups', enter: () => { closeModal(); setTab('city'); }, target: () => card('.spdcard'), text: 'Speedups cut time off <b>construction</b> and <b>research</b>, in sizes from 1 minute to 7 days. <b>General</b> ones work on both; <b>Building</b> and <b>Research</b> ones only on their own, but drop more often. Tap here to see what you have.' },
     { title: 'Use them on a queue', target: () => card('.spdbtn') || card('.spdcard'), text: 'Every construction and research queue has a <b>Speed up</b> button. <b>Finish now</b> picks the fewest speedups that finish it with the least time wasted, or you can use them one at a time.' },
-    { title: 'Where they come from', target: () => card('.spdcard'), text: 'Marauder camps drop them (bigger camps, bigger speedups), and so do daily and weekly tasks, chapters, event milestones and every City Level.', final: true },
+    { title: 'Where they come from', target: () => card('.spdcard'), text: 'They come from building up, not fighting: the 🥾 Wayfarer\'s Road, daily and weekly tasks, chapters, event milestones and every City Level.', final: true },
   ];
   const sigOpen = () => { closeModal(); setTab('cmd'); const c = G.cmds.slice().sort((a, b) => b.stars - a.stars || b.level - a.level)[0]; if (c) openCmd(c.id); };
   const SIG_TOUR = [
@@ -172,7 +172,7 @@ const Tut = (() => {
   const BAND_T = [
     { title: 'Six marauder bands', enter: () => { closeModal(); const c = G.camps.find(c => c.band); if (c) { UI.sel = { kind: 'camp', id: c.id }; R.cam.tx = c.x; R.cam.ty = c.y; renderInspect(); } }, target: () => vis('#inspect .bandcard') || vis('#inspect'), text: 'Every camp belongs to a band: 🐺 Wolf Den, 👺 Goblin Warren, 👹 Orc Warband, 🪓 Barbarian Clan, 🏴 Raider Camp, or (from Lv 12) the 💀 Ashen Cult. The map label shows which.' },
     { title: 'Know your enemy', target: () => vis('#inspect .bandcard') || vis('#inspect'), text: 'Each band has its own troops and an edge in battle, and a <b>weakness</b>: bring more of that line. The card lists their units and what they are known for paying out.' },
-    { title: 'Chests', target: () => vis('#inspect .bandcard') || vis('#inspect'), text: 'Every victory opens a <b>spoils chest</b>: 📦 Wooden (common, resources and small speedups), 🧰 Iron (Ember Sigils), 💰 Gold (commander fragments, a 1-hour speedup) or the rare 🔥 Ember chest (Epic or Legendary fragments). Everything a fight turns up is gathered into one Spoils summary and the battle report.' },
+    { title: 'Chests', target: () => vis('#inspect .bandcard') || vis('#inspect'), text: 'Every victory opens a <b>spoils chest</b>: 📦 Wooden (common, resources and a crafting material), 🧰 Iron (Ember Sigils), 💰 Gold (commander fragments, a 1-hour speedup) or the rare 🔥 Ember chest (Epic or Legendary fragments). Everything a fight turns up is gathered into one Spoils summary and the battle report.' },
     { title: 'Lead by hand', target: () => vis('#inspect'), text: 'Commanders earn <b>15% more XP</b> in fights you send by hand, and 8% less on Autopilot.', final: true },
   ];
   const DEEDS_T = [
@@ -193,6 +193,13 @@ const Tut = (() => {
     { title: 'Materials', enter: () => openBench('armor'), target: () => vis('#craftBench .cb2-mats') || vis('#craftBench'), text: 'Each marauder band leaves its own <b>material</b>: 🐺 Wolf Pelts, ⚙ Goblin Scrap, ⛓ Orc Iron, 🪓 Clan Leather, 🧵 Raider Silk, and rare 🔮 Ashen Glass from the Cult. Iron, Gold and Ember chests carry more, and salvaging gear you don\'t need gives some back.' },
     { title: 'Crafting', target: () => vis('#craftBench .cb2-odds') || vis('#craftBench'), text: 'Pick a slot and put in up to 10 materials. The bar shows your odds of each rarity <b>as you add them</b>: every material helps, Ashen Glass most. Put in <b>3 or more of one kind</b> to steer the piece toward that kind\'s set. Every craft has a 5% chance to come out a <b>Masterwork</b>, one rarity higher.' },
     { title: 'Wear it', target: () => vis('#craftBench [data-cb2=craft]') || vis('#craftBench'), text: 'Craft, then equip the piece: Heroes tab → tap a commander → Studio → <b>Armory</b>. Reforge it there (+1 to +5) to make it stronger.', final: true, done: () => closeBench() },
+  ];
+  const JOURNEY_T = [
+    { title: 'The Wayfarer\'s Road', enter: () => { closeModal(); openJourney(); }, target: () => vis('#journey .jroad') || vis('#journey'), text: 'A board-game road of <b>48 stops in four legs</b>. Each step costs one <b>🥾 Waystone</b>.' },
+    { title: 'Waystones', target: () => vis('#journey [data-jy=travel]') || vis('#journey'), text: 'Waystones come from <b>building up, not fighting</b>: +1 for each building and research you finish and each gathering trip, +2 a daily task, +5 a weekly task, +3 a chapter. You can hold up to 40.' },
+    { title: 'Crossroads', target: () => vis('#journey .jroad') || vis('#journey'), text: 'Every fourth stop is a crossroads. The <b>⛰ High Road</b> has fights and treasure; the <b>🌾 Low Road</b> has shrines (an hour\'s blessing), traders and wayside tales. You see the next three stops before you choose.' },
+    { title: 'Encounters', target: () => vis('#journey') , text: 'On the road a commander fights alone: the chance is shown before you roll, and it grows with level, rarity and stars. A win pays resources and XP; another try costs a Waystone.' },
+    { title: 'Only on the Road', target: () => vis('#journey .jwhere') || vis('#journey'), text: 'Speedups mostly come from here now (camps no longer drop them). Each landmark gives a piece of the <b>Wayfarer set</b> and a title; finish all four legs for a <b>Pilgrim\'s Crown</b> (+1% production, up to 5) and a harder, richer road.', final: true, done: () => closeJourney() },
   ];
   const RAID_T = [
     { title: 'An army is coming', target: () => vis('#raidTag.on') || vis('#raidGlow'), text: 'While an enemy army marches on ' + CN() + ', the edges of the screen pulse <b>red</b> and this tag shows who is coming and when they arrive.' },
@@ -277,6 +284,7 @@ const Tut = (() => {
     scout: { name: 'Scouting', icon: '🔭', desc: 'Send scouts to rival cities for a report on their troops, weakest line and stores.', steps: SCOUT_T, when: () => (G.b.watchtower || 0) >= 1 },
     dock: { name: 'Building inside the city', icon: '🔨', desc: 'The build dock in the walled city: cards for every building, filters, and the camera flies to what you tap.', steps: DOCK_T, when: () => !!City3D.active },
     gear: { name: 'Equipment and crafting', icon: '⚒', desc: 'What armor and gear do, where they come from, and crafting them from marauder materials.', steps: GEAR_T, when: () => G.cmds.length >= 1 && (G.prog.stats.campWins || 0) >= 2 },
+    journey: { name: 'The Wayfarer\'s Road', icon: '🥾', desc: 'The board-game road you walk with Waystones from building, research, gathering and tasks, for speedups, blessings and rewards found nowhere else.', steps: JOURNEY_T, when: () => !!el('#jyBtn') && G.b.keep >= 2 },
     raidglow: { name: 'Armies marching on you', icon: '⚠', desc: 'The red screen edge and the tag that warn you an enemy is on the way.', steps: RAID_T, when: () => !!(window.RaidGlow && RaidGlow.on) },
     leadership: { name: 'Leadership', icon: '⚑', desc: 'How many troops each commander can lead, and what raises it.', steps: LEAD_T, when: () => !!el('#modalCard .leadcard') },
     relics: { name: 'Relics of the Reach', icon: '✧', desc: 'Rare finds in marauder camps, their stories and their bonuses.', steps: RELICS_T, when: () => UI.tab === 'reports' && UI.wl && UI.wl.view === 'relics' },

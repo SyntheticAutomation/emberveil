@@ -1,6 +1,6 @@
 /* Emberveil — Speedups: items that cut time off construction and research.
    Sizes run from 1 minute to 7 days. General speedups work on both; Building and Research speedups only on their
-   own, but drop more often. They drop from marauder camps (bigger camps, bigger speedups),
+   own, but drop more often. They come from the Wayfarer's Road, City Levels, tasks, chapters and festivals (not from camps),
    daily and weekly tasks, chapters, event milestones and City Level-ups. Every queue card has a Speed up button. */
 
 const SPD_SIZES = [60, 300, 600, 1800, 3600, 7200, 14400, 28800, 43200, 86400, 259200, 604800];
@@ -72,7 +72,7 @@ function spdCampDrop(lvl, rnd = Math.random) {
   const r = rnd(), kind = r < .3 ? 'any' : r < .65 ? 'build' : 'research';
   return { kind, s: SPD_SIZES[i] };
 }
-on('campWin', ({ lvl }) => { ensureSpd(); const d = spdCampDrop(lvl); if (d) giveSpd(d.kind, d.s, 1, 'a marauder camp'); });
+// camps no longer drop speedups: fighting pays in gear, materials and commanders; speedups come from building up (tasks, chapters, City Levels, festivals) and the Wayfarer's Road
 on('build', ({ id, level }) => { if (id !== 'keep' || !G.spd) return; const s = level >= 60 ? 86400 : level >= 40 ? 28800 : level >= 20 ? 14400 : level >= 10 ? 7200 : 3600; giveSpd('any', s, 1, `City Level ${level}`); if (level % 5 === 0) giveSpd('build', s, 2, `City Level ${level}`, true); });
 { const _ct = claimTask; claimTask = function (w, i) { const r = _ct(w, i); if (!r) { ensureSpd(); if (w === 'weekly') { giveSpd('any', 14400, 1, 'a weekly task'); giveSpd(['build', 'research'][i % 2], 3600, 2, 'a weekly task', true); } else giveSpd(['any', 'build', 'research'][i % 3], [300, 600, 1800][i % 3], 1, 'a daily task', true); } return r; }; }
 { const _cc = claimChapter; claimChapter = function (id) { const r = _cc(id); if (!r) { ensureSpd(); const c = CHAPTERS.find(x => x.id === id), s = c.sig >= 60 ? 28800 : c.sig >= 30 ? 7200 : 3600; giveSpd('any', s, 1, 'a chapter'); } return r; }; }
@@ -86,7 +86,7 @@ function spdModalHTML(qk) {
   const left = q.end - G.t, use = spdUsable(qk), own = spdKindOf(qk), plan = spdPlan(qk), pt = spdPlanTime(plan);
   let h = `<h2>⏩ Speed up</h2><div class="card"><div class="row sp"><b>${spdQueueName(qk)}</b><span class="time">⧗ ${fmtT(left)}</span></div>${prog(q)}
     <div class="dim small mt">Takes ${own ? `<b style="color:${SPD_KIND[own].col}">${SPD_KIND[own].name}</b> and ` : ''}<b style="color:${SPD_KIND.any.col}">General</b> speedups.</div></div>`;
-  if (!use.length) return h + `<div class="card idle">You have no speedups this queue can use. Win camp battles, claim tasks and chapters, and raise your City Level to earn them.</div><div class="row end"><button class="btn" data-spd-close="1">Close</button></div>`;
+  if (!use.length) return h + `<div class="card idle">You have no speedups this queue can use. Walk the Wayfarer's Road, claim tasks and chapters, and raise your City Level to earn them.</div><div class="row end"><button class="btn" data-spd-close="1">Close</button></div>`;
   if (plan.length) h += `<div class="card spdfit"><div class="row sp"><div><b>Finish it</b><div class="small dim">${plan.map(p => `${p.n} × ${SPD_KIND[p.kind].icon} ${spdLabel(p.s)}`).join(' + ')}${pt >= left ? (pt - left > 60 ? ` · ${fmtT(pt - left)} unused` : '') : ` · leaves ${fmtT(left - pt)}`}</div></div><button class="btn grn" data-spd-fit="${qk}">${pt >= left ? 'Finish now' : 'Use them'}</button></div></div>`;
   h += `<div class="spdlist">${use.map(x => { const over = x.s > left * 1.5 && x.s > 600; return `<div class="spdrow" style="--sc:${SPD_KIND[x.kind].col}"><span class="spdic">${SPD_KIND[x.kind].icon}</span><div class="grow"><b>${spdLabel(x.s)}</b> <span class="small dim">${SPD_KIND[x.kind].name} · ×${x.n}</span>${over ? `<div class="small" style="color:#ffb070">More than it needs</div>` : ''}</div><button class="btn sm" data-spd-use="${qk}" data-k="${x.kind}" data-s="${x.s}">Use 1</button>${x.n > 1 && x.s * 2 <= left + x.s ? `<button class="btn ghost sm" data-spd-use="${qk}" data-k="${x.kind}" data-s="${x.s}" data-n="99">Use up to ${Math.min(x.n, Math.ceil(left / x.s))}</button>` : ''}</div>`; }).join('')}</div>`;
   return h + `<div class="row end mt"><button class="btn ghost" data-spd-close="1">Close</button></div>`;

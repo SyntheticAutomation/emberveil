@@ -1112,3 +1112,34 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .cb2-last{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(155,227,122,.08);border:1px solid rgba(155,227,122,.25);font-size:13px}
 .cb2-last.master{background:rgba(255,169,77,.12);border-color:#ffa94d;animation:cbglow 1.6s ease-out}
 @keyframes cbglow{0%{box-shadow:0 0 0 0 rgba(255,169,77,.8)}100%{box-shadow:0 0 0 18px rgba(255,169,77,0)}}
+
+/* ---------- the Wayfarer's Road ---------- */
+#jyBtn{margin-top:8px;border-color:rgba(255,209,102,.45)!important}
+#jyBtn i{font-style:normal;color:#ffd166;font-weight:700}
+#journey{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(4,6,12,.6);backdrop-filter:blur(3px)}
+#journey.hidden{display:none}
+.jy-card{width:min(700px,94vw);max-height:92vh;overflow:auto;padding:16px 18px;border-radius:16px;background:linear-gradient(180deg,#171c2b,#10131d);border:1px solid rgba(255,209,102,.3);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.jroad{width:100%;height:auto;margin:8px 0;background:radial-gradient(ellipse at 50% 60%,rgba(120,150,90,.14),transparent 70%);border-radius:12px}
+.jpath{fill:none;stroke:rgba(255,255,255,.14);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 10}
+.jpath2{fill:none;stroke:#ffd166;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;opacity:.8;transition:stroke-dasharray .6s}
+.jstop circle{fill:#1d2333;stroke:rgba(255,255,255,.25);stroke-width:2}
+.jstop text{text-anchor:middle;font-size:14px;fill:#dfe6f5}
+.jstop.past circle{fill:#2b3326;stroke:#8fd16a}
+.jstop.past{opacity:.75}
+.jstop.here circle{stroke:#ffd166;stroke-width:3;filter:drop-shadow(0 0 6px rgba(255,209,102,.8))}
+.jstop.landmark circle{fill:#3a2e14;stroke:#ffd166}
+.jstop.unknown text{fill:rgba(255,255,255,.4)}
+.jstop .jme{font-size:18px;animation:jbob 1.4s ease-in-out infinite}
+@keyframes jbob{50%{transform:translateY(-4px)}}
+.jev{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.jev-h{margin-bottom:10px;font-size:15px}
+.jforks{display:flex;gap:8px;flex-wrap:wrap}
+.jfork{flex:1 1 180px;display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:inherit;cursor:pointer}
+.jfork:hover{border-color:#ffd166;background:rgba(255,209,102,.08)}
+.jfork span{font-size:16px;letter-spacing:4px}
+.jfork small{opacity:.7}
+.jroll{margin-bottom:8px;font-weight:700}
+.jroll.win{color:var(--green)}.jroll.lose{color:var(--red)}
+.jbless{color:#ffd166}
+.jlog{margin-top:10px;font-size:12px;opacity:.8;display:flex;flex-direction:column;gap:3px}
+.jwhere{margin-top:10px}.jwhere summary{cursor:pointer;opacity:.8}.jwhere div div{margin-top:4px}

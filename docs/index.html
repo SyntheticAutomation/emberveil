@@ -60,7 +60,7 @@
 </header>
 <nav>
   <a href="#start">Getting started</a><a href="#ages">Ages &amp; the Keep</a><a href="#buildings">Buildings</a><a href="#troops">Troops</a>
-  <a href="#commanders">Commanders</a><a href="#marauders">Marauders</a><a href="#crafting">Crafting</a><a href="#speedups">Speedups</a>
+  <a href="#commanders">Commanders</a><a href="#marauders">Marauders</a><a href="#crafting">Crafting</a><a href="#road">The Road</a><a href="#speedups">Speedups</a>
 </nav>
 <main>
   <section id="start">
@@ -135,16 +135,29 @@
 
   <section id="crafting">
     <h2>Equipment &amp; crafting</h2>
-    <p class="lead">Commanders wear a weapon (attack), armor (defense and health), a helm (health, morale, ability power) and a standard (march, load, XP). Gear drops from camps and chests, comes from the Forge, or is crafted at the bench from band materials.</p>
+    <p class="lead">Commanders wear a weapon (attack), armor (defense and health), a helm (health, morale, ability power) and a standard (march, load, XP). Gear drops from camps and chests, comes from the Forge, or is crafted at the bench from band materials. The Wayfarer set comes only from the Road.</p>
     <div class="card tw"><table id="tMats"></table></div>
     <h3>Rarity odds at the bench (City Level 1)</h3>
     <p class="tip">Every material raises the odds; Ashen Glass counts three times. Three or more of one set material steer the piece toward that set. A Masterwork roll adds one rarity.</p>
     <div class="card tw"><table id="tCraft"></table></div>
   </section>
 
+  <section id="road">
+    <h2>Where rewards come from</h2>
+    <p class="lead">Each part of the realm pays in its own coin, so every kind of play matters.</p>
+    <div class="card tw"><table>
+      <tr><th>Activity</th><th>What it gives</th></tr>
+      <tr><td>⚔ Marauder camps</td><td>Resources, commander XP, gear, crafting materials, relics, chests (Ember Sigils, commander fragments)</td></tr>
+      <tr><td>🏗 Building, research, gathering, tasks</td><td>🥾 Waystones (+1 per building, research and gathering trip; +2 daily task, +5 weekly, +3 chapter), plus speedups from City Levels, tasks and chapters</td></tr>
+      <tr><td>🥾 The Wayfarer's Road</td><td>Speedups, shrine blessings, trades, encounters for XP, and only here: the Wayfarer set, road titles and Pilgrim's Crowns</td></tr>
+    </table></div>
+    <h3>The Wayfarer's Road</h3>
+    <p class="tip">48 stops in four legs (Ember Fields, Fenward Marches, Greyspine Pass, Ashen Reaches). Each step costs a Waystone (hold up to 40). Every fourth stop is a crossroads: the High Road (encounters, treasure, tales) or the Low Road (shrines, traders, tales, treasure); you see the next three stops before choosing. Encounters are one commander's fight, with the chance shown before you roll (level, rarity and stars raise it). Shrines give one hour of +15% construction or research, +20% gathering, +8% attack or +25% commander XP. Each landmark gives a Wayfarer set piece (Runed on the first walk, better after; 2 pieces: commander XP +10%, 4: XP +15% and march +6%) and a title. Finishing all four legs gives a Pilgrim's Crown (+1% production each, up to 5) and starts a harder, richer road.</p>
+  </section>
+
   <section id="speedups">
     <h2>Speedups</h2>
-    <p class="lead">Dropped by camps and chests, and given at City Level milestones, tasks and festivals. Build, research or general.</p>
+    <p class="lead">Speedups come from building up, not fighting: the Wayfarer's Road, City Level milestones, tasks, chapters and festivals. Camps and chests don't drop them. Build, research or general.</p>
     <div class="card" id="pSpd"></div>
   </section>
 </main>
@@ -241,7 +254,7 @@
     <td>${Object.entries(b.mix).filter(([, v]) => v > 0).sort((a, c) => c[1] - a[1]).map(([l, v]) => `${esc(b.units[l] || LINE[l])} ${Math.round(v * 100)}%`).join('<br>')}</td><td class="n">×${b.edge.atk} / ×${b.edge.def}</td><td>${LINE[b.weak]}</td><td>${esc(b.reward)}</td></tr>`).join('');
   const pc = v => v >= .1 ? Math.round(v * 100) + '%' : (v * 100).toFixed(1) + '%';
   $('#tChest').innerHTML = `<tr><th class="n">Camp Lv</th><th class="n">📦 Wooden</th><th class="n">🧰 Iron</th><th class="n">💰 Gold</th><th class="n">🔥 Ember</th></tr>` + K.chest.map(c => `<tr><td class="n">${c.lvl}</td><td class="n">${pc(c.wood)}</td><td class="n">${pc(c.iron)}</td><td class="n">${pc(c.gold)}</td><td class="n">${pc(c.ember)}</td></tr>`).join('') +
-    `<tr><td colspan="5" class="tip">Wooden: one resource, maybe a 5-minute speedup · Iron: two resources, 1–3 Ember Sigils, 2 crafting materials, maybe a 15-minute speedup · Gold: every resource, 3–6 sigils, 3 commander fragments, 3 materials and an Ashen Glass, a 1-hour speedup · Ember: 10 Epic or Legendary fragments (or 25 sigils), 3 Ashen Glass, an 8-hour speedup.</td></tr>`;
+    `<tr><td colspan="5" class="tip">Wooden: one resource, maybe a crafting material · Iron: two resources, 1–3 Ember Sigils, 2 crafting materials · Gold: every resource, 3–6 sigils, 3 commander fragments, 3 materials and an Ashen Glass · Ember: 10 Epic or Legendary fragments (or 25 sigils), 3 Ashen Glass. Chests hold no speedups.</td></tr>`;
   $('#pAuto').innerHTML = `Each launch goes for the <b>highest camp your chosen commanders can beat</b>: the Oracle tests every level and takes the top one it wins at your odds with at least ${Math.round((K.surv || .6) * 100)}% of the march coming home, then sends the smallest force that does it. Commander XP is ×${K.xpHand} when you send a march by hand and ×${K.xpAuto} on Autopilot.`;
   if (D.crafting) { const Cr = D.crafting;
     $('#tMats').innerHTML = `<tr><th>Material</th><th>Dropped by</th><th class="n">Quality</th><th>Steers toward</th></tr>` + Cr.mats.map(m => `<tr><td>${m.icon} <b>${esc(m.name)}</b></td><td>${esc(m.band)}</td><td class="n">×${m.q}</td><td>${m.set ? esc(m.set) + ' set' : 'no set (pure quality)'}</td></tr>`).join('') + `<tr><td colspan="4" class="tip">Up to ${Cr.max} materials per craft · ${Math.round(Cr.master * 100)}% Masterwork chance · Iron chests add 2 materials, Gold chests 3 and an Ashen Glass, Ember chests 3 Ashen Glass; salvaging gear returns some.</td></tr>`;
