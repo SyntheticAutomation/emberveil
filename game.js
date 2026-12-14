@@ -782,6 +782,23 @@ function shieldCity(k) {
   k.shield = G.t + YOU_GRACE;
   for (const m of G.marches) if (m.tKind === 'city' && m.tId === k.id && m.phase === 'out' && m.kind !== 'gather') { m.phase = 'back'; if (m.owner === 'you') notify(`${k.name} is under a shield: your army turns home.`, 'bad'); }
 }
+// when Aurelholt last fought off (or lost to) a realm's attack, from the ledger and the reports
+function lastCityDefenseT() {
+  let t = -Infinity;
+  for (const r of G.reports || []) if (r && !r.youAtk && /Aurelholt/.test(r.title || '') && r.t > t) t = r.t;
+  for (const e of G.pvplog || []) if (e && e.dir === 'defense' && e.place === 'city' && e.t > t) t = e.t;
+  return t;
+}
+// the shield always runs 3 days from the last attack on Aurelholt, and while it is up no army can still be on its way
+function enforceShield() {
+  const last = lastCityDefenseT();
+  if (last > -Infinity && last + YOU_GRACE > (G.youShield || 0) && last + YOU_GRACE > G.t) G.youShield = last + YOU_GRACE;
+  if (!youShielded()) return;
+  for (const m of G.marches) if (m.owner !== 'you' && m.tId === 'you' && m.phase === 'out') {
+    m.phase = 'back'; const k = kingdomById(m.owner); notify(`🛡 ${k ? k.name : 'A rival'}'s army turns back: Aurelholt is under a shield for ${fmtT(G.youShield - G.t)}.`, 'good');
+  }
+  for (const id in G.intents) if (G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id];
+}
 function raiseShield() {
   G.youShield = G.t + YOU_GRACE;
   for (const id in G.intents) if (G.intents[id] && G.intents[id].tId === 'you' && !G.intents[id].force) delete G.intents[id];

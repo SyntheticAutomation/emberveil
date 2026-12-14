@@ -306,7 +306,7 @@ const Tut = (() => {
   setInterval(() => {
     if (!G || !G.prog || tour || offerId || document.hidden) return;
     // one prompt at a time: never next to a Steward tip, and give the player a minute after a tour or offer closes
-    if (el('#stewardTip:not(.hidden)') || Date.now() - (window.__promptAt || 0) < 60000) return;
+    if (el('#stewardTip:not(.hidden)') || !el('#modal').classList.contains('hidden') || el('#welcome') || Date.now() - (window.__promptAt || 0) < 60000) return;   // never over an open window
     const T = st(); if (!(T.tours.intro && T.tours.intro.done)) return;
     const full = el('#atlas') ? 'atlas' : el('#cstudio') ? 'studio' : (window.City3D && City3D.active) || (window.Starmap && Starmap.active) ? 'scene' : null;   // never offer one tour on top of another full-screen view
     for (const [id, t] of Object.entries(TOURS)) { if (!t.when || T.offered[id] || (T.tours[id] && T.tours[id].done)) continue; if (full && id !== full) continue; if ((T.later || {})[id] && Date.now() - T.later[id] < 36e5) continue; let ok = false; try { ok = t.when(); } catch (e) { } if (ok) { offer(id); break; } }

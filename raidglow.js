@@ -9,8 +9,8 @@
   let on = false;
   function tick() {
     if (typeof G === 'undefined' || !G || !G.marches || typeof incomingArmies !== 'function') return;
-    // saves from before the fix could have a shield up with an army still on its way: the shield starts when that battle ends
-    if (typeof youShielded === 'function' && youShielded() && youUnderAttack() && !G.youShieldFixed) { G.youShield = 0; G.youShieldFixed = 1; }
+    // the 3-day shield counts from the last attack on Aurelholt; any army still on its way under it turns back
+    if (typeof enforceShield === 'function') enforceShield();
     const inc = incomingArmies(), show = inc.length > 0 && !document.getElementById('welcome');
     if (show !== on) { on = show; el.classList.toggle('on', on); tag.classList.toggle('on', on); }
     if (on) { const m = inc.slice().sort((a, b) => marchETA(a) - marchETA(b))[0], k = kingdomById(m.owner);

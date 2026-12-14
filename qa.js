@@ -337,6 +337,18 @@ const QA = (() => {
     const U = nationUnit(); if (U && G.troops[U.key] > 0) { const st = unitStats(U.key); if (!garrisonHTML().includes('⚔ ' + st.atk)) throw 'garrison shows base stats for the nation unit'; }
     const m = { owner: 'you', tKind: 'camp', tId: 'gone-camp', phase: 'back', troops: {}, tName: 'Camp Lv 2' }; G.marches.push(m); const sel = UI.sel; UI.sel = { kind: 'march', id: m.id = 'qa-m' }; try { renderInspect(); const t = $('#inspect').innerText; if (/Returning from —/.test(t)) throw 'cleared camp shows a dash'; } finally { G.marches.splice(G.marches.indexOf(m), 1); UI.sel = sel; renderInspect(); }
   });
+  test('Defense', 'The shield counts 3 days from the last attack on Aurelholt, even in an older save, and turns back any army still on its way', () => {
+    const keep = G.marches.slice(), ys = G.youShield, reps = G.reports.slice(), pl = G.pvplog, ks = G.kingdoms.filter(x => x.id !== 'you'), a = ks[0], at = { ...a.troops };
+    try {
+      G.youShield = 0; G.reports = []; G.pvplog = []; G.marches = G.marches.filter(m => !(m.owner !== 'you' && m.tId === 'you'));
+      a.troops.spear = (a.troops.spear || 0) + 5000; launchAI(a, { tKind: 'city', tId: 'you', force: true }); if (!youUnderAttack()) throw 'no test army';
+      G.reports.unshift({ id: -77, t: G.t - 3600, youAtk: false, win: false, title: 'Defense of Aurelholt' });   // beaten an hour ago, but no shield was saved
+      enforceShield();
+      if (!youShielded() || Math.abs(G.youShield - (G.t - 3600 + 3 * 86400)) > 1) throw 'shield not restored from the last defense';
+      if (youUnderAttack()) throw 'an army still marches on you under the shield';
+      G.reports[0].t = G.t - 3 * 86400 - 10; G.youShield = 0; enforceShield(); if (youShielded()) throw 'an old defense still shields you';
+    } finally { G.marches = keep; G.youShield = ys; G.reports = reps; G.pvplog = pl; a.troops = at; }
+  });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));
     try {
@@ -462,15 +474,16 @@ const QA = (() => {
   });
   test('Saves', 'The save file is an ordinary export that Import and Open a save file accept', () => { const id = Saves.current(); if (!Saves._.readSlot(id).best) return 'nothing saved yet in this browser'; const p = Saves.parseImport(SaveFile.textFor(id)); if (!p.data || !p.data.b) throw 'unreadable'; if (p.head.slot && p.head.slot !== id) throw 'file does not keep its game id'; });
   test('Defense', 'The screen edge glows red while an enemy army marches on Aurelholt, and stops after', () => {
-    const k = G.kingdoms.find(x => x.id !== 'you'), keep = G.marches.slice();
+    const k = G.kingdoms.find(x => x.id !== 'you'), keep = G.marches.slice(), rp = G.reports, pl = G.pvplog, ys = G.youShield;
     try {
+      G.reports = []; G.pvplog = []; G.youShield = 0;   // no shield, or it would rightly turn the test army back
       G.marches = G.marches.filter(m => !(m.owner !== 'you' && m.tId === 'you')); RaidGlow.tick(); if (RaidGlow.on) throw 'red with no army coming';
       const m = createMarch(k.id, 'ai', { spear: 50 }, k, kingdomById('you'), 'attack'); RaidGlow.tick();
       if (!RaidGlow.on || !$('#raidGlow').classList.contains('on')) throw 'no red edge with an army coming';
       if (!$('#raidTag').innerText.includes(k.name)) throw 'tag does not name the attacker';
       if (getComputedStyle($('#raidGlow')).pointerEvents !== 'none') throw 'the glow blocks clicks';
       G.marches.splice(G.marches.indexOf(m), 1); RaidGlow.tick(); if (RaidGlow.on) throw 'still red after the army is gone';
-    } finally { G.marches = keep; RaidGlow.tick(); }
+    } finally { G.marches = keep; G.reports = rp; G.pvplog = pl; G.youShield = ys; RaidGlow.tick(); }
   });
   test('Realm', 'The first lost defense of Aurelholt opens a letter with losses, kills, the wounded and advice, once', async () => {
     const k = G.kingdoms.find(x => x.id !== 'you'), me = kingdomById('you'), rp = G.reports.slice(), L0 = ensureRealmLog().slice(), f0 = G.prog.firstLoss;
