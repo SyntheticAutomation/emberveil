@@ -1068,3 +1068,27 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .stline{margin:-2px 0 8px;font-size:13px;color:#e8d9a8}
 .bandcard{margin:2px 0 8px;padding:8px 10px;border-radius:10px;border-left:3px solid var(--bc);background:rgba(255,255,255,.03)}
 .spoilcard{display:flex;flex-direction:column;gap:6px}
+.scoutbox{margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:3px}
+.scoutbox:empty{display:none}
+#cbDock{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);width:min(1100px,calc(100vw - 420px));max-width:calc(100vw - 24px);padding:10px 12px;border-radius:16px;z-index:30}
+#cbDock.hidden{display:none}
+.cbk-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cbk-chips{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.cbk-head .chip{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:transparent;color:inherit;cursor:pointer}
+.cbk-head .chip.on{background:rgba(242,193,78,.18);border-color:#f2c14e;color:#f2c14e}
+.cbk-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x proximity}
+.cbk{flex:0 0 168px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:10px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);border-top:3px solid var(--kc);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.cbk:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.cbk.ok{box-shadow:0 0 0 1px rgba(155,227,122,.35)}
+.cbk.lock,.cbk.max{opacity:.62}
+.cbk-top{display:flex;justify-content:space-between;align-items:flex-start}
+.cbk-lv{font-size:11px;padding:2px 7px;border-radius:10px;background:rgba(0,0,0,.35);color:#f2c14e}
+.cbk-name{font-family:var(--serif,inherit);font-weight:700;font-size:14px}
+.cbk-fx{font-size:11px;opacity:.8;min-height:28px}
+.cbk-cost{font-size:11px;display:flex;flex-wrap:wrap;gap:6px}
+.cbk-cost .bad{color:#ff8a7a}
+.cbk-prog{height:6px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.cbk-prog i{display:block;height:100%;background:linear-gradient(90deg,#c9932f,#f2c14e)}
+.cbk .btn{margin-top:auto}
+#cbBtn.on{background:rgba(242,193,78,.2);color:#f2c14e}
+.xprule{margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(242,193,78,.08);border-left:3px solid #f2c14e}

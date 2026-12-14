@@ -331,6 +331,7 @@ function renderInspect() {
       h = head('♛', e.color, e.name, `${e.warlord} · Citadel Lv ${e.lvl} · <span style="color:${S.col}">${S.icon} ${S.name}</span> · relations ${Math.round(e.rel)}`) +
         `<div class="kv"><div><small>Garrison</small><b>${known ? fmt(sum(e.troops)) : '???'}</b></div><div><small>Power</small><b>${known ? fmt(troopPower(e.troops)) : '???'}</b></div><div><small>Stores</small><b>${known ? fmt(sum(e.res)) : '???'}</b></div></div>
         ${known ? '' : '<div class="mute small" style="margin-bottom:8px">Build a Skywatch Spire to scout rival kingdoms.</div>'}
+        ${typeof scoutHTML === 'function' ? scoutHTML(e) : ''}
         ${cityShielded(e) ? `<div class="shieldline">🛡 <b>Shield up</b> · no army can march on ${esc(e.name)} for <b>${fmtT(e.shield - G.t)}</b></div>` : ''}
         <div class="row end"><button class="btn ghost" data-act="tab" data-id="realms">Diplomacy</button>${e.stance === 'alliance' ? '' : cityShielded(e) ? '<button class="btn red" disabled title="Shield up">🛡 Shielded</button>' : '<button class="btn red" data-act="attack">⚔ Lay Siege</button>'}</div>`;
     }
@@ -378,7 +379,7 @@ function renderMarch() {
 }
 let oracleTimer = 0;
 function enemySide(e) {
-  if (e.kind === 'camp') return () => { const D = makeSide('camp', e.troops, null); D.abil = campAbilities(e.lvl); return D; };
+  if (e.kind === 'camp') return () => { const D = makeSide('camp', e.troops, null); D.abil = campAbilities(e.lvl); if (typeof campWarlord === 'function') { const wl = campWarlord(e.lvl); D.atk *= wl; D.def *= wl; } if (typeof bandEdge === 'function') bandEdge(D, e); return D; };
   return () => { const D = makeSide(e.id, e.troops, null); D.isCity = true; D.def *= 1 + .06 * e.lvl; D.abil = cityAbilities(e.lvl); return D; };
 }
 function updateMarchSummary() {

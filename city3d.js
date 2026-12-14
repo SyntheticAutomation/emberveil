@@ -960,4 +960,6 @@ function snapshot(id, L, w = 420, h = 260) {
     return url;
   } catch (e) { console.warn('snapshot failed', e); return null; }
 }
-window.City3D = { snapshot, enter, exit, get active() { return active; }, _debug: () => ({ groups: groups.size, edit, sel: sel && sel.uid, undo: undoS.length, cam, grid: GRID }), _step: () => { sync(); camera.updateMatrixWorld(); updateProg(); } };
+// fly the camera to a building and select it (the build dock uses this)
+function focusBld(id) { const it = G.city.items.find(i => i.kind === 'bld' && i.id === id); if (!it) return false; const [x, z] = itemCenter(it); cam.tx = x; cam.tz = z; cam.tdist = Math.min(cam.tdist, 34); setSel(it); return true; }
+window.City3D = { snapshot, enter, exit, focus: focusBld, get active() { return active; }, _debug: () => ({ groups: groups.size, edit, sel: sel && sel.uid, undo: undoS.length, cam, grid: GRID }), _step: () => { sync(); camera.updateMatrixWorld(); updateProg(); } };

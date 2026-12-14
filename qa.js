@@ -138,7 +138,7 @@ const QA = (() => {
   test('Realm', 'Auto-expeditions plan winning camp marches and full gathering loads', () => {
     const X0 = JSON.stringify(ensureExped()), t0 = { ...G.troops }, X = G.exped, busy = G.cmds.map(c => c.busy);
     try { X.auto = true; X.keepHome = 0; X.odds = .8; for (const t of TT) if (TROOPS[t].tier === 1) G.troops[t] = 2e5;
-      let camp = G.camps.find(c => !c.wonder && c.lvl <= 3) || spawnCamp(2); X.lvMin = 1; X.lvMax = camp.lvl;
+      
       const p = xpPlanCamp(X.slots[0]); if (p.why) throw 'camp plan: ' + p.why; if (p.p < X.odds) throw 'odds ' + p.p; if (sum(p.tr) >= 2e5 * 3) throw 'used the whole army instead of the smallest winning force';
       const node = G.nodes.find(n => !n.occupied) || spawnNode('food'); X.res = node.type; X.minAmt = 0;
       const g = xpPlanGather(X.slots[0]); if (g.why) throw 'gather plan: ' + g.why; if (capacity(g.tr, g.cmd) < g.node.amount && sum(g.tr) < (typeof marchCap === 'function' ? marchCap(g.cmd) : Infinity)) throw 'not enough load to empty the deposit';
@@ -366,11 +366,24 @@ const QA = (() => {
       // bolder camps
       const low = spawnCamp(1, findLand((x, y) => clearOf(x, y) && dist(x, y, me.x, me.y) > 600)); if (low) { const all = G.camps; G.camps = [low]; for (let i = 0; i < 10; i++) growCamps(); G.camps = all; if (low.lvl <= 1) throw 'a camp far below its lands never grows'; }
       // expeditions: any range, a camp rises when none is free
-      const X = ensureExped(); X.lvMin = 1; X.lvMax = 1; G.camps = G.camps.filter(x => x.lvl !== 1); G.nextDemandCamp = 0;
-      if (xpRange().lo !== 1 || xpRange().hi !== 1) throw 'range 1-1 not kept';
+      G.camps = G.camps.filter(x => x.lvl !== 1); G.nextDemandCamp = 0;
       const d = campOnDemand(1, 1); if (!d || d.lvl !== 1) throw 'no Lv 1 camp on demand';
-      X.lvMin = 97; X.lvMax = 100; if (xpRange().hi !== 100) throw 'slider does not reach 100';
     } finally { G.camps = keep; G.exped = JSON.parse(X0); G.nextDemandCamp = nd; ks.forEach((k, i) => { k.lvl = kt[i].l; k.troops = kt[i].t; }); G.b.keep = gk; }
+  });
+  test('Expeditions', 'Each launch goes for the highest camp the chosen commanders can beat (odds met, 60%+ come home); no level slider', () => {
+    const X0 = JSON.stringify(ensureExped()), t0 = { ...G.troops }, X = G.exped, busy = G.cmds.map(c => c.busy), keep = G.camps.slice();
+    try {
+      X.auto = true; X.keepHome = 0; X.odds = .8; X.pick = null; G.cmds.forEach(c => c.busy = false); for (const t of TT) G.troops[t] = TROOPS[t].tier === 1 ? 3e4 : 0;
+      if (openExped(), /Camp levels/.test($('#modalCard').innerText)) throw 'the level slider is still there'; closeModal(); UI.exped = false;
+      const p = xpPlanCamp(X.slots[0]); if (p.why) throw p.why;
+      if (p.p < X.odds || p.surv < XP_SURV) throw `sent at ${Math.round(p.p * 100)}% / ${Math.round(p.surv * 100)}% home`;
+      if (!(p.top >= 1) || p.camp.lvl > p.top || p.camp.lvl < p.top - 3) throw `went for Lv ${p.camp.lvl}, top is ${p.top}`;
+      // one level higher must fail the rule with the same pair at full strength
+      if (p.top < CAMP_MAX) { const v = { kind: 'camp', id: '_v', lvl: p.top + 1, troops: campTroops(p.top + 1), x: player().x, y: player().y }, cap = marchCap(p.cmd, p.cmd2);
+        const ok = ['balanced', 'spear', 'archer', 'rider'].some(mk => { const f = xpForce(xpPool(), XP_MIX[mk].w, Math.min(poolOfLines(xpPool(), XP_MIX[mk].w), cap)); const o = xpOdds(f, p.cmd, v, 60, p.cmd2); return o.p >= X.odds + .08 && o.surv >= XP_SURV + .08; });
+        if (ok) throw `Lv ${p.top + 1} was clearly winnable too`; }
+      if (G.cmds.filter(c => !c.busy).length >= 2 && !p.cmd2) throw 'no second commander rode along';
+    } finally { G.exped = JSON.parse(X0); G.troops = t0; G.cmds.forEach((c, i) => c.busy = busy[i]); G.camps = keep; closeModal(); UI.exped = false; }
   });
   test('Expeditions', 'Autopilot sends only the commanders you choose, raising your best (rarest, starred, below cap) first', () => {
     const X0 = JSON.stringify(ensureExped()), X = ensureExped(), cs = G.cmds.map(c => ({ id: c.id, l: c.level, b: c.busy, d: c.drill }));
@@ -491,6 +504,36 @@ const QA = (() => {
       c.troops = { [TT[0]]: Math.round(cap * .3) }; _bmp = { t: -1, v: 0 };
       if (campThreat(c)[1] !== 'easy') throw 'a small camp is not easy';
     } finally { G.camps = keep; G.troops = tr; _bmp = { t: -1, v: 0 }; }
+  });
+  test('City', 'Keep prerequisites: entering a new Age also needs an army, research and camps beaten', () => {
+    const b0 = { ...G.b }, tr = { ...G.troops }, st = G.prog.stats.campWins, tech = { ...G.tech }, at = JSON.stringify(G.atlas || {});
+    try {
+      G.b.keep = 10; for (const [id, lv] of ageGateFor(10)) G.b[id] = Math.max(G.b[id], lv); for (const id of ['wall', 'barracks']) G.b[id] = Math.max(G.b[id], 10);
+      for (const t of TT) G.troops[t] = 0; G.prog.stats.campWins = 0; G.tech = {}; if (G.atlas) G.atlas.done = {};
+      const D = AGE_DEEDS.settlement; if (!keepBlocker() || !/troops/.test(keepBlocker())) throw 'an empty army did not block the Keep';
+      G.troops[TT[0]] = D.troops; if (!/research/.test(keepBlocker() || '')) throw 'missing research did not block';
+      G.tech[Object.keys(TECH)[0]] = D.research; if (!/camps/.test(keepBlocker() || '')) throw 'missing camp wins did not block';
+      G.prog.stats.campWins = D.camps; if (keepBlocker()) throw 'still blocked with every deed done: ' + keepBlocker();
+      G.b.keep = 12; if (deedsFor(12).length) throw 'deeds asked for inside an Age';
+      G.b.keep = 10; renderPanel(true); UI.tab = 'city'; UI.citysub = 'home'; renderPanel(true); if (!/Camps beaten/.test($('#panel').innerText)) throw 'deeds not shown on the City overview';
+    } finally { Object.assign(G.b, b0); G.troops = tr; G.prog.stats.campWins = st; G.tech = tech; G.atlas = JSON.parse(at); renderPanel(true); }
+  });
+  test('Realm', 'Scouting: scouts ride out and back with a report on a rival city', () => {
+    const S0 = JSON.stringify(G.scout || null), r0 = { ...G.res }, w0 = G.b.watchtower, t0 = G.t, k = G.kingdoms.find(k => k.kind === 'city' && k.id !== 'you' && !k.fallen);
+    try {
+      G.scout = null; G.b.watchtower = 0; if (!/Spire/.test(sendScout(k.id) || '')) throw 'scouted without a Spire';
+      G.b.watchtower = 1; G.res.gold = 1e6; const g = G.res.gold; if (sendScout(k.id)) throw 'could not scout'; if (!(G.res.gold < g)) throw 'scouting was free';
+      if (!sendScout(k.id)) throw 'scouted the same city twice at once';
+      const s = scouting(k.id); G.t = s.back + 1; scoutTick(); const r = G.scout.rep[k.id]; if (!r) throw 'no report came back';
+      if (r.troops !== Object.values(k.troops).reduce((a, b) => a + b, 0) && r.t <= s.look) throw 'report troop count wrong';
+      UI.sel = { kind: 'city', id: k.id }; renderInspect(); if (!/Scout report/.test($('#inspect').innerText) || !/Thinnest line|No troops/.test($('#inspect').innerText)) throw 'report not on the city card';
+    } finally { G.scout = JSON.parse(S0); G.res = r0; G.b.watchtower = w0; G.t = t0; UI.sel = null; renderInspect(); }
+  });
+  test('City', 'Build dock inside the city: cards for every open building, filters, and one-tap upgrades', () => {
+    if (!document.getElementById('cbBtn') || !document.getElementById('cbDock')) throw 'no Build button in the city bar';
+    CityBuild.filter = 'all'; CityBuild.open(); const n = document.querySelectorAll('#cbDock .cbk').length; CityBuild.close();
+    if (n < 5) throw 'only ' + n + ' cards';
+    CityBuild.filter = 'ready'; CityBuild.open(); const ok = [...document.querySelectorAll('#cbDock .cbk')].every(c => c.classList.contains('ok')); CityBuild.close(); if (!ok) throw 'Ready now lists something you cannot start';
   });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));

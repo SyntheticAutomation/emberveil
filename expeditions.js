@@ -21,11 +21,8 @@ const xpMaxMarches = () => Math.min(6, 2 + Math.floor(G.b.keep / 15));
 function xpTopLevel() { return CAMP_MAX; }
 const xpCamps = () => G.camps.filter(c => !c.wonder && !c.rift);
 function xpCampRange() { const L = xpCamps().map(c => c.lvl); return L.length ? { lo: Math.min(...L), hi: Math.max(...L) } : { lo: 0, hi: 0 }; }
-function xpRange() { const X = ensureExped(), lo = clamp(X.lvMin || 1, 1, CAMP_MAX), hi = clamp(X.lvMax || lo, lo, CAMP_MAX); return { lo, hi, R: xpCampRange() }; }
-const xpInRange = c => { const { lo, hi } = xpRange(); return c.lvl >= lo && c.lvl <= hi; };
-const xpRangeText = () => { const { lo, hi } = xpRange(), n = xpCamps().filter(xpInRange).length; return `${lo === hi ? 'Lv ' + lo : lo + '–' + hi} · ${n ? n + ' on the map' : 'none on the map yet, one will rise'}`; };
 function ensureExped() {
-  G.exped ||= { on: false, mode: 'camps', marches: 2, dur: 4, until: 0, auto: true, lvMin: 1, lvMax: 5, odds: .9, spare: true, keepHome: .3, res: 'auto', minAmt: 5000, hold: true,
+  G.exped ||= { on: false, mode: 'camps', marches: 2, dur: 4, until: 0, auto: true, odds: .9, keepHome: .3, res: 'auto', minAmt: 5000, hold: true,
     slots: [], stats: { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }, log: [] };
   const X = G.exped; X.slots ||= []; while (X.slots.length < 6) X.slots.push({ cmd: 'auto', mix: 'oracle', size: 'oracle', n: 1000, share: { spear: 34, archer: 33, rider: 33 } });
   return X;
@@ -57,40 +54,56 @@ function xpForce(pool, w, n) {
 }
 const poolOfLines = (pool, w) => Object.keys(w).filter(l => w[l] > 0).reduce((s, l) => s + TT.filter(t => TROOPS[t].line === l).reduce((a, t) => a + (pool[t] || 0), 0), 0);
 // the Oracle's verdict for one army against one camp (quick: 30 battles)
-const xpOdds = (tr, cmd, camp, n = 30) => oracle(() => marchSide('you', tr, cmd, null, 'camp', terrainAt(camp.x, camp.y)), enemySide(camp), n);
+const xpOdds = (tr, cmd, camp, n = 30, cmd2 = null) => oracle(() => marchSide('you', tr, cmd, cmd2, 'camp', terrainAt(camp.x, camp.y)), enemySide(camp), n);
+const XP_SURV = .6;   // a launch counts only if at least this share of the march comes home
 // the smallest force of mix w (with commander cmd) that wins at the target odds; null if even the whole pool cannot
-// with "spare my troops" on, the force must also bring home at least 85% of its soldiers
-function xpSmallest(pool, w, cmd, camp, odds) {
-  const full = Math.min(poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity); if (full <= 0) return null; const ok = o => o.p >= odds && (!ensureExped().spare || o.surv >= .85);
-  const big = xpForce(pool, w, full), r = xpOdds(big, cmd, camp); if (!ok(r)) return null;
+// it must also bring home at least XP_SURV of its soldiers
+function xpSmallest(pool, w, cmd, camp, odds, cmd2 = null) {
+  const full = Math.min(poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd, cmd2) : Infinity); if (full <= 0) return null; const ok = o => o.p >= odds && o.surv >= XP_SURV;
+  const big = xpForce(pool, w, full), r = xpOdds(big, cmd, camp, 30, cmd2); if (!ok(r)) return null;
   let lo = 0, hi = full, best = { tr: big, p: r.p, surv: r.surv };
-  for (let i = 0; i < 6; i++) { const mid = Math.round((lo + hi) / 2), tr = xpForce(pool, w, mid), o = xpOdds(tr, cmd, camp); if (ok(o)) { hi = mid; best = { tr, p: o.p, surv: o.surv }; } else lo = mid; if (hi - lo < full * .03) break; }
+  for (let i = 0; i < 6; i++) { const mid = Math.round((lo + hi) / 2), tr = xpForce(pool, w, mid), o = xpOdds(tr, cmd, camp, 30, cmd2); if (ok(o)) { hi = mid; best = { tr, p: o.p, surv: o.surv }; } else lo = mid; if (hi - lo < full * .03) break; }
   return best;
 }
-// plan one camp march: which camp, which commander, which troops
+// the highest camp level this commander pair can beat with its fullest march: at your odds, with 60%+ coming home
+function xpBestLevel(pool, cmd, cmd2, mixes, slot) {
+  const X = ensureExped(), me = player(), cap = typeof marchCap === 'function' ? marchCap(cmd, cmd2) : Infinity;
+  const forces = mixes.map(mk => { const w = mk === 'custom' ? slot.share : XP_MIX[mk].w; return xpForce(pool, w, Math.min(poolOfLines(pool, w), cap, !X.auto && slot.size === 'fixed' ? slot.n : Infinity)); }).filter(f => sum(f) > 0);
+  const wins = L => { const v = { kind: 'camp', id: '_v', lvl: L, troops: campTroops(L), x: me.x, y: me.y }; return forces.some(f => { const o = xpOdds(f, cmd, v, 24, cmd2); return o.p >= X.odds && o.surv >= XP_SURV; }); };
+  if (!forces.length || !wins(1)) return 0;
+  let lo = 1, hi = CAMP_MAX; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (wins(mid)) lo = mid; else hi = mid; }
+  return wins(hi) ? hi : lo;
+}
+// plan one camp march. No level range: each launch works out the highest camp the chosen commanders can beat
+// (Oracle odds at your setting, and at least 60% of the march coming home) and goes for the nearest free one of that level.
 function xpPlanCamp(slot) {
   const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
-  let camps = xpCamps().filter(c => xpInRange(c) && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 4);
-  if (!camps.length && typeof campOnDemand === 'function') { const { lo, hi } = xpRange(), c = campOnDemand(lo, hi); if (c) camps = [c]; }
-  if (!camps.length) { const { lo, hi } = xpRange(); return { why: `no free camps between level ${lo} and ${hi}` }; }
   const idle = xpIdle(), auto = X.auto || slot.cmd === 'auto';
-  // Autopilot goes down your chosen commanders in focus order and sends the first one that can win: XP goes where you want it,
-  // instead of always to whoever needs the smallest army (which kept feeding the same high-level commanders)
-  const cmds = auto ? [...xpCmdOrder(idle.filter(xpAllowed)).slice(0, 4).map(c => c.id), ...(X.pick && X.pick.length ? [] : [null])] : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
+  // Autopilot goes down your chosen commanders in focus order; the next-strongest of your picks rides along as second commander
+  const order = auto ? xpCmdOrder(idle.filter(xpAllowed)).map(c => c.id) : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
+  const cmds = auto ? [...order.slice(0, 4), ...(X.pick && X.pick.length ? [] : order.length ? [] : [null])] : order;
   if (auto && !cmds.length) return { why: 'all the commanders you chose are busy' };
   if (!cmds.length) return { why: 'the chosen commander is busy' };
   const mixes = X.auto || slot.mix === 'oracle' ? ['balanced', 'spear', 'archer', 'rider'] : [slot.mix];
-  for (const camp of camps) {
-    let best = null;
-    for (const cmd of cmds) { if (auto && best && best.p >= X.odds) break;   // the first commander in focus order that wins takes the march
-    for (const mk of mixes) {
-      const w = mk === 'custom' ? slot.share : XP_MIX[mk].w;
-      if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity)); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (!best || o.p > best.p) best = { tr, p: o.p, surv: o.surv, cmd }; continue; }
-      const s = xpSmallest(pool, w, cmd, camp, X.odds); if (s && (!best || (best.cmd === cmd ? sum(s.tr) < sum(best.tr) : best.p < X.odds && s.p >= X.odds))) best = { ...s, cmd };
-    } }
-    if (best && (best.p >= X.odds || (!X.auto && slot.size === 'fixed'))) return { camp, ...best };
+  for (const cmd of cmds) {
+    const cmd2 = auto && cmd ? (order.filter(id => id !== cmd).sort((a, b) => leadCap(b) - leadCap(a))[0] || null) : null;
+    const L = xpBestLevel(pool, cmd, cmd2, mixes, slot); if (!L) continue;
+    // the nearest free camps at that level (or just below), then one raised on demand
+    for (let lv = L; lv >= Math.max(1, L - 3); lv--) {
+      let camps = xpCamps().filter(c => c.lvl === lv && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 3);
+      if (!camps.length && lv === L && typeof campOnDemand === 'function') { const c = campOnDemand(L, L); if (c) camps = [c]; }
+      for (const camp of camps) {
+        let best = null;
+        for (const mk of mixes) {
+          const w = mk === 'custom' ? slot.share : XP_MIX[mk].w;
+          if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity)); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (o.p >= X.odds && o.surv >= XP_SURV && (!best || o.p > best.p)) best = { tr, p: o.p, surv: o.surv }; continue; }
+          const sm = xpSmallest(pool, w, cmd, camp, X.odds, cmd2); if (sm && (!best || sum(sm.tr) < sum(best.tr))) best = sm;
+        }
+        if (best) return { camp, cmd, cmd2, top: L, ...best };
+      }
+    }
   }
-  return { why: `even the full available army wins less than ${Math.round(X.odds * 100)}% of the time` };
+  return { why: `the commanders you chose can't yet beat even a Lv 1 camp at ${Math.round(X.odds * 100)}% odds with 60% coming home` };
 }
 // plan one gathering march: richest suitable deposit, enough carrying load to empty it
 function xpPlanGather(slot) {
@@ -117,8 +130,8 @@ function xpLaunch(plan, kind) {
   const target = kind === 'gather' ? plan.node : plan.camp;
   if (typeof fitCap === 'function') plan.tr = fitCap(plan.tr, marchCap(plan.cmd));
   for (const t of TT) { plan.tr[t] = Math.min(plan.tr[t] || 0, G.troops[t] || 0); G.troops[t] -= plan.tr[t]; }
-  if (plan.cmd) cmdState(plan.cmd).busy = true;
-  const m = createMarch('you', plan.cmd, plan.tr, player(), target, kind === 'gather' ? 'gather' : 'attack'); m.auto = true;
+  if (plan.cmd) cmdState(plan.cmd).busy = true; if (plan.cmd2) cmdState(plan.cmd2).busy = true;
+  const m = createMarch('you', plan.cmd, plan.tr, player(), target, kind === 'gather' ? 'gather' : 'attack'); m.auto = true; if (plan.cmd2) m.cmd2 = plan.cmd2;
   ensureExped().stats.runs++;
   xpLog(kind === 'gather' ? `⛏ ${fmt(sum(plan.tr))} troops to ${NODE_NAME[target.type]} (${fmt(target.amount)})${plan.cmd ? ' with ' + cmdDef(plan.cmd).name : ''}` : `⚔ ${fmt(sum(plan.tr))} troops${plan.cmd ? ' under ' + cmdDef(plan.cmd).name : ''} → camp Lv ${target.lvl} (Oracle ${Math.round(plan.p * 100)}%)`, '#bdb49e');
   return m;
@@ -163,12 +176,11 @@ function openExped() {
       <label>Marches at once <b>${X.marches}</b> <span class="dim small">(up to ${maxM} at City Level ${G.b.keep})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
       <label>Duration <b>${!X.dur ? 'Unlimited' : X.dur + ' h'}</b>${slider('dur', 0, XP_DUR.length - 1, di < 0 ? 2 : di)}</label>
       <label>Keep at home to defend <b>${Math.round(X.keepHome * 100)}%</b>${slider('keepHome', 0, 80, Math.round(X.keepHome * 100), 5)}</label>
-      ${X.mode === 'camps' ? `${(() => { const { lo, hi, R } = xpRange(); return `<label>Camp levels <b>${xpRangeText()}</b>${slider('lvMin', 1, CAMP_MAX, lo)}${slider('lvMax', 1, CAMP_MAX, hi)}<span class="dim small">Any level from 1 to ${CAMP_MAX}. If no free camp in this range is on the map, one rises near ${CN()}.${R.hi ? ` The map has camps from level ${R.lo} to ${R.hi} right now.` : ''}</span></label>`; })()}
+      ${X.mode === 'camps' ? `<div class="small xprule">⚔ <b>Each launch goes for the highest camp your commanders can beat</b>: the Oracle tries every level and picks the top one it wins at your odds with at least ${Math.round(XP_SURV * 100)}% of the march coming home, then sends the smallest force that does it.</div>
       <label>Only attack when the Oracle foresees at least <b>${Math.round(X.odds * 100)}%</b> victory${slider('odds', 60, 99, Math.round(X.odds * 100))}</label>`
       : `<label>Resource</label><div class="cpol">${chip('res', 'auto', 'Whatever is lowest', X.res === 'auto')}${RES.map(r => chip('res', r, RES_NAME[r], X.res === r)).join('')}</div>
       <label>Smallest deposit worth the trip <b>${fmt(X.minAmt)}</b>${slider('minAmt', 0, 20000, X.minAmt, 1000)}</label>`}
     </div>
-    ${X.mode === 'camps' ? `<label class="toggle mt" data-xp="spare"><span class="sw ${X.spare ? 'on' : ''}"></span><span><b>Spare my troops</b> <span class="dim small">· send enough that about 85% come home (off: the leanest force that still wins, more wounded)</span></span></label>` : ''}
     <label class="toggle" data-xp="hold"><span class="sw ${X.hold ? 'on' : ''}"></span><span>Hold new marches while an enemy army marches on ${CN()}</span></label>
     <label class="toggle" data-xp="auto"><span class="sw ${X.auto ? 'on' : ''}"></span><span><b>Autopilot</b> <span class="dim small">· the Oracle picks each march's commander, troop mix and the smallest force that wins at your odds${X.mode === 'gather' ? ' (for gathering: the best gatherer and just enough carrying load)' : ''}</span></span></label>
     ${X.auto && X.mode === 'camps' ? `<div class="sect">Commanders</div><div class="xpcmds">
@@ -191,23 +203,20 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-xp]'); if (!b || !G) return; const X = ensureExped(), a = b.dataset.xp, v = b.dataset.v;
   if (a === 'open') return openExped();
   if (a === 'close') { UI.exped = false; return closeModal(); }
-  if (a === 'mode') X.mode = v; if (a === 'res') X.res = v; if (a === 'hold') X.hold = !X.hold; if (a === 'spare') X.spare = !X.spare; if (a === 'auto') X.auto = !X.auto;
+  if (a === 'mode') X.mode = v; if (a === 'res') X.res = v; if (a === 'hold') X.hold = !X.hold; if (a === 'auto') X.auto = !X.auto;
   if (a === 'focus') X.focus = v;
   if (a === 'pick') { const cur = X.pick || G.cmds.map(c => c.id); X.pick = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]; if (X.pick.length === G.cmds.length) X.pick = null; }
   if (a === 'pickall') X.pick = null; if (a === 'picknone') X.pick = [];
   if (a === 'reset') { X.stats = { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }; X.log = []; }
-  if (a === 'toggle') { X.on = !X.on; if (X.on) { X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; _xpWait = 3; _xpT = 3; xpLog(`Expeditions begin: ${X.mode === 'gather' ? 'gathering' : `camps Lv ${xpRange().lo}–${xpRange().hi}`}, ${X.marches} march${X.marches > 1 ? 'es' : ''}, ${!X.dur ? 'no time limit' : X.dur + ' h'}`, '#f2c14e'); } else xpLog('Expeditions stopped. Marches in the field come home on their own.', '#f2c14e'); }
-  if (a === 'preview') { const p = xpPlanCamp(X.slots[0]); const el = $('#xpPreview'); if (el) el.innerHTML = p.why ? `<span style="color:#ff9a8a">${p.why}</span>` : `Next: camp Lv ${p.camp.lvl} with ${fmt(sum(p.tr))} troops${p.cmd ? ' under ' + cmdDef(p.cmd).name : ''} · ${Math.round(p.p * 100)}% victory, ~${Math.round(p.surv * 100)}% survive`; return; }
+  if (a === 'toggle') { X.on = !X.on; if (X.on) { X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; _xpWait = 3; _xpT = 3; xpLog(`Expeditions begin: ${X.mode === 'gather' ? 'gathering' : 'the highest camps your commanders can beat'}, ${X.marches} march${X.marches > 1 ? 'es' : ''}, ${!X.dur ? 'no time limit' : X.dur + ' h'}`, '#f2c14e'); } else xpLog('Expeditions stopped. Marches in the field come home on their own.', '#f2c14e'); }
+  if (a === 'preview') { const p = xpPlanCamp(X.slots[0]); const el = $('#xpPreview'); if (el) el.innerHTML = p.why ? `<span style="color:#ff9a8a">${p.why}</span>` : `Next: camp Lv ${p.camp.lvl} (the highest these commanders can take: Lv ${p.top}) with ${fmt(sum(p.tr))} troops${p.cmd ? ' under ' + cmdDef(p.cmd).name : ''}${p.cmd2 ? ' and ' + cmdDef(p.cmd2).name : ''} · ${Math.round(p.p * 100)}% victory, ~${Math.round(p.surv * 100)}% survive`; return; }
   if (['mode', 'res', 'hold', 'spare', 'auto', 'reset', 'toggle', 'focus', 'pick', 'pickall', 'picknone'].includes(a)) { openExped(); renderPanel(true); }
 });
 document.addEventListener('input', e => {
   const s = e.target.closest('[data-xps]'); if (!s || !G) return; const X = ensureExped(), k = s.dataset.xps, v = +s.value;
   if (k === 'marches') X.marches = v; if (k === 'dur') { X.dur = XP_DUR[v]; if (X.on) X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; }
   if (k === 'keepHome') X.keepHome = v / 100; if (k === 'odds') X.odds = v / 100; if (k === 'minAmt') X.minAmt = v;
-  if (k === 'lvMin' || k === 'lvMax') { const cur = xpRange(); let lo = cur.lo, hi = cur.hi; if (k === 'lvMin') { lo = v; hi = Math.max(hi, v); } else { hi = v; lo = Math.min(lo, v); }
-    X.lvMin = lo; X.lvMax = hi; delete X.lvBot; delete X.lvTop;
-    const lab = s.closest('label'); if (lab) { const [a, b] = lab.querySelectorAll('input'); a.value = lo; b.value = hi; } }
-  const lab = s.closest('label'); if (lab) { const bEl = lab.querySelector('b'); if (bEl) bEl.textContent = k === 'dur' ? (!X.dur ? 'Unlimited' : X.dur + ' h') : k === 'keepHome' || k === 'odds' ? Math.round(v) + '%' : k === 'minAmt' ? fmt(v) : k === 'lvMin' || k === 'lvMax' ? xpRangeText() : v; }
+  const lab = s.closest('label'); if (lab) { const bEl = lab.querySelector('b'); if (bEl) bEl.textContent = k === 'dur' ? (!X.dur ? 'Unlimited' : X.dur + ' h') : k === 'keepHome' || k === 'odds' ? Math.round(v) + '%' : k === 'minAmt' ? fmt(v) : v; }
 });
 document.addEventListener('change', e => {
   const c = e.target.closest('[data-xpc]'); if (c && G) { const X = ensureExped(), s = X.slots[+c.dataset.i], k = c.dataset.xpc; if (k === 'share') s.share[c.dataset.l] = clamp(+c.value || 0, 0, 100); else if (k === 'n') s.n = Math.max(1, +c.value || 1); else s[k] = c.value; if (k === 'mix' || k === 'size') openExped(); return; }

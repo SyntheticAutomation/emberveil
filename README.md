@@ -42,7 +42,7 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 - **Raid protection.** Part of each resource can never be plundered. It comes from the Keep, from that resource's own building and from the **Royal Vault** (`defense.js`). The Vault also pays interest on the gold it guards. A winning siege damages it, and at 0% it is breached: raiders can reach its share until it seals again at 60% (+4%/h, or Repair now). Its specializations are Counting House, Deep Strongroom and Sealed Granaries.
 - **Administrator.** *Never upgrade the Keep* applies to every policy, to a plan's prerequisites and to offline building. A plan you make for the Keep itself still runs. The *Max out this City Level* policy raises everything else to the Keep's level.
 - **The city grows** by 4 tiles every 10 City Levels: 26×26 at founding, 66×66 at City 100.
-- **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), camp levels (any range from 1 to 100; if no free camp in it is on the map, one rises near your city, so "Lv 1 – Lv 1" always finds a Lv 1 camp), victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks troop mixes and the smallest winning force (optionally one that brings about 85% home). You choose **which commanders** it may send (tap faces on or off; Clear sends none) and **who it raises first**: *Raise my best* (default: highest rarity and stars first while below their level cap, so new Epics and Legendaries catch up), *Lowest level first* (evens out the roster) or *Strongest first* (fastest clears). It sends the first of your picks, in that order, that can win at your odds. You can also set each march by hand. It runs while the game is open.
+- **Auto-expeditions** (`expeditions.js`, in the Army tab). Farm marauder camps or gather resources on a loop: number of marches, duration (up to unlimited), no camp level to set: **each launch goes for the highest camp the chosen commanders can beat**. The Oracle tests every level (binary search, 1-100) with the commander pair's fullest march and takes the top one it wins at your odds with at least 60% of the march coming home, then sends the smallest force that does it to the nearest free camp of that level (or up to 3 below; if none is free, one rises near your city). The next-strongest of your picks rides along as second commander, victory odds, the share kept home, and a hold while enemies march on you. On Autopilot the Oracle picks troop mixes and the smallest winning force. You choose **which commanders** it may send (tap faces on or off; Clear sends none) and **who it raises first**: *Raise my best* (default: highest rarity and stars first while below their level cap, so new Epics and Legendaries catch up), *Lowest level first* (evens out the roster) or *Strongest first* (fastest clears). It sends the first of your picks, in that order, that can beat a camp under those rules. You can also set each march by hand. It runs while the game is open.
 - **Resource bar.** Shows Grain, Timber, Stone, Gold, Starmetal and Ember Sigils. Hover any of them for its sources and uses. Grain, Timber, Stone and Gold also show their income per hour and raid protection; Starmetal and Ember Sigils arrive in batches, so they show no income.
 
 ## Difficulty and threats
@@ -130,6 +130,27 @@ The Army tab has three sub-tabs, each with a badge when something is happening t
 ## Buildings that open with City Level
 
 Twelve more buildings open as the Keep rises: the Grand Market (City Level 5), Royal Stables (12), Archery Range (16), Masons' Guild (20), Veterans' Tavern (24), Siege Workshop (30), Temple of the Ember (36), Star Observatory (45), Caravanserai (52), Ember Foundry (62), Hanging Gardens (75) and The Colossus (88). Each works like the original buildings (Keep-capped levels, milestones at 10, 40 and 70, two specializations at 25, the planner and administrator, its own 3D model) and adds a steady bonus every level: gold, cavalry, archers, construction, commander XP, siege, troop health, research, carry load, attack and training, production. The City tab's Buildings sub-tab shows the next two locked buildings and the level they need; an unlock announces itself and puts an empty lot in the city. They live in `districts.js`.
+
+## Keep prerequisites
+
+Each new Age asks the Keep for building levels (shown on the City overview) and, since this update, three deeds as well (`keepreqs.js`):
+
+| To enter | Army (troops at home and marching) | Research done (Atlas discoveries + tech levels) | Camps beaten |
+|---|---|---|---|
+| The Age of Settlement (City Level 11) | 1,500 | 4 | 10 |
+| The Age of Kingdoms (26) | 10,000 | 15 | 50 |
+| The Age of Discovery (41) | 40,000 | 35 | 150 |
+| The Age of Empires (56) | 100,000 | 60 | 400 |
+| The Age of Ascendancy (71) | 250,000 | 90 | 800 |
+| The Age of Legacy (86) | 500,000 | 120 | 1,500 |
+
+## Scouting
+
+With a Skywatch Spire, tap a rival city and **🔭 Scout** (`scout.js`): gold `150 + 40 × its Citadel level`, out and back in `2 × clamp(distance / 30, 12, 150)` seconds. The report (kept per city, newest only) shows its troops by line and its thinnest line, its stores of each resource, and your best march against its garrison. It is a snapshot taken when the scouts arrive; after 30 minutes it is marked out of date. One scout party at a time, plus one per 10 Spire levels.
+
+## Building inside the city
+
+In the walled city, **🔨 Build** on the bottom bar (or **U**) opens the build dock (`citybuild.js`): a row of cards, one per open building, with its picture, level, what it does, cost and time, and one Upgrade/Build button. **Ready now** (the default) lists only what you can start this moment; chips filter All / Civic / Economy / Military / Science. Tap a card and the camera flies to the building and selects it; buildings under construction show their progress on the card.
 
 ## The War Ledger
 
