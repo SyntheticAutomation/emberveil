@@ -311,21 +311,33 @@ function nextProject() {
     const steps = planSteps(p.id, p.to, b);
     for (const s of steps) { if (isBuilding(s.id)) continue; if (s.L !== G.b[s.id]) continue; if (s.id === 'keep' && p.id !== 'keep' && keepLocked()) break; if (canStart(s.id)) return { id: s.id, why: 'plan' }; break; }
   }
-  if (!C.admin.on) return null;
+  if (!C.admin.on && !C.plan.length) return null;
   const P = POLICIES[C.admin.policy] || POLICIES.balanced, k = G.b.keep, cands = [];
+  // with only a plan (administrator resting), spare builders still work: they take the policy's best
+  // non-Keep upgrades, but never spend what the plan's next steps need
+  const helper = !C.admin.on, need = helper ? planNeed() : null;
   for (const id of BIDS) {
     if (isBuilding(id) || G.b[id] >= MAX_LV || !(typeof bldOpen !== 'function' || bldOpen(id))) continue;
     if (id !== 'keep' && G.b[id] >= k) continue;
     let u = P.w[id] || (BUILDINGS[id].district ? DIST_W : .5);
-    if (id === 'keep') { if (keepLocked() || keepBlocker()) continue; if (C.admin.keepFirst) u *= 2; }
+    if (id === 'keep') { if (helper || keepLocked() || keepBlocker()) continue; if (C.admin.keepFirst) u *= 2; }
     else { u *= 1 + (k - G.b[id]) / 6; for (const [g, lv] of ageGateFor(k)) if (g === id && G.b[id] < lv) u *= 3; const blk = keepBlocker(); if (blk && blk.startsWith(BUILDINGS[id].name)) u *= 4; }
     if (id === 'spaceport' && G.b.keep < 20) continue;
     cands.push({ id, u });
   }
   cands.sort((a, b) => b.u - a.u);
+  if (helper) { for (const c of cands.slice(0, 6)) if (canStart(c.id) && afterNeed(bCost(c.id, G.b[c.id]), need)) return { id: c.id, why: 'helper' }; return null; }
   for (const c of cands.slice(0, 3)) if (canStart(c.id, true)) return { id: c.id, why: 'admin' };
   return null;
 }
+// what the plan will spend next: the next level of every goal's current step (busy ones too, since they finish soon)
+function planNeed() {
+  const need = {}, b = { ...G.b };
+  for (const p of G.city.plan) { if (G.b[p.id] >= p.to) continue; const s = planSteps(p.id, p.to, b).find(x => x.L >= G.b[x.id]); if (!s) continue;
+    const L = isBuilding(s.id) && s.L === G.b[s.id] ? s.L + 1 : s.L; const c = bCost(s.id, Math.min(L, MAX_LV - 1)); for (const r in c) need[r] = (need[r] || 0) + c[r]; }
+  return need;
+}
+const afterNeed = (c, need) => Object.keys(c).every(r => G.res[r] - c[r] >= (need[r] || 0));
 function canStart(id, admin) {
   const L = G.b[id]; if (L >= MAX_LV || isBuilding(id)) return false; if (id !== 'keep' && L >= G.b.keep) return false; if (id === 'keep' && keepBlocker()) return false;
   const c = bCost(id, L); if (!afford(c)) return false;
@@ -339,7 +351,7 @@ function cityTick(dt) {
   if (!G.city) return; _cpt += dt; if (_cpt < 2) return; _cpt = 0;
   const C = G.city;
   C.plan = C.plan.filter(p => G.b[p.id] < p.to);
-  if (!C.paused) for (let i = 0; i < 4 && freeBuilder(); i++) { const n = nextProject(); if (!n) break; const L = G.b[n.id], err = startBuild(n.id); if (err) break; cityLog(`${n.why === 'plan' ? 'Plan' : 'Administrator'}: ${BUILDINGS[n.id].name} → Lv ${L + 1}`, n.why === 'plan' ? '#f2c14e' : '#9ac8ff'); }
+  if (!C.paused) for (let i = 0; i < 4 && freeBuilder(); i++) { const n = nextProject(); if (!n) break; const L = G.b[n.id], err = startBuild(n.id); if (err) break; cityLog(`${n.why === 'plan' ? 'Plan' : n.why === 'helper' ? 'Spare builder' : 'Administrator'}: ${BUILDINGS[n.id].name} → Lv ${L + 1}`, n.why === 'plan' ? '#f2c14e' : n.why === 'helper' ? '#b9d98a' : '#9ac8ff'); }
   if (!C.histAt || G.t - C.histAt >= 600) { C.histAt = G.t; C.hist.push({ t: G.t, k: G.b.keep, p: RES.map(r => Math.round(prodRate(r) * 3600)) }); if (C.hist.length > 288) C.hist.shift(); }
 }
 const _stepC = step; step = function (dt) { _stepC(dt); cityTick(dt); };
