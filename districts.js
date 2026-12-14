@@ -72,7 +72,10 @@ for (const id of DIST_IDS) {
 // in-game Ages list what they open: name each new building in the Age it unlocks in
 for (const id of DIST_IDS) { const D = DISTRICTS[id], A = ageOf(D.at); if (A && !A.opens.some(o => o.includes(D.name))) A.opens.push(`New building: ${D.name} (City Level ${D.at})`); }
 
-const bldOpenAt = (id, keep) => !DISTRICTS[id] || keep >= DISTRICTS[id].at;
+// space flight needs the instruments of the Age of Discovery: the Astral Spaceport opens at City Level 41
+const SPACEPORT_AT = 41;
+const bldOpensAt = id => id === 'spaceport' ? SPACEPORT_AT : DISTRICTS[id] ? DISTRICTS[id].at : 1;
+const bldOpenAt = (id, keep) => id === 'spaceport' ? keep >= SPACEPORT_AT : !DISTRICTS[id] || keep >= DISTRICTS[id].at;
 const bldOpen = id => bldOpenAt(id, G.b.keep);
 // the next locked buildings, soonest first
 const nextDistricts = (n = 2) => DIST_IDS.filter(id => !bldOpen(id)).sort((a, b) => DISTRICTS[a].at - DISTRICTS[b].at).slice(0, n);
@@ -109,9 +112,10 @@ const DIST_KEY = { prod_gold: 'Gold production', rider_atk: 'Cavalry attack', ri
 { const _ef = effectsOf; effectsOf = function (id, L) { if (!DISTRICTS[id]) return _ef(id, L); return Object.entries(DISTRICTS[id].per).map(([k, v]) => ({ k: DIST_KEY[k] || k, v: v * L, f: x => (k === 'bcost' ? '−' : '+') + (x * 100).toFixed(1) + '%' })); }; }
 
 /* ---------- locked until their City Level ---------- */
-{ const _sb = startBuild; startBuild = function (id) { if (!bldOpen(id)) return `The ${BUILDINGS[id].name} opens at City Level ${DISTRICTS[id].at}.`; return _sb(id); }; }
+{ const _sb = startBuild; startBuild = function (id) { if (!bldOpen(id)) return `The ${BUILDINGS[id].name} opens at City Level ${bldOpensAt(id)}.`; return _sb(id); }; }
 { const _bc = bCard; bCard = function (id) {
   if (bldOpen(id)) return _bc(id);
+  if (id === 'spaceport') return `<div class="card bcard dlocked" data-dlock="${id}"><div class="row"><div class="bicon">${BUILDINGS[id].icon}</div><div class="grow"><div class="row sp"><span class="h">${BUILDINGS[id].name}</span><span class="lvl">🔒 City Level ${SPACEPORT_AT}</span></div><div class="mute small">Space flight needs the Age of Discovery.</div></div></div></div>`;
   if (!nextDistricts().includes(id)) return '';   // only the next two to open are shown; the rest stay a surprise in the Roadmap
   const D = DISTRICTS[id];
   return `<div class="card bcard dlocked" data-dlock="${id}"><div class="row"><div class="bicon">${D.icon}</div><div class="grow"><div class="row sp"><span class="h">${D.name}</span><span class="lvl">🔒 City Level ${D.at}</span></div>

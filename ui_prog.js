@@ -110,7 +110,7 @@ function armyTabP() {
   const have = TT.filter(t => G.troops[t] > 0);
   let h = `<div class="sect">Garrison · ${fmt(troopPower(G.troops))} power</div><div class="troopgrid">`;
   for (const t of have.length ? have : LINES) { const d = { ...TROOPS[t], ...(typeof unitStats === 'function' ? unitStats(t) : {}) }; h += `<div class="troop"><div class="mute small">${d.name} <span class="tier t${d.tier}">T${d.tier}</span></div><b>${fmt(G.troops[t])}</b><div class="stats">⚔ ${d.atk} · ⛨ ${d.def} · ♥ ${d.hp} · ⇢ ${d.spd} · ⛏ ${d.load}</div></div>`; }
-  h += `</div><div class="dim small" style="margin:4px 0 6px">Troops cost nothing to keep and your garrison has no limit. The War Hall level only sets how many you can train in one batch (${fmt(batchMax())}).</div>${infirmaryCard()}<div class="sect">War Hall · Lv ${G.b.barracks}</div>`;
+  h += `</div><div class="dim small" style="margin:4px 0 6px">Troops cost nothing to keep and your garrison has no limit. The War Hall level only sets how many you can train in one batch (${fmt(batchMax())}).</div><div class="sect">War Hall · Lv ${G.b.barracks}</div>`;
   const q = G.q.train;
   if (q) h += `<div class="card"><div class="row sp"><span class="h">${q.promote ? 'Promoting to' : 'Training'} ${fmt(q.n)} ${TROOPS[q.type].name}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn('train')}</div>`;
   for (const line of LINES) {

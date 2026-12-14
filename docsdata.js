@@ -17,7 +17,7 @@ const DocsData = {
     const bld = {};
     for (const id of BIDS) {
       const B = BUILDINGS[id], cat = (typeof BCAT !== 'undefined' && BCAT[id]) || {};
-      bld[id] = { name: B.name, cls: cat.cls || 'civic', desc: B.desc || '', open: typeof DISTRICTS !== 'undefined' && DISTRICTS[id] ? DISTRICTS[id].at : 1,
+      bld[id] = { name: B.name, cls: cat.cls || 'civic', desc: B.desc || '', open: id === 'spaceport' && typeof SPACEPORT_AT !== 'undefined' ? SPACEPORT_AT : typeof DISTRICTS !== 'undefined' && DISTRICTS[id] ? DISTRICTS[id].at : 1,
         cost: Object.fromEntries(RES.map(r => [r, Ls.map(L => Math.round(cityCostRaw(id, L)[r] || 0))])), time: Ls.map(L => Math.round(cityBuildTime(id, L))) };
     }
     return {
@@ -39,7 +39,7 @@ const DocsData = {
         xp: lv.map(L => 70 * L),
         chest: lv.filter(L => L === 1 || L % 10 === 0).map(L => ({ lvl: L, ...Object.fromEntries(Object.entries(chestOdds(L, {})).map(([k, v]) => [k, +v.toFixed(4)])) })),
         bands: Object.entries(BANDS).map(([k, b]) => ({ id: k, name: b.name, icon: b.icon, mix: b.mix, units: b.units, edge: b.edge, weak: b.weak, reward: b.rewardTxt, desc: b.desc, minLvl: b.minLvl || 1 })),
-        xpHand: XP_HAND, xpAuto: XP_AUTO, surv: typeof XP_SURV !== 'undefined' ? XP_SURV : null,
+        xpHand: XP_HAND, xpAuto: XP_AUTO, surv: .85,
       },
       speedups: SPD_SIZES,
       crafting: typeof MATS === 'undefined' ? null : { mats: Object.entries(MATS).map(([k, m]) => ({ id: k, name: m.name, icon: m.icon, band: BANDS[m.band] ? BANDS[m.band].name : m.band, q: m.q, set: m.set ? GSETS[m.set].name : null })), max: CRAFT_MAX, master: MASTERWORK, rarities: GRAR.map(r => r.name),

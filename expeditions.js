@@ -55,21 +55,23 @@ function xpForce(pool, w, n) {
 const poolOfLines = (pool, w) => Object.keys(w).filter(l => w[l] > 0).reduce((s, l) => s + TT.filter(t => TROOPS[t].line === l).reduce((a, t) => a + (pool[t] || 0), 0), 0);
 // the Oracle's verdict for one army against one camp (quick: 30 battles)
 const xpOdds = (tr, cmd, camp, n = 30, cmd2 = null) => oracle(() => marchSide('you', tr, cmd, cmd2, 'camp', terrainAt(camp.x, camp.y)), enemySide(camp), n);
-const XP_SURV = .6;   // a launch counts only if at least this share of the march comes home
+// a launch counts only if at least this share of the march comes home (your setting, 60–95%; 85% by default)
+const xpSurv = () => { const X = ensureExped(); return X.surv == null ? (X.surv = .85) : X.surv; };
 // the smallest force of mix w (with commander cmd) that wins at the target odds; null if even the whole pool cannot
-// it must also bring home at least XP_SURV of its soldiers
+// it must also bring home at least xpSurv() of its soldiers
 function xpSmallest(pool, w, cmd, camp, odds, cmd2 = null) {
-  const full = Math.min(poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd, cmd2) : Infinity); if (full <= 0) return null; const ok = o => o.p >= odds && o.surv >= XP_SURV;
+  const full = Math.min(poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd, cmd2) : Infinity); if (full <= 0) return null; const ok = o => o.p >= odds && o.surv >= xpSurv();
   const big = xpForce(pool, w, full), r = xpOdds(big, cmd, camp, 30, cmd2); if (!ok(r)) return null;
   let lo = 0, hi = full, best = { tr: big, p: r.p, surv: r.surv };
   for (let i = 0; i < 6; i++) { const mid = Math.round((lo + hi) / 2), tr = xpForce(pool, w, mid), o = xpOdds(tr, cmd, camp, 30, cmd2); if (ok(o)) { hi = mid; best = { tr, p: o.p, surv: o.surv }; } else lo = mid; if (hi - lo < full * .03) break; }
-  return best;
+  // the smallest force sits right on the edge, where 30 battles can flatter it: confirm with 80, adding 10% until it holds
+  for (let n = sum(best.tr); ; ) { const o = xpOdds(best.tr, cmd, camp, 80, cmd2); if (ok(o)) { best.p = o.p; best.surv = o.surv; return best; } if (n >= full) return null; n = Math.min(full, Math.round(n * 1.1)); best = { tr: xpForce(pool, w, n) }; }
 }
 // the highest camp level this commander pair can beat with its fullest march: at your odds, with 60%+ coming home
 function xpBestLevel(pool, cmd, cmd2, mixes, slot) {
   const X = ensureExped(), me = player(), cap = typeof marchCap === 'function' ? marchCap(cmd, cmd2) : Infinity;
   const forces = mixes.map(mk => { const w = mk === 'custom' ? slot.share : XP_MIX[mk].w; return xpForce(pool, w, Math.min(poolOfLines(pool, w), cap, !X.auto && slot.size === 'fixed' ? slot.n : Infinity)); }).filter(f => sum(f) > 0);
-  const wins = L => { const v = { kind: 'camp', id: '_v', lvl: L, troops: campTroops(L), x: me.x, y: me.y }; return forces.some(f => { const o = xpOdds(f, cmd, v, 24, cmd2); return o.p >= X.odds && o.surv >= XP_SURV; }); };
+  const wins = L => { const v = { kind: 'camp', id: '_v', lvl: L, troops: campTroops(L), x: me.x, y: me.y }; return forces.some(f => { const o = xpOdds(f, cmd, v, 24, cmd2); return o.p >= X.odds && o.surv >= xpSurv(); }); };
   if (!forces.length || !wins(1)) return 0;
   let lo = 1, hi = CAMP_MAX; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (wins(mid)) lo = mid; else hi = mid; }
   return wins(hi) ? hi : lo;
@@ -104,14 +106,14 @@ function xpPlanCamp(slot) {
         let best = null;
         for (const mk of mixes) {
           const w = mk === 'custom' ? slot.share : XP_MIX[mk].w;
-          if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity)); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (o.p >= X.odds && o.surv >= XP_SURV && (!best || o.p > best.p)) best = { tr, p: o.p, surv: o.surv }; continue; }
+          if (!X.auto && slot.size === 'fixed') { const tr = xpForce(pool, w, Math.min(slot.n, poolOfLines(pool, w), typeof marchCap === 'function' ? marchCap(cmd) : Infinity)); if (sum(tr) <= 0) continue; const o = xpOdds(tr, cmd, camp); if (o.p >= X.odds && o.surv >= xpSurv() && (!best || o.p > best.p)) best = { tr, p: o.p, surv: o.surv }; continue; }
           const sm = xpSmallest(pool, w, cmd, camp, X.odds, cmd2); if (sm && (!best || sum(sm.tr) < sum(best.tr))) best = sm;
         }
         if (best) return { camp, cmd, cmd2, top: L, ...best };
       }
     }
   }
-  return { why: `the commanders you chose can't yet beat even a Lv 1 camp at ${Math.round(X.odds * 100)}% odds with 60% coming home` };
+  return { why: `the commanders you chose can't yet beat even a Lv 1 camp at ${Math.round(X.odds * 100)}% odds with ${Math.round(xpSurv() * 100)}% coming home` };
 }
 // plan one gathering march: richest suitable deposit, enough carrying load to empty it
 function xpPlanGather(slot) {
@@ -184,8 +186,9 @@ function openExped() {
       <label>Marches at once <b>${X.marches}</b> <span class="dim small">(up to ${maxM} at City Level ${G.b.keep})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
       <label>Duration <b>${!X.dur ? 'Unlimited' : X.dur + ' h'}</b>${slider('dur', 0, XP_DUR.length - 1, di < 0 ? 2 : di)}</label>
       <label>Keep at home to defend <b>${Math.round(X.keepHome * 100)}%</b>${slider('keepHome', 0, 80, Math.round(X.keepHome * 100), 5)}</label>
-      ${X.mode === 'camps' ? `<div class="small xprule">⚔ <b>Each launch goes for the highest camp your commanders can beat</b>: the Oracle tries every level and picks the top one it wins at your odds with at least ${Math.round(XP_SURV * 100)}% of the march coming home, then sends the smallest force that does it.</div>
-      <label>Only attack when the Oracle foresees at least <b>${Math.round(X.odds * 100)}%</b> victory${slider('odds', 60, 99, Math.round(X.odds * 100))}</label>`
+      ${X.mode === 'camps' ? `<div class="small xprule">⚔ <b>Each launch goes for the highest camp your commanders can beat</b>: the Oracle tries every level and picks the top one it wins at your odds with at least ${Math.round(xpSurv() * 100)}% of the march coming home, then sends the smallest force that does it.</div>
+      <label>Only attack when the Oracle foresees at least <b>${Math.round(X.odds * 100)}%</b> victory${slider('odds', 60, 99, Math.round(X.odds * 100))}</label>
+      <label>Bring home at least <b>${Math.round(xpSurv() * 100)}%</b> of each march${slider('surv', 60, 95, Math.round(xpSurv() * 100))}<span class="dim small">Higher: fewer wounded, slightly lower camps.</span></label>`
       : `<label>Resource</label><div class="cpol">${chip('res', 'auto', 'Whatever is lowest', X.res === 'auto')}${RES.map(r => chip('res', r, RES_NAME[r], X.res === r)).join('')}</div>
       <label>Smallest deposit worth the trip <b>${fmt(X.minAmt)}</b>${slider('minAmt', 0, 20000, X.minAmt, 1000)}</label>`}
     </div>
@@ -223,7 +226,7 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const s = e.target.closest('[data-xps]'); if (!s || !G) return; const X = ensureExped(), k = s.dataset.xps, v = +s.value;
   if (k === 'marches') X.marches = v; if (k === 'dur') { X.dur = XP_DUR[v]; if (X.on) X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; }
-  if (k === 'keepHome') X.keepHome = v / 100; if (k === 'odds') X.odds = v / 100; if (k === 'minAmt') X.minAmt = v;
+  if (k === 'keepHome') X.keepHome = v / 100; if (k === 'odds') X.odds = v / 100; if (k === 'surv') X.surv = v / 100; if (k === 'minAmt') X.minAmt = v;
   const lab = s.closest('label'); if (lab) { const bEl = lab.querySelector('b'); if (bEl) bEl.textContent = k === 'dur' ? (!X.dur ? 'Unlimited' : X.dur + ' h') : k === 'keepHome' || k === 'odds' ? Math.round(v) + '%' : k === 'minAmt' ? fmt(v) : v; }
 });
 document.addEventListener('change', e => {
