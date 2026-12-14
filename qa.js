@@ -156,7 +156,6 @@ const QA = (() => {
   test('Realm', 'The garrison report names strengths, weaknesses and the odds against an incoming army', () => { const t0 = { ...G.troops }; try { for (const t of TT) G.troops[t] = 0; G.troops.spear = 4000; G.troops.rider = 200; const R = garrisonReport(); if (!R.good.some(x => /cavalry/.test(x)) || !R.bad.some(x => /archers/.test(x))) throw JSON.stringify(R.good) + JSON.stringify(R.bad); const k = G.kingdoms.find(x => x.id !== 'you'); const p = holdOdds({ owner: k.id, troops: fullTroops({ archer: 300 }), cmd: null, cmd2: null }, 10); if (!(p >= 0 && p <= 1)) throw 'odds ' + p; } finally { G.troops = t0; } });
   test('Realm', 'The game keeps running while the tab is in the background', () => { const t0 = G.t, sp = G.speed, pz = G.paused; try { G.paused = false; G.speed = 1; lastT = performance.now() - 5000; const gap = bgBeat(); if (gap < 4.9) throw 'no catch-up'; if (G.t - t0 < 4.9) throw 'time did not advance: ' + (G.t - t0); } finally { G.speed = sp; G.paused = pz; } });
   test('Commanders', 'The altar and the forge each keep their own rarity roll', () => { if (rollRarity.length !== 0 || typeof gearRarity !== 'function') throw 'a later script replaced the altar roll'; const P = G.prog, s = JSON.stringify(P.pity); try { P.pity = { epic: 44, leg: 44 }; const r = rollRarity(); if (r < 3) throw 'an overdue Epic guarantee gave rarity ' + r; if (pityLeft(PITY_EPIC, 44) !== 'next call') throw 'shows ' + pityLeft(PITY_EPIC, 44); } finally { P.pity = JSON.parse(s); } });
-  test('Expeditions', 'The camp-level slider spans exactly the camps on the map, and its ends follow them', () => { const L = G.camps.filter(c => !c.wonder && !c.rift).map(c => c.lvl), R = xpCampRange(); if (R.lo !== Math.min(...L) || R.hi !== Math.max(...L)) throw `slider ${R.lo}-${R.hi}, map ${Math.min(...L)}-${Math.max(...L)}`; const X = ensureExped(), s = JSON.stringify(X), c = G.camps.find(c => !c.wonder && !c.rift && c.lvl === R.hi); try { X.lvMin = R.lo; X.lvMax = R.hi; X.lvTop = true; X.lvBot = false; c.lvl = R.hi + 5; if (xpRange().hi !== R.hi + 5 || !xpInRange(c)) throw 'top end did not follow a growing camp'; X.lvTop = false; X.lvMax = R.hi; if (xpInRange(c)) throw 'a fixed range followed anyway'; X.lvMin = -50; if (xpRange().lo < xpCampRange().lo) throw 'range below the weakest camp'; if (!/camps on the map/.test(xpRangeText())) throw 'no count'; } finally { c.lvl = R.hi; Object.assign(X, JSON.parse(s)); delete X.lvTop; delete X.lvBot; Object.assign(X, JSON.parse(s)); } });
   test('Review', 'Recruited commanders keep their talents across a reload', () => { const c = { id: 'x', tal: { [Object.keys(CMD_TREES)[0]]: { [CMD_TREES[Object.keys(CMD_TREES)[0]][0].id]: 1 } }, builds: [] }; const s = G.cmds; try { G.cmds = [c]; migrateTalents(); if (!talentSpent(c)) throw 'talents wiped'; if (c.talV !== TALENT_V) throw 'not tagged'; } finally { G.cmds = s; } });
   test('Review', 'Wall, raid-protection, XP and relation bonuses from a nation take effect', () => { const n = G.nation; try { G.nation = null; const w0 = wallMult(), p0 = protectedRes('food').total; G.nation = 'joseon'; if (!(wallMult() > w0)) throw 'walls'; if (!(protectedRes('food').total > p0)) throw 'protection'; G.nation = 'byzantium'; if (!(nationRelBase() > 0)) throw 'relations'; } finally { G.nation = n; } });
   test('Review', 'The Muster reserve holds after many batches', () => { const M = ensureMuster(), r = { ...G.res }, pk = JSON.stringify(M.spent || {}), rv = M.reserve; try { M.spent = {}; M.reserve = .25; for (const k of RES) G.res[k] = 100000; for (let i = 0; i < 30; i++) { const p = musterPlan(); if (!p.type) break; const c = {}; for (const k in TROOPS[p.type].cost) { c[k] = TROOPS[p.type].cost[k] * p.n; G.res[k] -= c[k]; } musterSpend(c); } for (const k of RES) if (G.res[k] < 24999) throw k + ' fell to ' + G.res[k]; } finally { Object.assign(G.res, r); M.spent = JSON.parse(pk); M.reserve = rv; } });
@@ -348,6 +347,30 @@ const QA = (() => {
       if (youUnderAttack()) throw 'an army still marches on you under the shield';
       G.reports[0].t = G.t - 3 * 86400 - 10; G.youShield = 0; enforceShield(); if (youShielded()) throw 'an old defense still shields you';
     } finally { G.marches = keep; G.youShield = ys; G.reports = reps; G.pvplog = pl; a.troops = at; }
+  });
+  test('Realm', 'Camps: levels 1-100 follow their lands, a cleared camp is replaced at once, fledglings stay, and expeditions can ask for any level', () => {
+    const keep = G.camps.slice(), X0 = JSON.stringify(ensureExped()), nd = G.nextDemandCamp, ks = G.kingdoms.filter(k => k.id !== 'you'), kt = ks.map(k => ({ l: k.lvl, t: { ...k.troops } })), gk = G.b.keep;
+    try {
+      if (CAMP_MAX !== 100) throw 'camps do not reach level 100';
+      // strong lands breed strong camps, weak lands weak ones
+      const me = player(); G.b.keep = 1; ks.forEach(k => { k.lvl = 1; k.troops = {}; }); const weak = areaCampLvl(me.x, me.y);
+      G.b.keep = 60; ks.forEach(k => { k.lvl = 60; for (const t of TT) k.troops[t] = 20000; }); const strong = areaCampLvl(me.x, me.y);
+      if (!(strong > weak + 15)) throw `camp level ${weak} → ${strong} does not follow its lands`;
+      // a cleared camp is replaced at once, elsewhere
+      const c = spawnCamp(5); const n = G.camps.length; G.camps.splice(G.camps.indexOf(c), 1); const r = campReplaced(c);
+      if (!r || G.camps.length !== n || (r.x === c.x && r.y === c.y)) throw 'no replacement camp';
+      // fledglings
+      G.camps = G.camps.filter(x => !x.fledgling); keepFledglings(); keepFledglings(); keepFledglings();
+      const f = G.camps.filter(x => x.fledgling); if (f.length < 3 || f.some(x => x.lvl > 5)) throw 'fledgling camps missing';
+      const ff = f[0]; G.camps.splice(G.camps.indexOf(ff), 1); const fr = campReplaced(ff); if (!fr || !fr.fledgling || fr.lvl > 5) throw 'a cleared fledgling was not replaced by a fledgling';
+      // bolder camps
+      const low = spawnCamp(1, findLand((x, y) => clearOf(x, y) && dist(x, y, me.x, me.y) > 600)); if (low) { for (let i = 0; i < 40; i++) growCamps(); if (low.lvl <= 1) throw 'a camp far below its lands never grows'; }
+      // expeditions: any range, a camp rises when none is free
+      const X = ensureExped(); X.lvMin = 1; X.lvMax = 1; G.camps = G.camps.filter(x => x.lvl !== 1); G.nextDemandCamp = 0;
+      if (xpRange().lo !== 1 || xpRange().hi !== 1) throw 'range 1-1 not kept';
+      const d = campOnDemand(1, 1); if (!d || d.lvl !== 1) throw 'no Lv 1 camp on demand';
+      X.lvMin = 97; X.lvMax = 100; if (xpRange().hi !== 100) throw 'slider does not reach 100';
+    } finally { G.camps = keep; G.exped = JSON.parse(X0); G.nextDemandCamp = nd; ks.forEach((k, i) => { k.lvl = kt[i].l; k.troops = kt[i].t; }); G.b.keep = gk; }
   });
   test('Defense', 'One attack at a time: while an army is on its way no other realm launches, and the 3-day shield starts when the battle is over', () => {
     const snap = JSON.stringify({ i: G.intents, s: G.youShield || 0 }), keep = G.marches.slice(), ks = G.kingdoms.filter(x => x.id !== 'you'), tr = ks.map(k => ({ ...k.troops }));

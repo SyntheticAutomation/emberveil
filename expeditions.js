@@ -16,15 +16,14 @@ const XP_MIX = {   // troop mixes by line (shares); 'oracle' lets the Oracle com
 };
 const XP_DUR = [1, 2, 4, 8, 12, 24, 48, 72, 0];   // hours; 0 = unlimited (the last stop)
 const xpMaxMarches = () => Math.min(6, 2 + Math.floor(G.b.keep / 15));
-// the camp-level slider reaches the strongest ordinary camp on the map (camps grow with your commanders)
-function xpTopLevel() { return xpCampRange().hi; }
-// the levels of the ordinary camps on the map right now: the slider spans exactly these
+// the camp-level slider always spans every camp level, 1 to 100: pick any range and, if the map has no free camp in it,
+// one rises near Aurelholt (campOnDemand in campscale.js)
+function xpTopLevel() { return CAMP_MAX; }
 const xpCamps = () => G.camps.filter(c => !c.wonder && !c.rift);
-function xpCampRange() { const L = xpCamps().map(c => c.lvl); return L.length ? { lo: Math.min(...L), hi: Math.max(...L) } : { lo: 1, hi: 1 }; }
-// a range pushed to either end follows the map as camps grow (X.lvBot / X.lvTop), instead of freezing at today's numbers
-function xpRange() { const X = ensureExped(), R = xpCampRange(); const lo = X.lvBot ? R.lo : clamp(X.lvMin, R.lo, R.hi), hi = X.lvTop ? R.hi : clamp(X.lvMax, lo, R.hi); return { lo, hi, R }; }
+function xpCampRange() { const L = xpCamps().map(c => c.lvl); return L.length ? { lo: Math.min(...L), hi: Math.max(...L) } : { lo: 0, hi: 0 }; }
+function xpRange() { const X = ensureExped(), lo = clamp(X.lvMin || 1, 1, CAMP_MAX), hi = clamp(X.lvMax || lo, lo, CAMP_MAX); return { lo, hi, R: xpCampRange() }; }
 const xpInRange = c => { const { lo, hi } = xpRange(); return c.lvl >= lo && c.lvl <= hi; };
-const xpRangeText = () => { const { lo, hi, R } = xpRange(), n = xpCamps().filter(xpInRange).length; return `${lo}–${hi}${ensureExped().lvTop && hi === R.hi ? ' (the strongest, as they grow)' : ''} · ${n} of ${xpCamps().length} camps on the map`; };
+const xpRangeText = () => { const { lo, hi } = xpRange(), n = xpCamps().filter(xpInRange).length; return `${lo === hi ? 'Lv ' + lo : lo + '–' + hi} · ${n ? n + ' on the map' : 'none on the map yet, one will rise'}`; };
 function ensureExped() {
   G.exped ||= { on: false, mode: 'camps', marches: 2, dur: 4, until: 0, auto: true, lvMin: 1, lvMax: 5, odds: .9, spare: true, keepHome: .3, res: 'auto', minAmt: 5000, hold: true,
     slots: [], stats: { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }, log: [] };
@@ -62,7 +61,8 @@ function xpSmallest(pool, w, cmd, camp, odds) {
 // plan one camp march: which camp, which commander, which troops
 function xpPlanCamp(slot) {
   const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
-  const camps = xpCamps().filter(c => xpInRange(c) && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 4);
+  let camps = xpCamps().filter(c => xpInRange(c) && !taken.has(c.id)).sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y)).slice(0, 4);
+  if (!camps.length && typeof campOnDemand === 'function') { const { lo, hi } = xpRange(), c = campOnDemand(lo, hi); if (c) camps = [c]; }
   if (!camps.length) { const { lo, hi } = xpRange(); return { why: `no free camps between level ${lo} and ${hi}` }; }
   const idle = xpIdle().sort((a, b) => (typeof leadCap === 'function' ? leadCap(b.id) - leadCap(a.id) : 0) || b.level - a.level);
   const cmds = X.auto || slot.cmd === 'auto' ? [...idle.slice(0, 3).map(c => c.id), null] : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
@@ -150,7 +150,7 @@ function openExped() {
       <label>Marches at once <b>${X.marches}</b> <span class="dim small">(up to ${maxM} at City Level ${G.b.keep})</span>${slider('marches', 1, maxM, Math.min(X.marches, maxM))}</label>
       <label>Duration <b>${!X.dur ? 'Unlimited' : X.dur + ' h'}</b>${slider('dur', 0, XP_DUR.length - 1, di < 0 ? 2 : di)}</label>
       <label>Keep at home to defend <b>${Math.round(X.keepHome * 100)}%</b>${slider('keepHome', 0, 80, Math.round(X.keepHome * 100), 5)}</label>
-      ${X.mode === 'camps' ? `${(() => { const { lo, hi, R } = xpRange(); return `<label>Camp levels <b>${xpRangeText()}</b>${slider('lvMin', R.lo, R.hi, lo)}${slider('lvMax', R.lo, R.hi, hi)}<span class="dim small">The map has camps from level ${R.lo} to ${R.hi}. Push a handle to the end to keep following the weakest or strongest as camps grow.</span></label>`; })()}
+      ${X.mode === 'camps' ? `${(() => { const { lo, hi, R } = xpRange(); return `<label>Camp levels <b>${xpRangeText()}</b>${slider('lvMin', 1, CAMP_MAX, lo)}${slider('lvMax', 1, CAMP_MAX, hi)}<span class="dim small">Any level from 1 to ${CAMP_MAX}. If no free camp in this range is on the map, one rises near Aurelholt.${R.hi ? ` The map has camps from level ${R.lo} to ${R.hi} right now.` : ''}</span></label>`; })()}
       <label>Only attack when the Oracle foresees at least <b>${Math.round(X.odds * 100)}%</b> victory${slider('odds', 60, 99, Math.round(X.odds * 100))}</label>`
       : `<label>Resource</label><div class="cpol">${chip('res', 'auto', 'Whatever is lowest', X.res === 'auto')}${RES.map(r => chip('res', r, RES_NAME[r], X.res === r)).join('')}</div>
       <label>Smallest deposit worth the trip <b>${fmt(X.minAmt)}</b>${slider('minAmt', 0, 20000, X.minAmt, 1000)}</label>`}
@@ -183,8 +183,8 @@ document.addEventListener('input', e => {
   const s = e.target.closest('[data-xps]'); if (!s || !G) return; const X = ensureExped(), k = s.dataset.xps, v = +s.value;
   if (k === 'marches') X.marches = v; if (k === 'dur') { X.dur = XP_DUR[v]; if (X.on) X.until = !X.dur ? 0 : Date.now() + X.dur * 3600e3; }
   if (k === 'keepHome') X.keepHome = v / 100; if (k === 'odds') X.odds = v / 100; if (k === 'minAmt') X.minAmt = v;
-  if (k === 'lvMin' || k === 'lvMax') { const R = xpCampRange(), cur = xpRange(); let lo = cur.lo, hi = cur.hi; if (k === 'lvMin') { lo = v; hi = Math.max(hi, v); } else { hi = v; lo = Math.min(lo, v); }
-    X.lvMin = lo; X.lvMax = hi; X.lvBot = lo <= R.lo; X.lvTop = hi >= R.hi;
+  if (k === 'lvMin' || k === 'lvMax') { const cur = xpRange(); let lo = cur.lo, hi = cur.hi; if (k === 'lvMin') { lo = v; hi = Math.max(hi, v); } else { hi = v; lo = Math.min(lo, v); }
+    X.lvMin = lo; X.lvMax = hi; delete X.lvBot; delete X.lvTop;
     const lab = s.closest('label'); if (lab) { const [a, b] = lab.querySelectorAll('input'); a.value = lo; b.value = hi; } }
   const lab = s.closest('label'); if (lab) { const bEl = lab.querySelector('b'); if (bEl) bEl.textContent = k === 'dur' ? (!X.dur ? 'Unlimited' : X.dur + ' h') : k === 'keepHome' || k === 'odds' ? Math.round(v) + '%' : k === 'minAmt' ? fmt(v) : k === 'lvMin' || k === 'lvMax' ? xpRangeText() : v; }
 });

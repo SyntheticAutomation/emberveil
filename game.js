@@ -296,8 +296,8 @@ function campTroops(lvl) {
   const tier = Math.min(5, 1 + Math.floor(Math.max(0, lvl - 6) / 6)), t = fullTroops();   // past Lv 30 camps are all T5 and grow in numbers and in their warlord's skill
   LINES.forEach((l, i) => { const k = tier === 1 ? l : l + tier; t[k] = Math.round(n * w[i] / ws / Math.pow(1.5, tier - 1)); }); return t;
 }
-// camps go up to Lv 60; past Lv 15 a marauder warlord leads them, and grows with the camp
-const CAMP_MAX = 60;
+// camps go up to Lv 100; past Lv 15 a marauder warlord leads them, and grows with the camp
+const CAMP_MAX = 100;
 // Bastion Walls: 5% defence a level, made stronger by wall-strength bonuses (nations)
 const wallMult = () => (1 + .05 * G.b.wall * Math.max(0, 1 + (typeof RM === 'function' ? RM('wall') : 0))) * (1 + (typeof wallCmdBonus === 'function' ? wallCmdBonus() : 0));
 const campWarlord = lvl => lvl > 15 ? 1 + .012 * (lvl - 15) : 1;
@@ -645,7 +645,7 @@ function arrive(m) {
   if (t.kind === 'camp') {
     t.troops = res.d1;
     if (res.win) {
-      G.camps.splice(G.camps.indexOf(t), 1);
+      G.camps.splice(G.camps.indexOf(t), 1); if (typeof campReplaced === 'function') campReplaced(t);   // another rises in the same lands
       for (const r of RES) loot[r] = Math.round(campLoot(t.lvl) * (.6 + Math.random() * .8) * (r === 'gold' ? .3 : 1) * (1 + (A.loot || 0)));
       if (m.cmd && m.cmd !== 'ai') { gainXP(m.cmd, 70 * t.lvl); if (m.cmd2) gainXP(m.cmd2, 45 * t.lvl); }
       if (m.owner === 'you') emit('campWin', { lvl: t.lvl, camp: t });
@@ -838,6 +838,7 @@ function step(dt) {
   if (G.camps.length < 26 && G.t >= G.nextCamp) { spawnCamp(); G.nextCamp = G.t + CAMP_RESPAWN; }
   if (G.t >= (G.nextNearCamp || 0)) G.nextNearCamp = G.t + (keepNearCamps() ? NEAR_CAMP_EVERY : 20);
   if (G.nodes.length < 30 && G.t >= G.nextNode) { spawnNode(); G.nextNode = G.t + 30; }
+  if (typeof campTick === 'function') campTick();   // fledgling camps, bolder camps
 }
 function update(dt) {
   if (G.paused) return;
