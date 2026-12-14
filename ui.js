@@ -102,7 +102,7 @@ function cityTab() {
 function maxTrain(type) { let n = batchMax(); for (const k in TROOPS[type].cost) n = Math.min(n, Math.floor(G.res[k] / TROOPS[type].cost[k])); return Math.max(0, n); }
 function armyTab() {
   let h = `<div class="sect">Garrison · ${fmt(troopPower(G.troops))} power</div><div class="troopgrid">`;
-  for (const t of TT) { const d = TROOPS[t]; h += `<div class="troop"><div class="mute small">${d.name}</div><b>${fmt(G.troops[t])}</b><div class="stats">⚔ ${d.atk} · ⛨ ${d.def} · ♥ ${d.hp} · ⇢ ${d.spd}</div></div>`; }
+  for (const t of TT) { const d = { ...TROOPS[t], ...(typeof unitStats === 'function' ? unitStats(t) : {}) }; h += `<div class="troop"><div class="mute small">${d.name}</div><b>${fmt(G.troops[t])}</b><div class="stats">⚔ ${d.atk} · ⛨ ${d.def} · ♥ ${d.hp} · ⇢ ${d.spd}</div></div>`; }
   h += `</div><div class="sect">War Hall · Lv ${G.b.barracks}</div>`;
   const q = G.q.train;
   if (q) h += `<div class="card"><div class="row sp"><span class="h">Training ${fmt(q.n)} ${TROOPS[q.type].name}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn('train')}</div>`;
@@ -334,7 +334,7 @@ function renderInspect() {
     }
   } else {
     const m = e, tg = findTarget(m.tKind, m.tId);
-    const tn = tg ? (tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? NODE_NAME[tg.type] : tg.name) : '—';
+    const tn = tg ? (m.tName = tg.kind === 'camp' ? `Camp Lv ${tg.lvl}` : tg.kind === 'node' ? NODE_NAME[tg.type] : tg.name) : m.tName || 'the field';   // a cleared camp is gone, so remember its name
     const mine = m.owner === 'you';
     h = head(mine ? '⚑' : '☠', ownerColor(m.owner), mine ? (m.cmd ? cmdDef(m.cmd).name : 'Your Army') : `${ownerName(m.owner)} Host`, `${{ out: 'En route to', gather: 'Gathering at', back: 'Returning from' }[m.phase]} ${tn}`) +
       `<div class="kv"><div><small>Troops</small><b>${fmt(sum(m.troops))}</b></div><div><small>Power</small><b>${fmt(troopPower(m.troops))}</b></div><div><small>${m.phase === 'gather' ? 'Done in' : 'ETA'}</small><b>${fmtT(Math.max(0, m.phase === 'gather' ? m.gEnd - G.t : marchETA(m)))}</b></div></div>

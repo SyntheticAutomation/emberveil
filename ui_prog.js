@@ -109,7 +109,7 @@ function infirmaryCard() {
 function armyTabP() {
   const have = TT.filter(t => G.troops[t] > 0);
   let h = `<div class="sect">Garrison · ${fmt(troopPower(G.troops))} power</div><div class="troopgrid">`;
-  for (const t of have.length ? have : LINES) { const d = TROOPS[t]; h += `<div class="troop"><div class="mute small">${d.name} <span class="tier t${d.tier}">T${d.tier}</span></div><b>${fmt(G.troops[t])}</b><div class="stats">⚔ ${d.atk} · ⛨ ${d.def} · ♥ ${d.hp} · ⇢ ${d.spd} · ⛏ ${d.load}</div></div>`; }
+  for (const t of have.length ? have : LINES) { const d = { ...TROOPS[t], ...(typeof unitStats === 'function' ? unitStats(t) : {}) }; h += `<div class="troop"><div class="mute small">${d.name} <span class="tier t${d.tier}">T${d.tier}</span></div><b>${fmt(G.troops[t])}</b><div class="stats">⚔ ${d.atk} · ⛨ ${d.def} · ♥ ${d.hp} · ⇢ ${d.spd} · ⛏ ${d.load}</div></div>`; }
   h += `</div><div class="dim small" style="margin:4px 0 6px">Troops cost nothing to keep and your garrison has no limit. The War Hall level only sets how many you can train in one batch (${fmt(batchMax())}).</div>${infirmaryCard()}<div class="sect">War Hall · Lv ${G.b.barracks}</div>`;
   const q = G.q.train;
   if (q) h += `<div class="card"><div class="row sp"><span class="h">${q.promote ? 'Promoting to' : 'Training'} ${fmt(q.n)} ${TROOPS[q.type].name}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn('train')}</div>`;
@@ -190,11 +190,11 @@ function altarHTML() {
 }
 function exchangeHTML() {
   const P = G.prog, met = COMMANDERS.filter(d => P.met[d.id]).sort((a, b) => b.rarity - a.rarity);
-  let h = `<div class="card dim small">Buy a specific commander's sigils with Ember Sigils. Ten sigils recruit a commander you have met; after that they raise stars. You meet commanders by owning them, calling duplicates, or starting their questline.</div>`;
+  let h = `<div class="card dim small">Buy a specific commander's fragments with Ember Sigils. Ten fragments recruit a commander you have met; after that they raise stars. You meet commanders by drawing their fragments at the Altar, owning them, or starting their questline.</div>`;
   for (const d of met) {
     const c = cmdState(d.id), have = P.csig[d.id] || 0, need = c ? (c.stars < 6 ? STAR_COST[c.stars] : 0) : 10, rate = EXCHANGE_RATE[d.rarity];
     h += `<div class="card row">${face(d.id, 42)}<div class="grow"><div class="row sp"><b style="color:${RARITY[d.rarity].col}">${d.name}</b>${c ? starStr(c.stars) : '<span class="dim small">not recruited</span>'}</div>
-      <div class="row sp"><span class="small">Sigils <b>${have}</b>${need ? ` / ${need}` : ''}</span><span class="row" style="gap:4px"><button class="btn ghost sm" data-pa="exch" data-id="${d.id}:1" ${P.esig >= rate ? '' : 'disabled'}>+1 · ✦${rate}</button><button class="btn ghost sm" data-pa="exch" data-id="${d.id}:5" ${P.esig >= rate * 5 ? '' : 'disabled'}>+5</button></span></div></div></div>`;
+      <div class="row sp"><span class="small">Fragments <b>${have}</b>${need ? ` / ${need}` : ''}</span><span class="row" style="gap:4px"><button class="btn ghost sm" data-pa="exch" data-id="${d.id}:1" ${P.esig >= rate ? '' : 'disabled'}>+1 · ✦${rate}</button><button class="btn ghost sm" data-pa="exch" data-id="${d.id}:5" ${P.esig >= rate * 5 ? '' : 'disabled'}>+5</button></span></div></div></div>`;
   }
   return h;
 }
@@ -224,7 +224,7 @@ function renderCmd() {
   const h = `<div class="row" style="gap:14px">${face(id, 110, { cls: 'big' })}<div class="grow"><div class="row sp"><div class="h big" style="font-size:22px;color:${RARITY[d.rarity].col}">${d.name}</div>${UI.cdet.back === 'march' && UI.march ? '<button class="btn sm" data-pa="mback">⟵ Back to march</button>' : `<span class="row" style="gap:4px"><button class="btn sm" data-csopen="${id}">⤢ Studio</button><button class="btn ghost sm" data-act="close">✕</button></span>`}</div>
       <div class="mute">${d.title} · ${FACTIONS[d.faction].name}</div><div class="row" style="gap:8px;margin:4px 0">${rarTag(d.rarity)}${starStr(c.stars)}<span class="lvl" title="${rarityCapText(d.rarity)}">Lv ${c.level} / ${levelCap(c)}</span>${c.asc ? `<span class="dim small">Ascended ${c.asc}</span>` : ''}</div>
       <div class="lore">“${d.lore}”</div><div class="dim small">Name from ${FACTIONS[d.faction].lang}.</div>
-      <div class="row sp mt"><span class="small">Sigils <b>${have}</b>${c.stars < 6 ? ` / ${need} for ${c.stars + 1}★` : ' · fully starred'}</span>${c.stars < 6 ? `<button class="btn sm" data-pa="star" ${have >= need ? '' : 'disabled'}>Raise to ${c.stars + 1}★</button>` : ''}</div></div></div>
+      <div class="row sp mt"><span class="small">Fragments <b>${have}</b>${c.stars < 6 ? ` / ${need} for ${c.stars + 1}★` : ' · fully starred'}</span>${c.stars < 6 ? `<button class="btn sm" data-pa="star" ${have >= need ? '' : 'disabled'}>Raise to ${c.stars + 1}★</button>` : ''}</div></div></div>
     ${typeof leadHTML === 'function' ? leadHTML(id) : ''}<div class="sect">Abilities <span class="dim small">· ${abilitiesFor(id).length} with the signature · grow with stars, with points on their road, and with Ability power</span></div>
     <div class="abils">${abilityCards(id)}</div>
     <div class="sect">Total bonuses</div><div class="bonuses small">${Object.entries(keys).filter(([, v]) => v > .0005).map(([k, v]) => `<span>${TKEY[k] || KEY_NAME[k] || k} <b>+${pct(v)}</b></span>`).join('')}</div>
@@ -453,7 +453,7 @@ document.addEventListener('click', e => {
     case 'mbest': if (UI.march) { applyBest(UI.march); renderMarch(); } panel = false; break;
     case 'mdetail': openCmd(id); UI.cdet.back = 'march'; renderCmd(); panel = false; break;
     case 'mback': if (UI.march) renderMarch(); panel = false; break;
-    case 'tipOk': G.prog.tipQueue.shift(); showTip(); panel = false; break;
+    case 'tipOk': G.prog.tipQueue.shift(); window.__tipAt = window.__promptAt = Date.now(); showTip(); panel = false; break;
   }
   if (err) { notify(err, 'bad'); if (window.Sound) Sound.play('error'); }
   if (panel) renderPanel(true);
@@ -463,11 +463,15 @@ document.addEventListener('input', e => { const t = e.target; if (t.dataset.prom
 /* ---------- Steward tips ---------- */
 function showTip() {
   let box = $('#stewardTip'); const q = G.prog && G.prog.tipQueue;
-  const busy = !$('#modal').classList.contains('hidden') || UI.inCity || UI.inSpace || (typeof Tut !== 'undefined' && Tut.step >= 0);
+  const showing = box && !box.classList.contains('hidden');
+  // one prompt at a time: not next to a tour offer, and 20 s between tips
+  const busy = !$('#modal').classList.contains('hidden') || UI.inCity || UI.inSpace || (typeof Tut !== 'undefined' && Tut.step >= 0) || (!showing && (document.getElementById('tutOffer') || Date.now() - (window.__tipAt || 0) < 20000));
   if (!q || !q.length || busy) { if (box) box.classList.add('hidden'); return; }
   if (!box) { box = document.createElement('div'); box.id = 'stewardTip'; document.body.appendChild(box); }
   const t = q[0]; box.innerHTML = `<div class="row"><div class="stw">❦</div><div class="grow"><div class="h">${t.title}</div><div class="small">${t.text}</div></div></div><div class="row end mt"><button class="btn sm" data-pa="tipOk">Got it</button></div>`;
   box.classList.remove('hidden');
+  // sit above the selection card instead of under it
+  const ins = $('#inspect'), up = ins && !ins.classList.contains('hidden') && ins.offsetHeight; box.style.bottom = up ? (window.innerHeight - ins.getBoundingClientRect().top + 12) + 'px' : '';
 }
 setInterval(() => { if (G && G.prog) showTip(); }, 1500);
 
@@ -573,5 +577,5 @@ function marchEffects(M) {
     <div class="fxlist">${rows}</div>${maren}
     ${M.cmd2 && typeof doctrineOf === 'function' ? (() => { const D = doctrineOf(M.cmd, M.cmd2), cb = comradeBonus(M.cmd, M.cmd2); return `<div class="mdoc"><b>⚭ Doctrine: ${D.name}</b> <span class="small">${D.text}</span>${cb ? ` <span class="small" style="color:#8fd6a4">· Old comrades +${Math.round(cb * 100)}%</span>` : ''}</div>`; })() : M.cmd ? '<div class="dim small mt">Add a second commander to form a doctrine.</div>' : ''}
     <div class="dim small mt">Abilities in this battle (hover for when they fire; the second commander brings their first two at 60%):</div><div class="fxchips">${sk}</div>
-    <div class="dim small mt">Bonuses grow as commanders level up (from battles), gain stars (from Ember Sigils at the Altar) and spend talent points. Full breakdown: Heroes tab, then tap a commander.</div></div>`;
+    <div class="dim small mt">Bonuses grow as commanders level up (from battles), gain stars (from their fragments, drawn at the Altar) and spend talent points. Full breakdown: Heroes tab, then tap a commander.</div></div>`;
 }

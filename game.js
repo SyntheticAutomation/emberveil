@@ -599,6 +599,7 @@ function updateMarches(dt) {
 }
 function arrive(m) {
   const t = findTarget(m.tKind, m.tId);
+  if (t && !m.tName) m.tName = t.kind === 'camp' ? `Camp Lv ${t.lvl}` : t.kind === 'node' ? NODE_NAME[t.type] : t.name;
   if (!t) { m.phase = 'back'; if (m.owner === 'you') notify('Target vanished — your army turns home.'); return; }
   if (m.kind === 'gather') {
     if (t.occupied && t.occupied !== m.id) { m.phase = 'back'; if (m.owner === 'you') notify(`${NODE_NAME[t.type]} is already occupied.`, 'bad'); return; }

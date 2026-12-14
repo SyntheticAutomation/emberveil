@@ -127,6 +127,7 @@ function musterHTML() {
   const per = Math.floor(batchMax() * M.batch);
   return `<div class="sect">Auto-training</div><div class="card cmuster">
     <label class="toggle" data-msx="on"><span class="sw ${M.on ? 'on' : ''}"></span><span><b>${M.on ? 'Auto-training is on' : 'Train automatically'}</b> <span class="dim small">· whenever the War Hall is free, it starts the next batch for you</span></span></label>
+    <details class="cfold" data-fold="muster" ${(UI.cOpen && 'muster' in UI.cOpen ? UI.cOpen.muster : M.on) ? 'open' : ''}><summary>Settings: the army you want and how much to spend</summary>
     <div class="msub">1 · The army you want <span class="dim">(share of your army's power, always 100% in total)</span></div>
     <div class="mpresets">${Object.entries(MUSTER_PRESETS).map(([k, [n, , d]]) => `<button class="chip ${preset === k ? 'on' : ''}" data-msp="${k}" title="${d}">${n}</button>`).join('')}<span class="dim small">${preset ? MUSTER_PRESETS[preset][2] : 'Custom mix'}</span></div>
     ${LINES.map(l => `<div class="mrow"><span class="mname">${LINE_NAME[l]}</span>
@@ -137,6 +138,7 @@ function musterHTML() {
     <div class="mrow"><span class="mname">Troops per batch</span><input type="range" min="10" max="100" step="10" value="${Math.round(M.batch * 100)}" data-ms="batch"><b class="mpct">${fmt(per)}</b><span class="dim small">of ${fmt(batchMax())} the War Hall allows</span></div>
     <div class="mrow"><span class="mname">Always keep</span><input type="range" min="0" max="90" step="5" value="${Math.round(M.reserve * 100)}" data-ms="reserve"><b class="mpct">${Math.round(M.reserve * 100)}%</b><span class="dim small">of each resource untouched for buildings and research</span></div>
     <label class="toggle mt" data-msx="threats"><span class="sw ${M.threats ? 'on' : ''}"></span><span><b>Answer threats</b> <span class="dim small">· when an army marches on Aurelholt, train the troops that beat it</span></span></label>
+    </details>
     <div class="small mt">${G.q.train ? '⧗ The War Hall is busy; the next batch starts when it frees.' : p.why ? p.why : `Next batch: <b>${fmt(p.n)} ${TROOPS[p.type].name}</b> (${LINE_NAME[p.line]}, the line furthest below its target)`}${M.trained ? ` · ${fmt(M.trained)} trained so far` : ''}</div>
   </div>`;
 }

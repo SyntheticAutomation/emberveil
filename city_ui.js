@@ -67,9 +67,10 @@ function cityAdminHTML() {
 }
 const CLS_OPEN = { economy: 1 };   // groups open by default
 function cityBuildingsHTML() {
-  let h = '';
+  // the Keep caps every other building, so it is pinned on top instead of hiding in a folded group
+  let h = `<div class="cgrp ckeep" style="--cc:${CLS[BCAT.keep.cls].col}"><div class="small dim" style="margin:2px 0 6px">The Keep caps every other building's level</div>${bCard('keep')}</div>`;
   for (const cls of Object.keys(CLS)) {
-    const ids = BIDS.filter(id => BCAT[id].cls === cls); if (!ids.length) continue;
+    const ids = BIDS.filter(id => BCAT[id].cls === cls && id !== 'keep'); if (!ids.length) continue;
     const k = 'cls_' + cls, open = UI.cOpen && k in UI.cOpen ? UI.cOpen[k] : CLS_OPEN[cls], ready = ids.filter(canUpgrade).length;
     h += `<details class="cgrp" data-fold="${k}" ${open ? 'open' : ''} style="--cc:${CLS[cls].col}"><summary><span class="cgname">${CLS[cls].name}</span><span class="dim small">${ids.filter(id => bldOpenC(id)).length}</span>${ready ? `<span class="abadge grn" title="Ready to upgrade">${ready}</span>` : ''}</summary>${ids.map(bCard).join('')}</details>`;
   }
@@ -96,7 +97,7 @@ function bCard(id) {
     ${specReady ? `<div class="cspec">✦ Choose a specialization</div>` : ''}
     <div class="row sp mt">${max ? '<span class="mute">Maximum level</span>' : costHTML(c) + `<span class="time">⧗ ${fmtT(G.dev.instant ? 0 : bTime(id, L))}</span>`}
       <span class="row" style="gap:4px"><button class="btn ghost sm" data-ci="plan1" data-id="${id}" title="Add the next level to the plan" ${max ? 'disabled' : ''}>${planned ? '＋' + (planned.to - L) : '＋Plan'}</button><button class="btn sm" data-act="build" data-id="${id}" ${can ? '' : 'disabled'}>${busy ? 'Building…' : L ? 'Upgrade' : 'Build'}</button></span></div>
-    ${capped && !max ? '<div class="warn">Needs a higher Keep</div>' : ''}${kb ? `<div class="warn">Keep needs ${kb}</div>` : ''}</div>`;
+    ${capped && !max ? `<div class="warn">Needs Keep Lv ${L + 1} · <a class="klink" data-ci="inspect" data-id="keep">raise the Keep ›</a></div>` : ''}${kb ? `<div class="warn">Keep needs ${kb}</div>` : ''}</div>`;
 }
 
 /* ================= building inspector ================= */

@@ -104,7 +104,7 @@ const Tut = (() => {
   const xpOpen = () => { if (!el('#modalCard .xpgrid')) openExped(); };
   const MUSTER = [
     { title: 'Auto-training', enter: () => { closeModal(); UI.asub = 'train'; setTab('army'); }, target: () => card('.cmuster'), text: 'Turn on <b>auto-training</b> and the War Hall never sits idle: whenever it is free it starts a batch of the best tier you have unlocked.' },
-    { title: '1 · The army you want', target: () => card('.cmuster'), text: 'Pick a <b>preset</b> or drag the sliders to set what share of your army each line should be. The four always add up to <b>100%</b>: raise one and the others shrink. The bar under each slider is your army today and the white mark is the target; each batch goes to the line furthest below its mark.' },
+    { title: '1 · The army you want', enter: () => { UI.cOpen ||= {}; UI.cOpen.muster = true; renderPanel(true); }, target: () => card('.cmuster'), text: 'Pick a <b>preset</b> or drag the sliders to set what share of your army each line should be. The four always add up to <b>100%</b>: raise one and the others shrink. The bar under each slider is your army today and the white mark is the target; each batch goes to the line furthest below its mark.' },
     { title: '2 · How much to spend', target: () => card('.cmuster'), text: '<b>Troops per batch</b> is how many each batch trains, up to what the War Hall allows. <b>Always keep</b> is the share of every resource auto-training will never touch, so buildings and research keep theirs. <b>Answer threats</b> shifts training toward the troops that beat an army marching on you.' },
     { title: 'The garrison report', enter: () => { UI.asub = 'defend'; setTab('army'); }, target: () => card('.cgarrison'), text: 'Your troops at home by line, what they are <b>strong</b> and <b>weak</b> against (Infantry beat cavalry, cavalry beat archers, archers beat infantry), who leads the defense and how many beds are free.' },
     { title: 'Ask the Oracle', target: () => card('.cgarrison'), text: 'When an army marches on Aurelholt it appears here with its arrival time and the Oracle\'s odds that your walls hold, plus which troops would answer it. Click any march on the realm map to see its commanders and troops.', final: true },
@@ -269,9 +269,9 @@ const Tut = (() => {
     if (y < 12) y = 12;
     cardEl.style.left = x + 'px'; cardEl.style.top = y + 'px';
   }
-  function advance() { const s = steps()[cur]; try { s && s.done && s.done(); } catch (e) { } back = false; if (s && s.final) return finish(); show(cur + 1); }
+  function advance() { if (!tour) return; const s = steps()[cur]; try { s && s.done && s.done(); } catch (e) { } back = false; if (s && s.final) return finish(); show(cur + 1); }
   function goBack() { if (cur <= 0) return; back = true; entered = -1; show(cur - 1); }
-  function stop() { el('#tut').classList.add('hidden'); clearInterval(timer); timer = 0; cur = -1; tour = null; st().cur = null; }
+  function stop() { window.__promptAt = Date.now(); el('#tut').classList.add('hidden'); clearInterval(timer); timer = 0; cur = -1; tour = null; st().cur = null; }
   function finish() { const id = tour, s = steps()[cur]; try { s && s.done && s.done(); } catch (e) { } rec(id).done = true; rec(id).at = 0; stop(); notify(id === 'intro' ? 'Tutorial complete. The Reach is yours. More tours wait under ?' : `Tour complete: ${TOURS[id].name}`, 'season'); }
   function end() { const id = tour, at = cur; stop(); if (id) { rec(id).at = at; if (id === 'intro') rec(id).done = true; } notify(`Tour paused. Press ? to resume ${TOURS[id] ? TOURS[id].name : 'it'} or start another.`); }
   function startTour(id, from = 0) {
@@ -302,9 +302,12 @@ const Tut = (() => {
     offerId = id; const t = TOURS[id]; let o = el('#tutOffer'); if (!o) { o = document.createElement('div'); o.id = 'tutOffer'; o.className = 'glass'; document.body.appendChild(o); }
     o.innerHTML = `<div class="row"><div class="tli">${t.icon}</div><div class="grow"><b>New here? ${t.name}</b><div class="dim small">${t.desc} (${t.steps.length} steps)</div></div></div><div class="row end mt" style="gap:6px"><button class="btn ghost sm" data-to="never">Don't offer</button><button class="btn ghost sm" data-to="later">Later</button><button class="btn sm grn" data-to="go">Take the tour</button></div>`;
   }
-  document.addEventListener('click', e => { const b = e.target.closest('#tutOffer [data-to]'); if (!b) return; const id = offerId, a = b.dataset.to; closeOffer(); if (a === 'go') startTour(id); else if (a === 'never') st().offered[id] = 2; else st().offered[id] = 0, st().later = { ...(st().later || {}), [id]: Date.now() }; });
+  document.addEventListener('click', e => { const b = e.target.closest('#tutOffer [data-to]'); if (!b) return; const id = offerId, a = b.dataset.to; closeOffer(); window.__promptAt = Date.now(); if (a === 'go') startTour(id); else if (a === 'never') st().offered[id] = 2; else st().offered[id] = 0, st().later = { ...(st().later || {}), [id]: Date.now() }; });
   setInterval(() => {
-    if (!G || !G.prog || tour || offerId || document.hidden) return; const T = st(); if (!(T.tours.intro && T.tours.intro.done)) return;
+    if (!G || !G.prog || tour || offerId || document.hidden) return;
+    // one prompt at a time: never next to a Steward tip, and give the player a minute after a tour or offer closes
+    if (el('#stewardTip:not(.hidden)') || Date.now() - (window.__promptAt || 0) < 60000) return;
+    const T = st(); if (!(T.tours.intro && T.tours.intro.done)) return;
     const full = el('#atlas') ? 'atlas' : el('#cstudio') ? 'studio' : (window.City3D && City3D.active) || (window.Starmap && Starmap.active) ? 'scene' : null;   // never offer one tour on top of another full-screen view
     for (const [id, t] of Object.entries(TOURS)) { if (!t.when || T.offered[id] || (T.tours[id] && T.tours[id].done)) continue; if (full && id !== full) continue; if ((T.later || {})[id] && Date.now() - T.later[id] < 36e5) continue; let ok = false; try { ok = t.when(); } catch (e) { } if (ok) { offer(id); break; } }
   }, 1500);

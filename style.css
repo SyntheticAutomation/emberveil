@@ -1046,3 +1046,4 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 #raidTag.on{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#raidGlow.on{animation-duration:2.6s}}
 .shieldline.warn{background:rgba(255,90,90,.1);border-color:rgba(255,90,90,.35)}
+.klink{color:#f2c14e;cursor:pointer;text-decoration:underline}

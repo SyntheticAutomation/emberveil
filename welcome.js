@@ -41,7 +41,7 @@ const Welcome = (() => {
     }
     if (step === 'local') {
       const sf = SaveFile, can = sf && sf.supported, linked = can && sf.has(Saves.current());
-      return top + `<p class="wlintro">Your realm will be kept in this browser and stays when you close it.</p>
+      return top + `<p class="wlintro"><b>Your game saves itself</b> in this browser every 30 seconds, at each dawn and when you leave, with backups every 5 minutes, hour and day (☰ Menu → Saves). It stays when you close the tab.</p>
         <div class="wlopts"><div class="wlopt"><div class="grow"><b>One thing to know</b><div class="small mute">Clearing this browser's site data (often bundled with "clear cookies") erases games kept only in the browser. Clearing just the cache is fine.</div></div></div>
         ${can ? `<div class="wlopt rec"><div class="grow"><b>Keep a save file on this computer</b> <span class="tag">recommended</span><div class="small mute">Pick a file once and the game keeps it up to date. It survives clearing the browser; open it from this screen to carry on.</div></div>${linked ? `<span class="tag idle">✓ ${esc(sf.name[Saves.current()])}</span>` : '<button class="btn grn" data-wl="file">Choose a file…</button>'}</div>`
           : `<div class="wlopt"><div class="grow"><b>Keep a copy</b><div class="small mute">Now and then use ☰ Menu → <b>Export</b> to download your realm as a file, or sign in to Cloud saves later.</div></div></div>`}</div>
@@ -71,7 +71,8 @@ const Welcome = (() => {
   }
   // before the first game begins, one short card on how saving works
   function finish() {
-    if (step !== 'saved' && document.getElementById('welcome')) { step = 'saved'; return render(); }
+    // the 'Just play' screen already explains saving, so it goes straight in; every other path gets the saving card once
+    if (step !== 'saved' && step !== 'local' && document.getElementById('welcome')) { step = 'saved'; return render(); }
     localStorage.setItem(KEY, String(Date.now()));
     document.getElementById('welcome')?.remove();
     { Cloud.hold = false; Cloud.onChange = null; if (Cloud.ready()) Cloud.queue('manual'); }

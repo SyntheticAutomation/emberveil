@@ -20,7 +20,7 @@ It works on any computer, network or browser with nothing to install.
 - **Create an account**: opens Google's sign-up in a new tab; come back and sign in.
 - **Play without signing in**: the realm stays in this browser, including after you close it. The game asks the browser to treat its storage as persistent. Clearing the browser's *site data* still erases a game kept only in the browser (clearing just the cache does not), so in Chrome and Edge you can also **keep a save file on your computer** that the game updates as you play (`savefile.js`). It survives clearing the browser; **Returning? Open a save file** on the welcome screen brings the realm back.
 
-Before the game begins, one last card explains that **the game saves itself**: every 30 seconds, at each in-game dawn and when you leave the tab, to your Google Drive every 2 minutes if signed in, to your save file about once a minute if you linked one, plus rotating backups every 5 minutes, hourly and daily.
+Before the game begins, the game explains that **it saves itself** (on the "Just play" screen itself, or on one last card if you signed in): every 30 seconds, at each in-game dawn and when you leave the tab, to your Google Drive every 2 minutes if signed in, to your save file about once a minute if you linked one, plus rotating backups every 5 minutes, hourly and daily.
 
 To play the same game everywhere later, open ☰ Menu and **Sign in with Google**: your games sync through your own Google Drive (see *Cloud saves* below). Without signing in, each browser keeps its own saves, and ☰ Menu → Export / Import moves a game by file.
 
@@ -84,6 +84,8 @@ Long tabs are split into sub-tabs, and long lists fold. Badges show where someth
 
 ## The Army tab
 
+In the City tab's **Buildings** list, the **Ember Keep** is pinned at the top because it caps every other building's level. A building at the cap says which Keep level it needs, with a link straight to the Keep.
+
 The Army tab has three sub-tabs, each with a badge when something is happening there: **Train** (auto-training, your troops at home, the training queue and training by line), **Defend** (the garrison report, its strengths and weaknesses, and the Oracle's odds against every army marching on Aurelholt; a red badge counts them) and **Field** (the War Ledger summary, auto-expeditions and your armies in the field). The layout lives in `armytabs.js`.
 
 ## Buildings that open with City Level
@@ -125,7 +127,7 @@ Balance: every effect has a price in one value table (`NV` in nations.js). Stren
 - **Signature abilities.** Every commander has one move that is theirs alone (`signature.js`), from Eadric's Hearthward to Yi Sun-sin's Turtle Ship. It is open from 1★, pairs a main effect with a follow-up, grows with each star and with Ability power, and is never changed by talent roads or Evolutions. It always comes to battle, from a second commander too (at 60%), and leads the commander's ability list marked ✦, and the Studio shows it in a gold card under the commander's portrait and tagged in "Abilities with this build".
 - **The Ember Altar.** A call (10 Ember Sigils, ×10 for 90) brings **fragments** of one commander, not the whole commander: Common 5, Uncommon 4, Rare, Epic and Legendary 3. Ten fragments recruit a commander; after that, fragments raise stars (10, 20, 40, 80 and 120 for 2★ to 6★), so stars come slowly. An Epic is guaranteed within 30 calls and a Legendary within 90; a guaranteed one you don't own yet joins outright. The Exchange still sells a met commander's fragments for Ember Sigils.
 - **Commander growth.** Commander XP is scaled by `CMD_XP_RATE` (0.5). Rarity sets each commander's highest level: Common 20, Uncommon 30, Rare 60, Epic 80, Legendary 100. Stars open that height step by step (40/55/70/80/90/100% from 1★ to 6★, never below 20). Marauder camps go to Lv 60, with a warlord past Lv 15 and new camp abilities at Lv 20 and 35. Rival armies and the Rift grow with your strongest commander.
-- **Auto-training** (`musters.js`, Army tab). Trains the best unlocked tier toward your mix, never spending below your reserve, and can shift toward troops that counter an army marching on you. The **garrison report** shows each troop line's share, strengths and weaknesses, and the Oracle's odds that the walls hold against each incoming army.
+- **Auto-training** (`musters.js`, Army tab). Its settings fold away until you turn it on. Trains the best unlocked tier toward your mix, never spending below your reserve, and can shift toward troops that counter an army marching on you. The **garrison report** shows each troop line's share, strengths and weaknesses, and the Oracle's odds that the walls hold against each incoming army.
 - **March details.** Click any march on the realm map to see its commanders, troops by line, cargo and gathering rate.
 - **Background tabs.** A Web Worker heartbeat keeps the game running on real time while the tab is in the background. Gaps over two minutes (a sleeping computer) are settled like time away from the game.
 

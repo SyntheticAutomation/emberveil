@@ -102,7 +102,7 @@ function grantCommander(id, sigils = 0, why = '') {
   G.cmds.push({ id, level: 1, xp: 0, busy: false, stars: 1, tal: {}, builds: [], asc: 0, talV: TALENT_V });
   if (sigils) P.csig[id] = (P.csig[id] || 0) + sigils;
   annal(`${d.name}, ${d.title}, joins the Crown${why ? ' (' + why + ')' : ''}.`, RARITY[d.rarity].col);
-  if (d.rarity >= 3) stewardTip('firstEpic', `${RARITY[d.rarity].name} commander!`, `${d.name} has joined you. Commanders gain stars from their own sigils (duplicates and the Exchange), and each star raises their level cap and skill strength.`);
+  if (d.rarity >= 3) stewardTip('firstEpic', `${RARITY[d.rarity].name} commander!`, `${d.name} has joined you. Commanders gain stars from their own fragments (Altar calls and the Exchange), and each star raises their level cap and skill strength.`);
   return { id, dup: false };
 }
 function altarPull(n = 1) {
@@ -132,7 +132,7 @@ function exchangeBuy(id, n) {
 }
 function starUp(id) {
   const c = cmdState(id); if (!c) return 'Not recruited yet.'; if (c.stars >= 6) return 'Already 6 stars.';
-  const need = STAR_COST[c.stars], have = G.prog.csig[id] || 0; if (have < need) return `Needs ${need} sigils (you have ${have}).`;
+  const need = STAR_COST[c.stars], have = G.prog.csig[id] || 0; if (have < need) return `Needs ${need} fragments (you have ${have}).`;
   G.prog.csig[id] = have - need; c.stars++; notify(`${cmdDef(id).name} reached ${c.stars}★`, 'good'); emit('star', { id, stars: c.stars });
   if (c.stars === 6) stewardTip('sixStar', 'Six stars!', `${cmdDef(id).name} is fully awakened: their ultimate is stronger and they can now take the Hall of Legends trial.`);
   return null;
@@ -349,7 +349,7 @@ function claimEvent(kind, i) {
   notify(`Milestone reward: +${sig} Ember Sigils and tokens`, 'good'); return null;
 }
 const FEST_SHOP = [
-  { id: 'cmd', text: f => `${cmdDef(f.cmd).name}'s sigils ×5`, cost: 40, buy: f => { G.prog.met[f.cmd] = true; G.prog.csig[f.cmd] = (G.prog.csig[f.cmd] || 0) + 5; if (!owned(f.cmd) && G.prog.csig[f.cmd] >= 10) { G.prog.csig[f.cmd] -= 10; grantCommander(f.cmd, 0, 'festival'); } } },
+  { id: 'cmd', text: f => `${cmdDef(f.cmd).name}'s fragments ×5`, cost: 40, buy: f => { G.prog.met[f.cmd] = true; G.prog.csig[f.cmd] = (G.prog.csig[f.cmd] || 0) + 5; if (!owned(f.cmd) && G.prog.csig[f.cmd] >= 10) { G.prog.csig[f.cmd] -= 10; grantCommander(f.cmd, 0, 'festival'); } } },
   { id: 'esig', text: () => 'Ember Sigils ×20', cost: 25, buy: () => giveSigils(20, 'Festival shop') },
   { id: 'rp', text: () => 'Realm Point ×1', cost: 60, buy: () => { G.prog.rpBonus += 1; } },
   { id: 'res', text: () => 'Supply cache (resources)', cost: 15, buy: () => { for (const r of RES) G.res[r] += Math.round(3000 * (1 + G.b.keep) * (r === 'gold' ? .3 : 1)); } },
@@ -486,7 +486,7 @@ function recommendations() {
   if (realmSpent() < realmEarned()) add(80, 'hero', `Spend ${realmEarned() - realmSpent()} Realm Points`, 'Realm talents are permanent, account-wide power.', { tab: 'research', sub: 'realm' });
   const tp = G.cmds.filter(c => talentSpent(c) < talentPoints(c)); if (tp.length) add(60, 'hero', `Spend talent points on ${tp.length} commander${tp.length > 1 ? 's' : ''}`, 'Commanders earn one talent point per level.', { tab: 'cmd' });
   if (G.prog.esig >= PULL_COST) add(50, 'hero', `Recruit at the Ember Altar (${G.prog.esig} sigils)`, `Epic guaranteed: ${pityLeft(PITY_EPIC, G.prog.pity.epic)}; Legendary: ${pityLeft(PITY_LEG, G.prog.pity.leg)}.`, { tab: 'cmd', sub: 'altar' });
-  const su = G.cmds.find(c => c.stars < 6 && (G.prog.csig[c.id] || 0) >= STAR_COST[c.stars]); if (su) add(75, 'hero', `Raise ${cmdDef(su.id).name} to ${su.stars + 1}★`, 'You have the sigils. Stars raise the level cap and skills.', { tab: 'cmd', id: su.id });
+  const su = G.cmds.find(c => c.stars < 6 && (G.prog.csig[c.id] || 0) >= STAR_COST[c.stars]); if (su) add(75, 'hero', `Raise ${cmdDef(su.id).name} to ${su.stars + 1}★`, 'You have the fragments. Stars raise the level cap and skills.', { tab: 'cmd', id: su.id });
   const dt = [...G.prog.tasks.list, ...G.prog.weekly.list].filter(t => !t.claimed && taskProg(t) >= t.n).length; if (dt) add(90, 'eco', `Claim ${dt} finished task${dt > 1 ? 's' : ''}`, 'Tasks pay Ember Sigils and Realm Points.', { tab: 'guide', claim: 'tasks' });
   const ch = CHAPTERS.filter(c => !G.prog.chapters[c.id] && c.test()).length; if (ch) add(88, 'eco', `Claim ${ch} completed chapter${ch > 1 ? 's' : ''}`, 'Chapters reward Ember Sigils along the recommended path.', { tab: 'guide', claim: 'chapters' });
   if (G.envoys && G.envoys.length) add(85, 'eco', 'An envoy is waiting', 'Envoys leave if you ignore them, and the offer goes with them.', { tab: 'realms' });
@@ -505,7 +505,7 @@ function stewardTip(id, title, text) {
   (G.prog.tipQueue ||= []).push({ title, text });
 }
 function checkFirstUnlocks() {
-  if (G.prog.esig >= PULL_COST) stewardTip('altar', 'The Ember Altar', 'You have Ember Sigils. Spend them at the Altar in the Heroes tab: each call brings fragments of one commander, and 10 fragments recruit them. Odds are always shown, an Epic is guaranteed within 30 pulls and a Legendary within 90. Duplicates become that commander\'s sigils.');
+  if (G.prog.esig >= PULL_COST) stewardTip('altar', 'The Ember Altar', 'You have Ember Sigils. Spend them at the Altar in the Heroes tab: each call brings fragments of one commander, and 10 fragments recruit them. Odds are always shown, an Epic is guaranteed within 30 pulls and a Legendary within 90. Fragments of a commander you already have raise their stars.');
   if (realmEarned() > 0) stewardTip('realm', 'Realm talents', 'You earn 3 Realm Points per City Level. Spend them in the Lore tab under Realm Talents: five trees of permanent bonuses.');
   if (G.cmds.some(c => talentSpent(c) < talentPoints(c) && c.level >= 3)) stewardTip('talents', 'Commander talents', 'Each commander earns a talent point per level. Open a commander in the Heroes tab to spend them; you can save up to three builds and respec free once a day.');
   stewardTip('festival', `${currentFestival().name} is on`, `${currentFestival().how} Rewards are in the Events tab.`);
