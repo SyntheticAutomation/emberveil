@@ -41,7 +41,7 @@ function cityBuildersHTML() {
   const C = ensureCity(), qs = buildQueues(), slots = builderSlots();
   let h = `<div class="sect">Builders ${qs.length} / ${slots}${slots < 4 ? ` <span class="dim" title="Another builder at City Level ${slots === 2 ? 30 : 60}">+1 at ${slots === 2 ? 30 : 60}</span>` : ''}</div>`;
   for (const q of qs) h += `<div class="card cq" data-ci="inspect" data-id="${q.id}"><div class="row sp"><span class="h">${BUILDINGS[q.id].name} → Lv ${G.b[q.id] + 1}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn(q.qk)}</div>`;
-  if (qs.length < slots) h += `<div class="card idle row sp small"><span>${slots - qs.length} idle${C.plan.length || C.admin.on ? ' · waiting for resources' : ''}</span>${C.plan.length || C.admin.on ? '' : `<button class="btn ghost xs" data-csub="build">Build ›</button>`}</div>`;
+  if (qs.length < slots) h += `<div class="card idle row sp small"><span>${slots - qs.length} idle${C.paused ? ' · <span style="color:#ff9a8a">the plan and administrator are paused</span>' : C.admin.on && C.saving && BUILDINGS[C.saving.id] ? ` · administrator saving for ${BUILDINGS[C.saving.id].name}${C.saving.w < Infinity ? ` (~${fmtT(C.saving.w)})` : ''}${(C.admin.reserve || 0) > 0 ? ', keeping its reserve' : ''}` : C.plan.length || C.admin.on ? ' · waiting for resources' : ''}</span>${C.plan.length || C.admin.on ? '' : `<button class="btn ghost xs" data-csub="build">Build ›</button>`}</div>`;
   return h;
 }
 function cityPlanHTML() {

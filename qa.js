@@ -176,6 +176,15 @@ const QA = (() => {
       if (!G.q[BUILD_Q[0]] || G.q[BUILD_Q[0]].id !== id) throw 'plan step not started'; if (BUILD_Q.slice(1).some(k => G.q[k])) throw 'spare builder spent the plan\'s resources';
     } finally { const q = JSON.parse(q0); BUILD_Q.forEach((k, i) => G.q[k] = q[i]); G.city.plan = JSON.parse(p0); G.city.admin.on = a0; G.city.paused = ps; G.res = r0; G.city.log.splice(0, G.city.log.length - l0); }
   });
+  test('City', 'The administrator never leaves builders idle for long: it fills them with what it can afford when its top pick is far off', () => {
+    const q0 = JSON.stringify(BUILD_Q.map(k => G.q[k])), p0 = JSON.stringify(G.city.plan), a0 = JSON.stringify(G.city.admin), ps = G.city.paused, r0 = { ...G.res }, l0 = G.city.log.length, pr = prodRate;
+    try { for (const k of BUILD_Q) G.q[k] = null; G.city.plan = []; G.city.admin.on = true; G.city.paused = false; prodRate = () => .001;
+      const ids = BIDS.filter(id => id !== 'keep' && G.b[id] < G.b.keep && (typeof bldOpen !== 'function' || bldOpen(id))); if (ids.length < 5) return;
+      const cheap = ids.slice().sort((x, y) => sum(bCost(x, G.b[x])) - sum(bCost(y, G.b[y])))[0], c = bCost(cheap, G.b[cheap]);
+      for (const r of RES) G.res[r] = (c[r] || 0) * 1.05 + 20;
+      cityTick(3); const busy = BUILD_Q.filter(k => G.q[k]); if (!busy.length) throw 'administrator idle with ' + BUILDINGS[cheap].name + ' affordable (saving for ' + (G.city.saving && G.city.saving.id) + ')';
+    } finally { prodRate = pr; const q = JSON.parse(q0); BUILD_Q.forEach((k, i) => G.q[k] = q[i]); G.city.plan = JSON.parse(p0); G.city.admin = JSON.parse(a0); G.city.paused = ps; G.res = r0; G.city.log.splice(0, G.city.log.length - l0); G.city.saving = null; }
+  });
   test('Wall', 'The wall picker recommends the best, lists wall-road commanders first, and Appoint the best fills both posts', () => {
     const w0 = JSON.stringify(G.wallCmds || null), p0 = UI.wcPick;
     try { G.wallCmds = [null, null]; UI.wcPick = 0; const h = wallCmdHTML(), box = document.createElement('div'); box.innerHTML = h;

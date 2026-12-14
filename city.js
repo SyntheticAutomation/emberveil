@@ -327,8 +327,21 @@ function nextProject() {
   }
   cands.sort((a, b) => b.u - a.u);
   if (helper) { for (const c of cands.slice(0, 6)) if (canStart(c.id) && afterNeed(bCost(c.id, G.b[c.id]), need)) return { id: c.id, why: 'helper' }; return null; }
+  C.saving = null;
   for (const c of cands.slice(0, 3)) if (canStart(c.id, true)) return { id: c.id, why: 'admin' };
+  // none of the top three is affordable above the reserve: save for the best one only if it's close (10 minutes),
+  // otherwise keep the builders busy with the best upgrade that is affordable now
+  const top = cands.find(c => adminWait(c.id) < Infinity) || cands[0], w = top ? adminWait(top.id) : Infinity;
+  if (top && w <= 600) { C.saving = { id: top.id, w }; return null; }
+  for (const c of cands.slice(3)) if (canStart(c.id, true)) return { id: c.id, why: 'admin' };
+  if (top) C.saving = { id: top.id, w };
   return null;
+}
+// seconds of production until the administrator could start this above its reserve (Infinity: a resource isn't produced)
+function adminWait(id) {
+  const c = bCost(id, G.b[id]), R = G.city.admin.reserve || 0; let w = 0;
+  for (const r in c) { const need = c[r] + R * reserveScale(r) - G.res[r]; if (need > 0) { const p = prodRate(r); w = Math.max(w, p > 0 ? need / p : Infinity); } }
+  return w;
 }
 // what the plan will spend next: the next level of every goal's current step (busy ones too, since they finish soon)
 function planNeed() {
