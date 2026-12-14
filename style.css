@@ -1001,3 +1001,19 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .cs-learnbar{position:sticky;top:0;z-index:2;padding:8px 0 6px;margin-top:6px;background:linear-gradient(180deg,rgba(14,17,26,.98) 80%,rgba(14,17,26,0))}
 .cs-ab.sig{border-color:rgba(242,193,78,.45);background:linear-gradient(90deg,rgba(242,193,78,.1),transparent 70%)}
 .cs-sig{margin:8px 0;padding:8px 10px;border-radius:10px;border:1px solid rgba(242,193,78,.45);background:linear-gradient(135deg,rgba(242,193,78,.12),rgba(242,193,78,.02))}
+/* Studio: the selected talent breathes and sends out soft gold ripples so the eye finds it at once */
+.cs-n.sel .cs-med{outline:none;border-color:#ffe08a;animation:csSelGlow 2.4s ease-in-out infinite;position:relative;z-index:1}
+.cs-n.sel::before,.cs-n.sel::after{content:'';position:absolute;left:50%;top:28px;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;z-index:0;pointer-events:none;
+  border:2px solid rgba(255,214,110,.9);box-shadow:0 0 18px rgba(255,200,80,.55),inset 0 0 12px rgba(255,200,80,.35);animation:csRipple 2.4s cubic-bezier(.2,.6,.3,1) infinite}
+.cs-n.sel::after{animation-delay:1.2s}
+.cs-n.sel .cs-nl{color:#ffe08a;text-shadow:0 0 10px rgba(255,200,80,.7)}
+@keyframes csRipple{0%{transform:scale(.9);opacity:.95}70%{opacity:.25}100%{transform:scale(2.1);opacity:0}}
+@keyframes csSelGlow{0%,100%{box-shadow:0 0 10px 2px rgba(255,205,90,.45),0 4px 14px #000a;scale:1}50%{box-shadow:0 0 28px 9px rgba(255,205,90,.85),0 4px 14px #000a;scale:1.07}}
+.c-keystone.sel::before,.c-keystone.sel::after{top:38px;width:84px;height:84px;margin:-42px 0 0 -42px}.c-summit.sel::before,.c-summit.sel::after{top:34px;width:80px;height:80px;margin:-40px 0 0 -40px}.c-evolution.sel::before,.c-evolution.sel::after{width:70px;height:70px;margin:-35px 0 0 -35px}
+.c-keystone.sel .cs-med,.c-summit.sel .cs-med,.c-evolution.sel .cs-med{filter:drop-shadow(0 0 14px rgba(255,205,90,.9))}
+/* Reduce motion: no growing or moving, just a slow glow that brightens and fades in place */
+.cstudio.rm .cs-n.sel .cs-med{animation:csSelGlowStill 2.6s ease-in-out infinite!important}
+.cstudio.rm .cs-n.sel::before{animation:csRingStill 2.6s ease-in-out infinite;transform:scale(1.35)}
+.cstudio.rm .cs-n.sel::after{display:none}
+@keyframes csSelGlowStill{0%,100%{box-shadow:0 0 8px 2px rgba(255,205,90,.4),0 4px 14px #000a}50%{box-shadow:0 0 26px 8px rgba(255,205,90,.85),0 4px 14px #000a}}
+@keyframes csRingStill{0%,100%{opacity:.25}50%{opacity:.9}}
