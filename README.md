@@ -20,6 +20,8 @@ It works on any computer, network or browser with nothing to install.
 - **Create an account**: opens Google's sign-up in a new tab; come back and sign in.
 - **Play without signing in**: the realm stays in this browser, including after you close it. The game asks the browser to treat its storage as persistent. Clearing the browser's *site data* still erases a game kept only in the browser (clearing just the cache does not), so in Chrome and Edge you can also **keep a save file on your computer** that the game updates as you play (`savefile.js`). It survives clearing the browser; **Returning? Open a save file** on the welcome screen brings the realm back.
 
+Before the game begins, one last card explains that **the game saves itself**: every 30 seconds, at each in-game dawn and when you leave the tab, to your Google Drive every 2 minutes if signed in, to your save file about once a minute if you linked one, plus rotating backups every 5 minutes, hourly and daily.
+
 To play the same game everywhere later, open ☰ Menu and **Sign in with Google**: your games sync through your own Google Drive (see *Cloud saves* below). Without signing in, each browser keeps its own saves, and ☰ Menu → Export / Import moves a game by file.
 
 ## Running it locally

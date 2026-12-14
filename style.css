@@ -1017,3 +1017,7 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 .cstudio.rm .cs-n.sel::after{display:none}
 @keyframes csSelGlowStill{0%,100%{box-shadow:0 0 8px 2px rgba(255,205,90,.4),0 4px 14px #000a}50%{box-shadow:0 0 26px 8px rgba(255,205,90,.85),0 4px 14px #000a}}
 @keyframes csRingStill{0%,100%{opacity:.25}50%{opacity:.9}}
+/* welcome: how saving works */
+.wlsaves{display:grid;gap:8px;margin-top:10px}
+.wlsave{display:flex;gap:12px;align-items:flex-start;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.wlsi{font-size:18px;width:24px;text-align:center;line-height:1.3}

@@ -47,6 +47,18 @@ const Welcome = (() => {
           : `<div class="wlopt"><div class="grow"><b>Keep a copy</b><div class="small mute">Now and then use ☰ Menu → <b>Export</b> to download your realm as a file, or sign in to Cloud saves later.</div></div></div>`}</div>
         <div class="row end mt" style="gap:8px"><button class="btn ghost" data-wl="back">↩ Back</button><button class="btn ${linked || !can ? 'grn' : ''}" data-wl="begin">${linked || !can ? 'Begin' : 'Not now, begin'}</button></div>`;
     }
+    if (step === 'saved') {
+      const drive = Cloud.ready && Cloud.ready(), file = SaveFile && SaveFile.supported && SaveFile.has(Saves.current());
+      const row = (icon, t, d) => `<div class="wlsave"><span class="wlsi">${icon}</span><div><b>${t}</b><div class="small mute">${d}</div></div></div>`;
+      return top + `<p class="wlintro"><b>Your game saves itself.</b> There is no save button to remember.</p>
+        <div class="wlsaves">
+          ${row('⟳', 'Every 30 seconds', 'and at each dawn in the game, and the moment you close or leave the tab.')}
+          ${drive ? row('☁', 'To your Google Drive', 'every 2 minutes and when you leave, so any computer you sign in on picks up where you left off.') : row('🖥', 'In this browser', 'kept when you close it. Sign in to Cloud saves from ☰ Menu any time to carry it to other devices.')}
+          ${file ? row('💾', 'To your save file', 'about once a minute, on this computer.') : ''}
+          ${row('🛟', 'Backups too', 'every 5 minutes, every hour and every day. ☰ Menu → Saves can roll back if something ever goes wrong.')}
+        </div>
+        <div class="row end mt"><button class="btn grn" data-wl="go">Got it, begin ⟶</button></div>`;
+    }
     return '';
   }
   function render() { const c = document.querySelector('#welcome .wlcard'); if (c) c.innerHTML = html(); }
@@ -57,7 +69,9 @@ const Welcome = (() => {
     let el = document.getElementById('welcome'); if (!el) { el = document.createElement('div'); el.id = 'welcome'; el.innerHTML = '<div class="wlcard glass"></div>'; document.body.appendChild(el); }
     document.getElementById('nationPick')?.remove(); render();
   }
+  // before the first game begins, one short card on how saving works
   function finish() {
+    if (step !== 'saved' && document.getElementById('welcome')) { step = 'saved'; return render(); }
     localStorage.setItem(KEY, String(Date.now()));
     document.getElementById('welcome')?.remove();
     { Cloud.hold = false; Cloud.onChange = null; if (Cloud.ready()) Cloud.queue('manual'); }
@@ -67,7 +81,7 @@ const Welcome = (() => {
   function onCloud() {
     if (!document.getElementById('welcome') || step !== 'start') return render();
     if (!Cloud.ready()) { busy = ''; return render(); }
-    Cloud.refresh().then(() => { if (Cloud.away().length) { step = 'drive'; render(); } else { notify(`☁ Signed in${Cloud.email() ? ' as ' + Cloud.email() : ''}. Your realm is kept in your Google Drive.`, 'good'); finish(); } }).catch(e => { Cloud.err = e.message; busy = ''; render(); });
+    Cloud.refresh().then(() => { if (Cloud.away().length) { step = 'drive'; render(); } else { notify(`☁ Signed in${Cloud.email() ? ' as ' + Cloud.email() : ''}. Your realm is kept in your Google Drive.`, 'good'); busy = ''; finish(); } }).catch(e => { Cloud.err = e.message; busy = ''; render(); });
   }
 
   document.addEventListener('click', e => {
@@ -78,6 +92,7 @@ const Welcome = (() => {
     if (a === 'back') { step = 'start'; return render(); }
     if (a === 'file') { SaveFile.link().then(n => { notify('💾 Saving to ' + n + ' on this computer', 'good'); render(); }).catch(err => { if (err.name !== 'AbortError') notify(err.message, 'bad'); }); return; }
     if (a === 'begin') return finish();
+    if (a === 'go') return finish();
     if (a === 'continue') { leaving(); Cloud.hold = false; Cloud.play(b.dataset.id).catch(err => { window.__noSave = false; localStorage.removeItem(DROP); notify(err.message, 'bad'); }); return; }
     if (a === 'open') { SaveFile.openFile().then(r => { leaving(); notify(`Opened “${r.title}” (Day ${r.day}, City Level ${r.keep})`, 'good'); Saves.switchTo(r.id); }).catch(err => { if (err.name !== 'AbortError') notify('That file cannot be used: ' + err.message, 'bad'); }); return; }
   });

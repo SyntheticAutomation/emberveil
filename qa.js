@@ -421,7 +421,7 @@ const QA = (() => {
   test('UI', 'Every tab and sub-view renders', () => { for (const t of Object.keys(TABS)) { setTab(t); if (!$('#tabBody').innerHTML.trim()) throw t + ' empty'; } for (const s of ['roster', 'altar', 'exchange', 'legends']) { UI.csub = s; TABS.cmd(); } for (const t in REALM_DEF) { UI.rsub = 'realm'; UI.rtree = t; TABS.research(); } UI.rsub = 'academy'; openCmd(G.cmds[0].id); closeModal(); showReveal([{ id: G.cmds[0].id, rarity: 2, dup: true }]); closeModal(); setTab('city'); });
   test('Saves', 'Cloud saves: upload, update, and never overwrite newer progress from another device', async () => { if (typeof Cloud === 'undefined') throw 'cloud.js missing'; const r = await Cloud._selftest(); if (r) throw r; });
   test('Saves', 'Cloud saves card appears in the Saves menu', () => { openSaves(); const c = $('#modalCard .svcloud'); closeModal(); if (!c) throw 'no cloud card'; if (Cloud.configured && !Cloud.on() && !/Sign in with Google/.test(c.innerHTML)) throw 'no sign-in button'; });
-  test('Saves', 'Welcome screen offers Google sign-in, account creation and playing in the browser, then starts the tutorial', () => {
+  test('Saves', 'Welcome screen offers Google sign-in, account creation and playing in the browser, explains autosave, then starts the tutorial', () => {
     const had = localStorage.getItem(Welcome.KEY); let started = false;
     try { Welcome.show(() => { started = true; }); const w = $('#welcome'); if (!w) throw 'no welcome screen';
       for (const a of ['create', 'skip', 'open']) if (!w.querySelector(`[data-wl=${a}]`)) throw 'missing ' + a;
@@ -429,7 +429,8 @@ const QA = (() => {
       if (!Cloud.hold) throw 'cloud uploads not held while choosing';
       w.querySelector('[data-wl=skip]').click(); if (Welcome.step !== 'local' || !$('#welcome [data-wl=begin]')) throw 'play-in-browser step';
       if (!/site data/.test($('#welcome').innerText)) throw 'does not explain what clearing browser data does';
-      $('#welcome [data-wl=begin]').click(); if ($('#welcome')) throw 'did not close'; if (!started) throw 'tutorial not started';
+      $('#welcome [data-wl=begin]').click(); if (Welcome.step !== 'saved' || !/saves itself/.test($('#welcome').innerText) || !/30 seconds/.test($('#welcome').innerText)) throw 'does not explain autosave before the game begins';
+      if (started) throw 'started before the autosave note'; $('#welcome [data-wl=go]').click(); if ($('#welcome')) throw 'did not close'; if (!started) throw 'tutorial not started';
       if (Cloud.hold) throw 'cloud still held';
     } finally { $('#welcome')?.remove(); had ? localStorage.setItem(Welcome.KEY, had) : localStorage.removeItem(Welcome.KEY); Cloud.hold = false; }
   });
