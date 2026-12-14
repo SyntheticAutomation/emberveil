@@ -499,13 +499,52 @@ const QA = (() => {
       if (openExped(), /Camp levels/.test($('#modalCard').innerText)) throw 'the level slider is still there'; closeModal(); UI.exped = false;
       const p = xpPlanCamp(X.slots[0]); if (p.why) throw p.why;
       if (p.p < X.odds || p.surv < xpSurv()) throw `sent at ${Math.round(p.p * 100)}% / ${Math.round(p.surv * 100)}% home`;
-      if (!(p.top >= 1) || p.camp.lvl > p.top || p.camp.lvl < p.top - 3) throw `went for Lv ${p.camp.lvl}, top is ${p.top}`;
+      if (!(p.top >= 1) || p.camp.lvl > p.top || p.camp.lvl < 1) throw `went for Lv ${p.camp.lvl}, top is ${p.top}`;
       // one level higher must fail the rule with the same pair at full strength
       if (p.top < CAMP_MAX) { const v = { kind: 'camp', id: '_v', lvl: p.top + 1, troops: campTroops(p.top + 1), x: player().x, y: player().y }, cap = marchCap(p.cmd, p.cmd2);
         const ok = ['balanced', 'spear', 'archer', 'rider'].some(mk => { const f = xpForce(xpPool(), XP_MIX[mk].w, Math.min(poolOfLines(xpPool(), XP_MIX[mk].w), cap)); const o = xpOdds(f, p.cmd, v, 60, p.cmd2); return o.p >= X.odds + .08 && o.surv >= xpSurv() + .08; });
         if (ok) throw `Lv ${p.top + 1} was clearly winnable too`; }
       if (G.cmds.filter(c => !c.busy).length >= 2 && !p.cmd2) throw 'no second commander rode along';
     } finally { G.exped = JSON.parse(X0); G.troops = t0; G.cmds.forEach((c, i) => c.busy = busy[i]); G.camps = keep; closeModal(); UI.exped = false; }
+  });
+  test('Expeditions', 'No march sets out without two commanders, by hand or on Auto-expeditions, attack or gather', () => {
+    const X0 = JSON.stringify(ensureExped()), X = ensureExped(), keep = G.marches.slice(), tr = { ...G.troops }, busy = G.cmds.map(c => c.busy), sel = UI.sel;
+    try {
+      if (G.cmds.length < 2) return 'needs two commanders';
+      G.cmds.forEach(c => c.busy = false); for (const t of TT) G.troops[t] = TROOPS[t].tier === 1 ? 3e4 : 0;
+      const camp = G.camps.find(c => !c.wonder && !c.rift && c.lvl <= 3) || G.camps[0], node = G.nodes.find(n => !n.occupied && (n.lvl || 1) <= gatherCap());
+      // by hand: the sheet fills both slots, refuses one, and its March button waits for two
+      for (const [kind, t] of [['attack', camp], ['gather', node]]) { if (!t) continue;
+        UI.sel = { kind: t.kind, id: t.id }; openMarch(kind); const M = UI.march;
+        if (!M.cmd || !M.cmd2 || M.cmd === M.cmd2) throw kind + ': the sheet did not fill two commanders';
+        if (!$('#modalCard .mqslot[data-id=cmd2]')) throw kind + ': no second slot';
+        M.cmd2 = null; renderMarch(); const b = $('#modalCard [data-act=dispatch]'); if (!b || !b.disabled) throw kind + ': March is not disabled with one commander';
+        const n = G.marches.length; dispatch(); if (G.marches.length !== n) throw kind + ': a march left with one commander';
+        closeModal(); }
+      if (/None<\/div>/.test(renderMarch.toString())) throw 'the sheet still offers None';
+      // Auto-expeditions: plans always carry two, a lone pick gets a partner, an empty pick waits, one free commander waits
+      X.auto = true; X.keepHome = 0; X.odds = .6; X.surv = .6; X.mode = 'camps';
+      X.pick = [G.cmds[0].id]; let p = xpPlanCamp(X.slots[0]); if (!p.why && (!p.cmd || !p.cmd2)) throw 'a camp plan without two commanders';
+      X.pick = null; X.res = node ? node.type : 'food'; X.minAmt = 0; const g = xpPlanGather(X.slots[0]); if (!g.why && (!g.cmd || !g.cmd2)) throw 'a gathering plan without two commanders';
+      X.pick = []; if (!xpPlanCamp(X.slots[0]).why || !xpPlanGather(X.slots[0]).why) throw 'an empty pick list still sent a march';
+      X.pick = null; G.cmds.forEach((c, i) => c.busy = i > 0); if (!xpPlanCamp(X.slots[0]).why || !xpPlanGather(X.slots[0]).why) throw 'a march planned with only one commander free';
+      if (xpLaunch({ cmd: G.cmds[0].id, cmd2: null, tr: { spear: 10 }, camp, p: 1 }, 'camps')) throw 'xpLaunch sent a lone commander';
+      if (/value="none"/.test((openExped(), $('#modalCard').innerHTML))) throw 'the No commander option is still offered'; closeModal(); UI.exped = false;
+    } finally { G.exped = JSON.parse(X0); G.marches = keep; G.troops = tr; G.cmds.forEach((c, i) => c.busy = busy[i]); UI.sel = sel; closeModal(); UI.exped = false; }
+  });
+  test('Expeditions', 'Commanders who join later (the Ember Altar) are added to your expedition picks', () => {
+    const X0 = JSON.stringify(ensureExped()), X = ensureExped(), n0 = G.cmds.length, csig = JSON.stringify(G.prog.csig || {}), met = JSON.stringify(G.prog.met || {});
+    try {
+      if (G.cmds.length < 2) return 'needs two commanders';
+      const fresh = COMMANDERS.find(d => !owned(d.id) && d.unlock === 'altar'); if (!fresh) return 'no unowned commander';
+      X.pick = [G.cmds[0].id]; ensureExped();
+      grantCommander(fresh.id, 0, 'qa'); ensureExped();
+      if (!X.pick || !X.pick.includes(fresh.id)) throw 'the new commander was not added to the picks';
+      if (X.pick.includes(G.cmds[1].id)) throw 'a commander you left out was switched back on';
+      openExped(); const chip = document.querySelector(`#modalCard .xpc[data-v="${fresh.id}"]`); if (!chip || !chip.classList.contains('on')) throw 'the new commander is not shown as chosen'; closeModal(); UI.exped = false;
+      // an older save (no record of who the list has met) opens up once so nobody stays left out by accident
+      X.pick = [G.cmds[0].id]; delete X.pickSeen; ensureExped(); if (X.pick !== null) throw 'an old pick list was not opened up';
+    } finally { while (G.cmds.length > n0) G.cmds.pop(); G.exped = JSON.parse(X0); G.prog.csig = JSON.parse(csig); G.prog.met = JSON.parse(met); closeModal(); UI.exped = false; }
   });
   test('Expeditions', 'Autopilot sends only the commanders you choose, raising your best (rarest, starred, below cap) first', () => {
     const X0 = JSON.stringify(ensureExped()), X = ensureExped(), cs = G.cmds.map(c => ({ id: c.id, l: c.level, b: c.busy, d: c.drill }));

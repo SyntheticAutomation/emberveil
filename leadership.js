@@ -31,7 +31,7 @@ function fitCap(tr, cap) {
   _ums();
   const box = document.getElementById('msum'); if (!box) return;
   const n = sum(M.troops), full = n >= cap;
-  box.insertAdjacentHTML('afterbegin', `<div class="leadbar" style="grid-column:1/-1"><span>⚑ Leadership</span><span class="leadtrack"><i style="width:${Math.min(100, n / cap * 100)}%;background:${full ? '#f2c14e' : '#8fd6a4'}"></i></span><b>${fmt(n)} / ${fmt(cap)}</b><span class="dim small">${M.cmd ? `${cmdDef(M.cmd).name.split(' ')[0]} ${fmt(leadCap(M.cmd))}${M.cmd2 && M.kind !== 'gather' ? ` + ${cmdDef(M.cmd2).name.split(' ')[0]} ${fmt(Math.round(leadCap(M.cmd2) * .5))}` : ''}` : 'no commander: a band of at most ' + NO_LEAD}</span></div>`);
+  box.insertAdjacentHTML('afterbegin', `<div class="leadbar" style="grid-column:1/-1"><span>⚑ Leadership</span><span class="leadtrack"><i style="width:${Math.min(100, n / cap * 100)}%;background:${full ? '#f2c14e' : '#8fd6a4'}"></i></span><b>${fmt(n)} / ${fmt(cap)}</b><span class="dim small">${M.cmd ? `${cmdDef(M.cmd).name.split(' ')[0]} ${fmt(leadCap(M.cmd))}${M.cmd2 ? ` + ${cmdDef(M.cmd2).name.split(' ')[0]} ${fmt(Math.round(leadCap(M.cmd2) * .5))}` : ''}` : 'no commander: a band of at most ' + NO_LEAD}</span></div>`);
 }; }
 { const _d = dispatch; dispatch = function () { const M = UI.march; if (M) Object.assign(M.troops, fitCap(M.troops, marchCapOf(M))); return _d(); }; }
 

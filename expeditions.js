@@ -25,7 +25,15 @@ function xpCampRange() { const L = xpCamps().map(c => c.lvl); return L.length ? 
 function ensureExped() {
   G.exped ||= { on: false, mode: 'camps', marches: 2, dur: 4, until: 0, auto: true, odds: .9, keepHome: .3, res: 'auto', minAmt: 5000, hold: true,
     slots: [], stats: { runs: 0, wins: 0, losses: 0, loot: {}, lost: 0 }, log: [] };
-  const X = G.exped; X.slots ||= []; while (X.slots.length < 6) X.slots.push({ cmd: 'auto', mix: 'oracle', size: 'oracle', n: 1000, share: { spear: 34, archer: 33, rider: 33 } });
+  const X = G.exped; X.slots ||= [];
+  // commanders who join after you picked are added to your picks (an older save's pick list is opened up once,
+  // since it can't tell who joined later); X.pickSeen remembers every commander the list has already met
+  if (G.cmds && (!X.pickSeen || X.pickSeen.length !== G.cmds.length)) {
+    if (X.pick && !X.pickSeen) X.pick = null;
+    else if (X.pick) { const seen = new Set(X.pickSeen); for (const c of G.cmds) if (!seen.has(c.id) && !X.pick.includes(c.id)) X.pick.push(c.id); if (X.pick.length === G.cmds.length) X.pick = null; }
+    X.pickSeen = G.cmds.map(c => c.id);
+  } while (X.slots.length < 6) X.slots.push({ cmd: 'auto', mix: 'oracle', size: 'oracle', n: 1000, share: { spear: 34, archer: 33, rider: 33 } });
+  for (const s of X.slots) if (s.cmd === 'none') s.cmd = 'auto';   // marches no longer go out without commanders
   return X;
 }
 const xpMine = () => G.marches.filter(m => m.owner === 'you' && m.auto);
@@ -107,17 +115,20 @@ function xpPlanCamp(slot) {
   const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player();
   const idle = xpIdle(), auto = X.auto || slot.cmd === 'auto';
   // Autopilot goes down your chosen commanders in focus order; the next-strongest of your picks rides along as second commander
-  const order = auto ? xpCmdOrder(idle.filter(xpAllowed)).map(c => c.id) : [slot.cmd === 'none' ? null : slot.cmd].filter(c => c === null || idle.some(i => i.id === c));
+  // every march takes two commanders: with fewer than two free, or none of your picks free, the march waits
+  if (idle.length < 2) return { why: 'every march needs two free commanders' };
+  if (auto && X.pick && !X.pick.length) return { why: 'choose at least one commander below' };
+  const order = auto ? xpCmdOrder(idle.filter(xpAllowed)).map(c => c.id) : [slot.cmd].filter(c => idle.some(i => i.id === c));
   // the first four in your focus order; if none of them can win, your strongest free picks get a turn, so a march
   // never sits idle just because the commanders being raised are still too weak
   const strong = auto ? order.slice(4).sort((a, b) => leadCap(b) - leadCap(a)).slice(0, 3) : [];
-  const cmds = auto ? [...order.slice(0, 4), ...strong, ...(X.pick && X.pick.length ? [] : order.length ? [] : [null])] : order;
+  const cmds = auto ? [...order.slice(0, 4), ...strong] : order;
   if (auto && !cmds.length) return { why: 'all the commanders you chose are busy' };
   if (!cmds.length) return { why: 'the chosen commander is busy' };
   const mixes = X.auto || slot.mix === 'oracle' ? ['balanced', 'spear', 'archer', 'rider'] : [slot.mix];
   const have = sum(pool);
   for (const cmd of cmds) {
-    const cmd2 = cmd ? xpSecond(cmd, auto ? order : []) : null;
+    const cmd2 = xpSecond(cmd, auto ? order : []); if (!cmd2) continue;
     // a pair that just failed is not asked again for five minutes, unless it has 10% more troops or levels up
     const nk = [cmd, cmd2, cmd ? cmdState(cmd).level : 0, cmd2 ? cmdState(cmd2).level : 0, X.odds, xpSurv(), mixes.join()].join('|');
     const nw = _xpNoWin[nk]; if (nw && have <= nw.have * 1.1 && G.t < nw.t + 300) continue;
@@ -162,8 +173,9 @@ function xpPlanGather(slot) {
   const X = ensureExped(), pool = xpPool(), taken = new Set(G.marches.filter(m => m.owner === 'you').map(m => m.tId)), me = player(), cap = gatherCap();
   const idle = xpIdle(), auto = X.auto || slot.cmd === 'auto';
   let leads;
-  if (auto) { const ok = idle.filter(xpAllowed).sort((a, b) => (typeof gatherEdge === 'function' ? gatherEdge(b.id) - gatherEdge(a.id) : 0) || leadCap(b.id) - leadCap(a.id)); leads = ok.length ? ok.slice(0, 3).map(c => c.id) : [null]; }
-  else if (slot.cmd === 'none') leads = [null];
+  if (idle.length < 2) return { why: 'every march needs two free commanders' };
+  if (auto && X.pick && !X.pick.length) return { why: 'choose at least one commander below' };
+  if (auto) { const ok = idle.filter(xpAllowed).sort((a, b) => (typeof gatherEdge === 'function' ? gatherEdge(b.id) - gatherEdge(a.id) : 0) || leadCap(b.id) - leadCap(a.id)); if (!ok.length) return { why: 'all the commanders you chose are busy' }; leads = ok.slice(0, 3).map(c => c.id); }
   else { if (!idle.some(c => c.id === slot.cmd)) return { why: 'the chosen commander is busy' }; leads = [slot.cmd]; }
   const allowed = idle.filter(c => !auto || xpAllowed(c)).map(c => c.id);
   for (const type of xpResOrder()) {
@@ -172,7 +184,7 @@ function xpPlanGather(slot) {
     if (!nodes.length) continue;
     let best = null;
     for (const cmd of leads) {
-      const cmd2 = cmd ? xpSecond(cmd, allowed) : null, lim = typeof marchCap === 'function' ? marchCap(cmd, cmd2) : 1e9;
+      const cmd2 = xpSecond(cmd, allowed); if (!cmd2) continue; const lim = typeof marchCap === 'function' ? marchCap(cmd, cmd2) : 1e9;
       for (const n of nodes) {
         let tr;
         if (!X.auto && slot.size === 'fixed') { const w = slot.mix === 'custom' ? slot.share : (XP_MIX[slot.mix] || XP_MIX.balanced).w || XP_MIX.balanced.w; tr = xpForce(pool, w, Math.min(slot.n, lim)); }
@@ -188,6 +200,7 @@ function xpPlanGather(slot) {
   return { why: sum(pool) <= 0 ? 'no troops free to gather' : 'no free deposits of that kind you can gather' };
 }
 function xpLaunch(plan, kind) {
+  if (!plan.cmd || !plan.cmd2 || plan.cmd === plan.cmd2) return null;   // never a march without two commanders
   const target = kind === 'gather' ? plan.node : plan.camp;
   if (typeof fitCap === 'function') plan.tr = fitCap(plan.tr, marchCap(plan.cmd));
   for (const t of TT) { plan.tr[t] = Math.min(plan.tr[t] || 0, G.troops[t] || 0); G.troops[t] -= plan.tr[t]; }
@@ -325,7 +338,7 @@ function openExped() {
   const X = ensureExped(), top = xpTopLevel(), maxM = xpMaxMarches(), di = XP_DUR.indexOf(X.dur), S = X.stats;
   const chip = (k, v, label, on) => `<button class="tchip ${on ? 'on' : ''}" data-xp="${k}" data-v="${v}">${label}</button>`;
   const slider = (k, min, max, v, step = 1) => `<input type="range" min="${min}" max="${max}" step="${step}" value="${v}" data-xps="${k}">`;
-  const cmdOpts = sel => `<option value="auto" ${sel === 'auto' ? 'selected' : ''}>Oracle picks</option><option value="none" ${sel === 'none' ? 'selected' : ''}>No commander</option>${G.cmds.map(c => `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>${cmdDef(c.id).name} (Lv ${c.level})</option>`).join('')}`;
+  const cmdOpts = sel => `<option value="auto" ${sel === 'auto' ? 'selected' : ''}>Oracle picks</option>${G.cmds.map(c => `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>${cmdDef(c.id).name} (Lv ${c.level})</option>`).join('')}`;
   const mixOpts = sel => `<option value="oracle" ${sel === 'oracle' ? 'selected' : ''}>Oracle's best mix</option>${Object.entries(XP_MIX).map(([k, m]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${m.name}</option>`).join('')}`;
   let h = `<div class="row sp"><div><div class="h big" style="font-size:22px">Auto-expeditions</div><div class="mute small">Marches go out on their own, again and again. If the page sleeps or the game is closed, the time away (up to 12 hours) is played out when you return. ${expedStatus()}</div></div><button class="btn ghost sm" data-xp="close">✕</button></div>
     <div class="sect">What to do</div><div class="cpol">${chip('mode', 'camps', '⚔ Farm marauder camps', X.mode === 'camps')}${chip('mode', 'gather', '⛏ Gather resources', X.mode === 'gather')}</div>
@@ -346,7 +359,7 @@ function openExped() {
       <div class="cpol">${Object.entries(XP_FOCUS).map(([k, [n, d]]) => `<button class="tchip ${(X.focus || 'raise') === k ? 'on' : ''}" data-xp="focus" data-v="${k}" title="${d}">${n}</button>`).join('')}</div>
       <div class="dim small">${XP_FOCUS[X.focus || 'raise'][1]}. The Oracle sends the first of your picks, in this order, that can win at your odds.</div>
       <div class="xppick">${xpCmdOrder(G.cmds).map(c => { const d = cmdDef(c.id), on = xpAllowed(c); return `<button class="xpc ${on ? 'on' : ''}" data-xp="pick" data-v="${c.id}" title="${d.name} · Lv ${c.level}/${levelCap(c)}${c.busy ? ' · away' : ''}">${typeof face === 'function' ? face(c.id, 30) : ''}<span><b style="color:${RARITY[d.rarity].col || '#ddd'}">${d.name.split(' ')[0]}</b><small>Lv ${c.level}/${levelCap(c)}</small></span></button>`; }).join('')}</div>
-      <div class="row" style="gap:6px"><button class="btn ghost xs" data-xp="pickall">Use all</button><button class="btn ghost xs" data-xp="picknone">Clear</button><span class="dim small">${X.pick ? `${X.pick.length} chosen` : 'all commanders'}</span></div></div>` : ''}
+      <div class="row" style="gap:6px"><button class="btn ghost xs" data-xp="pickall">Use all</button><button class="btn ghost xs" data-xp="picknone">Clear</button><span class="dim small">${X.pick ? (X.pick.length ? `${X.pick.length} of ${G.cmds.length} chosen` : 'none chosen: marches wait until you choose at least one') : `all ${G.cmds.length} commanders`} · new commanders are added as they join</span></div></div>` : ''}
     ${X.auto ? '' : `<div class="sect">Each march</div><div class="xpslots">${X.slots.slice(0, X.marches).map((s, i) => `<div class="xpslot"><b>March ${i + 1}</b>
       <select class="winput" data-xpc="cmd" data-i="${i}">${cmdOpts(s.cmd)}</select>
       <select class="winput" data-xpc="mix" data-i="${i}">${mixOpts(s.mix)}</select>

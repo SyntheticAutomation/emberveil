@@ -417,13 +417,13 @@ function dispatch() {
   if (sum(M.troops) <= 0) return notify('Assign some troops first.', 'bad');
   if (M.kind === 'gather' && e.occupied) return notify('That deposit is occupied.', 'bad');
   if (M.kind === 'gather' && (e.lvl || 1) > gatherCap()) return notify(`A Lv ${e.lvl} deposit needs City Level ${e.lvl}.`, 'bad');
-  if (M.cmd && cmdState(M.cmd).busy) return notify('That hero is already in the field.', 'bad');
+  if (!M.cmd || !M.cmd2 || M.cmd2 === M.cmd) return notify('Every march needs two commanders: choose a commander and a second.', 'bad');
+  if (cmdState(M.cmd).busy || cmdState(M.cmd2).busy) return notify('That commander is already in the field.', 'bad');
   if (marchesOut() >= marchSlots()) return notify(`All ${marchSlots()} march slots are in use.${nextMarchSlotAt() ? ` Another opens at City Level ${nextMarchSlotAt()}.` : ''} Recall a march or wait for one to return.`, 'bad');
   if (e.kind === 'city' && e.stance !== 'war') DIP.war(e.id);
   const tr = {}; for (const t of TT) { tr[t] = Math.min(M.troops[t], G.troops[t]); G.troops[t] -= tr[t]; }
-  if (M.cmd) cmdState(M.cmd).busy = true;
-  const m = createMarch('you', M.cmd, tr, player(), e, M.kind);
-  if (M.cmd && M.cmd2 && M.cmd2 !== M.cmd && !cmdState(M.cmd2).busy) { m.cmd2 = M.cmd2; cmdState(M.cmd2).busy = true; }
+  cmdState(M.cmd).busy = true; cmdState(M.cmd2).busy = true;
+  const m = createMarch('you', M.cmd, tr, player(), e, M.kind); m.cmd2 = M.cmd2;
   notify(`${M.cmd ? cmdDef(M.cmd).name : 'Your host'} sets out · ETA ${fmtT(marchETA(m))}`, 'good');
   if (M.summon) { const s = summonAllies(e); if (s.length) notify(`${s.join(' & ')} answer the Call to Arms!`, 'good'); }
   closeModal(); UI.sel = { kind: 'march', id: m.id }; renderInspect(); renderPanel(true);

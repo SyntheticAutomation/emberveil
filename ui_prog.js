@@ -501,10 +501,11 @@ function combatScore(k, troops, tKind) {
 }
 function bestPicks(M) {
   const free = G.cmds.filter(c => !c.busy).map(c => c.id); if (!free.length) return { cmd: null, cmd2: null };
-  if (M.kind === 'gather') { free.sort((a, b) => gatherEdge(b) - gatherEdge(a)); return { cmd: free[0], cmd2: null }; }
-  let best = { cmd: free[0], cmd2: null, v: -1 };
+  // every march takes two commanders: only pairs are weighed (a lone commander only if no one else is free)
+  if (M.kind === 'gather') { free.sort((a, b) => gatherEdge(b) - gatherEdge(a)); return { cmd: free[0], cmd2: free[1] || null }; }
+  let best = { cmd: free[0], cmd2: free[1] || null, v: -Infinity };
   for (const a of free) {
-    const v1 = combatScore(cmdKeys(a, true), M.troops, M.tKind); if (v1 > best.v) best = { cmd: a, cmd2: null, v: v1 };
+    const v1 = combatScore(cmdKeys(a, true), M.troops, M.tKind);
     for (const b of free) if (b !== a) { const v = v1 + combatScore(cmdKeys(b, false), M.troops, M.tKind); if (v > best.v) best = { cmd: a, cmd2: b, v }; }
   }
   return best;
@@ -528,7 +529,7 @@ function bestPartner(M) {
 function applyBest(M) {
   const e = findTarget(M.tKind, M.tId);
   const b = bestPicks(M); M.cmd = b.cmd; M.cmd2 = b.cmd2;
-  if (M.kind === 'gather' && e) { M.troops = bestGatherTroops(M, e); const b2 = bestPicks(M); M.cmd = b2.cmd; }
+  if (M.kind === 'gather' && e) { M.troops = bestGatherTroops(M, e); const b2 = bestPicks(M); M.cmd = b2.cmd; M.cmd2 = b2.cmd2; }
   M.best = { cmd: M.cmd, cmd2: M.cmd2 };
 }
 const _openMarch = openMarch;
