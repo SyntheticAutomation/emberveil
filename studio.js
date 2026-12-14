@@ -249,9 +249,9 @@ function inspector(n, s, free) {
   const can = s.open && !s.closed && s.r < n.max && free > 0;
   return `<div class="cs-insp"><div class="row" style="gap:10px"><div class="cs-bigmed c-${n.cls || 'attribute'}"><span>${n.cls === 'keystone' ? '✶' : n.cls === 'evolution' ? '⬡' : n.summit ? '▲' : TICON[Object.keys(n.fx)[0]] || '✧'}</span></div>
     <div class="grow"><div class="h" style="font-size:17px">${n.name}</div><div class="dim small">${n.cap ? n.cap + ' (Act capstone)' : cls.name} · ${n.act < ACTS ? `Act ${['I', 'II', 'III', 'IV'][n.act]}: ${JOURNEY[CS.tree].acts[n.act]}` : 'The Summit'} · stop ${n.step + 1}${n.max > 1 ? ` · ${s.r}/${n.max}` : ''}</div></div></div>
+    <div class="cs-learnbar"><button class="btn ${can ? 'grn' : 'ghost'}" style="width:100%" data-cs="learn" data-id="${n.id}" ${can ? '' : 'disabled'}>${CS.plan ? 'Plan' : 'Learn'}${n.fork && !s.r ? ' · choose this' : ''} · 1 point${n.max > 1 ? ` <span class="dim">(${s.r}/${n.max})</span>` : ''}</button></div>
     <div class="dim small" style="margin:6px 0">${cls.desc}</div>${n.flavor ? `<div class="lore">“${n.flavor}”</div>` : ''}${body}${fxWhen(n.fx) ? `<div class="small" style="margin-top:6px">✔ <b>Helps most in:</b> ${fxWhen(n.fx)}.</div>` : ''}
     ${why ? `<div class="dim small" style="margin-top:8px">${why}</div>` : ''}
-    <button class="btn ${can ? 'grn' : 'ghost'}" style="width:100%;margin-top:10px" data-cs="learn" data-id="${n.id}" ${can ? '' : 'disabled'}>${CS.plan ? 'Plan' : 'Learn'}${n.fork && !s.r ? ' · choose this' : ''} · 1 point</button>
     <div class="sect">Abilities with this build</div>${withTal(CS.id, csTal(), () => abilitiesFor(CS.id)).map(ab => `<div class="cs-ab ${ab.evo ? 'evo' : ''}"><b>${FX_ICON[ab.fx]} ${ab.name}</b>${ab.evo ? ` <span class="dim small">evolved from ${ab.baseName}</span>` : ''}<div class="small">${abilityText(ab, withTal(CS.id, csTal(), () => abilityPower(CS.id, ab)))}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}</div></div>`).join('')}
   </div>`;
 }
