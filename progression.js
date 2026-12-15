@@ -116,7 +116,8 @@ function altarPull(n = 1) {
     if (r >= 3) P.pity.epic = 0; if (r === 4) P.pity.leg = 0;
     const pool = altarPool(r), fresh = pityHit ? pool.filter(x => !owned(x.id)) : [];
     const d = pick(fresh.length ? fresh : pool.length ? pool : altarPool(0));
-    if (pityHit && !owned(d.id)) { out.push({ ...grantCommander(d.id, 0, 'the Ember Altar'), rarity: d.rarity, pity: true }); continue; }
+    // an Epic or Legendary you don't have yet joins outright (guaranteed or not); lower rarities come as fragments
+    if (d.rarity >= 3 && !owned(d.id)) { out.push({ ...grantCommander(d.id, 0, 'the Ember Altar'), rarity: d.rarity, pity: pityHit, joined: true }); continue; }
     const n = FRAG_CALL[d.rarity] || 3; P.met[d.id] = true; P.csig[d.id] = (P.csig[d.id] || 0) + n;
     let joined = false; if (!owned(d.id) && P.csig[d.id] >= FRAG_RECRUIT) { P.csig[d.id] -= FRAG_RECRUIT; grantCommander(d.id, 0, 'the Ember Altar'); joined = true; }
     out.push({ id: d.id, rarity: d.rarity, frag: n, joined, dup: owned(d.id) && !joined, have: P.csig[d.id] || 0 });
@@ -538,3 +539,13 @@ function progTick(dt) {
   if (Math.random() < d / 30) checkFirstUnlocks();
   G.prog.lastReal = Date.now();
 }
+
+// Epic and Legendary calls used to bring only fragments of a commander you didn't own (10 needed to recruit).
+// Under the rule that they join outright, a save recruits, once, every Epic or Legendary it already holds
+// a call's worth of fragments for (3), keeping the rest as fragments toward stars.
+{ const _ep = ensureProgression; ensureProgression = function () {
+  _ep(); const P = G.prog; if (!P || P.altarJoin1 || !P.csig) return; P.altarJoin1 = true;
+  const joined = [];
+  for (const d of COMMANDERS) if (d.rarity >= 3 && !owned(d.id) && (P.csig[d.id] || 0) >= 3) { P.csig[d.id] -= 3; grantCommander(d.id, 0, 'the Ember Altar'); joined.push(d.name); }
+  if (joined.length) setTimeout(() => notify(`From your earlier Altar calls, ${joined.length} commander${joined.length > 1 ? 's join' : ' joins'} you: ${joined.join(', ')}`, 'season'), 1500);
+}; }

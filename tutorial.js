@@ -160,6 +160,10 @@ const Tut = (() => {
     { title: 'Two commanders on every march', enter: () => { closeModal(); UI.asub = 'field'; setTab('army'); }, target: () => card('.cexped') || vis('#tabBody'), text: 'Every march, sent by hand or by Auto-expeditions, attacking or gathering, sets out with <b>two commanders</b>: a leader and a second, who adds half their Leadership and their duty. On the march screen, <b>March</b> stays greyed out until both slots are filled; <b>★ Best</b> fills them.' },
     { title: 'When commanders run short', target: () => card('.cexped') || vis('#tabBody'), text: 'If fewer than two commanders are free, a march waits until one comes home. Auto-expeditions do the same: if only one of your picks is free, another free commander rides along as second, and if none is, the march waits.', final: true },
   ];
+  const ALTARJOIN_T = [
+    { title: 'Epic and Legendary calls', enter: () => { closeModal(); UI.csub = 'altar'; setTab('cmd'); }, target: () => card('.altar') || vis('#tabBody'), text: 'At the <b>Ember Altar</b>, an Epic or Legendary call of a commander you don\'t have yet <b>joins outright</b>. The reveal says <b>JOINS!</b> on their card.' },
+    { title: 'Fragments', target: () => vis('#tabBody .odds') || card('.altar'), text: 'Common, Uncommon and Rare calls bring <b>fragments</b>: 10 recruit that commander. Once a commander is yours, every call of them brings fragments that raise their <b>stars</b>. The green number on a roster card counts them.', final: true },
+  ];
   const CNAME_T = [
     { title: 'Your city\'s name', enter: () => { closeModal(); setTab('city'); }, target: () => vis('[data-cn=open]'), text: 'Your city was founded under your nation\'s name. At <b>City Level 3</b> you are asked to give it one of your own, and every report, letter and map label uses it.' },
     { title: 'Rename any time', target: () => vis('[data-cn=open]'), text: 'Tap the name here (✎) to rename it whenever you like.', final: true },
@@ -307,6 +311,7 @@ const Tut = (() => {
     camps: { name: 'Marauder camps', icon: '⛺', desc: 'Camp levels 1–100 that follow their lands, instant respawns, fledgling camps, and expeditions that go for the highest camp you can beat.', steps: CAMPS_T, when: () => G.camps.some(c => c.lvl > 1) && (G.prog && G.prog.campWins > 0 || (G.reports || []).some(r => r.youAtk && /Camp/.test(r.title || ''))) },
     campfinder: { name: 'Find a camp', icon: '⛺', desc: 'The map button that finds or raises a camp of any level in the land you have explored.', steps: CF_T, when: () => !!el('#cfBtn') && G.b.keep >= 3 },
     xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Choose which commanders Auto-expeditions sends, and who it raises first.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
+    altarjoin: { name: 'Epic and Legendary calls', icon: '✦', desc: 'Epic and Legendary calls recruit outright; lower rarities and repeats bring fragments.', steps: ALTARJOIN_T, when: () => UI.tab === 'cmd' && UI.csub === 'altar' },
     twocmd: { name: 'Two commanders on every march', icon: '⚔', desc: 'No march sets out without a leader and a second commander.', steps: TWOCMD_T, when: () => G.cmds.length >= 2 && UI.tab === 'army' },
     xpaway: { name: 'Expeditions while you are away', icon: '☾', desc: 'Auto-expeditions play out the time the page slept or the game was closed, up to 12 hours.', steps: XPAWAY_T, when: () => !!(G.exped && G.exped.on) },
     cityname: { name: 'Your city\'s name', icon: '✎', desc: 'Named for your nation, then named by you at City Level 3.', steps: CNAME_T, when: () => !!(G.prog && G.prog.cityNamed) && UI.tab === 'city' },
