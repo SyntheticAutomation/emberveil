@@ -155,6 +155,23 @@ function renderPromote() {
 }
 
 /* ---------- Heroes: roster, altar, exchange, legends ---------- */
+// Roster sort: every option falls back to rarity, stars, level, then name
+const ROSTER_SORT = {
+  rarity: ['Rarity', x => -x.d.rarity],
+  level: ['Level', x => -x.c.level],
+  stars: ['Stars', x => -x.c.stars],
+  lead: ['Leadership', x => -leadCap(x.c.id)],
+  talent: ['Talent points to spend', x => -(talentPoints(x.c) - talentSpent(x.c))],
+  ready: ['Ready first', x => (x.c.drill || x.c.busy ? 1 : 0)],
+  name: ['Name (A–Z)', x => x.d.name],
+  recent: ['Newest first', x => -x.i],
+};
+function rosterSortKey() { const k = UI.rsort || localStorage.getItem('ev_rsort'); return ROSTER_SORT[k] ? k : 'rarity'; }
+function rosterSorted(arr) {
+  const f = ROSTER_SORT[rosterSortKey()][1], cmp = (a, b) => typeof a === 'string' ? a.localeCompare(b) : a - b;
+  return arr.sort((a, b) => cmp(f(a), f(b)) || b.d.rarity - a.d.rarity || b.c.stars - a.c.stars || b.c.level - a.c.level || a.d.name.localeCompare(b.d.name));
+}
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.rsort) { UI.rsort = t.value; try { localStorage.setItem('ev_rsort', t.value); } catch (_) {} renderPanel(true); } });
 function cmdTabP() {
   const subs = [['roster', `Roster (${G.cmds.length})`], ['altar', 'Ember Altar'], ['exchange', 'Exchange'], ['legends', 'Legends']];
   let h = `<div class="subnav">${subs.map(([k, n]) => `<button class="${UI.csub === k ? 'on' : ''}" data-pa="csub" data-id="${k}">${n}</button>`).join('')}</div>
@@ -162,9 +179,9 @@ function cmdTabP() {
   if (UI.csub === 'altar') return h + altarHTML();
   if (UI.csub === 'exchange') return h + exchangeHTML();
   if (UI.csub === 'legends') return h + legendsHTML();
-  const all = G.cmds.map(c => ({ c, d: cmdDef(c.id) })).sort((a, b) => b.d.rarity - a.d.rarity || b.c.stars - a.c.stars || b.c.level - a.c.level);
-  const F = UI.rfilt || 'all', list = F === 'all' ? all : all.filter(x => x.d.spec === F);
-  h += `<div class="tierchips rfilt">${[['all', 'All'], ...Object.entries(LINE_NAME)].map(([k, n]) => `<button class="tchip ${k === F ? 'on' : ''}" data-pa="rfilt" data-id="${k}">${n}</button>`).join('')}</div><div class="cmdgrid">`;
+  const all = rosterSorted(G.cmds.map((c, i) => ({ c, d: cmdDef(c.id), i })));
+  const F = UI.rfilt || 'all', list = F === 'all' ? all : all.filter(x => x.d.spec === F), SK = rosterSortKey();
+  h += `<div class="rfrow"><div class="tierchips rfilt">${[['all', 'All'], ...Object.entries(LINE_NAME)].map(([k, n]) => `<button class="tchip ${k === F ? 'on' : ''}" data-pa="rfilt" data-id="${k}">${n}</button>`).join('')}</div><label class="rsort small dim">Sort <select data-rsort="1" title="Sort the roster">${Object.entries(ROSTER_SORT).map(([k, v]) => `<option value="${k}"${k === SK ? ' selected' : ''}>${v[0]}</option>`).join('')}</select></label></div><div class="cmdgrid">`;
   for (const { c, d } of list) {
     const need = xpNeed(c.level), cap = levelCap(c), tp = talentPoints(c) - talentSpent(c), su = c.stars < 6 && (G.prog.csig[c.id] || 0) >= STAR_COST[c.stars];
     const st = c.drill ? 'Training' : c.busy ? 'In the field' : 'Ready';

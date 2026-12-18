@@ -163,6 +163,10 @@ const Tut = (() => {
   ];
   const harvOpen = () => { closeModal(); setTab('cmd'); const c = G.cmds.find(x => typeof isHarvester === 'function' && isHarvester(cmdDef(x.id))); if (c) openCmd(c.id); };
   const legOpen = () => { closeModal(); setTab('cmd'); const c = G.cmds.find(x => (cmdDef(x.id) || {}).rarity === 4); if (c) { const d = cmdDef(c.id); openCmd(c.id); UI.cdet.tree = d.trees.includes('steward') ? 'steward' : d.trees[0]; renderCmd(); } };
+  const RSORT_T = [
+    { title: 'Sort your roster', enter: () => { closeModal(); UI.csub = 'roster'; setTab('cmd'); }, target: () => card('.rsort') || vis('#tabBody'), text: 'The <b>Sort</b> menu orders your commanders by rarity, level, stars, Leadership, talent points to spend, who is ready, name, or newest. Your choice is remembered.' },
+    { title: 'Sort and filter together', target: () => card('.rfilt') || vis('#tabBody'), text: 'The troop-line chips still filter: pick <b>Cavalry</b> and sort by <b>Level</b> to see your highest cavalry commanders first.', final: true },
+  ];
   const PAIRBEST_T = [
     { title: 'The best pair, by battle', enter: () => { closeModal(); UI.asub = 'field'; setTab('army'); }, target: () => card('.cexped') || vis('#tabBody'), text: 'On a march to a marauder camp, <b>★ Best</b> picks the two commanders by <b>simulated battles</b>, not by stats alone: abilities, signatures and how the pair fights together decide most fights. It fills in a quick pick at once, then the battle-tested pair a moment later.' },
     { title: 'Strongest first', target: () => card('.cexped') || vis('#tabBody'), text: 'Auto-expeditions set to <b>Strongest first</b> choose leaders and partners the same way. <b>Raise my best</b> and <b>Lowest level first</b> still pair the commanders you are raising, so both share the XP.', final: true },
@@ -327,6 +331,7 @@ const Tut = (() => {
     camps: { name: 'Marauder camps', icon: '⛺', desc: 'Camp levels 1–100 that follow their lands, instant respawns, fledgling camps, and expeditions that go for the highest camp you can beat.', steps: CAMPS_T, when: () => G.camps.some(c => c.lvl > 1) && (G.prog && G.prog.campWins > 0 || (G.reports || []).some(r => r.youAtk && /Camp/.test(r.title || ''))) },
     campfinder: { name: 'Find a camp', icon: '⛺', desc: 'The map button that finds or raises a camp of any level in the land you have explored.', steps: CF_T, when: () => !!el('#cfBtn') && G.b.keep >= 3 },
     xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Choose which commanders Auto-expeditions sends, and who it raises first.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
+    rostersort: { name: 'Sorting the roster', icon: '⇅', desc: 'Sort your commanders by rarity, level, stars, Leadership and more.', steps: RSORT_T, when: () => G.cmds.length >= 2 && UI.tab === 'cmd' },
     pairbest: { name: 'The best pair, by battle', icon: '★', desc: '★ Best and Strongest first choose commander pairs by simulated battles.', steps: PAIRBEST_T, when: () => G.cmds.length >= 3 && UI.tab === 'army' },
     harvestsig: { name: "Gatherers' signatures", icon: '⛏', desc: 'Gatherers have a gathering signature, with the Bonus haul.', steps: HARVSIG_T, when: () => G.cmds.some(c => typeof isHarvester === 'function' && isHarvester(cmdDef(c.id))) && UI.tab === 'cmd' },
     legendroads: { name: 'Legendary roads', icon: '✦', desc: 'Legendaries walk their own, stronger version of each road.', steps: LEGROAD_T, when: () => G.cmds.some(c => (cmdDef(c.id) || {}).rarity === 4) && UI.tab === 'cmd' },

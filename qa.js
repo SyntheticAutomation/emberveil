@@ -279,10 +279,21 @@ const QA = (() => {
       document.body.appendChild(box); box.querySelector('[data-wc=best]').click(); box.remove(); if (wallCmds().join() !== best.join()) throw 'best not appointed: ' + wallCmds().join();
     } finally { G.wallCmds = JSON.parse(w0) || undefined; UI.wcPick = p0; }
   });
-  test('Expeditions', 'Every auto march takes two commanders, the second following your order, and the log names both', () => {
+  test('Commanders', 'The roster sorts by level, rarity, stars, Leadership, name and more, and remembers the choice', () => {
+    const k0 = UI.rsort, l0 = localStorage.getItem('ev_rsort'); if (G.cmds.length < 2) return 'too few commanders';
+    try { for (const k of Object.keys(ROSTER_SORT)) { UI.rsort = k; const box = document.createElement('div'); box.innerHTML = cmdTabP(); const ids = [...box.querySelectorAll('.cmdgrid [data-pa=cmdOpen]')].map(e => e.dataset.id);
+        if (!box.querySelector('select[data-rsort] option[value="' + k + '"][selected]')) throw 'menu does not show ' + k;
+        const v = ids.map(id => ROSTER_SORT[k][1]({ c: G.cmds.find(c => c.id === id), d: cmdDef(id), i: G.cmds.findIndex(c => c.id === id) }));
+        for (let i = 1; i < v.length; i++) if (typeof v[i] === 'string' ? v[i - 1].localeCompare(v[i]) > 0 : v[i - 1] > v[i]) throw k + ' out of order at ' + ids[i]; }
+      const sel = document.createElement('select'); sel.dataset.rsort = '1'; sel.innerHTML = '<option value="level">x</option>'; document.body.appendChild(sel); sel.value = 'level'; sel.dispatchEvent(new Event('change', { bubbles: true })); sel.remove();
+      if (rosterSortKey() !== 'level' || localStorage.getItem('ev_rsort') !== 'level') throw 'choice not remembered';
+    } finally { UI.rsort = k0; if (l0 == null) localStorage.removeItem('ev_rsort'); else localStorage.setItem('ev_rsort', l0); }
+    return Object.keys(ROSTER_SORT).length + ' sorts';
+  });
+  test('Expeditions', 'Every auto march takes two commanders, the second following your order (Strongest first: the partner that wins most), and the log names both', () => {
     const X = ensureExped(), f0 = X.focus, idle = xpIdle(); if (idle.length < 3) return;
     try { X.focus = 'raise'; const order = xpCmdOrder(idle).map(c => c.id); if (xpSecond(order[0], order) !== order[1]) throw 'second is not the next in Raise my best order';
-      X.focus = 'strong'; const s2 = xpSecond(order[0], order), top = order.filter(id => id !== order[0]).sort((a, b) => leadCap(b) - leadCap(a))[0]; if (s2 !== top) throw 'Strongest first did not pick the most Leadership';
+      X.focus = 'strong'; const s2 = xpSecond(order[0], order), top = order.filter(id => id !== order[0]).sort((a, b) => leadCap(b) - leadCap(a))[0]; const S = xpStrength(order), rest = order.filter(id => id !== order[0] && !cmdState(id).busy); if (sum(S.tr) && rest.length) { const k = order[0] + '|' + rest.slice().sort().join(); if (!rest.includes(s2) || S.partner[k] !== s2) throw 'Strongest first did not take the battle-tested partner'; } else if (s2 !== top) throw 'Strongest first did not pick the most Leadership';
       if (!xpSecond(order[0], [])) throw 'no second when none of your picks is free';
     } finally { X.focus = f0; }
   });
