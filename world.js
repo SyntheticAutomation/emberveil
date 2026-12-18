@@ -6,7 +6,7 @@
    regional markets and caravans, emergent history, intelligence,
    your national doctrine and delegated authority. Design notes: design/WORLD.md
    ===================================================================== */
-const WORLD_V = 1, WG = 100, WCELL = WORLD / WG, WSTEP = 5, YEAR = DAY * 8;
+const WORLD_V = 1, WG = 100, WCELL = WORLD / WG, WKS = WORLD / 1200, WSTEP = 5, YEAR = DAY * 8;
 const SEASON_WORD = ['Thaw', 'High Sun', 'Harvest', 'Deep Frost'];
 
 /* ---------- who each civilization is ---------- */
@@ -29,7 +29,7 @@ const CIV = {
     given: ['Borga', 'Hroth', 'Dagny', 'Ulfar', 'Torvald', 'Brenna', 'Eskil', 'Ailsa', 'Fergus', 'Ragna', 'Calum'] },
 };
 const CIV_DEF = { culture: 'Free', gov: 'Free Holds', title: 'Lord', house: 'Free', fav: 'spear', ethos: '', law: '', pers: { aggr: .5, ambition: .5, caution: .5, greed: .5, honor: .5, trade: .5 }, given: ['Ash', 'Wren', 'Holt', 'Mara'] };
-const civOf = k => CIV[k.id] || CIV_DEF;
+const civOf = k => CIV[k.fac || k.id] || CIV_DEF;
 const LTRAIT = {
   bold: { name: 'Bold', aggr: .15, caution: -.15 }, cautious: { name: 'Cautious', caution: .2, aggr: -.1 },
   greedy: { name: 'Greedy', greed: .25, honor: -.1 }, just: { name: 'Just', honor: .2, stab: 6 },
@@ -120,8 +120,8 @@ function buildGrid(force) {
   for (let j = 0; j < WG; j++) for (let i = 0; i < WG; i++) {
     const x = (i + .5) * WCELL, y = (j + .5) * WCELL; if (Terrain.elev(x, y) < 0) continue;
     let best = -1, bd = 1e9;
-    for (const p of W.provs) { const d = Math.hypot(x - p.x, y - p.y) + 16 * Math.sin(x * .021 + p.i * 1.7) * Math.cos(y * .019 + p.i * 2.3); if (d < bd) { bd = d; best = p.i; } }
-    if (bd < 230) WGRID[j * WG + i] = best;
+    for (const p of W.provs) { const d = Math.hypot(x - p.x, y - p.y) + 16 * WKS * Math.sin(x * .021 / WKS + p.i * 1.7) * Math.cos(y * .019 / WKS + p.i * 2.3); if (d < bd) { bd = d; best = p.i; } }
+    if (bd < 230 * WKS) WGRID[j * WG + i] = best;
   }
   WPSEGS = []; for (const p of W.provs) { const s = msq(c => WGRID[c] === p.i); for (const v of s) WPSEGS.push(v); }
   W.mapDirty = true;
@@ -131,9 +131,9 @@ function genWorld() {
     doctrine: 'neutral', docAt: -1e9, deleg: { envoys: true, contracts: false, decisions: true }, notif: { ...NOTIF_DEF }, seen: 0, look: 0, lens: 'none', spies: {}, sanc: {}, contracts: [],
     recruits: [], acc: 0, lastMajor: 0, coal: null, youAgg: -1e9, stats: { wars: 0, sieges: 0, captures: 0, successions: 0, rebellions: 0, caravans: 0, raids: 0, peace: 0, civil: 0 }, nextC: 120, tradeLog: [] };
   const pts = G.kingdoms.map(k => ({ x: Math.round(k.x), y: Math.round(k.y), seat: k.id }));
-  for (let t = 0; t < 9000 && pts.length < 42; t++) {
+  for (let t = 0; t < 12000 && pts.length < 42 + Math.max(0, G.kingdoms.length - 5); t++) {
     const x = 50 + wRand() * (WORLD - 100), y = 50 + wRand() * (WORLD - 100), e = Terrain.elev(x, y);
-    if (e < .04 || e > .6 || pts.some(p => Math.hypot(p.x - x, p.y - y) < 112)) continue; pts.push({ x: Math.round(x), y: Math.round(y) });
+    if (e < .04 || e > .6 || pts.some(p => Math.hypot(p.x - x, p.y - y) < 100 * WKS)) continue; pts.push({ x: Math.round(x), y: Math.round(y) });
   }
   W.provs = pts.map((p, i) => ({ i, id: 'p' + i, x: p.x, y: p.y, seat: p.seat || null, owner: p.seat || null }));
   buildGrid(true);
@@ -188,7 +188,7 @@ function makeRuler(k, heir) {
   let g = wPick(c.given); for (let i = 0; i < 6 && g === prev; i++) g = wPick(c.given);
   const traits = [], keys = Object.keys(LTRAIT);
   while (traits.length < 2) { const t = wPick(keys); if (!traits.includes(t) && !(t === 'bold' && traits.includes('cautious')) && !(t === 'cautious' && traits.includes('bold'))) traits.push(t); }
-  return { name: `${g} ${c.house}`, given: g, age: heir ? 22 + Math.floor(wRand() * 18) : 32 + Math.floor(wRand() * 22), traits, legit: 70, since: G.world.clock };
+  return { name: `${g} ${k.house || c.house}`, given: g, age: heir ? 22 + Math.floor(wRand() * 18) : 32 + Math.floor(wRand() * 22), traits, legit: 70, since: G.world.clock };
 }
 function makeGeneral(k, lvl) {
   const W = G.world, c = civOf(k); let name = '';
@@ -368,7 +368,7 @@ function launchHost(k, p, share, purpose) {
 }
 function applyGen(S, g) { if (!g) return S; let a = 1 + g.lvl * .006, d = a; for (const t of g.tal) { const T = GTAL[t]; a += T.atk || 0; d += T.def || 0; if (T.siege) S.siegeBonus *= 1 + T.siege; } S.atk *= a; S.def *= d; return S; }
 function genXP(g, xp) { if (!g) return; g.xp += xp; while (g.xp >= 150 * g.lvl && g.lvl < 40) { g.xp -= 150 * g.lvl; g.lvl++; if (g.lvl % 10 === 0 && g.tal.length < 4) { const t = Object.keys(GTAL).find(x => !g.tal.includes(x)); if (t) g.tal.push(t); } } }
-function hostSpeed(h) { const g = genById(h.gen); return marchSpeed(h.troops, null, h.owner) * (g && g.tal.includes('outrider') ? 1.2 : 1); }
+function hostSpeed(h) { const g = genById(h.gen); return travelSpeed(h.troops, null, h.owner, h.len || 0) * (g && g.tal.includes('outrider') ? 1.2 : 1); }
 function milCap(p) { if (!p.owner) return 500 + G.t * .25 + p.dev * 150 + (p.rebel ? 700 : 0); if (p.owner === 'you') return 500 + p.dev * 350 + p.fort * 400 + G.b.wall * 40; return 300 + p.dev * 200 + p.fort * 250; }
 function milTroops(p) { const m = Math.max(0, p.mil || 0); return fullTroops({ spear: Math.round(m * .55), archer: Math.round(m * .35), rider: Math.round(m * .1) }); }
 function defenderSide(p) {
@@ -453,7 +453,7 @@ function provStep(dt) {
     }
     if (!p.owner) { p.unrest = Math.max(0, p.unrest - .05 * dt); continue; }
     const o = p.owner === 'you' ? null : kingdomById(p.owner), c = o && o.civ;
-    const seat = G.kingdoms.find(k => k.id === p.owner), far = seat ? clamp((dist(p.x, p.y, seat.x, seat.y) - 220) / 25, 0, 14) : 0;
+    const seat = G.kingdoms.find(k => k.id === p.owner), far = seat ? clamp((dist(p.x, p.y, seat.x, seat.y) - 220 * WKS) / (25 * WKS), 0, 14) : 0;
     let tgt = 8 + far + (p.core && p.core !== p.owner ? 30 : 0) + overext(p.owner) * 45 - p.dev * 3 - p.fort * 2;
     if (c) tgt += c.weary / 5 + (c.famine ? 20 : 0) + (c.civil ? 15 : 0) - (c.ruler.traits.includes('just') ? 6 : 0) + (c.ruler.traits.includes('cruel') ? 6 : 0);
     else tgt += (G.honor < -10 ? 6 : 0) - (W.doctrine === 'imperial' ? 0 : 3);
@@ -628,11 +628,11 @@ function caravanStep() {
 function moveCaravans(dt) {
   const W = G.world;
   for (const c of W.cvs.slice()) {
-    c.p += 14 / c.len * dt;
+    c.p += 14 * roadMul(c.len) / c.len * dt;
     if (!c.chk || c.p - c.chk > .2) {   // raiders and bandits watch the roads
       c.chk = c.p; const [x, y] = bez(c, c.p);
-      const raider = W.hosts.find(h => h.phase !== 'siege' && c.owner !== 'free' && atWar(h.owner, c.owner) && dist(...hostPos(h), x, y) < 70);
-      const m = nearestMarket(x, y), bandits = m && m.disrupt > W.clock && dist(x, y, W.provs[m.prov].x, W.provs[m.prov].y) < 160 && wRand() < .25;
+      const raider = W.hosts.find(h => h.phase !== 'siege' && c.owner !== 'free' && atWar(h.owner, c.owner) && dist(...hostPos(h), x, y) < 70 * WKS);
+      const m = nearestMarket(x, y), bandits = m && m.disrupt > W.clock && dist(x, y, W.provs[m.prov].x, W.provs[m.prov].y) < 160 * WKS && wRand() < .25;
       if (raider || bandits) {
         W.cvs.splice(W.cvs.indexOf(c), 1); W.stats.raids++;
         if (raider) { const k = kingdomById(raider.owner); if (k) k.res.gold += c.val || 200; }
@@ -899,7 +899,7 @@ function provView(p) { return { kind: 'prov', id: p.id, x: p.x, y: p.y, name: p.
 function arriveWorld(m) {
   const W = G.world, isHost = m.tKind === 'host', h0 = isHost ? W.hosts.find(x => x.id === m.tId) : null, p = isHost ? null : provById(m.tId);
   const back = msg => { m.phase = 'back'; if (msg) notify(msg); };
-  if (isHost && (!h0 || dist(...hostPos(h0), m.x1, m.y1) > 90)) return back('The host has moved on; your army turns home.');
+  if (isHost && (!h0 || dist(...hostPos(h0), m.x1, m.y1) > 90 * WKS)) return back('The host has moved on; your army turns home.');
   if (!isHost && !p) return back();
   const sg = p && p.siege && W.hosts.find(x => x.id === p.siege.host), foeHost = isHost ? h0 : sg && sg.owner !== 'you' ? sg : null;
   if (!foeHost && p.owner === 'you') return back(`${p.name} is already yours.`);

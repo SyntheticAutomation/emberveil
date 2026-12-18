@@ -130,7 +130,7 @@ const BCAT = {
       { id: 'engineers', name: 'Engineers\' College', tag: 'infra', desc: 'Scholars on the scaffolds.', mods: { rspeed: .07, bspeed: .06 }, cons: 'Slower pure research.' },
       { id: 'warcollege', name: 'War College', tag: 'military', desc: 'Strategy as a science.', mods: { rspeed: .06, atk: .03 }, cons: 'Slower pure research.' } ] },
   watchtower: { role: 'Intelligence and sight', cls: 'science', look: ['Signal mast', 'Stone watchtower', 'Skywatch spire', 'Beacon network', 'Star-eye'],
-    purpose: 'Reveals rival intent, widens your sight and feeds the intelligence network.',
+    purpose: 'Widens your sight across the realm (+95 map units a level) and sets your watch range (2.5x sight): rival cities and rival intent inside it show on the map. Feeds the intelligence network.',
     supports: ['Map sight', 'Rival intelligence', 'Defence warnings'],
     ms: [[10, 'Beacon fires', 'Warning before the dust cloud.', { def: .01 }], [40, 'Long glasses', 'Banners counted at five leagues.', { march: .03 }], [70, 'Courier relays', 'News outruns armies.', { march: .03, gather: .03 }], [90, 'Star-eye', 'Nothing moves unseen.', { def: .02 }]],
     spec: [
@@ -239,7 +239,7 @@ function effectsOf(id, L) {
     case 'farm': case 'mill': case 'quarry': case 'mint': E.push({ k: RES_NAME[PROD_OF[id]] + ' per hour', v: prodAt(id, L) * 3600, f: fmt, prod: PROD_OF[id] }); break;
     case 'barracks': E.push({ k: 'Training batch', v: 200 + L * 150, f: fmt }, { k: 'Training speed', v: 1 + .1 * L, f: v => '×' + v.toFixed(1) }); break;
     case 'academy': E.push({ k: 'Research speed', v: 1 + .1 * L, f: v => '×' + v.toFixed(1) }); break;
-    case 'watchtower': E.push({ k: 'Sight and intelligence', v: L, f: v => 'Lv ' + v }); break;
+    case 'watchtower': E.push({ k: 'Sight radius', v: L, f: v => fmt(260 + v * 95 + tech('carto') * 40) + ' map units' }); E.push({ k: 'Watch range (rival intent and cities)', v: L, f: v => v ? fmt((260 + v * 95 + tech('carto') * 40) * 2.5) + ' map units' : 'none' }); break;
     case 'wall': E.push({ k: 'City defence', v: .05 * L, f: v => '+' + Math.round(v * 100) + '%' }); break;
     case 'infirmary': E.push({ k: 'Hospital beds', v: woundCap(L), f: fmt }, { k: 'Healing per minute', v: healRate(L) * 60, f: fmt }); break;
     case 'spaceport': E.push({ k: 'Shipyard level', v: L, f: v => 'Lv ' + v }); break;
@@ -434,7 +434,7 @@ function civCity(k) {
   const W = G.world; if (!W || !k.civ) return null;
   const pr = W.provs.filter(p => p.owner === k.id), dev = pr.reduce((s, p) => s + p.dev, 0);
   const lv = clamp(Math.round(G.b.keep * .6 + dev * 1.4 + Math.min(20, (W.clock || 0) / REAL_DAY * 1.2)), 1, 100);
-  const sp = CIV_SPEC[k.id] || ['balanced', 'Guild halls'];
+  const sp = CIV_SPEC[k.fac || k.id] || ['balanced', 'Guild halls'];
   return { lv, spec: sp[0], works: sp[1], identity: IDENTITY[sp[0]].name };
 }
 

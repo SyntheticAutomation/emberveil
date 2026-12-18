@@ -7,10 +7,11 @@
    - A few fledgling camps (Lv 1-5) always stay on the map, in the weakest
      lands, so a brand-new realm always has something it can beat.
    ===================================================================== */
-const CAMP_AREA = 220;          // how far a city's strength reaches (map units)
+const CAMP_AREA = 550;          // how far a city's strength reaches (map units)
 const FLEDGLING = { n: 3, max: 5 };
 const CAMP_GROW_EVERY = 90;     // seconds of play between bolder camps
 
+const _asYou = { t: -1, v: 0 };   // your army power, worked out once a tick (hundreds of camps ask for it)
 // the realms around a point, weighted by distance: average City Level and army power
 function areaStrength(x, y) {
   let w = 0, keep = 0, pow = 0;
@@ -18,7 +19,7 @@ function areaStrength(x, y) {
     if (k.kind !== 'city' || k.fallen) continue;
     const mine = k.id === 'you', d = dist(x, y, k.x, k.y), ww = 1 / (1 + (d / CAMP_AREA) ** 2);
     const kl = mine ? G.b.keep : (k.lvl || 1);
-    const pw = mine ? Math.min(troopPower(G.troops) + G.marches.filter(m => m.owner === 'you').reduce((a, m) => a + troopPower(m.troops), 0), typeof bestMarchPower === 'function' ? bestMarchPower() * 1.3 : Infinity) : troopPower(k.troops || {});
+    const pw = mine ? (_asYou.t === G.t ? _asYou.v : (_asYou.t = G.t, _asYou.v = Math.min(troopPower(G.troops) + G.marches.filter(m => m.owner === 'you').reduce((a, m) => a + troopPower(m.troops), 0), typeof bestMarchPower === 'function' ? bestMarchPower() * 1.3 : Infinity))) : troopPower(k.troops || {});
     w += ww; keep += ww * kl; pow += ww * pw;
   }
   return w ? { keep: keep / w, power: pow / w } : { keep: 1, power: 0 };
@@ -37,7 +38,7 @@ function rollCampLvl(L) {
 // a camp spawned without a set level takes its level from its lands
 { const _sc = spawnCamp; spawnCamp = function (lvl, at) {
     if (lvl) return _sc.call(this, lvl, at);
-    const p = at || findLand((x, y) => clearOf(x, y)); if (!p) return null;
+    const p = at || wildSpot(); if (!p) return null;
     return _sc.call(this, rollCampLvl(areaCampLvl(p.x, p.y)), p);
   };
 }
@@ -85,7 +86,7 @@ function campTick() {
 
 // a camp in the level range you asked for (Auto-expeditions): rises near Aurelholt when the map has none free
 function campOnDemand(lo, hi) {
-  if (G.t < (G.nextDemandCamp || 0) || G.camps.length >= 40) return null;
+  if (G.t < (G.nextDemandCamp || 0) || G.camps.length >= CAMP_N + 30) return null;
   const me = player(), p = findLand((x, y) => clearOf(x, y, 40, 60), { cx: me.x, cy: me.y, rad: 300 }) || findLand((x, y) => clearOf(x, y)); if (!p) return null;
   G.nextDemandCamp = G.t + 10;
   return spawnCamp(clamp(lo + Math.floor(Math.random() * (hi - lo + 1)), 1, CAMP_MAX), p);

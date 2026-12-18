@@ -2,7 +2,10 @@
 /* =====================================================================
    EMBERVEIL — engine: noise, procedural terrain, world renderer
    ===================================================================== */
-const WORLD = 1200, SEA = 0.40;
+// the realm is 12,000 map units across (WS = 10x the original 1,200: 100x the area). The heightmap stays a
+// 1,200-cell grid (TSC map units a cell); close up, detailed terrain tiles are painted from it on demand.
+const WS = 10, WORLD = 1200 * WS, TN = 1200, TSC = WORLD / TN, SEA = 0.40;
+const ZMIN = .06, ZMAX = 4;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -43,8 +46,9 @@ const PALETTES = [
   { deep: [16, 36, 66], shallow: [92, 148, 172], foam: [234, 246, 252], sand: [196, 194, 186], dry: [214, 222, 230], lush: [184, 198, 210], forest: [128, 116, 104], forest2: [150, 138, 124], conifer: [40, 70, 70], hill: [200, 206, 216], rock: [132, 136, 148], rock2: [178, 184, 196], snow: [250, 252, 255], snowline: .5, snowTrees: true },
 ];
 
+const TILE = 256, TILE_CACHE = 200, TILE_Z = .6;   // detailed tiles appear from this zoom in
 const Terrain = {
-  N: WORLD, H: null, M: null, canvas: null, mini: null, season: -1, seed: 0, waterPts: [],
+  N: TN, H: null, M: null, canvas: null, mini: null, season: -1, seed: 0, waterPts: [],
   async generate(seed, progress) {
     this.seed = seed;
     const N = this.N, nz = Noise(seed), H = new Float32Array(N * N), M = new Float32Array(N * N);
@@ -59,19 +63,23 @@ const Terrain = {
       }
       if ((y & 31) === 0) { progress(.04 + .76 * y / N, y < N * .45 ? 'Raising mountains…' : 'Carving coastlines…'); await nextFrame(); }
     }
-    this.H = H; this.M = M;
+    this.H = H; this.M = M; this.nzD = Noise(seed + 777); this.tiles = new Map();
     progress(.84, 'Gathering clouds…'); await nextFrame();
     this.makeClouds(nz);
     const r = mulberry32(seed + 3); this.waterPts = [];
-    for (let k = 0; k < 60000 && this.waterPts.length < 1600; k++) {
+    for (let k = 0; k < 240000 && this.waterPts.length < 6000; k++) {
       const x = r() * N, y = r() * N, h = H[(y | 0) * N + (x | 0)];
-      if (h < SEA - .004 && h > SEA - .16) this.waterPts.push([x, y, r() * TAU, .7 + r() * .9]);
+      if (h < SEA - .004 && h > SEA - .16) this.waterPts.push([x * TSC, y * TSC, r() * TAU, .7 + r() * .9]);
     }
   },
-  hAt(x, y) { const N = this.N; x = clamp(x | 0, 0, N - 1); y = clamp(y | 0, 0, N - 1); return this.H[y * N + x]; },
+  // height at a map point: the heightmap, smoothly interpolated, plus fine detail so coasts and hills are not blocky
+  hB(A, x, y) { const N = this.N, gx = clamp(x / TSC - .5, 0, N - 1.001), gy = clamp(y / TSC - .5, 0, N - 1.001), i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j, o = j * N + i, a = A[o], b = A[o + 1], c = A[o + N], d = A[o + N + 1]; return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; },
+  hD(x, y) { return this.nzD ? (this.nzD.fbm(x * .022, y * .022, 3) - .5) * .03 : 0; },
+  hAt(x, y) { return this.hB(this.H, x, y) + this.hD(x, y); },
+  mAt(x, y) { return this.hB(this.M, x, y); },
   elev(x, y) { return (this.hAt(x, y) - SEA) / (1 - SEA); },
   paint(season) {
-    this.season = season;
+    this.season = season; if (this.tiles) this.tiles.clear();
     const N = this.N, H = this.H, M = this.M, P = PALETTES[season];
     if (!this.canvas) { this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = N; }
     const c = this.canvas.getContext('2d'), img = c.createImageData(N, N), D = img.data, rnd = mulberry32(this.seed + 99);
@@ -133,6 +141,57 @@ const Terrain = {
       }
     }
   },
+  // a detailed tile of terrain, TILE map units square at one pixel a unit, painted from the same palette
+  tile(ti, tj) {
+    const key = ti + ',' + tj, T = TILE, have = this.tiles.get(key);
+    if (have) { this.tiles.delete(key); this.tiles.set(key, have); return have; }
+    const cv = document.createElement('canvas'); cv.width = cv.height = T;
+    const c = cv.getContext('2d'), img = c.createImageData(T, T), D = img.data, P = PALETTES[this.season], H = this.H, M = this.M;
+    const x0 = ti * T, y0 = tj * T, S = T + 2, det = new Float32Array(S * S), rnd = mulberry32((ti * 73856093 ^ tj * 19349663 ^ this.seed) | 0);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) det[y * S + x] = this.hD(x0 + x - 1, y0 + y - 1);
+    let R_ = 0, G_ = 0, B_ = 0; const mix = (col, t) => { R_ += (col[0] - R_) * t; G_ += (col[1] - G_) * t; B_ += (col[2] - B_) * t; };
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+      const wx = x0 + x + .5, wy = y0 + y + .5, di = (y + 1) * S + x + 1, h = this.hB(H, wx, wy) + det[di];
+      const gl = this.hB(H, wx - 2 * TSC, wy) - this.hB(H, wx + 2 * TSC, wy) + (det[di - 1] - det[di + 1]) * 4, gu = this.hB(H, wx, wy - 2 * TSC) - this.hB(H, wx, wy + 2 * TSC) + (det[di - S] - det[di + S]) * 4;
+      let f;
+      if (h < SEA) {
+        const dd = clamp((SEA - h) / .22, 0, 1); R_ = P.shallow[0]; G_ = P.shallow[1]; B_ = P.shallow[2];
+        mix(P.deep, Math.pow(dd, .55)); const foam = 1 - smooth(0, .028, dd); if (foam > 0) mix(P.foam, foam * .65);
+        f = 1 + (gl + gu) * 6;
+      } else {
+        const e = (h - SEA) / (1 - SEA), m = this.hB(M, wx, wy);
+        R_ = P.dry[0]; G_ = P.dry[1]; B_ = P.dry[2];
+        mix(P.lush, smooth(.3, .7, m)); mix(P.forest, smooth(.52, .68, m) * (1 - smooth(.38, .55, e)) * .5); mix(P.sand, 1 - smooth(0, .03, e));
+        mix(P.hill, smooth(.36, .55, e)); mix(P.rock, smooth(.5, .66, e)); mix(P.rock2, smooth(.66, .82, e)); mix(P.snow, smooth(P.snowline, P.snowline + .07, e));
+        const k = 9 + e * 34, nx = gl * k, ny = gu * k, len = Math.sqrt(nx * nx + ny * ny + 1);
+        f = .38 + 1.15 * clamp((-.6 * nx - .6 * ny + .53) / len, 0, 1);
+      }
+      const j = 1 + (rnd() - .5) * .05, o = (y * T + x) * 4;
+      D[o] = R_ * f * j; D[o + 1] = G_ * f * j; D[o + 2] = B_ * f * j; D[o + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    // trees: each tile's trees are fixed by its coordinates, and the trees of the eight around it are drawn too so none is cut at an edge
+    const trees = [];
+    for (let dj = -1; dj <= 1; dj++) for (let dI = -1; dI <= 1; dI++) {
+      const r = mulberry32(((ti + dI) * 2654435761 ^ (tj + dj) * 40503 ^ this.seed * 7) | 0), bx = (ti + dI) * T, by = (tj + dj) * T;
+      for (let k = 0; k < 1400; k++) {
+        const tx = bx + r() * T, ty = by + r() * T, a = r(), b = r(), sz = r(), v = r();
+        if (tx < x0 - 8 || ty < y0 - 12 || tx > x0 + T + 8 || ty > y0 + T + 8) continue;
+        const h = this.hAt(tx, ty); if (h < SEA + .012) continue;
+        const e = (h - SEA) / (1 - SEA), m = this.mAt(tx, ty), dens = smooth(.5, .68, m) * (1 - smooth(.42, .62, e)), con = e > .3 || b < .18;
+        if (a < dens * .95) trees.push([tx - x0, ty - y0, 1.9 + sz * 1.6, con, v]); else if (a > .99 && e > .03 && e < .5) trees.push([tx - x0, ty - y0, 1.5 + sz, false, v]);
+      }
+    }
+    trees.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, s, con, v] of trees) {
+      c.fillStyle = 'rgba(8,20,12,.3)'; c.beginPath(); c.ellipse(x + s * .8, y + s * .5, s * 1.1, s * .55, 0, 0, TAU); c.fill();
+      if (con) { const b = P.conifer; c.fillStyle = rgbf(b, .8); c.beginPath(); c.moveTo(x, y - s * 2.3); c.lineTo(x + s, y + s * .4); c.lineTo(x - s, y + s * .4); c.fill(); c.fillStyle = rgbf(b, 1.3); c.beginPath(); c.moveTo(x, y - s * 2.3); c.lineTo(x - s, y + s * .4); c.lineTo(x - s * .1, y + s * .2); c.fill();
+        if (P.snowTrees) { c.fillStyle = 'rgba(245,250,255,.9)'; c.beginPath(); c.moveTo(x, y - s * 2.3); c.lineTo(x + s * .45, y - s * 1.2); c.lineTo(x - s * .45, y - s * 1.2); c.fill(); } }
+      else { const b = v < .5 ? P.forest : P.forest2; c.fillStyle = rgbf(b, .78); c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); c.fillStyle = rgbf(b, 1.2); c.beginPath(); c.arc(x - s * .32, y - s * .36, s * .55, 0, TAU); c.fill(); }
+    }
+    this.tiles.set(key, cv); while (this.tiles.size > TILE_CACHE) this.tiles.delete(this.tiles.keys().next().value);
+    return cv;
+  },
   makeClouds(nz) {
     const S = 256, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
     const cc = mk(), sc = mk(), ci = cc.getContext('2d').createImageData(S, S), si = sc.getContext('2d').createImageData(S, S);
@@ -150,7 +209,7 @@ const Terrain = {
    Renderer
    ===================================================================== */
 const R = { cv: null, ctx: null, W: 0, H: 0, dpr: 1, time: 0, hits: [], parts: [], flash: 0, fogCv: null, fogSmall: null,
-  cam: { x: 600, y: 600, z: .5, tx: 600, ty: 600, tz: 1.2 } };
+  cam: { x: WORLD / 2, y: WORLD / 2, z: .5, tx: WORLD / 2, ty: WORLD / 2, tz: 1.2 } };
 
 function initRender() {
   R.cv = document.getElementById('world'); R.ctx = R.cv.getContext('2d');
@@ -177,14 +236,15 @@ function dayColor(h) {
 
 function buildFog() {
   fogDirty = false;
-  if (!R.fogSmall) { R.fogSmall = document.createElement('canvas'); R.fogSmall.width = R.fogSmall.height = FOG; R.fogCv = document.createElement('canvas'); R.fogCv.width = R.fogCv.height = 720; }
+  const FC = 1200;
+  if (!R.fogSmall) { R.fogSmall = document.createElement('canvas'); R.fogSmall.width = R.fogSmall.height = FOG; R.fogCv = document.createElement('canvas'); R.fogCv.width = R.fogCv.height = FC; }
   const x = R.fogSmall.getContext('2d'), img = x.createImageData(FOG, FOG);
   for (let i = 0; i < FOG * FOG; i++) { const o = i * 4; img.data[o] = 14; img.data[o + 1] = 20; img.data[o + 2] = 36; img.data[o + 3] = G.explored[i] ? 0 : 242; }
   x.putImageData(img, 0, 0);
-  const y = R.fogCv.getContext('2d'); y.clearRect(0, 0, 720, 720);
-  y.filter = 'blur(9px)'; y.drawImage(R.fogSmall, -12, -12, 744, 744); y.filter = 'none';
+  const y = R.fogCv.getContext('2d'), cl = FC / FOG; y.clearRect(0, 0, FC, FC);
+  y.filter = `blur(${(cl * 1.6).toFixed(1)}px)`; y.drawImage(R.fogSmall, -cl * 2, -cl * 2, FC + cl * 4, FC + cl * 4); y.filter = 'none';
   y.globalCompositeOperation = 'source-atop'; y.globalAlpha = .5;
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) y.drawImage(Terrain.cloudTex, i * 240, j * 240, 240, 240);
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) y.drawImage(Terrain.cloudTex, i * 240, j * 240, 240, 240);
   y.globalAlpha = 1; y.globalCompositeOperation = 'source-over';
 }
 
@@ -343,20 +403,22 @@ function nodeHalo(ctx, n, x, y, s, t) {
   ctx.beginPath(); ctx.ellipse(x, y + 2 * s, 24 * s, 11 * s, 0, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
 }
 function campThreat(c) { const mine = Math.max(1, typeof bestMarchPower === 'function' ? bestMarchPower() : troopPower(G.troops)), B = typeof bandOf === 'function' && bandOf(c), r = troopPower(c.troops) * (B ? B.edge.atk * B.edge.def : 1) / mine; return r <= .6 ? ['#9be37a', 'easy'] : r <= 1 ? ['#ffd166', 'risky'] : ['#ff7a6b', 'too strong']; }
-const REGION_NAMES = ['The Ashen Reach', 'Emberfen', 'Thornwold', 'Greywater Downs', 'The Cinder Steppe', 'Mistmere', 'Hollowpine', 'The Gilded Vale', 'Stormcrag', 'Duskwood', 'The Saltmarsh', 'Brightwater', 'Oldstone Heights', 'The Glimmering Coast'];
+const REGION_NAMES = ['The Ashen Reach', 'Emberfen', 'Thornwold', 'Greywater Downs', 'The Cinder Steppe', 'Mistmere', 'Hollowpine', 'The Gilded Vale', 'Stormcrag', 'Duskwood', 'The Saltmarsh', 'Brightwater', 'Oldstone Heights', 'The Glimmering Coast',
+  'Ravenmoor', 'The Long Wold', 'Sunken Fells', 'Ironmarch', 'The Amber Downs', 'Frostholm', 'Wyrmscar', 'The Quiet Shore', 'Copperfield', 'Hawkridge', 'The Barrow Lands', 'Silverrun', 'Blackthorn Vale', 'The Windward Isles', 'Starfall Plain', 'Kettlemere', 'The Red Waste', 'Lantern Hills', 'Mossgate', 'The Sundered Coast', 'Highcairn', 'Willowmere'];
 function regionLabels() {
   if (R.regions) return R.regions;
   const out = [], seed = (G.seed || 7) * 9301; let k = 0;
-  for (let gy = 0; gy < 4; gy++) for (let gx = 0; gx < 4; gx++) {
-    const x = (gx + .5) / 4 * WORLD, y = (gy + .5) / 4 * WORLD;
+  const RG = 6;
+  for (let gy = 0; gy < RG; gy++) for (let gx = 0; gx < RG; gx++) {
+    const x = (gx + .5) / RG * WORLD, y = (gy + .5) / RG * WORLD;
     if (Terrain.elev(x, y) < .04) continue;
-    if (G.kingdoms.some(c => dist(c.x, c.y, x, y) < 90)) continue;
+    if (G.kingdoms.some(c => dist(c.x, c.y, x, y) < 700)) continue;
     out.push({ x, y, name: REGION_NAMES[(k++ + seed) % REGION_NAMES.length] });
   }
   return R.regions = out;
 }
 function drawWorldEntities(ctx, night) {
-  const z = R.cam.z, s = clamp(z * .9, .5, 1.6), t = R.time;
+  const z = R.cam.z, far = z < .3, s = far ? clamp(z * 1.7, .3, .5) : clamp(z * .9, .5, 1.6), t = R.time;
   R.hits = [];
   const items = [];
   for (const n of G.nodes) if (visibleAt(n.x, n.y)) items.push(['node', n]);
@@ -367,7 +429,7 @@ function drawWorldEntities(ctx, night) {
   // territories
   for (const k of G.kingdoms) {
     if (!visibleAt(k.x, k.y)) continue;
-    const [px, py] = w2s(k.x, k.y), r = 130 * z; if (!(r > 1) || !onScreen(px, py, r)) continue;
+    const [px, py] = w2s(k.x, k.y), r = (far ? 600 : 260) * z; if (!(r > 1) || !onScreen(px, py, r)) continue;
     const c = hexRgb(k.color), g = ctx.createRadialGradient(px, py, r * .15, px, py, r);
     g.addColorStop(0, rgba(c, .16)); g.addColorStop(.8, rgba(c, .07)); g.addColorStop(1, rgba(c, 0));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
@@ -377,9 +439,11 @@ function drawWorldEntities(ctx, night) {
 
   // AI intents (requires Skywatch Spire)
   if (G.b.watchtower >= 1 || G.dev.reveal) {
+    const me = player(), wr = typeof watchRange === 'function' ? watchRange() : Infinity;
     for (const id in G.intents) {
       const it = G.intents[id], k = kingdomById(id), tg = findTarget(it.tKind, it.tId);
       if (!k || !tg) continue;
+      if (!G.dev.reveal && tg.id !== 'you' && me && dist(k.x, k.y, me.x, me.y) > wr && dist(tg.x, tg.y, me.x, me.y) > wr) continue;   // the Spire watches as far as its watch range
       const [ax, ay] = w2s(k.x, k.y), [bx, by] = w2s(tg.x, tg.y), col = hexRgb(k.color);
       ctx.setLineDash([3, 7]); ctx.lineDashOffset = -t * 14; ctx.strokeStyle = rgba(col, .55); ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
@@ -408,6 +472,12 @@ function drawWorldEntities(ctx, night) {
   for (const [kind, e] of items) {
     const [px, py] = w2s(e.x, e.y);
     if (!onScreen(px, py)) continue;
+    if (far && kind !== 'city') {   // far out: deposits and camps are small dots
+      if (z < .1) continue;
+      const col = kind === 'node' ? NODE_COL[e.type] || [255, 255, 255] : hexRgb(campThreat(e)[0]);
+      ctx.fillStyle = rgba(col, .95); ctx.beginPath(); ctx.arc(px, py, kind === 'node' ? 2.2 : 2.8, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(10,12,20,.7)'; ctx.lineWidth = 1; ctx.stroke();
+      R.hits.push({ kind, id: e.id, x: px, y: py, r: 7 }); continue;
+    }
     if (kind === 'node') { nodeHalo(ctx, e, px, py, s, t); drawNode(ctx, e, px, py, s * 1.3, t); R.hits.push({ kind, id: e.id, x: px, y: py - 2 * s, r: 24 * s }); }
     else if (kind === 'camp') { drawCamp(ctx, px, py, s, t, e.id); R.hits.push({ kind, id: e.id, x: px, y: py - 2 * s, r: 20 * s }); }
     else { drawCastle(ctx, px, py, s * 1.15, hexRgb(e.color), e.id === 'you' ? G.b.keep : e.lvl, t, night); R.hits.push({ kind, id: e.id, x: px, y: py - 12 * s, r: 32 * s }); }
@@ -441,16 +511,16 @@ function drawWorldEntities(ctx, night) {
 
 function drawLights(ctx, night) {
   if (night < .08) return;
-  const z = R.cam.z, s = clamp(z * .9, .5, 1.6), t = R.time;
+  const z = R.cam.z, s = z < .3 ? clamp(z * 1.7, .3, .5) : clamp(z * .9, .5, 1.6), t = R.time;
   const glow = (px, py, r, c, a) => { const g = ctx.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0)); ctx.fillStyle = g; ctx.fillRect(px - r, py - r, r * 2, r * 2); };
   for (const k of G.kingdoms) { if (!visibleAt(k.x, k.y)) continue; const [px, py] = w2s(k.x, k.y); if (onScreen(px, py, 120)) { glow(px, py - 10 * s, 85 * s, [255, 160, 70], .42 * night); glow(px, py - 18 * s, 30 * s, [255, 220, 150], .4 * night); } }
-  for (const c of G.camps) { if (!visibleAt(c.x, c.y)) continue; const [px, py] = w2s(c.x, c.y); if (onScreen(px, py, 80)) glow(px, py, 42 * s * (.9 + .1 * Math.sin(t * 11 + c.id)), [255, 120, 40], .55 * night); }
+  if (z >= .3) for (const c of G.camps) { if (!visibleAt(c.x, c.y)) continue; const [px, py] = w2s(c.x, c.y); if (onScreen(px, py, 80)) glow(px, py, 42 * s * (.9 + .1 * Math.sin(t * 11 + c.id)), [255, 120, 40], .55 * night); }
   for (const m of G.marches) { const [wx, wy] = bez(m, m.p); if (m.owner !== 'you' && !visibleAt(wx, wy)) continue; const [px, py] = w2s(wx, wy); if (onScreen(px, py)) glow(px, py - 8 * s, 26 * s, [255, 190, 110], .5 * night); }
 }
 
 function drawLabels(ctx) {
-  const z = R.cam.z, s = clamp(z * .9, .5, 1.6);
-  if (z < 2.2) for (const g of regionLabels()) {
+  const z = R.cam.z, s = z < .3 ? clamp(z * 1.7, .3, .5) : clamp(z * .9, .5, 1.6);
+  if (z < 2.2 && z > .1) for (const g of regionLabels()) {
     if (!visibleAt(g.x, g.y)) continue; const [px, py] = w2s(g.x, g.y); if (!onScreen(px, py, 200)) continue;
     ctx.save(); ctx.font = `italic 600 ${Math.round(15 + 6 * Math.min(1, z))}px Cinzel,Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.letterSpacing = '3px'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,16,.45)'; ctx.strokeText(g.name.toUpperCase(), px, py); ctx.fillStyle = 'rgba(255,238,205,.42)'; ctx.fillText(g.name.toUpperCase(), px, py); ctx.restore();
@@ -516,7 +586,7 @@ function drawWeather(ctx, dt) {
 function render(dt) {
   const ctx = R.ctx, cam = R.cam, W = R.W, H = R.H, dpr = R.dpr;
   R.time += dt;
-  cam.tx = clamp(cam.tx, 0, WORLD); cam.ty = clamp(cam.ty, 0, WORLD);
+  cam.tx = clamp(cam.tx, 0, WORLD); cam.ty = clamp(cam.ty, 0, WORLD); cam.tz = clamp(cam.tz, ZMIN, ZMAX);
   const k = 1 - Math.pow(.0005, dt);
   cam.x += (cam.tx - cam.x) * k; cam.y += (cam.ty - cam.y) * k; cam.z += (cam.tz - cam.z) * k;
   const z = cam.z, P = PALETTES[Terrain.season];
@@ -525,18 +595,24 @@ function render(dt) {
   st(); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.fillStyle = `rgb(${P.deep})`; ctx.fillRect(0, 0, W, H);
   wt(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(Terrain.canvas, 0, 0);
-  const wind = R.time * 7;
-  drawTiled(ctx, Terrain.shadowTex, .2, wind, wind * .35, 760);
+  ctx.drawImage(Terrain.canvas, 0, 0, WORLD, WORLD);
+  if (z >= TILE_Z) {   // close in: detailed terrain tiles, a few new ones a frame
+    const x0 = cam.x - W / 2 / z, y0 = cam.y - H / 2 / z, x1 = cam.x + W / 2 / z, y1 = cam.y + H / 2 / z, n = WORLD / TILE;
+    let budget = R.tileBudget ?? 3; const want = [];
+    for (let j = clamp(Math.floor(y0 / TILE), 0, n - 1); j <= clamp(Math.floor(y1 / TILE), 0, n - 1); j++) for (let i = clamp(Math.floor(x0 / TILE), 0, n - 1); i <= clamp(Math.floor(x1 / TILE), 0, n - 1); i++) want.push([i, j]);
+    for (const [i, j] of want) { const k = i + ',' + j; if (!Terrain.tiles.has(k)) { if (budget-- <= 0) continue; } ctx.drawImage(Terrain.tile(i, j), i * TILE, j * TILE, TILE + .6, TILE + .6); }
+  }
+  const wind = R.time * 7, cs = Math.max(1, .5 / z);
+  drawTiled(ctx, Terrain.shadowTex, .2 * clamp((z - .08) / .2, 0, 1), wind, wind * .35, 760 * cs);
   st();
   const dc = dayColor(hour()), night = 1 - (dc[0] + dc[1] + dc[2]) / 765;
   drawSparkles(ctx, night);
   drawWorldEntities(ctx, night);
   // high clouds when zoomed out or misty
   const wx = G.weather.type;
-  const ca = clamp((.95 - z) / .45, 0, 1) * .5 + (wx === 'fog' ? .38 : 0) + (wx === 'storm' ? .22 : 0);
-  if (ca > .01) { wt(); drawTiled(ctx, Terrain.cloudTex, ca, wind * 1.7 + 200, wind * .6 + 90, 900); st(); }
-  if (!G.dev.reveal) { if (fogDirty) buildFog(); wt(); ctx.drawImage(R.fogCv, 0, 0, WORLD, WORLD); st(); }
+  const ca = clamp((.95 - z) / .45, 0, 1) * .5 * clamp((z - .12) / .25, 0, 1) + (wx === 'fog' ? .38 : 0) + (wx === 'storm' ? .22 : 0);
+  if (ca > .01) { wt(); drawTiled(ctx, Terrain.cloudTex, ca, wind * 1.7 + 200, wind * .6 + 90, 900 * cs); st(); }
+  if (!G.dev.reveal) { if (fogDirty && R.time - (R.fogAt ?? -9) > .35) { buildFog(); R.fogAt = R.time; } wt(); ctx.drawImage(R.fogCv, 0, 0, WORLD, WORLD); st(); }
   // day / night + weather grading
   let tint = dc;
   const wmix = { storm: [[140, 148, 170], .42], rain: [[176, 186, 204], .25], fog: [[210, 214, 224], .16], snow: [[220, 228, 240], .12] }[wx];

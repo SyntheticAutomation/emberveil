@@ -16,6 +16,7 @@
    - When serve.py is running, a copy also goes to disk outside the game folder.
    - If no good copy can be read on start, a recovery screen offers the backups.
    - Only one browser tab saves a given game at a time. */
+if (/[?&]nosave\b/.test(location.search)) window.__noSave = true;   // testing: open the game without ever writing its save
 const Saves = (() => {
   const INDEX = 'emberveil.slots.v1', CUR = 'emberveil.current', SLOT = id => 'emberveil.slot.' + id, MAX = 10;
   const GEN = (id, g) => SLOT(id) + '.' + g, LOCK = id => 'emberveil.lock.' + id;
@@ -51,12 +52,12 @@ const Saves = (() => {
     if (!num(d.seed)) p.push('world seed');
     if (!d.b || !num(d.b.keep) || d.b.keep < 1 || d.b.keep > MAX_LV) p.push('City Level');
     if (!d.res || !RES.every(r => num(d.res[r]))) p.push('resources');
-    if (typeof d.explored !== 'string' || d.explored.length !== FOG * FOG) p.push('map exploration');
+    if (typeof d.explored !== 'string' || (d.explored[0] !== 'r' && ![150 * 150, FOG * FOG].includes(d.explored.length))) p.push('map exploration');
     if (!Array.isArray(d.cmds)) p.push('commanders');
     if (!d.troops || typeof d.troops !== 'object') p.push('troops');
     return p;
   }
-  const plain = () => ({ ...G, explored: Array.from(G.explored).join(''), schema: SCHEMA });
+  const plain = () => ({ ...G, explored: encodeFog(G.explored), schema: SCHEMA });
   function wrap(P, meta = {}) {
     const h = { f: FORMAT, v: SCHEMA, at: Date.now(), build: build(), sum: hash(P), len: P.length, ...meta };
     return JSON.stringify(h) + '\n' + P;

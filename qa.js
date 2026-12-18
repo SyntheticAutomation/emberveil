@@ -279,6 +279,24 @@ const QA = (() => {
       document.body.appendChild(box); box.querySelector('[data-wc=best]').click(); box.remove(); if (wallCmds().join() !== best.join()) throw 'best not appointed: ' + wallCmds().join();
     } finally { G.wallCmds = JSON.parse(w0) || undefined; UI.wcPick = p0; }
   });
+  test('World', 'The realm is 100x the area, every faction holds several cities, long roads go faster, and the Spire sees further', () => {
+    if (WORLD !== 12000) throw 'map is ' + WORLD + ' across';
+    const rivals = ais().filter(k => !k.fallen), facs = {};
+    for (const k of rivals) { const f = facOf(k); if (!f || !CIV[f]) throw 'no faction for ' + k.id; (facs[f] = facs[f] || []).push(k); if (!k.nation || !NATIONS[k.nation]) throw 'no nation for ' + k.id; }
+    for (const f of ['vharr', 'sylv', 'dusk', 'iron', 'star', 'wander', 'reach']) if (!facs[f] || facs[f].length < 2) throw 'faction ' + f + ' has ' + ((facs[f] || []).length) + ' cities';
+    if (new Set(G.kingdoms.map(k => k.name)).size !== G.kingdoms.length) throw 'two cities share a name';
+    let gap = 1e9; for (const a of G.kingdoms) for (const b of G.kingdoms) if (a !== b) gap = Math.min(gap, dist(a.x, a.y, b.x, b.y)); if (gap < 600) throw 'cities only ' + Math.round(gap) + ' apart';
+    for (const k of G.kingdoms) if (Terrain.elev(k.x, k.y) < 0) throw k.name + ' stands in the sea';
+    // fog: run-length save and older 150x150 maps
+    const f = new Uint8Array(FOG * FOG); for (let i = 0; i < f.length; i++) f[i] = (i * 7919 % 13) < 4 ? 1 : 0; const back = decodeFog(encodeFog(f)); if (back.some((v, i) => v !== f[i])) throw 'fog does not survive a save';
+    const old = '0'.repeat(150 * 75) + '1'.repeat(150 * 75), up = decodeFog(old); if (up[0] || !up[FOG * FOG - 1] || up.length !== FOG * FOG) throw 'an older fog map is not read';
+    const o = { kingdoms: [{ x: 100, y: 50 }], camps: [{ x: 10, y: 20 }], nodes: [], marches: [{ x0: 1, y0: 2, x1: 3, y1: 4, cx: 2, cy: 3, len: 5 }] }; scaleWorld(o, 10); if (o.kingdoms[0].x !== 1000 || o.camps[0].y !== 200 || o.marches[0].len !== 50 || o.ws !== WS) throw 'an older save is not moved out';
+    // long roads: speed-1 troops cross 3,000 map units in under 3 minutes; short marches are unchanged
+    if (roadMul(400) !== 1 || !(3000 / (MARCH_BASE * roadMul(3000)) < 180)) throw 'long marches too slow';
+    const w0 = G.b.watchtower; try { G.b.watchtower = 0; const s0 = sightRadius(), r0 = watchRange(); G.b.watchtower = 10; if (sightRadius() - s0 !== 950 || r0 !== 0 || Math.abs(watchRange() - sightRadius() * 2.5) > 1e-6) throw 'Spire sight or watch range off'; } finally { G.b.watchtower = w0; }
+    for (let i = 0; i < 20; i++) { const p = wildSpot(); if (p && crowdAt(p.x, p.y) >= CROWD_MAX + 1) throw 'a new camp lands in crowded country'; }
+    return `${rivals.length} rival cities in ${Object.keys(facs).length} factions, nearest two ${Math.round(gap)} apart; ${G.camps.length} camps, ${G.nodes.length} deposits`;
+  });
   test('Commanders', 'The roster sorts by level, rarity, stars, Leadership, name and more, and remembers the choice', () => {
     const k0 = UI.rsort, l0 = localStorage.getItem('ev_rsort'); if (G.cmds.length < 2) return 'too few commanders';
     try { for (const k of Object.keys(ROSTER_SORT)) { UI.rsort = k; const box = document.createElement('div'); box.innerHTML = cmdTabP(); const ids = [...box.querySelectorAll('.cmdgrid [data-pa=cmdOpen]')].map(e => e.dataset.id);

@@ -26,7 +26,7 @@ function findCamp(lvl) {
   const have = G.camps.filter(c => c.lvl === lvl && !c.wonder && !c.rift && !taken.has(c.id) && isExplored(c.x, c.y));
   if (have.length) return { camp: have[(Math.random() * have.length) | 0], made: false };
   if (G.t < (G.cfNext || 0)) return { why: `The marauders are regrouping. Try again in ${fmtT(G.cfNext - G.t)}.` };
-  if (G.camps.length >= 46) return { why: 'The wilds are full of camps already. Clear a few first.' };
+  if (G.camps.length >= CAMP_N + 40) return { why: 'The wilds are full of camps already. Clear a few first.' };
   const p = exploredSpot(); if (!p) return { why: 'No open land in the area you have explored. Raise the Skywatch Spire to see further.' };
   const c = spawnCamp(lvl, p); if (!c) return { why: 'No room for a camp there.' };
   G.cfNext = G.t + CF_COOLDOWN; return { camp: c, made: true };

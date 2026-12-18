@@ -8,7 +8,7 @@
    because the city keeps changing after your scouts leave.
    ===================================================================== */
 const SCOUT_COST = k => ({ gold: 150 + 40 * (k.lvl || 1) });
-function scoutTime(k) { const me = G.kingdoms.find(x => x.id === 'you'); const d = me ? dist(me.x, me.y, k.x, k.y) : 300; return Math.round(clamp(d / 30, 12, 150)); }
+function scoutTime(k) { const me = G.kingdoms.find(x => x.id === 'you'); const d = me ? dist(me.x, me.y, k.x, k.y) : 300; return Math.round(clamp(d / 30 / roadMul(d), 12, 300)); }
 const scoutState = () => (G.scout ||= { out: [], rep: {} });
 const scouting = id => scoutState().out.find(s => s.id === id);
 function sendScout(id) {

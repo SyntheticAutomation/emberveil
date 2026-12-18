@@ -195,7 +195,7 @@ function realmsTab() {
     b += `<button class="btn ghost sm" data-act="locate" data-id="${k.id}">⌖</button>`;
     h += `<div class="card realm" style="border-left:3px solid ${k.color}">
       <div class="row sp"><span class="h" style="color:${k.color}">${k.name}</span><span class="stance" style="color:${S.col};border-color:${S.col}55">${S.icon} ${S.name}</span></div>
-      <div class="mute small">${k.warlord} · <span class="trait" title="${T.desc}">${T.name}</span>${k.trade ? ' · <span style="color:#ffd166">⇄ trading</span>' : ''}</div>
+      <div class="mute small">${k.warlord}${typeof facOf === 'function' && facOf(k) ? ` · ${FAC_NAME[facOf(k)]}` : ''}${nationOfCity(k) ? ` · ${nationOfCity(k).icon} ${nationOfCity(k).name}` : ''} · <span class="trait" title="${T.desc}">${T.name}</span>${k.trade ? ' · <span style="color:#ffd166">⇄ trading</span>' : ''}</div>
       <div class="relbar"><i style="${bar}"></i><span class="mid"></span></div>
       <div class="row sp small"><span class="mute">Relations <b style="color:${rel >= 0 ? 'var(--green)' : 'var(--red)'}">${rel > 0 ? '+' : ''}${rel}</b></span><span class="mute">Power ${fmt(kingdomPower(k))} · balance <b style="color:${pt >= 0 ? 'var(--green)' : 'var(--red)'}">${pt > 0 ? '+' : ''}${pt}</b></span></div>
       <div class="dipbtns">${b}</div></div>`;
@@ -215,7 +215,7 @@ function drawPolitics() {
     if (st === 'war') x.setLineDash([10, 8]); if (st !== 'neutral') { x.shadowColor = c; x.shadowBlur = 14; }
     x.beginPath(); x.moveTo(x1, y1); x.quadraticCurveTo((x1 + x2) / 2 + (cy - (y1 + y2) / 2) * .15, (y1 + y2) / 2 + ((x1 + x2) / 2 - cx) * .15, x2, y2); x.stroke(); x.restore();
   };
-  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) link(list[i].id, list[j].id, aiStance(list[i].id, list[j].id), 2);
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const st = aiStance(list[i].id, list[j].id); if (list.length <= 8 || st !== 'neutral') link(list[i].id, list[j].id, st, list.length > 8 ? 1.2 : 2); }
   for (const k of list) link('you', k.id, k.stance, k.stance === 'alliance' ? 5 : 3.5);
   const node = (id, col, label, r) => {
     const [px, py] = pos[id], c = hexRgb(col);
@@ -223,9 +223,9 @@ function drawPolitics() {
     x.save(); x.shadowColor = col; x.shadowBlur = 24; x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); x.restore();
     x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 2.5; x.beginPath(); x.arc(px, py, r, 0, TAU); x.stroke();
     x.fillStyle = '#fff'; x.font = `700 ${r * .9}px Cinzel,serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(label[0], px, py + 2);
-    x.font = '700 21px Cinzel,serif'; x.lineWidth = 5; x.strokeStyle = 'rgba(6,9,16,.9)'; x.strokeText(label, px, py + r + 22); x.fillStyle = col; x.fillText(label, px, py + r + 22);
+    const fs = r > 20 ? 21 : 12, ly = py + r + (r > 20 ? 22 : 12); x.font = `700 ${fs}px Cinzel,serif`; x.lineWidth = r > 20 ? 5 : 3.5; x.strokeStyle = 'rgba(6,9,16,.9)'; x.strokeText(label, px, ly); x.fillStyle = col; x.fillText(label, px, ly);
   };
-  for (const k of list) node(k.id, k.color, k.short, 24);
+  for (const k of list) node(k.id, k.color, k.short, list.length > 8 ? 12 : 24);
   node('you', '#f2c14e', '' + CN() + '', 32);
 }
 const TABS = { city: cityTab, army: armyTab, cmd: cmdTab, research: researchTab, realms: realmsTab, fleet: fleetTab, reports: reportsTab };
@@ -385,7 +385,7 @@ function enemySide(e) {
 function updateMarchSummary() {
   const M = UI.march; if (!M) return; const e = findTarget(M.tKind, M.tId); if (!e) return;
   for (const t of TT) { M.troops[t] = Math.min(M.troops[t], G.troops[t]); const el = $('#mv_' + t); if (el) el.textContent = `${fmt(M.troops[t])} / ${fmt(G.troops[t])}`; }
-  const p = player(), L = dist(p.x, p.y, e.x, e.y) * 1.03, eta = L / marchSpeed(M.troops, M.cmd, 'you');
+  const p = player(), L = dist(p.x, p.y, e.x, e.y) * 1.03, eta = L / travelSpeed(M.troops, M.cmd, 'you', L);
   let h = `<div><small>Troops</small><b>${fmt(sum(M.troops))}</b></div><div><small>Power</small><b>${fmt(troopPower(M.troops))}</b></div><div><small>Travel</small><b>${fmtT(eta)}</b></div>`;
   if (M.kind === 'gather') {
     const full = capacity(M.troops, M.cmd), cap = Math.min(full, e.amount);
@@ -504,10 +504,10 @@ function drawMinimap() {
   x.drawImage(Terrain.mini, 0, 0);
   if (!G.dev.reveal) { if (fogDirty) buildFog(); x.drawImage(R.fogCv, 0, 0, S, S); }
   const dot = (wx, wy, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(wx * k, wy * k, r, 0, TAU); x.fill(); };
-  for (const n of G.nodes) if (visibleAt(n.x, n.y)) dot(n.x, n.y, 3, '#f2d27a');
-  for (const c of G.camps) if (visibleAt(c.x, c.y)) dot(c.x, c.y, 3.5, '#ff6b5e');
-  for (const m of G.marches) { const [mx, my] = bez(m, m.p); if (m.owner === 'you' || visibleAt(mx, my)) dot(mx, my, 4, ownerColor(m.owner)); }
-  for (const kd of G.kingdoms) if (visibleAt(kd.x, kd.y)) { x.shadowColor = kd.color; x.shadowBlur = 12; dot(kd.x, kd.y, 8, kd.color); x.shadowBlur = 0; x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); }
+  for (const n of G.nodes) if (visibleAt(n.x, n.y)) dot(n.x, n.y, 1.4, '#f2d27a');
+  for (const c of G.camps) if (visibleAt(c.x, c.y)) dot(c.x, c.y, 1.8, '#ff6b5e');
+  for (const m of G.marches) { const [mx, my] = bez(m, m.p); if (m.owner === 'you' || visibleAt(mx, my)) dot(mx, my, 3, ownerColor(m.owner)); }
+  for (const kd of G.kingdoms) if (visibleAt(kd.x, kd.y)) { x.shadowColor = kd.color; x.shadowBlur = 10; dot(kd.x, kd.y, kd.id === 'you' ? 6 : 4.5, kd.color); x.shadowBlur = 0; x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); }
   const c = R.cam, w = R.W / c.z * k, h = R.H / c.z * k;
   x.strokeStyle = 'rgba(255,236,180,.95)'; x.lineWidth = 2.5; x.strokeRect(c.x * k - w / 2, c.y * k - h / 2, w, h);
 }
@@ -586,7 +586,7 @@ const DEV = {
     let p; if (a === 'home' || !a) p = player(); else if (kingdomById(a)) p = kingdomById(a); else p = { x: Number(a), y: Number(b) };
     if (isNaN(p.x) || isNaN(p.y)) throw Error('tp home | tp <ai> | tp x y'); R.cam.tx = p.x; R.cam.ty = p.y; return `Camera → ${p.x | 0}, ${p.y | 0}`;
   },
-  zoom([z]) { R.cam.tz = clamp(Number(z) || 1, .45, 4); return `Zoom ${R.cam.tz}`; },
+  zoom([z]) { R.cam.tz = clamp(Number(z) || 1, ZMIN, ZMAX); return `Zoom ${R.cam.tz}`; },
   sim([n, s, a, r, g, kw, lvl, hero]) {
     n = clamp(Number(n) || 200, 1, 5000); const tr = { spear: +s || 0, archer: +a || 0, rider: +r || 0, siege: +g || 0 };
     if (kw !== 'camp') throw Error('sim <n> <lancers> <bows> <riders> <siege> camp <lvl> [hero]');
@@ -637,7 +637,7 @@ function initInput() {
   cv.addEventListener('dblclick', e => { const h = hitTest(e.clientX, e.clientY); if (h && h.kind === 'city' && h.id === 'you' && window.City3D) City3D.enter(); });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
-    const [wx, wy] = s2w(e.clientX, e.clientY), nz = clamp(R.cam.tz * Math.pow(1.0015, -e.deltaY), .45, 4);
+    const [wx, wy] = s2w(e.clientX, e.clientY), nz = clamp(R.cam.tz * Math.pow(1.0015, -e.deltaY), ZMIN, ZMAX);
     R.cam.tz = nz; R.cam.tx = wx - (e.clientX - R.W / 2) / nz; R.cam.ty = wy - (e.clientY - R.H / 2) / nz;
     R.cam.x = wx - (e.clientX - R.W / 2) / R.cam.z; R.cam.y = wy - (e.clientY - R.H / 2) / R.cam.z;
   }, { passive: false });
@@ -655,8 +655,8 @@ function initInput() {
     keys[e.key.toLowerCase()] = true;
     if (e.key === 'p' || e.key === 'P') G.paused = !G.paused;
     if (e.key === 'h' || e.key === 'H') { R.cam.tx = player().x; R.cam.ty = player().y; }
-    if (e.key === '+' || e.key === '=') R.cam.tz = clamp(R.cam.tz * 1.25, .45, 4);
-    if (e.key === '-') R.cam.tz = clamp(R.cam.tz / 1.25, .45, 4);
+    if (e.key === '+' || e.key === '=') R.cam.tz = clamp(R.cam.tz * 1.25, ZMIN, ZMAX);
+    if (e.key === '-') R.cam.tz = clamp(R.cam.tz / 1.25, ZMIN, ZMAX);
   });
   addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
   UI.keys = keys;

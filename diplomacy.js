@@ -68,7 +68,7 @@ const inTruce = k => !!(k && k.truce && G.t < k.truce);
 function joinAlliance(k) {
   setStance(k, 'alliance'); addRel(k, 10);
   if (!G.alliance) G.alliance = { name: 'The Ember Accord', founded: G.t };
-  reveal(k.x, k.y, 150);
+  reveal(k.x, k.y, 400);
   annal(`${k.name} joins ${G.alliance.name}.`, '#72e3a6');
   notify(`${k.name} has joined ${G.alliance.name}!`, 'good');
 }
@@ -259,7 +259,7 @@ function dipUpdate(dt) {
     k.gifts = Math.max(0, k.gifts - dt / 120);
     const base = TRAITS[k.trait].base + (typeof nationRelBase === 'function' ? nationRelBase() : 0) + { alliance: 30, pact: 15, war: -30, neutral: 0 }[k.stance];
     k.rel += (base - k.rel) * Math.min(1, dt * .0025);
-    if (k.stance === 'alliance' && ((G.t / 3) | 0) !== (((G.t - dt) / 3) | 0)) reveal(k.x, k.y, 150);
+    if (k.stance === 'alliance' && ((G.t / 3) | 0) !== (((G.t - dt) / 3) | 0)) reveal(k.x, k.y, 400);
   }
   if (G.envoys.length) {
     for (const e of G.envoys.slice()) if (G.t >= e.at) { const k = kingdomById(e.from); resolveEnvoy(e.id, false); if (k) notify(`The envoy from ${k.short} departs, unanswered.`); }

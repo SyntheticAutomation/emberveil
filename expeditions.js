@@ -191,7 +191,7 @@ function xpPlanGather(slot) {
         else tr = xpCarriers(pool, lim, cmd, n.amount);
         if (sum(tr) <= 0) continue;
         const got = Math.min(capacity(tr, cmd), n.amount), rate = gatherRate(tr, cmd, n.type) * nodeRateMul(n.lvl), d = dist(n.x, n.y, me.x, me.y);
-        const trip = 2 * d / Math.max(.1, marchSpeed(tr, cmd, 'you')) + got / Math.max(1, rate), score = got / trip;
+        const trip = 2 * d / Math.max(.1, travelSpeed(tr, cmd, 'you', d)) + got / Math.max(1, rate), score = got / trip;
         if (!best || score > best.score) best = { node: n, tr, cmd, cmd2, score, got, trip };
       }
     }

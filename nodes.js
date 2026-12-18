@@ -15,7 +15,7 @@ const nodeName = n => `${NODE_NAME[n.type]} · Lv ${n.lvl || 1}`;
 // a level for a deposit at this spot: like camps, richer the farther it lies from your city
 function nodeLvlAt(x, y) {
   const me = player(); if (!me) return 1; const d = dist(x, y, me.x, me.y), top = Math.max(3, Math.min(NODE_MAX, G.b.keep + 6));
-  return clamp(Math.round(1 + d / 85 * (top / 10) + (Math.random() * 2 - 1)), 1, top);
+  return clamp(Math.round(1 + d / 210 * (top / 10) + (Math.random() * 2 - 1)), 1, top);
 }
 // spawnNode(type, at, lvl): every deposit gets a level and an amount to match
 { const _sn = spawnNode; spawnNode = function (type, at, lvl) {
@@ -35,7 +35,7 @@ function findNode(type, lvl) {
   const have = G.nodes.filter(n => n.type === type && n.lvl === lvl && !n.occupied && !taken.has(n.id) && isExplored(n.x, n.y));
   if (have.length) { const me = player(); return { node: have.sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y))[0], made: false }; }
   if (G.t < (G.nfNext || 0)) return { why: `Your prospectors are out. Try again in ${fmtT(G.nfNext - G.t)}.` };
-  if (G.nodes.length >= 60) return { why: 'The land is crowded with deposits already. Gather a few first.' };
+  if (G.nodes.length >= NODE_N + 40) return { why: 'The land is crowded with deposits already. Gather a few first.' };
   const p = exploredSpot(); if (!p) return { why: 'No open land in the area you have explored. Raise the Skywatch Spire to see further.' };
   const n = spawnNode(type, p, lvl); if (!n) return { why: 'No room for a deposit there.' };
   G.nfNext = G.t + NF_COOLDOWN; return { node: n, made: true };

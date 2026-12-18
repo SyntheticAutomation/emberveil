@@ -206,7 +206,7 @@ function realmCard(k) {
   const gens = W.gens.filter(g => g.realm === k.id && g.status === 'serving');
   return `<div class="card realm wrealm" style="border-left:3px solid ${k.color}">
     <div class="row sp"><span class="h" style="color:${k.color}">${k.name}</span><span class="stance" style="color:${S.col};border-color:${S.col}55">${S.icon} ${S.name}</span></div>
-    <div class="mute small">${C.gov} · ${C.culture} · <span class="trait" title="${T.desc}">${T.name}</span>${c.overlord ? ` · vassal of ${shortOf(c.overlord)}` : ''}${W.sanc[k.id] ? ' · <span style="color:var(--red)">embargoed</span>' : k.trade ? ' · <span style="color:#ffd166">⇄ trading</span>' : ''}</div>
+    <div class="mute small">${C.gov} · ${C.culture}${typeof facOf === 'function' && facOf(k) && FAC_NAME[facOf(k)] !== k.name ? ` · of the ${FAC_NAME[facOf(k)]}` : ''}${typeof nationOfCity === 'function' && nationOfCity(k) ? ` · ${nationOfCity(k).icon} ${nationOfCity(k).name}` : ''} · <span class="trait" title="${T.desc}">${T.name}</span>${c.overlord ? ` · vassal of ${shortOf(c.overlord)}` : ''}${W.sanc[k.id] ? ' · <span style="color:var(--red)">embargoed</span>' : k.trade ? ' · <span style="color:#ffd166">⇄ trading</span>' : ''}</div>
     ${C.ethos ? `<div class="dim small wethos">“${C.ethos}”</div>` : ''}
     <div class="small mt">♛ <b>${k.warlord}</b>${I >= 25 ? `, ${Math.floor(c.ruler.age)} · ${c.ruler.traits.map(x => LTRAIT[x].name).join(', ')} · legitimacy ${Math.round(c.ruler.legit)}` : ''}${c.civil ? ` · <span style="color:#ff9f5e">civil war with ${c.civil.name}</span>` : ''}</div>
     ${I >= 45 && c.heir ? `<div class="dim small">Heir: ${c.heir.name}, ${Math.floor(c.heir.age)}</div>` : ''}
