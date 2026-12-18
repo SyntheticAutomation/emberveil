@@ -84,8 +84,8 @@ function vaultCardHTML() {
     <div class="small dim" title="Raiders can never take these amounts. They come from the Keep, each resource's own building and the Royal Vault.">Safe from raiders</div><div class="prodgrid">${rows}</div>
     <div class="row sp small mt"><span>${vL ? `⛁ Royal Vault Lv ${vL} · integrity <b style="color:${V.breached ? '#ff7a6a' : V.integrity < 60 ? 'var(--gold2)' : '#8fd6a4'}">${Math.round(V.integrity)}%</b>${V.breached ? ' · <b style="color:#ff7a6a">BREACHED</b>' : ''}` : '⛁ Build the <b>Royal Vault</b> to shelter far more and earn interest on gold.'}</span>
       ${vL && V.integrity < 100 ? `<button class="btn sm" data-vault="repair" title="${costStr(c)}">Repair now</button>` : ''}</div>
-    ${vL ? `<div class="dim small" title="A siege that beats your defenders damages the Vault. At 0% it is breached and its stores can be plundered until it seals again at 60% (+4% per hour).">Interest ${fmt(vaultInterestPerHour())} gold/h · ${fmt(V.earned)} earned</div>` : ''}
-    <div class="dim small mt" title="Every defender who falls goes to the Healing Halls while beds last. Beyond that, the fallen die.">⚕ Healing Halls ${fmt(woundedTotal())} / ${fmt(woundCap())}</div></div>`;
+    ${vL ? `<div class="dim small" title="Sieges damage the Vault. At 0% it is breached until it mends to 60% (+4%/h).">Interest ${fmt(vaultInterestPerHour())} gold/h · ${fmt(V.earned)} earned</div>` : ''}
+    <div class="dim small mt" title="Fallen defenders go to the Healing Halls while beds last.">⚕ Healing Halls ${fmt(woundedTotal())} / ${fmt(woundCap())}</div></div>`;
 }
 /* the City tab places this card itself (citytabs.js) */
 document.addEventListener('click', e => {

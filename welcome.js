@@ -26,11 +26,11 @@ const Welcome = (() => {
   function html() {
     const err = Cloud.err ? `<div class="small mt" style="color:var(--red,#ff6b5e)">${esc(Cloud.err)}</div>` : '';
     const top = `<div class="wltitle">EMBERVEIL</div><div class="wlsub">Crowns of the Ashen Reach</div>`;
-    if (step === 'start') return top + `<p class="wlintro">Raise ${CN()} from a palisade and a granary into a realm that reaches the stars. First, choose how to keep your progress.</p>
+    if (step === 'start') return top + `<p class="wlintro">Raise ${CN()} from a palisade into a realm that reaches the stars. First, choose where to keep your progress.</p>
       <div class="wlopts">
-        <div class="wlopt rec"><div class="grow"><b>Sign in with Google</b> <span class="tag">recommended</span><div class="small mute">Your realm is kept in your own Google Drive, so you can play on any computer or browser. Emberveil only sees its own hidden folder there.</div></div>${Cloud.configured ? gBtn('signin', busy === 'signin' ? 'Waiting for Google…' : 'Sign in with Google') : '<span class="small mute">Not set up on this copy</span>'}</div>
+        <div class="wlopt rec"><div class="grow"><b>Sign in with Google</b> <span class="tag">recommended</span><div class="small mute">Saved to your Google Drive; play on any device. Emberveil sees only its own folder.</div></div>${Cloud.configured ? gBtn('signin', busy === 'signin' ? 'Waiting for Google…' : 'Sign in with Google') : '<span class="small mute">Not set up on this copy</span>'}</div>
         <div class="wlopt"><div class="grow"><b>No Google account?</b><div class="small mute">Create one on Google's site (a new tab opens), then come back and sign in above.</div></div><button class="btn ghost" data-wl="create">Create an account</button></div>
-        <div class="wlopt"><div class="grow"><b>Play without signing in</b><div class="small mute">Your realm stays in this browser and is kept when you close it. You can sign in later from ☰ Menu.</div></div><button class="btn ghost" data-wl="skip">Just play</button></div>
+        <div class="wlopt"><div class="grow"><b>Play without signing in</b><div class="small mute">Saved in this browser. Sign in later from ☰ Menu.</div></div><button class="btn ghost" data-wl="skip">Just play</button></div>
       </div>${err}
       <div class="row sp mt small"><span class="mute">${step === 'start' && busy === 'created' ? 'Made your account? Click <b>Sign in with Google</b>.' : ''}</span><a href="#" class="wllink" data-wl="open">Returning? Open a save file</a></div>`;
     if (step === 'drive') {
@@ -43,7 +43,7 @@ const Welcome = (() => {
       const sf = SaveFile, can = sf && sf.supported, linked = can && sf.has(Saves.current());
       return top + `<p class="wlintro"><b>Your game saves itself</b> in this browser every 30 seconds, at each dawn and when you leave, with backups every 5 minutes, hour and day (☰ Menu → Saves). It stays when you close the tab.</p>
         <div class="wlopts"><div class="wlopt"><div class="grow"><b>One thing to know</b><div class="small mute">Clearing this browser's site data (often bundled with "clear cookies") erases games kept only in the browser. Clearing just the cache is fine.</div></div></div>
-        ${can ? `<div class="wlopt rec"><div class="grow"><b>Keep a save file on this computer</b> <span class="tag">recommended</span><div class="small mute">Pick a file once and the game keeps it up to date. It survives clearing the browser; open it from this screen to carry on.</div></div>${linked ? `<span class="tag idle">✓ ${esc(sf.name[Saves.current()])}</span>` : '<button class="btn grn" data-wl="file">Choose a file…</button>'}</div>`
+        ${can ? `<div class="wlopt rec"><div class="grow"><b>Keep a save file on this computer</b> <span class="tag">recommended</span><div class="small mute">The game keeps a file on your computer up to date. It survives clearing the browser.</div></div>${linked ? `<span class="tag idle">✓ ${esc(sf.name[Saves.current()])}</span>` : '<button class="btn grn" data-wl="file">Choose a file…</button>'}</div>`
           : `<div class="wlopt"><div class="grow"><b>Keep a copy</b><div class="small mute">Now and then use ☰ Menu → <b>Export</b> to download your realm as a file, or sign in to Cloud saves later.</div></div></div>`}</div>
         <div class="row end mt" style="gap:8px"><button class="btn ghost" data-wl="back">↩ Back</button><button class="btn ${linked || !can ? 'grn' : ''}" data-wl="begin">${linked || !can ? 'Begin' : 'Not now, begin'}</button></div>`;
     }

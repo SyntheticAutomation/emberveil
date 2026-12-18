@@ -56,7 +56,7 @@ Then open http://localhost:8793. Press the backtick key (`) for the developer co
 ## Difficulty and threats
 
 - **Camps fit their lands** (`campscale.js`). Marauder camps run from **Lv 1 to 100**. A camp's level follows the realms around it: half from the average City Level, half from the army power nearby (the camp an army about twice its strength beats), with the nearest cities counting most. Most camps sit near their lands' level, some are easier, a few are a stretch.
-- **Clear one, another rises.** When a camp falls (to you or a rival), a new one rises at once elsewhere in the same lands. On top of that, a new camp appears every 2 minutes while there are fewer than 450 on the map (and a deposit every 30 seconds while there are fewer than 500), and a fresh beatable camp near home at most every 4 minutes.
+- **Clear one, another rises.** When a camp falls (to you or a rival), a new one rises at once elsewhere in the same lands. On top of that, a new camp appears every 2 minutes while there are fewer than 700 on the map (and a deposit every 30 seconds while there are fewer than 780), and a fresh beatable camp near home at most every 4 minutes.
 - **Camps grow bolder.** Every 90 seconds, the camp furthest below its lands' level gains 1–3 levels (never one under attack). Camps near your city never grow past what your army can beat.
 - **Settlements** (`settlements.js`). Every province you hold is a settlement whose kind comes from its land and grows with Development 1–5: Farmland Steading → Farming Village → Granary Town → Market Town → Breadbasket Seat; Woodland Woodcutters' Camp → … → Forest March; Hills Quarry Camp → … → Hill Bastion; Highland Shepherds' Croft → … → Highland Hold; Coast Fishing Hamlet → … → Free Harbor. Walls go Open fields → Palisade → Stone walls → Fortress (Fortifications 0–3). Tap **Develop ›** or **Fortify ›** on a province to open its window: what the place is for, what it adds to your realm now (a share of every resource's production, its garrison, its defense and how long a siege lasts), and for the next level a now → after table with cost and time.
   - **Development** adds production (each level +0.25 × the land's yield × 3%), +350 garrison and pulls unrest down by 3. Takes 10 min, 20 min, 40 min, 1 h 20 min (levels 2–5).
@@ -183,16 +183,16 @@ Each new Age asks the Keep for building levels (shown on the City overview) and,
 | The Age of Ascendancy (71) | 250,000 | 90 | 800 |
 | The Age of Legacy (86) | 500,000 | 120 | 1,500 |
 
-## The wide realm
+## The realm map
 
-`bigworld.js`, `engine.js`. The map is **12,000 map units across**, 100 times the area of the first realm (1,200 across).
+`bigworld.js`, `engine.js`. The map is **38,400 map units across**.
 
-- **Seven factions, twenty rival cities.** The Vharr Dominion, Sylvan Concord, Duskmere Covenant and Ironhollow Holds each hold their old capital and two more cities; the Star Frontier and the Wanderers hold three each; two rival houses of the Ashen Reach hold one each. Every city is its own rival realm: its own name, ruler and house, nation of origin (which tilts how it first regards you: feared −8, trusted +8), army, treasury, diplomacy and province. A faction's cities stand together in their own country, at least 1,500 apart where the land allows, and start as allies.
-- **Camps and deposits:** 450 camps and 500 deposits. About 12% rise within 1,600 of your city, 73% around rival cities and the rest in the open wilds; no spot gets more than 6 within 260 map units.
+- **Seven factions, 27 rival cities.** The Vharr Dominion, Sylvan Concord, Duskmere Covenant, Ironhollow Holds, Star Frontier and the Wanderers hold four cities each; three rival houses hold the Ashen Reach. Every city is its own rival realm: its own name, ruler and house, nation of origin (which tilts how it first regards you: feared −8, trusted +8), army, treasury, diplomacy and province. Capitals stand at least about 27% of the map apart where the land allows; a faction's other cities stand 6–19% of the map from its first city and at least 8.5% from any other, and start as allies.
+- **Camps and deposits:** 700 camps and 780 deposits. About 12% rise within 1,600 of your city, 63% within 1,150 of a rival city and the rest in the open wilds; no spot gets more than 6 within 260 map units.
 - **Long roads.** Past 600 map units a march moves `√(distance / 600)` times faster (`roadMul`), so speed-1 troops cross 3,000 map units in about 2 minutes. The same holds for rival hosts and caravans.
-- **The Skywatch Spire** scales with the realm: sight `260 + 95 × Spire level + 40 × Starmap Cartography` map units, and a **watch range** of 2.5 times that: rival cities inside it are spotted, and their planned attacks show on the map.
-- **The map.** Zoom out to 0.06 to see the whole realm (camps and deposits become dots, cities keep their names); from zoom 0.6 in, detailed terrain is painted in 256-unit tiles. The fog of war is a 600 × 600 grid, saved run-length encoded.
-- **Older saves** move out tenfold when loaded, so everything stands on the land it stood on, then the new cities, their provinces and the extra camps and deposits join.
+- **The Skywatch Spire:** sight `260 + 300 × Spire level + 120 × Starmap Cartography` map units, and a **watch range** of 2.5 times that: rival cities inside it are spotted, and their planned attacks show on the map.
+- **The map.** Terrain is a 1,200-cell heightmap with mid-scale and fine noise on top, painted in 256-pixel tiles at 16, 4 and 1 map units a pixel (from zoom 0.04, 0.15 and 0.6); below 0.04 the whole-realm overview is shown. Zoom runs from 0.02 to 4. Below 0.3 camps and deposits become dots. The fog of war is a 1,200 × 1,200 grid, saved run-length encoded.
+- **Saves from a smaller map** are moved out when loaded: cities, provinces and hosts with the map; camps and deposits keep their place around their nearest city. A city the new coastline puts in the water moves to the nearest dry land; missing cities, camps and deposits are then added.
 
 ## Scouting
 

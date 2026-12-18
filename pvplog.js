@@ -64,7 +64,7 @@ function realmStats(L) {
 }
 UI.wl = UI.wl || { view: 'ledger', open: null, filter: 'all' };
 UI.wl.rf ||= 'all';
-const rlTag = vs => vs === 'player' ? '<span class="tag rlpl">Player</span>' : '<span class="tag">AI realm</span>';
+const rlTag = vs => vs === 'player' ? '<span class="tag rlpl">Player</span>' : '';
 const rlRes = o => RES.filter(r => (o || {})[r] > 0).map(r => `${fmt(o[r])} ${RES_NAME[r]}`).join(', ');
 function rlRowHTML(e) {
   const open = UI.wl.ropen === e.id, atk = e.dir === 'attack', r = rlSum(e.loot);
@@ -89,7 +89,7 @@ function rlDetailHTML(e) {
 }
 function realmLedgerHTML() {
   const all = ensureRealmLog(), f = UI.wl.rf, k = UI.wl.rk;
-  const intro = `<div class="dim small mt">Attacks on you, your sieges and field battles, against AI realms and players.</div>`;
+  const intro = `<div class="dim small mt">Attacks on you, your sieges and field battles.</div>`;
   if (!all.length) return intro + `<div class="card idle mt">No battles with other realms yet. When a rival attacks ${CN()} or you march on one of their cities, it is logged here.</div>`;
   const S = realmStats(all), pct = (w, l) => w + l ? Math.round(w / (w + l) * 100) + '%' : '—';
   const tot = `<div class="card wltrend rltot"><div class="row sp"><b>Your record against other realms</b><span class="small">${all.length} battle${all.length === 1 ? '' : 's'}</span></div>

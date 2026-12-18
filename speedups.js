@@ -95,7 +95,7 @@ function openSpd(qk) { UI.spdQ = qk; openModal(spdModalHTML(qk)); }
 function spdInvHTML() {
   const S = ensureSpd(), tot = spdTotal();
   let h = `<h2>⏩ Speedups</h2><div class="dim small">Speedups cut time off <b>construction</b> and <b>research</b>. <b>General</b> speedups work on both; Building and Research speedups only on their own. Use them from the <b>Speed up</b> button on a queue.</div>`;
-  if (!tot) h += `<div class="card idle mt">None yet. Camps, tasks, chapters, events and City Level-ups give them.</div>`;
+  if (!tot) h += `<div class="card idle mt">None yet. Tasks, chapters, events and City Levels give them.</div>`;
   for (const kind in SPD_KIND) { const row = SPD_SIZES.filter(s => spdCount(kind, s)); if (!row.length) continue; h += `<div class="sect" style="color:${SPD_KIND[kind].col}">${SPD_KIND[kind].icon} ${SPD_KIND[kind].name} · ${fmtT(row.reduce((a, s) => a + s * spdCount(kind, s), 0))}</div><div class="spdchips">${row.map(s => `<span class="spdchip" style="--sc:${SPD_KIND[kind].col}"><b>${spdLabel(s)}</b> ×${spdCount(kind, s)}</span>`).join('')}</div>`; }
   if (S.got.length) h += `<div class="sect">Recent</div>${S.got.slice(0, 6).map(g => `<div class="small dim">${SPD_KIND[g.kind].icon} ${g.n > 1 ? g.n + ' × ' : ''}${spdName(g.kind, g.s)}${g.why ? ' · ' + g.why : ''}</div>`).join('')}`;
   return h + `<div class="row end mt"><button class="btn ghost" data-spd-close="1">Close</button></div>`;

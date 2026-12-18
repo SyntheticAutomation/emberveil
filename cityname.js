@@ -27,7 +27,7 @@ function setCityName(name) {
 function renameHTML(first) {
   const N = typeof nationOf === 'function' ? nationOf() : null, cur = CN();
   return `<div class="cname"><div class="h big" style="font-size:22px">${first ? 'Name your city' : 'Rename your city'}</div>
-    <div class="mute small">${first ? `Your city has reached City Level ${CITY_NAME_LV}. Until now it has carried ${N ? `your nation's name` : 'its founding name'}; give it a name of its own. Every report, letter and map label will use it.` : 'Every report, letter and map label will use the new name.'}</div>
+    <div class="mute small">${first ? `Name your city. Every report, letter and map label will use it.` : 'Every report, letter and map label will use it.'}</div>
     <input id="cnInput" class="winput" maxlength="${CITY_NAME_MAX}" value="${esc(cur)}" style="width:100%;margin-top:12px;font-size:18px;padding:8px 10px">
     <div class="small mt" id="cnErr" style="color:#ff9a8a"></div>
     <div class="row end mt" style="gap:8px">${first ? `<button class="btn ghost" data-cn="keep">Keep "${esc(cur)}"</button>` : '<button class="btn ghost" data-act="close">Cancel</button>'}<button class="btn grn" data-cn="save">Name it</button></div></div>`;

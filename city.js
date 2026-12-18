@@ -74,7 +74,7 @@ function cityCostRaw(id, L) {
 const SPEC_LV = 25;
 const BCAT = {
   keep: { role: 'Government and administration', cls: 'civic', look: ['Timber longhall', 'Stone keep', 'Crowned citadel', 'Ember palace', 'Starborne spire'],
-    purpose: 'The seat of your government. Its level is your City Level: it caps every other building, sets your Age, adds builders at 30 and 60, and earns Realm Points and Ember Sigils.',
+    purpose: 'Its level is your City Level: it caps every other building, sets your Age and adds builders at 30 and 60.',
     supports: ['Every building (level cap)', 'Builders', 'Realm talents', 'Troop tiers', 'Ages and the Legacy'],
     ms: [[10, 'Chancery', 'A clerk for every ledger.', { bspeed: .03 }], [40, 'Hall of Petitions', 'The realm brings its quarrels here, not to the field.', { bcost: .02, gift: .05 }], [70, 'Imperial Archive', 'Precedent for every decision.', { rspeed: .04, bspeed: .03 }], [90, 'Throne of the Reach', 'A seat that outlives its kings.', { prod: .03 }]],
     spec: [
@@ -82,7 +82,7 @@ const BCAT = {
       { id: 'citadel', name: 'Citadel of the Crown', tag: 'military', desc: 'The Keep becomes the last fortress.', mods: { def: .05, hp: .03 }, cons: 'Builders work 3% slower around the fortifications.', neg: { bspeed: -.03 } },
       { id: 'court', name: 'Exchange Court', tag: 'commerce', desc: 'Merchants plead at the throne.', mods: { prod_gold: .12, trade: .1 }, cons: 'Grain is diverted to feed the court (−4%).', neg: { prod_food: -.04 } } ] },
   farm: { role: 'Agriculture', cls: 'economy', look: ['Strip fields', 'Walled farmsteads', 'Windmills and granaries', 'Terraced estates', 'Sun-glass orchards'],
-    purpose: 'Grows grain, the food of your people and your armies. Grain pays for training, the Timberworks and most early construction.',
+    purpose: 'Grows grain for your people and armies.',
     supports: ['Troop training', 'Timberworks upgrades', 'Feast festivals', 'Market sales'],
     ms: [[10, 'Irrigation channels', 'Water reaches every furrow.', { prod_food: .05 }], [40, 'Windmills', 'Flour, not just grain.', { prod_food: .06 }], [70, 'Grand granaries', 'Winter no longer frightens the stewards.', { prod_food: .08 }], [90, 'Golden fields', 'A harvest the bards sing about.', { prod: .02, prod_food: .05 }]],
     spec: [
@@ -90,7 +90,7 @@ const BCAT = {
       { id: 'pasture', name: 'Pasture and Stud', tag: 'military', desc: 'Horses and oxen for the host.', mods: { prod_food: .1, rider_atk: .06, rider_def: .06 }, cons: 'Smaller harvests than the estates.' },
       { id: 'guild', name: 'Breadbasket Guild', tag: 'commerce', desc: 'Grain sold, not hoarded.', mods: { prod_food: .14, prod_gold: .06 }, cons: 'Balanced, never exceptional.' } ] },
   mill: { role: 'Forestry and lumber', cls: 'economy', look: ['Woodcutters\' camp', 'Water-wheel sawmill', 'Timber yards', 'Steam-saw works', 'Ember lumber halls'],
-    purpose: 'Fells and saws timber. Timber builds almost everything: farms, halls, ships and siege engines.',
+    purpose: 'Timber builds almost everything.',
     supports: ['Most construction', 'Siege engines', 'Starships (hull frames)', 'Research'],
     ms: [[10, 'Saw pits', 'Two men, one blade, twice the planks.', { prod_wood: .05 }], [40, 'Water wheels', 'The river saws for you.', { prod_wood: .06 }], [70, 'Seasoning sheds', 'Timber that does not warp.', { prod_wood: .08, bcost: .01 }], [90, 'Forest charter', 'Woods replanted as fast as they fall.', { prod_wood: .06, prod: .02 }]],
     spec: [
@@ -98,7 +98,7 @@ const BCAT = {
       { id: 'forestry', name: 'Royal Forestry', tag: 'infra', desc: 'Managed woods for centuries of building.', mods: { prod_wood: .16, bcost: .03 }, cons: 'Lower peak output.' },
       { id: 'warwood', name: 'Warwood Works', tag: 'military', desc: 'Bows, shafts and siege frames.', mods: { prod_wood: .08, siege_atk: .07, archer_atk: .05 }, cons: 'Little extra timber.' } ] },
   quarry: { role: 'Quarrying and masonry', cls: 'economy', look: ['Open pit', 'Terraced quarry', 'Masons\' yards', 'Deep galleries', 'Crystal-cut works'],
-    purpose: 'Hews stone for walls, keeps and great works. Stone is the bottleneck of the middle Ages.',
+    purpose: 'Stone for walls, keeps and great works.',
     supports: ['Ember Keep', 'Bastion Walls', 'Spaceport', 'Wonders'],
     ms: [[10, 'Cranes and sledges', 'Bigger blocks, fewer backs broken.', { prod_stone: .05 }], [40, 'Gunpowder-free blasting', 'Fire-setting splits the deep seams.', { prod_stone: .06 }], [70, 'Masons\' guildhall', 'Stone cut to measure before it leaves the pit.', { prod_stone: .08, bspeed: .02 }], [90, 'Heartstone seam', 'The mountain gives its best.', { prod_stone: .06, prod: .02 }]],
     spec: [
@@ -106,7 +106,7 @@ const BCAT = {
       { id: 'lodge', name: 'Masons\' Lodge', tag: 'infra', desc: 'Stone dressed for the builders.', mods: { prod_stone: .14, bspeed: .05 }, cons: 'Lower peak output.' },
       { id: 'fortress', name: 'Fortress Masonry', tag: 'military', desc: 'Stone for walls and engines.', mods: { prod_stone: .08, def: .04, siege_def: .06 }, cons: 'Little extra stone.' } ] },
   mint: { role: 'Treasury and coinage', cls: 'economy', look: ['Counting house', 'Stone mint', 'Gilded treasury', 'Bank of the Reach', 'Star-vault'],
-    purpose: 'Strikes gold. Gold pays for research, elite troops, diplomacy, agents and the markets.',
+    purpose: 'Gold pays for research, elite troops, diplomacy and markets.',
     supports: ['Research', 'Elite troops', 'Gifts and agents', 'Markets and contracts'],
     ms: [[10, 'Assay office', 'Honest coin travels further.', { prod_gold: .05 }], [40, 'Letters of credit', 'Gold that moves without wagons.', { prod_gold: .06, trade: .05 }], [70, 'Royal bank', 'The crown lends; the crown collects.', { prod_gold: .08 }], [90, 'Sovereign standard', 'The Reach trades in your coin.', { prod_gold: .06, prod: .02 }]],
     spec: [
@@ -114,7 +114,7 @@ const BCAT = {
       { id: 'bank', name: 'Merchant Bank', tag: 'commerce', desc: 'Credit for the whole Reach.', mods: { prod_gold: .12, trade: .15, gift: .1 }, cons: 'Wealth tempts raiders.' },
       { id: 'warchest', name: 'War Chest', tag: 'military', desc: 'Pay that keeps soldiers drilling.', mods: { prod_gold: .06, tspeed: .08 }, cons: 'Little extra gold.' } ] },
   barracks: { role: 'Military recruitment', cls: 'military', look: ['Muster yard', 'Stone barracks', 'Drill halls', 'War college', 'Legion citadel'],
-    purpose: 'Trains troops. Each level enlarges the batch you can train at once and speeds drilling.',
+    purpose: 'Trains troops. Levels enlarge batches and speed drilling.',
     supports: ['Troop training and promotion', 'Field armies', 'Commander battles'],
     ms: [[10, 'Drill sergeants', 'Shouting, mostly.', { tspeed: .04 }], [40, 'Armouries', 'Kit that fits.', { tspeed: .05, def: .02 }], [70, 'Officer school', 'Sergeants who can read maps.', { atk: .02, tspeed: .04 }], [90, 'Hall of Banners', 'Every regiment remembers its battles.', { hp: .03 }]],
     spec: [
@@ -130,7 +130,7 @@ const BCAT = {
       { id: 'engineers', name: 'Engineers\' College', tag: 'infra', desc: 'Scholars on the scaffolds.', mods: { rspeed: .07, bspeed: .06 }, cons: 'Slower pure research.' },
       { id: 'warcollege', name: 'War College', tag: 'military', desc: 'Strategy as a science.', mods: { rspeed: .06, atk: .03 }, cons: 'Slower pure research.' } ] },
   watchtower: { role: 'Intelligence and sight', cls: 'science', look: ['Signal mast', 'Stone watchtower', 'Skywatch spire', 'Beacon network', 'Star-eye'],
-    purpose: 'Widens your sight across the realm (+95 map units a level) and sets your watch range (2.5x sight): rival cities and rival intent inside it show on the map. Feeds the intelligence network.',
+    purpose: 'Widens your sight and sets your watch range: rival cities and their plans inside it show on the map.',
     supports: ['Map sight', 'Rival intelligence', 'Defence warnings'],
     ms: [[10, 'Beacon fires', 'Warning before the dust cloud.', { def: .01 }], [40, 'Long glasses', 'Banners counted at five leagues.', { march: .03 }], [70, 'Courier relays', 'News outruns armies.', { march: .03, gather: .03 }], [90, 'Star-eye', 'Nothing moves unseen.', { def: .02 }]],
     spec: [
@@ -146,7 +146,7 @@ const BCAT = {
       { id: 'gatemarket', name: 'Gatehouse Market', tag: 'commerce', desc: 'Every gate a toll.', mods: { prod_gold: .07, trade: .08 }, cons: 'Busy gates are weaker gates (−2% defence).', neg: { def: -.02 } },
       { id: 'engines', name: 'Bulwark Engines', tag: 'industry', desc: 'Engines on the walls, crews in the field.', mods: { siege_atk: .06, siege_def: .08 }, cons: 'Smaller general defence.' } ] },
   vault: { role: 'Treasury and protection', cls: 'civic', look: ['Strongbox cellar', 'Counting house', 'Royal treasury', 'Ember strongroom', 'Starvault'],
-    purpose: 'Keeps a share of every resource safe from raiders and earns interest on the gold it guards. A siege can breach it: until it is repaired, raiders can reach the sheltered stores.',
+    purpose: 'Shelters a share of every resource and pays interest on gold. A siege can breach it.',
     supports: ['Raid protection', 'Gold interest', 'Siege resilience'],
     ms: [[10, 'Iron doors', 'Bars, bolts and a patient guard.', { def: .01 }], [40, 'Counting house', 'Ledgers that never sleep.', { prod_gold: .03 }], [70, 'Deep strongroom', 'Cut into the bedrock.', { def: .02 }], [90, 'Starvault', 'Sealed with ember-glass.', { prod_gold: .05 }]],
     spec: [
@@ -154,7 +154,7 @@ const BCAT = {
       { id: 'strongroom', name: 'Deep Strongroom', tag: 'military', desc: 'Built to outlast any siege.', mods: { def: .02 }, cons: '+50% protection and half the siege damage, but no interest.' },
       { id: 'granary', name: 'Sealed Granaries', tag: 'agri', desc: 'Stores that feed a city under siege.', mods: { prod_food: .05 }, cons: 'Grain and Timber protection ×2, Gold protection halved.' } ] },
   infirmary: { role: 'Medicine and recovery', cls: 'military', look: ['Herb hut', 'Hospice', 'Healing halls', 'Surgeons\' college', 'Sanctum of mending'],
-    purpose: 'Most fallen troops are wounded, not killed, and recover here for free. Levels add beds and speed healing.',
+    purpose: 'Wounded troops recover here for free. Levels add beds and speed healing.',
     supports: ['Wounded recovery', 'Army sustainability'],
     ms: [[10, 'Herb gardens', 'Willow bark and yarrow.', { hp: .01 }], [40, 'Surgeons', 'Clean blades, steady hands.', { hp: .02 }], [70, 'Convalescent wards', 'Rest, then the line.', { tspeed: .03 }], [90, 'Sanctum of mending', 'Few are lost who reach the halls.', { hp: .03 }]],
     spec: [
@@ -162,7 +162,7 @@ const BCAT = {
       { id: 'herbarium', name: 'Herbarium', tag: 'agri', desc: 'Physic and botany.', mods: { prod_food: .06, rspeed: .04 }, cons: 'Smaller battle benefit.' },
       { id: 'mercy', name: 'Chapter of Mercy', tag: 'commerce', desc: 'Healers to every court.', mods: { def: .02, gift: .12 }, cons: 'Smaller battle benefit.' } ] },
   spaceport: { role: 'Shipyards and astral trade', cls: 'science', look: ['Launch scaffold', 'Stone gantry', 'Astral yard', 'Orbital docks', 'Star harbour'],
-    purpose: 'Builds and berths starships. Higher levels unlock larger hulls and better modules.',
+    purpose: 'Builds starships. Levels unlock larger hulls and modules.',
     supports: ['Starships', 'Astral expeditions', 'Rare metals'],
     ms: [[10, 'Dry docks', 'Two hulls at once.', { fleet: .03 }], [40, 'Rigging lofts', 'Sails for the void.', { shipspeed: .05 }], [70, 'Astral foundry', 'Metals from the deep sky.', { metal: .06 }], [90, 'Star harbour', 'The Reach looks up.', { fleet: .05 }]],
     spec: [
@@ -239,7 +239,7 @@ function effectsOf(id, L) {
     case 'farm': case 'mill': case 'quarry': case 'mint': E.push({ k: RES_NAME[PROD_OF[id]] + ' per hour', v: prodAt(id, L) * 3600, f: fmt, prod: PROD_OF[id] }); break;
     case 'barracks': E.push({ k: 'Training batch', v: 200 + L * 150, f: fmt }, { k: 'Training speed', v: 1 + .1 * L, f: v => '×' + v.toFixed(1) }); break;
     case 'academy': E.push({ k: 'Research speed', v: 1 + .1 * L, f: v => '×' + v.toFixed(1) }); break;
-    case 'watchtower': E.push({ k: 'Sight radius', v: L, f: v => fmt(260 + v * 95 + tech('carto') * 40) + ' map units' }); E.push({ k: 'Watch range (rival intent and cities)', v: L, f: v => v ? fmt((260 + v * 95 + tech('carto') * 40) * 2.5) + ' map units' : 'none' }); break;
+    case 'watchtower': E.push({ k: 'Sight radius', v: L, f: v => fmt(260 + v * 300 + tech('carto') * 120) + ' map units' }); E.push({ k: 'Watch range (rival intent and cities)', v: L, f: v => v ? fmt((260 + v * 300 + tech('carto') * 120) * 2.5) + ' map units' : 'none' }); break;
     case 'wall': E.push({ k: 'City defence', v: .05 * L, f: v => '+' + Math.round(v * 100) + '%' }); break;
     case 'infirmary': E.push({ k: 'Hospital beds', v: woundCap(L), f: fmt }, { k: 'Healing per minute', v: healRate(L) * 60, f: fmt }); break;
     case 'spaceport': E.push({ k: 'Shipyard level', v: L, f: v => 'Lv ' + v }); break;

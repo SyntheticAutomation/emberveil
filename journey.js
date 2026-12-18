@@ -154,7 +154,7 @@ function jEventHTML() {
       `<div class="row" style="gap:8px;align-items:center"><select class="winput" data-jy="cmd">${idle.map(c => `<option value="${c.id}" ${c.id === JW.cid ? 'selected' : ''}>${cmdDef(c.id).name} · Lv ${c.level}</option>`).join('')}</select>
       <span class="small">Chance <b style="color:${p >= .6 ? 'var(--green)' : p >= .4 ? '#ffd166' : 'var(--red)'}">${Math.round(p * 100)}%</b></span></div>
       <div class="row mt" style="gap:8px"><button class="btn red" data-jy="act" data-v="${JW.cid || ''}" ${JW.cid && (!A.lost || J.ws >= 1) ? '' : 'disabled'}>⚔ ${A.lost ? 'Fight again (1 🥾)' : 'Fight'}</button><button class="btn ghost" data-jy="leave">Go around</button></div>
-      <div class="dim small mt">Win: resources and ${fmt(250 * tier)} commander XP (sometimes treasure). Lose: a little XP, and another try costs a Waystone. Stronger, rarer, starred commanders have better odds.</div>`;
+      <div class="dim small mt">Win: resources and ${fmt(250 * tier)} commander XP (sometimes treasure). Lose: a little XP.</div>`;
   }
   return '';
 }

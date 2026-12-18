@@ -152,7 +152,7 @@ function warLedgerHTML() {
 { const _rt = TABS.reports; TABS.reports = function () {
   const v = UI.wl.view;
   const tabs = `<div class="row" style="gap:4px;margin-top:6px">${[['ledger', '⚔ War Ledger · marauder fights'], ['realm', '⚑ Realm battles'], ...(typeof relicTabLabel === 'function' ? [['relics', relicTabLabel()]] : []), ['all', 'All reports']].map(([k, n]) => `<button class="chip ${v === k ? 'on' : ''}" data-wlv="${k}">${n}</button>`).join('')}</div>`;
-  return tabs + (v === 'realm' && typeof realmLedgerHTML === 'function' ? realmLedgerHTML() : v === 'relics' && typeof relicsHTML === 'function' ? relicsHTML() : v === 'ledger' ? `<div class="dim small mt">Every fight against a marauder camp, with what decided it and what would help. Tap a fight for details.</div>${warLedgerHTML()}` : _rt());
+  return tabs + (v === 'realm' && typeof realmLedgerHTML === 'function' ? realmLedgerHTML() : v === 'relics' && typeof relicsHTML === 'function' ? relicsHTML() : v === 'ledger' ? `<div class="dim small mt">Every camp fight and what decided it. Tap one for details.</div>${warLedgerHTML()}` : _rt());
 }; }
 // a one-line pointer from the Army tab
 // the one-line ledger summary shown with the field armies

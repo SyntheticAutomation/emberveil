@@ -172,7 +172,7 @@ function roadmap() {
 function treasury() {
   const C = ensureCity(), fc = planForecast(), day = 86400;
   const draw = {}; for (const s of fc) if (s.start < day) { const c = bCost(s.id, s.L); for (const r in c) draw[r] = (draw[r] || 0) + c[r]; }
-  let h = `<div class="h big" style="font-size:24px">The Treasury of ${CN()}</div><div class="dim small">Production now, what the next day of planned construction will draw, and what limits growth.</div><table class="citab wide"><tr><th></th><th>Per hour</th><th>Per day</th><th>Stock</th><th>Plan, next 24h</th><th>Balance in 24h</th><th>Trend</th></tr>`;
+  let h = `<div class="h big" style="font-size:24px">The Treasury of ${CN()}</div><div class="dim small">Income, planned spending and what limits growth.</div><table class="citab wide"><tr><th></th><th>Per hour</th><th>Per day</th><th>Stock</th><th>Plan, next 24h</th><th>Balance in 24h</th><th>Trend</th></tr>`;
   for (const r of RES) { const p = prodRate(r), bal = G.res[r] + p * day - (draw[r] || 0), hist = C.hist.map(x => x.p[RES.indexOf(r)]);
     h += `<tr><td>${ic(r)} ${RES_NAME[r]}</td><td>${fmt(p * 3600)}</td><td>${fmt(p * day)}</td><td>${fmt(G.res[r])}</td><td>${draw[r] ? '−' + fmt(draw[r]) : '—'}</td><td class="${bal < 0 ? 'neg' : ''}">${fmt(bal)}</td><td>${cspark(hist)}</td></tr>`; }
   h += `</table>`;

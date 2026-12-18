@@ -2,10 +2,10 @@
 /* =====================================================================
    EMBERVEIL — engine: noise, procedural terrain, world renderer
    ===================================================================== */
-// the realm is 12,000 map units across (WS = 10x the original 1,200: 100x the area). The heightmap stays a
-// 1,200-cell grid (TSC map units a cell); close up, detailed terrain tiles are painted from it on demand.
-const WS = 10, WORLD = 1200 * WS, TN = 1200, TSC = WORLD / TN, SEA = 0.40;
-const ZMIN = .06, ZMAX = 4;
+// the realm is 38,400 map units across (WS: map units per cell of the original 1,200-unit grid). The heightmap is a
+// 1,200-cell grid (TSC map units a cell) with mid-scale and fine noise on top; terrain tiles are painted from it on demand.
+const WS = 32, WORLD = 1200 * WS, TN = 1200, TSC = WORLD / TN, SEA = 0.40;
+const ZMIN = .02, ZMAX = 4;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -46,7 +46,10 @@ const PALETTES = [
   { deep: [16, 36, 66], shallow: [92, 148, 172], foam: [234, 246, 252], sand: [196, 194, 186], dry: [214, 222, 230], lush: [184, 198, 210], forest: [128, 116, 104], forest2: [150, 138, 124], conifer: [40, 70, 70], hill: [200, 206, 216], rock: [132, 136, 148], rock2: [178, 184, 196], snow: [250, 252, 255], snowline: .5, snowTrees: true },
 ];
 
-const TILE = 256, TILE_CACHE = 200, TILE_Z = .6;   // detailed tiles appear from this zoom in
+const TILE = 256, TILE_CACHE = 240;
+// terrain tile levels: map units per pixel, and the zoom from which each level is drawn (below the last: the overview)
+const TILE_U = [1, 4, 16], TILE_ZL = [.6, .15, .04], TILE_Z = TILE_ZL[0];
+const tileLevel = z => TILE_ZL.findIndex(t => z >= t);
 const Terrain = {
   N: TN, H: null, M: null, canvas: null, mini: null, season: -1, seed: 0, waterPts: [],
   async generate(seed, progress) {
@@ -75,7 +78,8 @@ const Terrain = {
   // height at a map point: the heightmap, smoothly interpolated, plus fine detail so coasts and hills are not blocky
   hB(A, x, y) { const N = this.N, gx = clamp(x / TSC - .5, 0, N - 1.001), gy = clamp(y / TSC - .5, 0, N - 1.001), i = gx | 0, j = gy | 0, fx = gx - i, fy = gy - j, o = j * N + i, a = A[o], b = A[o + 1], c = A[o + N], d = A[o + N + 1]; return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; },
   hD(x, y) { return this.nzD ? (this.nzD.fbm(x * .022, y * .022, 3) - .5) * .03 : 0; },
-  hAt(x, y) { return this.hB(this.H, x, y) + this.hD(x, y); },
+  hM(x, y) { return this.nzD ? (this.nzD.fbm(x * .0016 + 31.7, y * .0016 + 57.3, 4) - .5) * .07 : 0; },   // bays, headlands and hills between the grid cells
+  hAt(x, y) { return this.hB(this.H, x, y) + this.hM(x, y) + this.hD(x, y); },
   mAt(x, y) { return this.hB(this.M, x, y); },
   elev(x, y) { return (this.hAt(x, y) - SEA) / (1 - SEA); },
   paint(season) {
@@ -141,18 +145,20 @@ const Terrain = {
       }
     }
   },
-  // a detailed tile of terrain, TILE map units square at one pixel a unit, painted from the same palette
-  tile(ti, tj) {
-    const key = ti + ',' + tj, T = TILE, have = this.tiles.get(key);
+  // a tile of terrain, TILE pixels square at TILE_U[lv] map units a pixel, painted from the same palette
+  has(ti, tj, lv = 0) { return this.tiles.has(lv + ':' + ti + ',' + tj); },
+  tile(ti, tj, lv = 0) {
+    const key = lv + ':' + ti + ',' + tj, T = TILE, u = TILE_U[lv], have = this.tiles.get(key);
     if (have) { this.tiles.delete(key); this.tiles.set(key, have); return have; }
     const cv = document.createElement('canvas'); cv.width = cv.height = T;
     const c = cv.getContext('2d'), img = c.createImageData(T, T), D = img.data, P = PALETTES[this.season], H = this.H, M = this.M;
-    const x0 = ti * T, y0 = tj * T, S = T + 2, det = new Float32Array(S * S), rnd = mulberry32((ti * 73856093 ^ tj * 19349663 ^ this.seed) | 0);
-    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) det[y * S + x] = this.hD(x0 + x - 1, y0 + y - 1);
+    const x0 = ti * T * u, y0 = tj * T * u, S = T + 2, det = new Float32Array(S * S), mid = new Float32Array(S * S), rnd = mulberry32((ti * 73856093 ^ tj * 19349663 ^ lv * 83492791 ^ this.seed) | 0);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const px = x0 + (x - .5) * u, py = y0 + (y - .5) * u; mid[y * S + x] = this.hM(px, py); det[y * S + x] = lv ? 0 : this.hD(px, py); }
+    const gm = 2 * TSC / u;   // the mid-scale slope, measured over the same span as the grid's
     let R_ = 0, G_ = 0, B_ = 0; const mix = (col, t) => { R_ += (col[0] - R_) * t; G_ += (col[1] - G_) * t; B_ += (col[2] - B_) * t; };
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
-      const wx = x0 + x + .5, wy = y0 + y + .5, di = (y + 1) * S + x + 1, h = this.hB(H, wx, wy) + det[di];
-      const gl = this.hB(H, wx - 2 * TSC, wy) - this.hB(H, wx + 2 * TSC, wy) + (det[di - 1] - det[di + 1]) * 4, gu = this.hB(H, wx, wy - 2 * TSC) - this.hB(H, wx, wy + 2 * TSC) + (det[di - S] - det[di + S]) * 4;
+      const wx = x0 + (x + .5) * u, wy = y0 + (y + .5) * u, di = (y + 1) * S + x + 1, h = this.hB(H, wx, wy) + mid[di] + det[di];
+      const gl = this.hB(H, wx - 2 * TSC, wy) - this.hB(H, wx + 2 * TSC, wy) + (mid[di - 1] - mid[di + 1]) * gm + (det[di - 1] - det[di + 1]) * 4, gu = this.hB(H, wx, wy - 2 * TSC) - this.hB(H, wx, wy + 2 * TSC) + (mid[di - S] - mid[di + S]) * gm + (det[di - S] - det[di + S]) * 4;
       let f;
       if (h < SEA) {
         const dd = clamp((SEA - h) / .22, 0, 1); R_ = P.shallow[0]; G_ = P.shallow[1]; B_ = P.shallow[2];
@@ -170,6 +176,7 @@ const Terrain = {
       D[o] = R_ * f * j; D[o + 1] = G_ * f * j; D[o + 2] = B_ * f * j; D[o + 3] = 255;
     }
     c.putImageData(img, 0, 0);
+    if (lv) { this.tiles.set(key, cv); while (this.tiles.size > TILE_CACHE) this.tiles.delete(this.tiles.keys().next().value); return cv; }
     // trees: each tile's trees are fixed by its coordinates, and the trees of the eight around it are drawn too so none is cut at an edge
     const trees = [];
     for (let dj = -1; dj <= 1; dj++) for (let dI = -1; dI <= 1; dI++) {
@@ -404,15 +411,17 @@ function nodeHalo(ctx, n, x, y, s, t) {
 }
 function campThreat(c) { const mine = Math.max(1, typeof bestMarchPower === 'function' ? bestMarchPower() : troopPower(G.troops)), B = typeof bandOf === 'function' && bandOf(c), r = troopPower(c.troops) * (B ? B.edge.atk * B.edge.def : 1) / mine; return r <= .6 ? ['#9be37a', 'easy'] : r <= 1 ? ['#ffd166', 'risky'] : ['#ff7a6b', 'too strong']; }
 const REGION_NAMES = ['The Ashen Reach', 'Emberfen', 'Thornwold', 'Greywater Downs', 'The Cinder Steppe', 'Mistmere', 'Hollowpine', 'The Gilded Vale', 'Stormcrag', 'Duskwood', 'The Saltmarsh', 'Brightwater', 'Oldstone Heights', 'The Glimmering Coast',
-  'Ravenmoor', 'The Long Wold', 'Sunken Fells', 'Ironmarch', 'The Amber Downs', 'Frostholm', 'Wyrmscar', 'The Quiet Shore', 'Copperfield', 'Hawkridge', 'The Barrow Lands', 'Silverrun', 'Blackthorn Vale', 'The Windward Isles', 'Starfall Plain', 'Kettlemere', 'The Red Waste', 'Lantern Hills', 'Mossgate', 'The Sundered Coast', 'Highcairn', 'Willowmere'];
+  'Ravenmoor', 'The Long Wold', 'Sunken Fells', 'Ironmarch', 'The Amber Downs', 'Frostholm', 'Wyrmscar', 'The Quiet Shore', 'Copperfield', 'Hawkridge', 'The Barrow Lands', 'Silverrun', 'Blackthorn Vale', 'The Windward Isles', 'Starfall Plain', 'Kettlemere', 'The Red Waste', 'Lantern Hills', 'Mossgate', 'The Sundered Coast', 'Highcairn', 'Willowmere',
+  'The Pale Marches', 'Cinderholt Wastes', 'Gloamreach', 'The Tidelands', 'Brackenmoor', 'Saltspire Cape', 'The Hollow Steppe', 'Larkspur Downs', 'Embervale', 'The Shattered Isles', 'Foxglove Weald', 'Grimtooth Peaks',
+  'The Drowned Fens', 'Ashwind Plateau', 'Rookhaven', 'The Golden Steppe', 'Wintermere', 'Thistledown', 'The Iron Coast', 'Sablewood', 'Bramblecross', 'The Weeping Hills', 'Dawnmarch', 'Hearthfell'];
 function regionLabels() {
   if (R.regions) return R.regions;
   const out = [], seed = (G.seed || 7) * 9301; let k = 0;
-  const RG = 6;
+  const RG = 8;
   for (let gy = 0; gy < RG; gy++) for (let gx = 0; gx < RG; gx++) {
     const x = (gx + .5) / RG * WORLD, y = (gy + .5) / RG * WORLD;
     if (Terrain.elev(x, y) < .04) continue;
-    if (G.kingdoms.some(c => dist(c.x, c.y, x, y) < 700)) continue;
+    if (G.kingdoms.some(c => dist(c.x, c.y, x, y) < 1500)) continue;
     out.push({ x, y, name: REGION_NAMES[(k++ + seed) % REGION_NAMES.length] });
   }
   return R.regions = out;
@@ -429,7 +438,7 @@ function drawWorldEntities(ctx, night) {
   // territories
   for (const k of G.kingdoms) {
     if (!visibleAt(k.x, k.y)) continue;
-    const [px, py] = w2s(k.x, k.y), r = (far ? 600 : 260) * z; if (!(r > 1) || !onScreen(px, py, r)) continue;
+    const [px, py] = w2s(k.x, k.y), r = (far ? 1500 : 260) * z; if (!(r > 1) || !onScreen(px, py, r)) continue;
     const c = hexRgb(k.color), g = ctx.createRadialGradient(px, py, r * .15, px, py, r);
     g.addColorStop(0, rgba(c, .16)); g.addColorStop(.8, rgba(c, .07)); g.addColorStop(1, rgba(c, 0));
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
@@ -473,7 +482,7 @@ function drawWorldEntities(ctx, night) {
     const [px, py] = w2s(e.x, e.y);
     if (!onScreen(px, py)) continue;
     if (far && kind !== 'city') {   // far out: deposits and camps are small dots
-      if (z < .1) continue;
+      if (z < .035) continue;
       const col = kind === 'node' ? NODE_COL[e.type] || [255, 255, 255] : hexRgb(campThreat(e)[0]);
       ctx.fillStyle = rgba(col, .95); ctx.beginPath(); ctx.arc(px, py, kind === 'node' ? 2.2 : 2.8, 0, TAU); ctx.fill(); ctx.strokeStyle = 'rgba(10,12,20,.7)'; ctx.lineWidth = 1; ctx.stroke();
       R.hits.push({ kind, id: e.id, x: px, y: py, r: 7 }); continue;
@@ -520,7 +529,7 @@ function drawLights(ctx, night) {
 
 function drawLabels(ctx) {
   const z = R.cam.z, s = z < .3 ? clamp(z * 1.7, .3, .5) : clamp(z * .9, .5, 1.6);
-  if (z < 2.2 && z > .1) for (const g of regionLabels()) {
+  if (z < 1.6 && z > .035) for (const g of regionLabels()) {
     if (!visibleAt(g.x, g.y)) continue; const [px, py] = w2s(g.x, g.y); if (!onScreen(px, py, 200)) continue;
     ctx.save(); ctx.font = `italic 600 ${Math.round(15 + 6 * Math.min(1, z))}px Cinzel,Georgia,serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.letterSpacing = '3px'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(5,8,16,.45)'; ctx.strokeText(g.name.toUpperCase(), px, py); ctx.fillStyle = 'rgba(255,238,205,.42)'; ctx.fillText(g.name.toUpperCase(), px, py); ctx.restore();
@@ -596,11 +605,13 @@ function render(dt) {
   ctx.fillStyle = `rgb(${P.deep})`; ctx.fillRect(0, 0, W, H);
   wt(); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(Terrain.canvas, 0, 0, WORLD, WORLD);
-  if (z >= TILE_Z) {   // close in: detailed terrain tiles, a few new ones a frame
-    const x0 = cam.x - W / 2 / z, y0 = cam.y - H / 2 / z, x1 = cam.x + W / 2 / z, y1 = cam.y + H / 2 / z, n = WORLD / TILE;
-    let budget = R.tileBudget ?? 3; const want = [];
-    for (let j = clamp(Math.floor(y0 / TILE), 0, n - 1); j <= clamp(Math.floor(y1 / TILE), 0, n - 1); j++) for (let i = clamp(Math.floor(x0 / TILE), 0, n - 1); i <= clamp(Math.floor(x1 / TILE), 0, n - 1); i++) want.push([i, j]);
-    for (const [i, j] of want) { const k = i + ',' + j; if (!Terrain.tiles.has(k)) { if (budget-- <= 0) continue; } ctx.drawImage(Terrain.tile(i, j), i * TILE, j * TILE, TILE + .6, TILE + .6); }
+  const lv = tileLevel(z);
+  if (lv >= 0) {   // terrain tiles at the level for this zoom, a few new ones a frame; a coarser cached tile stands in meanwhile
+    const x0 = cam.x - W / 2 / z, y0 = cam.y - H / 2 / z, x1 = cam.x + W / 2 / z, y1 = cam.y + H / 2 / z;
+    let budget = R.tileBudget ?? 3;
+    const each = (L, fn) => { const span = TILE * TILE_U[L], n = Math.ceil(WORLD / span); for (let j = clamp(Math.floor(y0 / span), 0, n - 1); j <= clamp(Math.floor(y1 / span), 0, n - 1); j++) for (let i = clamp(Math.floor(x0 / span), 0, n - 1); i <= clamp(Math.floor(x1 / span), 0, n - 1); i++) fn(i, j, span); };
+    if (lv + 1 < TILE_U.length) each(lv + 1, (i, j, span) => { if (Terrain.has(i, j, lv + 1)) ctx.drawImage(Terrain.tile(i, j, lv + 1), i * span, j * span, span + .6 * TILE_U[lv + 1], span + .6 * TILE_U[lv + 1]); });
+    each(lv, (i, j, span) => { if (!Terrain.has(i, j, lv) && budget-- <= 0) return; ctx.drawImage(Terrain.tile(i, j, lv), i * span, j * span, span + .6 * TILE_U[lv], span + .6 * TILE_U[lv]); });
   }
   const wind = R.time * 7, cs = Math.max(1, .5 / z);
   drawTiled(ctx, Terrain.shadowTex, .2 * clamp((z - .08) / .2, 0, 1), wind, wind * .35, 760 * cs);

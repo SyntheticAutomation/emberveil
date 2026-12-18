@@ -271,7 +271,7 @@ function fleetTab() {
   }
   if (!P) {
     const c = bCost('spaceport', 0), can = !!freeBuilder() && !isBuilding('spaceport') && afford(c);
-    h += `<div class="card"><div class="h">Reach for the stars</div><div class="mute small mt">Build the Astral Spaceport to launch starships. Higher Spaceport levels unlock bigger hulls and better modules.</div><div class="row sp mt">${costHTML(c)}<button class="btn sm" data-act="build" data-id="spaceport" ${can ? '' : 'disabled'}>Build Spaceport</button></div></div>`;
+    h += `<div class="card"><div class="h">Reach for the stars</div><div class="mute small mt">Build the Astral Spaceport to launch starships.</div><div class="row sp mt">${costHTML(c)}<button class="btn sm" data-act="build" data-id="spaceport" ${can ? '' : 'disabled'}>Build Spaceport</button></div></div>`;
   }
   h += `<div class="sect">Shipyard</div>`;
   h += q ? `<div class="card"><img class="hullimg building" src="ships/${q.id}.svg" alt=""><div class="row sp"><span class="h">${HULLS[q.id].name}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn('ship')}</div>` : `<div class="card idle">${P ? 'The slipways stand empty.' : 'No shipyard yet.'}</div>`;

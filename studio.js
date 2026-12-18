@@ -133,7 +133,7 @@ function roadGuideHTML(road, tal, cls = 'jguide', id) {
   return `<div class="${cls}"><div><b>${ROLE[road] ? ROLE[road][0] : ''} ${R.title}</b> <span class="cs-role">${R.role}</span> <span class="dim small">· ${R.tagline}</span></div>${R.legend ? `<div class="small legnote">✦ ${R.title !== R.baseTitle ? `${cmdDef(id).name.split(' ')[0]}'s own ${R.baseTitle}. ` : ''}${LEG_NOTE}${road === 'steward' ? LEG_NOTE_H : ''}</div>` : ''}
     <div class="small">${R.pitch}</div>
     <div class="small row" style="gap:14px;flex-wrap:wrap;margin-top:3px"><span style="color:#8fd6a4">✔ Strong for: ${R.best.join(' · ')}</span><span style="color:#ff9a86">✘ Weaker for: ${R.weak.join(' · ')}</span></div>
-    <div class="small dim" style="margin-top:3px">${sp ? `<b>${sp}</b> of 81 points to the Summit · so far: ${so.slice(0, 6).join(', ')}${so.length > 6 ? '…' : ''}` : 'Nothing learned on this road yet. Four Acts of ten stops, then the Summit (81 points).'}</div></div>`;
+    <div class="small dim" style="margin-top:3px">${sp ? `<b>${sp}</b> of 81 points to the Summit · so far: ${so.slice(0, 6).join(', ')}${so.length > 6 ? '…' : ''}` : 'Nothing learned on this road yet.'}</div></div>`;
 }
 const keyLabel = k => TKEY[k] || KEY_NAME[k] || k;
 const fmtKey = (k, v) => k === 'cd' || k === 'early' ? `${v >= 1 ? '−' + Math.round(v) + ' round' : ''}` : k.startsWith('ks_') ? '✶' : '+' + pct(v);
@@ -261,7 +261,7 @@ function doctrinePane() {
   const id = CS.id, role = cmdDef(id).trees[0];
   const mine = DOCTRINES.filter(D => D.roles.includes(role) || D.roles.includes('*'));
   const roster = G.cmds.filter(c => c.id !== id).map(c => ({ c, D: doctrineOf(id, c.id) }));
-  return `<div class="cs-insp"><div class="h" style="font-size:17px">Pairing doctrines</div><div class="dim small">When two commanders share a march, their roads decide a doctrine. Battles fought together also build comradeship (+1% per 5 battles, up to +5%).</div>
+  return `<div class="cs-insp"><div class="h" style="font-size:17px">Pairing doctrines</div><div class="dim small">Two commanders' roads decide a doctrine. Battles together build comradeship (up to +5%).</div>
     <div class="sect">This commander's doctrines</div>${mine.map(D => `<div class="cs-ab"><b>⚭ ${D.name}</b> <span class="dim small">${D.roles.map(r => r === '*' ? 'anyone' : ROLE[r] ? ROLE[r][1] : r).join(' + ')}</span><div class="small">${D.text}</div></div>`).join('')}
     <div class="sect">Your roster</div><div class="cs-pairs">${roster.slice(0, 40).map(({ c, D }) => `<div class="row sp small"><span>${face(c.id, 26)} ${cmdDef(c.id).name}</span><span class="dim">${D ? D.name : '—'}${comradeBonus(id, c.id) ? ` · +${Math.round(comradeBonus(id, c.id) * 100)}%` : ''}</span></div>`).join('')}</div></div>`;
 }
@@ -486,7 +486,7 @@ function renderCreator() {
   const envs = d.trees.slice(0, roadsN).map(t => (JOURNEY[t].env || []).map(e => `<span class="cr-env" style="background:linear-gradient(${ENV[e].sky[0]},${ENV[e].sky[1]})" title="${e}"></span>`).join('')).join('<br>');
   const P = CR.power;
   el.className = 'ccreator';
-  el.innerHTML = `<div class="cr-card glass"><div class="cs-top"><b class="h">✦ Commander Creator</b><span class="dim small">A development tool: new commanders are saved in this browser and can be exported for the roster file.</span><span class="grow"></span><button class="btn ghost sm" data-crb="close">✕</button></div>
+  el.innerHTML = `<div class="cr-card glass"><div class="cs-top"><b class="h">✦ Commander Creator</b><span class="dim small">Saved in this browser. Export to share.</span><span class="grow"></span><button class="btn ghost sm" data-crb="close">✕</button></div>
     <div class="cr-grid">
       <div class="cr-form">
         <label>Name<input data-cr="name" value="${o.name.replace(/"/g, '&quot;')}" maxlength="32"></label>
@@ -616,7 +616,7 @@ function trainPane() {
   const c = cmdState(CS.id); CS.drillOpt ||= { kind: 'drill', hours: 1, partner: null }; const o = CS.drillOpt, D = DRILLS[o.kind], cost = D.cost(o.hours);
   const mates = G.cmds.filter(x => x.id !== CS.id && !x.busy);
   const reward = o.kind === 'drill' ? `${fmt(drillXP(c, o.hours))} XP` : o.kind === 'spar' ? `${fmt(drillXP(c, o.hours) * .6)} XP each, ${2 * o.hours} battles of comradeship` : `${Math.min(4, o.hours)} battles of veterancy (max 4 a day), ${fmt(drillXP(c, o.hours) * .4)} XP`;
-  return `<div class="cs-insp"><div class="h" style="font-size:17px">Training Grounds</div><div class="dim small">A commander in training cannot march or defend the city. ${training().length}/${trainSlots()} grounds in use${G.b.keep < 18 ? ' · more at City Level 8 and 18' : ''}.</div>
+  return `<div class="cs-insp"><div class="h" style="font-size:17px">Training Grounds</div><div class="dim small">Training commanders can't march or defend. ${training().length}/${trainSlots()} grounds in use${G.b.keep < 18 ? ' · more at City Level 8 and 18' : ''}.</div>
     ${Object.entries(DRILLS).map(([k, X]) => `<button class="cs-altb ${o.kind === k ? 'on' : ''}" data-cs="drillkind" data-id="${k}"><b>${X.icon} ${X.name}</b><span class="dim small">${X.desc}</span></button>`).join('')}
     <div class="sect">Length</div><div class="row" style="gap:4px">${D.hours.map(h => `<button class="btn sm ${o.hours === h ? '' : 'ghost'}" data-cs="drillhours" data-id="${h}">${h} drill hour${h > 1 ? 's' : ''} · ${fmtDur(h * GAME_HOUR)}</button>`).join('')}</div>
     ${D.partner ? `<div class="sect">Partner</div><select class="cs-sel" data-cs-in="dpartner"><option value="">Choose…</option>${mates.map(x => `<option value="${x.id}" ${o.partner === x.id ? 'selected' : ''}>${cmdDef(x.id).name} · ${doctrineOf(CS.id, x.id).name}</option>`).join('')}</select>` : ''}
@@ -655,7 +655,7 @@ function presetBuilds(id) {
 }
 function libraryPane() {
   const P = presetBuilds(CS.id), c = cmdState(CS.id);
-  return `<div class="cs-insp"><div class="h" style="font-size:17px">Build library</div><div class="dim small">Ready-made builds for ${cmdDef(CS.id).name.split(' ')[0]}'s roads. Each loads into a plan, so nothing is spent until you apply it. Run them through the Simulator to compare.</div>
+  return `<div class="cs-insp"><div class="h" style="font-size:17px">Build library</div><div class="dim small">Ready-made builds for ${cmdDef(CS.id).name.split(' ')[0]}'s roads. Each loads as a plan; nothing is spent until you apply it.</div>
     ${P.map((p, i) => `<div class="cs-ab"><div class="row sp"><b>${p.name}</b><span class="dim small">${JOURNEY[p.road].title}</span></div><div class="small">Crossroads: ${p.picks.join(' → ')}</div><div class="dim small">${p.spent} points · fully reachable at level ${Math.min(60, p.level)}${p.level > c.level ? ` (you are ${c.level}: it will load as a plan)` : ''}</div><button class="btn sm" style="margin-top:4px" data-cs="preset" data-id="${i}">Load into plan</button></div>`).join('')}</div>`;
 }
 

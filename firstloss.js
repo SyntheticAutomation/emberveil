@@ -13,11 +13,11 @@ function flAdvice(e) {
     const need = LINE_LOSES[top[0]], have = (e.mine[need] || [0])[0];
     out.push({ i: '⚔', t: `Answer their ${LINE_LABEL[top[0]]} with ${LINE_LABEL[need]}`, d: `${flPct(top[1][0], theirSent)}% of their army was ${LINE_LABEL[top[0]]}. ${LINE_LABEL[need][0].toUpperCase() + LINE_LABEL[need].slice(1)} beat them${have ? `; you had ${fmt(have)}` : ', and you had none'}.`, go: 'train' });
   }
-  if (theirSent > sent * 1.3) out.push({ i: '⚑', t: 'Grow the garrison', d: `They came with ${fmt(theirSent)} troops against your ${fmt(sent)}. Keep the barracks busy, or turn on the Muster to train without thinking about it.`, go: 'train' });
+  if (theirSent > sent * 1.3) out.push({ i: '⚑', t: 'Grow the garrison', d: `They came with ${fmt(theirSent)} troops against your ${fmt(sent)}. Keep training, or turn on auto-training.`, go: 'train' });
   const posts = typeof wallCmds === 'function' ? wallCmds().filter(Boolean).length : 2;
-  if (posts < 2) out.push({ i: '⛨', t: posts ? 'Fill the second wall post' : 'Put two commanders on the walls', d: 'Commanders posted on the Bastion Walls add a large defense bonus (up to +150%) from their defense, level, stars and talents.', go: 'wall' });
+  if (posts < 2) out.push({ i: '⛨', t: posts ? 'Fill the second wall post' : 'Put two commanders on the walls', d: 'Commanders on the Bastion Walls add up to +150% defense.', go: 'wall' });
   if (G.b.wall < Math.max(3, G.b.keep - 2)) out.push({ i: '▦', t: 'Raise the Bastion Walls', d: `Every level adds 5% defense whenever ${CN()} is attacked. Yours are at level ${G.b.wall}.`, go: 'wall' });
-  if (!e.cmd) out.push({ i: '★', t: 'Keep a commander at home', d: 'No commander was home to lead the defense. The best idle commander always takes command of the city, with their bonuses and abilities.', go: 'heroes' });
+  if (!e.cmd) out.push({ i: '★', t: 'Keep a commander at home', d: 'No commander was home to lead the defense.', go: 'heroes' });
   if (typeof allies === 'function' && !allies().length) out.push({ i: '🤝', t: 'Find an ally', d: 'Allies send a quarter of their host to defend ' + CN() + '. Treaties and gifts in the Realms tab open the way.', go: 'realms' });
   if (!(G.b.watchtower >= 1)) out.push({ i: '👁', t: 'Build a Skywatch Spire', d: 'It warns you when a realm masses troops against you and shows the Oracle\'s odds against every army on its way.', go: 'city' });
   out.push({ i: '🛡', t: 'You have a 3-day shield', d: typeof youShielded === 'function' && youShielded() ? `No realm will attack ${CN()} for ${fmtT(G.youShield - G.t)}. Use it to rebuild.` : 'When an attack on ' + CN() + ' is over, no realm attacks for 3 days. Use it to rebuild.', go: 'defend' });
@@ -32,7 +32,7 @@ function firstLossHTML(e) {
   const free = typeof woundCap === 'function' ? Math.max(0, woundCap() - woundedTotal()) : 0, healT = rate > 0 ? W.wounded / rate : 0;
   const foeCol = e.foe.color || '#ff8f7a';
   return `<div class="flmodal"><div class="flhead"><div class="flicon">🏚</div><div><div class="h big" style="font-size:22px">${CN()} has fallen</div>
-      <div class="mute small"><b style="color:${foeCol}">${esc(e.foe.name)}</b> broke through your defenses after ${e.rounds || '?'} rounds. Every ruler loses a city fight sooner or later. Here is what happened, and how to come back stronger.</div></div></div>
+      <div class="mute small"><b style="color:${foeCol}">${esc(e.foe.name)}</b> broke through your defenses after ${e.rounds || '?'} rounds.</div></div></div>
     <div class="flkv"><div><small>You felled</small><b class="w">${fmt(e.felled)}</b><span>${flPct(e.felled, theirSent)}% of their ${fmt(theirSent)}</span></div>
       <div><small>You lost</small><b class="l">${fmt(e.lost)}</b><span>${flPct(e.lost, e.sent)}% of your ${fmt(e.sent)}</span></div>
       <div><small>They carried off</small><b>${loot ? '' : '—'}</b><span>${loot || 'nothing: your vaults held'}</span></div></div>

@@ -1,12 +1,11 @@
 /* =====================================================================
    EMBERVEIL — the wide realm
-   The map is 12,000 map units across (100x the area of the first realm).
    Every faction holds several cities, and each city is its own rival:
    its own name, ruler, nation of origin, army, treasury and diplomacy.
    A faction's cities stand together in their own country, well apart from
    one another; cities of one faction start as allies.
-   Older saves: the map moved out 10x when loaded (game.js scaleWorld), and
-   here the new cities, their provinces and the extra camps and deposits join.
+   Older saves: game.js scaleWorld moves the map out when loaded; here the
+   cities, their provinces and the camps and deposits that are missing join.
    ===================================================================== */
 // the two factions that had no rival realm yet, and the Reach's own rival houses
 Object.assign(CIV, {
@@ -43,10 +42,17 @@ const AI_CITIES = [
   ['wander3', 'wander', 'Kaukomaa Roamers', 'Kaukomaa', 'Kauko', '#c8a07a', 'cunning', .9, 'ethiopia'],
   ['reach2', 'reach', 'House Hollowmere', 'Hollowmere', 'Hollowmere', '#e6b25a', 'honorable', .9, 'england'],
   ['reach3', 'reach', 'House Wyrmstead', 'Wyrmstead', 'Wyrm', '#c98a4a', 'warlike', 1.05, 'france'],
+  ['vharr4', 'vharr', 'Kharzan Riders', 'Kharzan', 'Kharzan', '#c0503a', 'warlike', 1.1, 'mongol'],
+  ['sylv4', 'sylv', 'Glenmorrow Wardens', 'Glenmorrow', 'Morrow', '#5fd07a', 'honorable', .8, 'england'],
+  ['dusk4', 'dusk', 'Mirashk Lanterns', 'Mirashk', 'Mirash', '#8c5ad8', 'cunning', 1, 'byzantium'],
+  ['iron4', 'iron', 'Dvergstad Delvers', 'Dvergstad', 'Dverg', '#7fa6b8', 'honorable', .9, 'norse'],
+  ['star4', 'star', 'Tavaka Charterhold', 'Tavaka', 'Tavaka', '#4fb0e0', 'mercantile', .9, 'joseon'],
+  ['wander4', 'wander', 'Saffron Road Company', 'Saffron Road', 'Saffra', '#e0a050', 'mercantile', .8, 'persia'],
+  ['reach4', 'reach', 'House Cinderfell', 'Cinderfell', 'Cinderfell', '#d4794a', 'cunning', 1, 'rome'],
 ];
 const CAPITAL_NATION = { vharr: 'mongol', sylv: 'england', dusk: 'byzantium', iron: 'norse' };
-const CITY_GAP = 1500;           // no two cities closer than this (map units)
-const FAC_SPREAD = [900, 2600];  // a faction's cities stand this far from its first city
+const CITY_GAP = WORLD * .085;                    // no two cities closer than this, where the land allows
+const FAC_SPREAD = [WORLD * .06, WORLD * .19];     // a faction's cities stand this far from its first city
 const facOf = k => k && (k.fac || (AI_DEFS.some(d => d.id === k.id) ? k.id : null));
 const facCities = fac => G.kingdoms.filter(k => k.id !== 'you' && facOf(k) === fac);
 const nationOfCity = k => k && k.nation && typeof NATIONS !== 'undefined' ? NATIONS[k.nation] : null;
@@ -61,7 +67,7 @@ function citySite(fac) {
       if (p) return p;
     }
   }
-  for (const gap of [3000, 2400, 1800, 1300, 900]) { const p = findLand((x, y) => apart(x, y, gap), { emin: .04, emax: .4, tries: 4000 }); if (p) return p; }
+  for (const gap of [.25, .2, .15, .11, .075].map(f => f * WORLD)) { const p = findLand((x, y) => apart(x, y, gap), { emin: .04, emax: .4, tries: 4000 }); if (p) return p; }
   return null;
 }
 function addAICity(row) {
@@ -102,6 +108,23 @@ function seatRelations(k) {
   const N = nationOfCity(k); k.rel ??= TRAITS[k.trait].base + (N ? (N.rep === 'trusted' ? 8 : N.rep === 'feared' ? -8 : 0) : 0);
   for (const o of ais()) { if (o === k) continue; o.aiRel ??= {}; if (k.aiRel[o.id] == null) setAiRel(k.id, o.id, facOf(o) === facOf(k) ? 60 + Math.round(Math.random() * 20) : Math.round(Math.random() * 60 - 30)); }
 }
+// after a save moves out: a city the new coastline puts in the water steps to the nearest dry land (its seat
+// province with it), and camps or deposits left in the water or on top of each other are cleared to rise again
+function landFix() {
+  const wet = (x, y) => Terrain.elev(x, y) < .02;
+  for (const k of G.kingdoms) {
+    if (!wet(k.x, k.y)) continue;
+    let p = null; for (const rad of [300, 800, 2000, 5000]) { p = findLand(null, { cx: k.x, cy: k.y, rad, emin: .04, emax: .4, tries: 1500 }); if (p) break; }
+    if (!p) continue; const seat = G.world && (G.world.provs || []).find(q => q.seat === k.id);
+    if (seat) { seat.x = Math.round(p.x); seat.y = Math.round(p.y); }
+    k.x = p.x; k.y = p.y;
+  }
+  const keep = e => e.wonder || e.rift || e.lantern || e.occupied || G.marches.some(m => m.tId === e.id);
+  const tidy = arr => { const out = []; for (const e of arr) { if (keep(e) || (!wet(e.x, e.y) && !out.some(o => dist(o.x, o.y, e.x, e.y) < 40) && !G.kingdoms.some(k => dist(k.x, k.y, e.x, e.y) < 60))) out.push(e); } return out; };
+  G.camps = tidy(G.camps); G.nodes = tidy(G.nodes);
+  if (G.world && G.world.provs && typeof regeoProvinces === 'function') regeoProvinces();
+  if (typeof revealHome === 'function') revealHome();
+}
 let _bigBusy = false;
 function ensureBigWorld() {
   if (_bigBusy || !G || !G.kingdoms || typeof Terrain === 'undefined' || !Terrain.H) return; _bigBusy = true;
@@ -119,7 +142,7 @@ function ensureBigWorld() {
     // fill the wide lands: camps and deposits up to their counts, most around the cities
     let n = 0; while (G.camps.length < CAMP_N && n++ < CAMP_N * 2) spawnCamp();
     n = 0; while (G.nodes.length < NODE_N && n++ < NODE_N * 2) spawnNode();
-    if (added.length && G.wsFrom) { annal(`The realm is wider than the old maps showed: ${added.length} more cities hold the far country.`, '#e8d9a8'); G.wsFrom = 0; }
+    if (G.wsFrom) { landFix(); G.wsFrom = 0; }
     if (added.length && typeof revealHome === 'function') revealHome();
   } finally { _bigBusy = false; }
 }

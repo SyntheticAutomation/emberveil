@@ -4,7 +4,7 @@
    ===================================================================== */
 // your city's name, as it stands (named for your nation at founding; you rename it at City Level 3)
 function CN() { const k = typeof G !== 'undefined' && G && G.kingdoms ? G.kingdoms.find(x => x.id === 'you') : null; return (k && k.name) || 'Aurelholt'; }
-const DAY = 360, SEASON_LEN = DAY * 2, FOG = 600, SAVE_KEY = 'emberveil.save.v1';
+const DAY = 360, SEASON_LEN = DAY * 2, FOG = 1200, SAVE_KEY = 'emberveil.save.v1';
 const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 const SEASON_COL = ['#9be37a', '#ffd166', '#ff9a4a', '#bfe3ff'];
 const RES = ['food', 'wood', 'stone', 'gold'];
@@ -47,10 +47,10 @@ const BUILDINGS = {
   mint: { name: 'Gilded Mint', icon: '◎', desc: 'Strikes gold.', base: { wood: 150, stone: 150 }, t: 14, prod: 'gold', rate: .45 },
   barracks: { name: 'War Hall', icon: '⚔', desc: 'Trains troops. Larger batches, faster drills.', base: { food: 150, wood: 200 }, t: 12 },
   academy: { name: 'Starglass Academy', icon: '✦', desc: 'Unlocks and speeds research.', base: { wood: 250, stone: 150 }, t: 15 },
-  watchtower: { name: 'Skywatch Spire', icon: '☉', desc: 'Widens your sight (+95 map units a level) and watches 2.5x as far: rival cities and rival intent in that range show on the map.', base: { wood: 200, stone: 250 }, t: 15 },
+  watchtower: { name: 'Skywatch Spire', icon: '☉', desc: 'Widens your sight and watch range.', base: { wood: 200, stone: 250 }, t: 15 },
   wall: { name: 'Bastion Walls', icon: '▦', desc: '+5% defense per level when your city is attacked.', base: { stone: 250 }, t: 12 },
-  infirmary: { name: 'Healing Halls', icon: '⚕', desc: 'Most troops who fall in battle are wounded, not killed, and recover here. Levels add beds and speed up healing.', base: { food: 160, wood: 180 }, t: 12 },
-  vault: { name: 'Royal Vault', icon: '⛁', desc: 'Shelters part of every resource from raiders, pays interest on the gold it guards, and must be breached before its stores can be taken.', base: { stone: 260, gold: 120 }, t: 13 },
+  infirmary: { name: 'Healing Halls', icon: '⚕', desc: 'Wounded troops recover here.', base: { food: 160, wood: 180 }, t: 12 },
+  vault: { name: 'Royal Vault', icon: '⛁', desc: 'Shelters resources from raiders; pays interest on gold.', base: { stone: 260, gold: 120 }, t: 13 },
   spaceport: { name: 'Astral Spaceport', icon: '⟁', desc: 'Builds and berths starships. Higher levels unlock larger hulls.', base: { wood: 400, stone: 600, gold: 150 }, t: 20 },
 };
 const BIDS = Object.keys(BUILDINGS);
@@ -289,7 +289,7 @@ function findLand(test, opts = {}) {
 // so the realm has busy country around each city and quiet country between
 function wildSpot() {
   const r = Math.random(), me = player(), ai = G.kingdoms.filter(k => k.id !== 'you' && !k.fallen);
-  const near = r < .12 && me ? { cx: me.x, cy: me.y, rad: 1600 } : r < .85 && ai.length ? (k => ({ cx: k.x, cy: k.y, rad: 1150 }))(pick(ai)) : {};
+  const near = r < .12 && me ? { cx: me.x, cy: me.y, rad: 1600 } : r < .75 && ai.length ? (k => ({ cx: k.x, cy: k.y, rad: 1150 }))(pick(ai)) : {};
   const ok = (x, y) => clearOf(x, y) && crowdAt(x, y) < CROWD_MAX;
   return findLand(ok, { ...near, tries: 600 }) || findLand(ok, { tries: 1500 }) || findLand((x, y) => clearOf(x, y));
 }
@@ -321,7 +321,7 @@ const campWarlord = lvl => lvl > 15 ? 1 + .012 * (lvl - 15) : 1;
 // always leave a few camps near home that your army can actually beat (about half your power or less)
 function fairCampLvl() { const pw = troopPower(G.troops) * .5; let L = 1; for (let l = 2; l <= CAMP_MAX; l++) { if (troopPower(campTroops(l)) > pw) break; L = l; } return L; }
 const CAMP_RESPAWN = 120, NEAR_CAMP_EVERY = 240;
-const CAMP_N = 450, NODE_N = 500;   // camps and deposits on the whole map (most of them around the cities)
+const CAMP_N = 700, NODE_N = 780;   // camps and deposits on the whole map (most of them around the cities)
 function keepNearCamps() {
   const me = player(); if (!me) return; const L = fairCampLvl(), pw = troopPower(G.troops);
   const near = G.camps.filter(c => dist(c.x, c.y, me.x, me.y) < 260 && troopPower(c.troops) < pw * .75 && !c.wonder);
@@ -356,7 +356,7 @@ function newGame(seed) {
     weather: { type: 'clear', until: 160 }, dev: { instant: false, god: false, reveal: false, aiPaused: false },
     explored: new Uint8Array(FOG * FOG), nextCamp: 0, nextNode: 0,
   };
-  const home = findLand(null, { cx: WORLD / 2, cy: WORLD / 2, rad: 2200, emin: .06, emax: .3 }) || findLand(null, { emin: .05, emax: .35 });
+  const home = findLand(null, { cx: WORLD / 2, cy: WORLD / 2, rad: WORLD * .18, emin: .06, emax: .3 }) || findLand(null, { emin: .05, emax: .35 });
   G.kingdoms.push({ kind: 'city', id: 'you', name: 'Aurelholt', short: 'You', color: '#f2c14e', x: home.x, y: home.y }); G.ws = WS;
   for (const d of AI_DEFS) addKingdom(d);
   for (let i = 0; i < 26; i++) spawnCamp();
@@ -369,8 +369,8 @@ function newGame(seed) {
 }
 function addKingdom(d) {
   let p = null;
-  for (const [dd, a, b] of [[3200, .05, .32], [2600, .04, .38], [1900, .03, .42], [1200, .03, .45], [600, .03, .45]]) {
-    p = findLand((x, y) => G.kingdoms.every(k => dist(x, y, k.x, k.y) > dd), { emin: a, emax: b }); if (p) break;
+  for (const [f, a, b] of [[.27, .05, .32], [.22, .04, .38], [.16, .03, .42], [.1, .03, .45], [.05, .03, .45]]) {   // capitals stand far apart, each in a country of its own
+    p = findLand((x, y) => G.kingdoms.every(k => dist(x, y, k.x, k.y) > f * WORLD), { emin: a, emax: b }); if (p) break;
   }
   if (!p) return;
   G.kingdoms.push({ kind: 'city', id: d.id, name: d.name, short: d.short, color: d.color, warlord: d.warlord, aggr: d.aggr, trait: d.trait, x: p.x, y: p.y, lvl: 2,
@@ -385,9 +385,9 @@ const nextMarchSlotAt = () => MARCH_SLOT_AT.find(l => G.b.keep < l) || null;
 const marchesOut = () => G.marches.filter(m => m.owner === 'you').length;
 // the Skywatch Spire: sight around your city, and a watch range (2.5x sight) inside which it shows rival intent
 // and spots every rival city; both grow with the realm's size
-const sightRadius = () => 260 + (G.b.watchtower || 0) * 95 + tech('carto') * 40;
+const sightRadius = () => 260 + (G.b.watchtower || 0) * 300 + tech('carto') * 120;
 const watchRange = () => (G.b.watchtower || 0) >= 1 ? sightRadius() * 2.5 : 0;
-function revealHome() { const p = player(); reveal(p.x, p.y, sightRadius()); const wr = watchRange(); if (wr) for (const k of G.kingdoms) if (k.id !== 'you' && dist(k.x, k.y, p.x, p.y) <= wr) reveal(k.x, k.y, 140); }
+function revealHome() { const p = player(); reveal(p.x, p.y, sightRadius()); const wr = watchRange(); if (wr) for (const k of G.kingdoms) if (k.id !== 'you' && dist(k.x, k.y, p.x, p.y) <= wr) reveal(k.x, k.y, 300); }
 function reveal(x, y, r) {
   const cs = WORLD / FOG, cx = x / cs, cy = y / cs, cr = r / cs;
   for (let j = Math.max(0, Math.floor(cy - cr)); j <= Math.min(FOG - 1, Math.ceil(cy + cr)); j++)
@@ -884,13 +884,18 @@ function decodeFog(s) {
   for (let j = 0; j < FOG; j++) for (let i = 0; i < FOG; i++) a[j * FOG + i] = s.charCodeAt(Math.floor(j * side / FOG) * side + Math.floor(i * side / FOG)) === 49 ? 1 : 0;   // an older, coarser fog map
   return a;
 }
-// a save from the smaller realm (1,200 across): every place on the map moves out by the same factor, so the land
-// under each city, camp and deposit is the land it stood on before
+// a save from a smaller realm: cities, provinces and hosts move out with the map; camps and deposits keep their place
+// around their nearest city (scaled only as far as the country around a city grew), so each city's lands stay as busy
 function scaleWorld(o, f) {
+  const from = WS / f, fl = Math.min(f, Math.max(1, 10 / from));   // how far the country around each city grows
+  const K = (o.kingdoms || []).filter(k => typeof k.x === 'number').map(k => ({ x: k.x, y: k.y })), reach = 2600 / 10 * from;
+  const T = (x, y) => { let b = null, bd = Infinity; for (const k of K) { const d = Math.hypot(x - k.x, y - k.y); if (d < bd) { bd = d; b = k; } } return b && bd < reach ? [b.x * f + (x - b.x) * fl, b.y * f + (y - b.y) * fl] : [x * f, y * f]; };
+  const loc = e => { if (e && typeof e.x === 'number') [e.x, e.y] = T(e.x, e.y); };
   const xy = e => { if (e && typeof e.x === 'number') { e.x *= f; e.y *= f; } };
-  const path = m => { for (const k of ['x0', 'y0', 'x1', 'y1', 'cx', 'cy']) if (typeof m[k] === 'number') m[k] *= f; if (m.len) m.len *= f; };
-  (o.kingdoms || []).forEach(xy); (o.camps || []).forEach(xy); (o.nodes || []).forEach(xy); (o.marches || []).forEach(path);
-  if (o.world) { (o.world.provs || []).forEach(xy); (o.world.hosts || []).forEach(path); (o.world.cvs || []).forEach(path); o.world.scaled = f; }
+  const path = (m, at) => { for (const [a, b] of [['x0', 'y0'], ['x1', 'y1'], ['cx', 'cy']]) if (typeof m[a] === 'number') [m[a], m[b]] = at(m[a], m[b]); if (m.len) m.len = typeof m.x0 === 'number' && typeof m.x1 === 'number' ? Math.max(1, Math.hypot(m.x1 - m.x0, m.y1 - m.y0)) * 1.03 : m.len * f; };
+  (o.camps || []).forEach(loc); (o.nodes || []).forEach(loc); (o.marches || []).forEach(m => path(m, T));
+  (o.kingdoms || []).forEach(xy);
+  if (o.world) { (o.world.provs || []).forEach(xy); (o.world.hosts || []).forEach(m => path(m, (x, y) => [x * f, y * f])); (o.world.cvs || []).forEach(m => path(m, (x, y) => [x * f, y * f])); o.world.scaled = (o.world.scaled || 1) * f; }
   o.ws = WS; o.wsFrom = f;
 }
 function loadGame(o) {

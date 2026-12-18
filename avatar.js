@@ -450,7 +450,7 @@ function panel() {
   if (tab === 'pose') h += `<div class="wl">Pose</div>${chips('pose', POSES, C.pose)}<div class="wl">Camera</div><div class="wchips">${['full', 'upper', 'face'].map(k => `<button class="chip ${camMode === k ? 'on' : ''}" data-w="cam" data-v="${k}">${{ full: 'Full body', upper: 'Portrait', face: 'Close-up' }[k]}</button>`).join('')}</div><p class="dim small">Drag the stage to turn your captain. Scroll to zoom. Portrait and close-up use cinematic depth of field.</p>`;
   if (tab === 'scenes') {
     const opts = v => Object.entries(OUTFITS).filter(([k]) => earned(k) || v === k).map(([k, o]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${o.name}</option>`).join('') + C.looks.map((l, i) => `<option value="look:${i}" ${v === 'look:' + i ? 'selected' : ''}>★ ${l.name}</option>`).join('');
-    h += `<p class="dim small">Your captain changes outfits to suit where they are. The cockpit is live now; station, away missions and court arrive with later phases.</p>
+    h += `<p class="dim small">Your captain dresses for where they are.</p>
       <label class="wlock"><input type="checkbox" data-w="lock" ${C.lock ? 'checked' : ''}> Lock current outfit everywhere</label>
       ${Object.entries(SCENES).map(([k, n]) => `<div class="wscene"><span>${n}</span><select data-w="scene" data-k="${k}" ${C.lock ? 'disabled' : ''}>${opts(C.scenes[k])}</select><button class="chip ${previewScene === k ? 'on' : ''}" data-w="preview" data-v="${k}">Preview</button></div>`).join('')}
       <button class="chip ${previewScene === 'mirror' ? 'on' : ''}" data-w="preview" data-v="mirror">Back to mirror</button>`;

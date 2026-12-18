@@ -134,7 +134,7 @@ function legendTree(d, arch, base) {
   return base.map(n => {
     const m = { ...n, fx: { ...n.fx }, leg: true };
     const sw = arch === 'steward' && LEG_HARVEST[n.name];
-    if (sw) { m.fx = parseFx(sw[1], ACT_SCALE[Math.min(ACT_SCALE.length - 1, n.act)]); m.name = sw[0]; m.legSwap = true; if (n.myth) m.flavor = 'Legendary Harvest Road: in place of a battle mechanic, a harvest no other road gives.'; }
+    if (sw) { m.fx = parseFx(sw[1], ACT_SCALE[Math.min(ACT_SCALE.length - 1, n.act)]); m.name = sw[0]; m.legSwap = true; if (n.myth) m.flavor = 'Legendary Harvest Road: a harvest no other road gives.'; }
     if (n.summit) {
       for (const k in m.fx) if (!legFlag(k)) m.fx[k] = +(m.fx[k] * LEG_SUMMIT).toFixed(5);
       if (P) { m.name = P[1]; m.flavor = P[2]; const g = parseFx(P[3]); for (const k in g) m.fx[k] = +((m.fx[k] || 0) + g[k]).toFixed(5); }

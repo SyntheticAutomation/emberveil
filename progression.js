@@ -61,8 +61,8 @@ function ensureProgression() {
   fullTroops(G.troops); for (const k of G.kingdoms) if (k.troops) fullTroops(k.troops); for (const c of G.camps) if (c.troops) fullTroops(c.troops);
   for (const m of G.marches) if (m.troops) fullTroops(m.troops);
   for (const c of G.cmds) { c.stars ??= 1; c.tal ??= {}; c.builds ??= [null, null, null]; c.asc ??= 0; P.met[c.id] = true; }
-  { const n = typeof trimTalents === 'function' ? trimTalents() : 0; if (n) setTimeout(() => notify(`Talent points were rebalanced: every commander now earns exactly one full road by their top level. ${n} commander${n > 1 ? 's' : ''} had points above that; the extra came off the top of their road.`, 'good'), 1800); }
-  { const n = migrateTalents(); if (n) setTimeout(() => notify(`Commander talents were redesigned as Journeys. Every talent point was returned: open a commander to choose their road.`, 'good'), 1500); }
+  { const n = typeof trimTalents === 'function' ? trimTalents() : 0; }
+  { const n = migrateTalents(); if (n) setTimeout(() => notify(`Talent points to spend: open a commander to choose their road.`, 'good'), 1500); }
   for (const k of ['build2', 'build3', 'build4']) G.q[k] ??= null;
   if (P.keepSeen === undefined) P.keepSeen = G.b.keep;
   ensureTasks(); _rm = null;
@@ -103,7 +103,7 @@ function grantCommander(id, sigils = 0, why = '') {
   G.cmds.push({ id, level: 1, xp: 0, busy: false, stars: 1, tal: {}, builds: [], asc: 0, talV: TALENT_V });
   if (sigils) P.csig[id] = (P.csig[id] || 0) + sigils;
   annal(`${d.name}, ${d.title}, joins the Crown${why ? ' (' + why + ')' : ''}.`, RARITY[d.rarity].col);
-  if (d.rarity >= 3) stewardTip('firstEpic', `${RARITY[d.rarity].name} commander!`, `${d.name} has joined you. Commanders gain stars from their own fragments (Altar calls and the Exchange), and each star raises their level cap and skill strength.`);
+  if (d.rarity >= 3) stewardTip('firstEpic', `${RARITY[d.rarity].name} commander!`, `${d.name} has joined you. Fragments raise stars; each star raises the level cap and skill strength.`);
   return { id, dup: false };
 }
 function altarPull(n = 1) {
@@ -232,10 +232,10 @@ function onKeepLevel(L) {
   const P = G.prog; giveSigils(5, `City Level ${L}`);
   const prevEra = eraOf(P.keepSeen || 1); P.keepSeen = L;
   const era = eraOf(L);
-  if (era !== prevEra) { annal(`${CN()} enters Era ${era.n}: the ${era.name}.`, era.col); stewardTip('era' + era.n, `Era ${era.n}: ${era.name}`, `Your city takes on a new look (${era.look.toLowerCase()}). Tier ${ERAS.indexOf(era) + 1} troops are now available in the War Hall, and older troops can be promoted.`); }
-  if (L === 30 || L === 60) stewardTip('builder' + L, 'A new builder joins', `You now have ${builderSlots()} builders. Keep them all busy: idle builders are the most common way to fall behind.`);
-  if (L === 60) stewardTip('endgame', 'The Legacy opens', 'Rift Sieges, Wonders and the Starborne Campaign are open in the Legacy tab. They pay Ascension Shards for the endgame.');
-  if (L === MAX_LV) stewardTip('ascend', 'City Level 100', '' + CN() + ' is complete. Ascension is open: spend Ascension Shards to push troop lines and commanders past their limits, and earn the Realm Points to finish every tree.');
+  if (era !== prevEra) { annal(`${CN()} enters Era ${era.n}: the ${era.name}.`, era.col); stewardTip('era' + era.n, `Era ${era.n}: ${era.name}`, `Tier ${ERAS.indexOf(era) + 1} troops open in the War Hall; older troops can be promoted.`); }
+  if (L === 30 || L === 60) stewardTip('builder' + L, 'A new builder joins', `${builderSlots()} builders. Keep them all busy.`);
+  if (L === 60) stewardTip('endgame', 'The Legacy opens', 'Rift Sieges, Wonders and the Starborne Campaign are open in the Legacy tab.');
+  if (L === MAX_LV) stewardTip('ascend', 'City Level 100', '' + CN() + ' is complete. Spend Ascension Shards to push troop lines and commanders past their limits.');
 }
 
 /* ================= daily / weekly tasks ================= */
@@ -415,7 +415,7 @@ function riftTick() {
   if (G.t < (G.prog.nextRift || 0)) return; G.prog.nextRift = G.t + DAY * 2;
   const lvl = 30 + Math.floor((G.b.keep - 60) / 2) + Math.floor(topCmdLevel() / 10), c = spawnCamp(Math.min(CAMP_MAX, lvl)); if (!c) return;
   c.rift = true; c.label = 'Rift Siege'; c.lvl = lvl; const t = campTroops(lvl); for (const k in t) t[k] *= 12; c.troops = t; c.max = sum(t);
-  notify('A Rift has torn open on the realm map. Rally your armies!', 'season'); stewardTip('rift', 'Rift Siege', 'Rift bosses are too strong for one army. Their losses stay between attacks, so send several waves. Every hit earns Ascension Shards; the final blow earns far more.');
+  notify('A Rift has torn open on the realm map. Rally your armies!', 'season'); stewardTip('rift', 'Rift Siege', 'Rift bosses take several waves; their losses stay between attacks. The final blow pays most.');
 }
 function onCampHit(t, res, m) {
   if (t.rift) { const dealt = sum(res.d0) - sum(res.d1), sh = Math.round(dealt / Math.max(1, t.max) * 400); G.prog.asc.shards += sh; if (res.win) { G.prog.stats.rifts = (G.prog.stats.rifts || 0) + 1; G.prog.asc.shards += 300; giveSigils(40, 'Rift Siege'); notify(`Rift sealed! +${300 + sh} Ascension Shards`, 'season'); } else if (sh) notify(`The Rift weakens: +${sh} Ascension Shards`, 'good'); }
@@ -508,9 +508,9 @@ function stewardTip(id, title, text) {
   (G.prog.tipQueue ||= []).push({ title, text });
 }
 function checkFirstUnlocks() {
-  if (G.prog.esig >= PULL_COST) stewardTip('altar', 'The Ember Altar', 'You have Ember Sigils. Spend them at the Altar in the Heroes tab: each call brings fragments of one commander, and 10 fragments recruit them. Odds are always shown, an Epic is guaranteed within 30 pulls and a Legendary within 90. Fragments of a commander you already have raise their stars.');
-  if (realmEarned() > 0) stewardTip('realm', 'Realm talents', 'You earn 3 Realm Points per City Level. Spend them in the Lore tab under Realm Talents: five trees of permanent bonuses.');
-  if (G.cmds.some(c => talentSpent(c) < talentPoints(c) && c.level >= 3)) stewardTip('talents', 'Commander talents', 'Each commander earns talent points as they level, enough for one full road by their top level. Open a commander in the Heroes tab to spend them; you can save up to three builds and respec free once a day.');
+  if (G.prog.esig >= PULL_COST) stewardTip('altar', 'The Ember Altar', 'Spend Ember Sigils at the Altar (Heroes tab). An Epic is guaranteed within 30 calls, a Legendary within 90.');
+  if (realmEarned() > 0) stewardTip('realm', 'Realm talents', '3 Realm Points per City Level. Spend them on permanent bonuses in Lore → Realm Talents.');
+  if (G.cmds.some(c => talentSpent(c) < talentPoints(c) && c.level >= 3)) stewardTip('talents', 'Commander talents', 'Commanders earn talent points as they level. Open one in the Heroes tab to spend them; one free respec a day.');
   stewardTip('festival', `${currentFestival().name} is on`, `${currentFestival().how} Rewards are in the Events tab.`);
 }
 
@@ -548,5 +548,5 @@ function progTick(dt) {
   _ep(); const P = G.prog; if (!P || P.altarJoin1 || !P.csig) return; P.altarJoin1 = true;
   const joined = [];
   for (const d of COMMANDERS) if (d.rarity >= 3 && !owned(d.id) && (P.csig[d.id] || 0) >= 3) { P.csig[d.id] -= 3; grantCommander(d.id, 0, 'the Ember Altar'); joined.push(d.name); }
-  if (joined.length) setTimeout(() => notify(`From your earlier Altar calls, ${joined.length} commander${joined.length > 1 ? 's join' : ' joins'} you: ${joined.join(', ')}`, 'season'), 1500);
+  if (joined.length) setTimeout(() => notify(`${joined.join(', ')} join${joined.length > 1 ? '' : 's'} the Crown.`, 'season'), 1500);
 }; }

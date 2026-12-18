@@ -103,14 +103,14 @@ function infirmaryCard() {
     <div class="row sp"><span>Wounded <b>${fmt(w)}</b> <span class="dim">/ ${fmt(cap)} beds</span></span><span class="dim small">${w ? `all back in ~${fmtT(w / Math.max(.01, rate))}` : 'no one wounded'}</span></div>
     <div class="prog"><i style="width:${cap ? Math.min(100, w / cap * 100) : 0}%;background:${w >= cap && cap ? '#e0604a' : '#8fd6a4'}"></i></div>
     ${rows ? `<div class="small mt">${rows}</div>` : ''}
-    <div class="dim small mt">When you lose a fight, ${Math.round(WOUND_SHARE.defend * 100)}% of fallen defenders and ${Math.round(WOUND_SHARE.attack * 100)}% of fallen attackers are wounded, not killed, as long as there are free beds. They heal for free (${fmt(rate * 60)}/min). Upgrade the Halls for more beds and faster healing.</div>
+    <div class="dim small mt">While beds last, ${Math.round(WOUND_SHARE.defend * 100)}% of fallen defenders and ${Math.round(WOUND_SHARE.attack * 100)}% of fallen attackers are wounded, not killed. They heal free (${fmt(rate * 60)}/min).</div>
     ${w ? `<div class="row sp mt">${costHTML(c)}<button class="btn sm grn" data-pa="healNow" ${ok ? '' : 'disabled'}>Heal all now</button></div>` : ''}</div>`;
 }
 function armyTabP() {
   const have = TT.filter(t => G.troops[t] > 0);
   let h = `<div class="sect">Garrison · ${fmt(troopPower(G.troops))} power</div><div class="troopgrid">`;
   for (const t of have.length ? have : LINES) { const d = { ...TROOPS[t], ...(typeof unitStats === 'function' ? unitStats(t) : {}) }; h += `<div class="troop"><div class="mute small">${d.name} <span class="tier t${d.tier}">T${d.tier}</span></div><b>${fmt(G.troops[t])}</b><div class="stats">⚔ ${d.atk} · ⛨ ${d.def} · ♥ ${d.hp} · ⇢ ${d.spd} · ⛏ ${d.load}</div></div>`; }
-  h += `</div><div class="dim small" style="margin:4px 0 6px">Troops cost nothing to keep and your garrison has no limit. The War Hall level only sets how many you can train in one batch (${fmt(batchMax())}).</div><div class="sect">War Hall · Lv ${G.b.barracks}</div>`;
+  h += `</div><div class="dim small" style="margin:4px 0 6px">No upkeep, no garrison limit. Batch size: ${fmt(batchMax())}.</div><div class="sect">War Hall · Lv ${G.b.barracks}</div>`;
   const q = G.q.train;
   if (q) h += `<div class="card"><div class="row sp"><span class="h">${q.promote ? 'Promoting to' : 'Training'} ${fmt(q.n)} ${TROOPS[q.type].name}</span><span class="time">⧗ ${fmtT(q.end - G.t)}</span></div>${prog(q)}${helpBtn('train')}</div>`;
   for (const line of LINES) {
@@ -207,7 +207,7 @@ function altarHTML() {
 }
 function exchangeHTML() {
   const P = G.prog, met = COMMANDERS.filter(d => P.met[d.id]).sort((a, b) => b.rarity - a.rarity);
-  let h = `<div class="card dim small">Buy a specific commander's fragments with Ember Sigils. Ten fragments recruit a commander you have met; after that they raise stars. You meet commanders by drawing their fragments at the Altar, owning them, or starting their questline.</div>`;
+  let h = `<div class="card dim small">Buy fragments of a commander you have met. Ten recruit them; more raise stars.</div>`;
   for (const d of met) {
     const c = cmdState(d.id), have = P.csig[d.id] || 0, need = c ? (c.stars < 6 ? STAR_COST[c.stars] : 0) : 10, rate = EXCHANGE_RATE[d.rarity];
     h += `<div class="card row">${face(d.id, 42)}<div class="grow"><div class="row sp"><b style="color:${RARITY[d.rarity].col}">${d.name}</b>${c ? starStr(c.stars) : '<span class="dim small">not recruited</span>'}</div>
@@ -310,7 +310,7 @@ function journeyHTML(c, d, trees, tree) {
       <svg class="jroads" viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px">${roads}</svg>
       ${acts}${forks}${nodes.map(nodeHTML).join('')}
     </div></div>
-    <div class="dim small" style="margin-top:6px">Points: ${RARITY_EDGE[d.rarity].start} at Lv 1, then about ${talentPerLevel(d.rarity).toFixed(1)} a level, reaching ${talentTotal(d.rarity)} at Lv ${RARITY_MAX[d.rarity]}: their whole ${nA}-Act road to the Summit (${roadCost(d.rarity)} points)${RARITY[d.rarity].trees > 1 ? `, plus the first Act of another road (${actCost})` : ''}. ${RARITY[d.rarity].name} roads run ${nA} Acts${d.rarity >= 3 ? ` (Act V ends in an Ascension that transforms their signature${d.rarity >= 4 ? '; Act VI ends in a Mythic mechanic' : ''})` : ''}. Every stop needs the one below it maxed out. At each ⑂ crossroads you pick one option; the others close until you respec. Benched commanders learn 15% of the XP others earn.</div>
+    <div class="dim small" style="margin-top:6px">Points: ${RARITY_EDGE[d.rarity].start} at Lv 1, then about ${talentPerLevel(d.rarity).toFixed(1)} a level, reaching ${talentTotal(d.rarity)} at Lv ${RARITY_MAX[d.rarity]}: their whole ${nA}-Act road to the Summit (${roadCost(d.rarity)} points)${RARITY[d.rarity].trees > 1 ? `, plus the first Act of another road (${actCost})` : ''}. ${RARITY[d.rarity].name} roads run ${nA} Acts${d.rarity >= 3 ? ` (Act V ends in an Ascension that transforms their signature${d.rarity >= 4 ? '; Act VI ends in a Mythic mechanic' : ''})` : ''}. Each stop needs the one below maxed. At a ⑂ crossroads, one option. Benched commanders learn 15% of others' XP.</div>
     <div class="row sp mt"><span class="row" style="gap:4px">${[0, 1, 2].map(i => `<button class="btn ghost sm" data-pa="bload" data-id="${i}" ${c.builds[i] ? '' : 'disabled'} title="${c.builds[i] ? c.builds[i].name : 'empty'}">Load ${i + 1}</button><button class="btn ghost sm" data-pa="bsave" data-id="${i}">Save ${i + 1}</button>`).join('')}</span>
       <button class="btn ghost sm" data-pa="respec" ${c.respec === todayKey() ? 'disabled' : ''}>Free respec${c.respec === todayKey() ? ' (used today)' : ''}</button></div>`;
 }
@@ -418,7 +418,7 @@ function legacyTab() {
     <div class="row sp mt"><span class="small">Fleet power <b>${fmt(fp)}</b> vs <b>${fmt(ch.power)}</b></span><button class="btn sm" data-pa="campaign" ${L >= ch.keep ? '' : 'disabled'}>Launch</button></div>`}</div>`;
   const six = G.cmds.filter(c => c.stars >= 6);
   h += `<div class="sect">Hall of Legends</div><div class="card"><div class="mute small">A 6★ commander's solo trial. Pass it for a permanent +5% attack and a title.</div>${six.length ? six.map(c => `<div class="row sp mt"><span class="row" style="gap:6px">${face(c.id, 30)}<span class="small">${cmdDef(c.id).name}</span></span>${P.legends[c.id] ? '<span class="tag idle">Mastered</span>' : `<button class="btn ghost sm" data-pa="trial" data-id="${c.id}">Enter the trial</button>`}</div>`).join('') : '<div class="dim small mt">No 6★ commanders yet.</div>'}</div>`;
-  h += `<div class="sect">Ascension</div><div class="card"><div class="mute small">Push troop lines and troop lines and commanders at their level cap past their limits. Every ascension also grants a Realm Point.</div>${lock(MAX_LV)}${LINES.map(l => `<div class="row sp mt"><span class="small">${LINE_NAME[l]} · Ascension ${A.lines[l]} / 50 <span class="dim">(+${A.lines[l]}% atk/def)</span></span><button class="btn ghost sm" data-pa="ascLine" data-id="${l}" ${L >= MAX_LV && A.shards >= ascCost(A.lines[l]) ? '' : 'disabled'}>◆ ${ascCost(A.lines[l])}</button></div>`).join('')}
+  h += `<div class="sect">Ascension</div><div class="card"><div class="mute small">Push troop lines and capped commanders past their limits. Each ascension grants a Realm Point.</div>${lock(MAX_LV)}${LINES.map(l => `<div class="row sp mt"><span class="small">${LINE_NAME[l]} · Ascension ${A.lines[l]} / 50 <span class="dim">(+${A.lines[l]}% atk/def)</span></span><button class="btn ghost sm" data-pa="ascLine" data-id="${l}" ${L >= MAX_LV && A.shards >= ascCost(A.lines[l]) ? '' : 'disabled'}>◆ ${ascCost(A.lines[l])}</button></div>`).join('')}
     ${G.cmds.filter(c => c.stars >= 6 && c.level >= levelCap(c)).map(c => `<div class="row sp mt"><span class="small">${cmdDef(c.id).name} · Ascension ${c.asc}</span><button class="btn ghost sm" data-pa="ascCmd" data-id="${c.id}" ${L >= MAX_LV && A.shards >= ascCost(c.asc) ? '' : 'disabled'}>◆ ${ascCost(c.asc)}</button></div>`).join('')}</div>`;
   const byF = Object.keys(FACTIONS).map(f => { const all = COMMANDERS.filter(d => d.faction === f); return `<div class="row sp small"><span style="color:${FACTIONS[f].col}">${FACTIONS[f].name}</span><b>${all.filter(d => owned(d.id)).length} / ${all.length}</b></div>`; }).join('');
   h += `<div class="sect">Collections</div><div class="card">${byF}<div class="row sp small mt"><span>Festival outfits</span><b>${P.outfits.length} / 4</b></div><div class="row sp small"><span>Festivals completed</span><b>${Object.keys(P.festDone).length}</b></div>${P.titles.length ? `<div class="dim small mt">${P.titles.join(' · ')}</div>` : ''}</div>`;
@@ -576,7 +576,7 @@ const pctS = v => `+${(v * 100).toFixed(v < .1 ? 1 : 0)}%`;
 const COMBAT_KEYS = ['atk', 'def', 'hp', 'city', 'spear_atk', 'spear_def', 'archer_atk', 'archer_def', 'rider_atk', 'rider_def', 'siege_atk', 'siege_def'];
 const TRAVEL_KEYS = ['march', 'gather', 'load'];
 function marchEffects(M) {
-  if (!M.cmd) return `<div class="card mfx"><div class="h">No commander</div><div class="mute small">This march gets no commander bonuses. Commanders add attack, defense and their specialty on top of your troops. Pick one above to see exactly what they add.</div></div>`;
+  if (!M.cmd) return `<div class="card mfx"><div class="h">No commander</div><div class="mute small">No commander, no bonuses. Pick one above.</div></div>`;
   const d = cmdDef(M.cmd), c = cmdState(M.cmd), k1 = cmdKeys(M.cmd, true), k2 = M.cmd2 ? cmdKeys(M.cmd2, false) : {}, gather = M.kind === 'gather';
   const n1 = d.name.split(' ')[0], n2 = M.cmd2 ? cmdDef(M.cmd2).name.split(' ')[0] : '';
   const sent = l => TT.filter(t => TROOPS[t].line === l).reduce((s, t) => s + (M.troops[t] || 0), 0);
@@ -595,5 +595,5 @@ function marchEffects(M) {
     <div class="fxlist">${rows}</div>${maren}
     ${M.cmd2 && typeof doctrineOf === 'function' ? (() => { const D = doctrineOf(M.cmd, M.cmd2), cb = comradeBonus(M.cmd, M.cmd2); return `<div class="mdoc"><b>⚭ Doctrine: ${D.name}</b> <span class="small">${D.text}</span>${cb ? ` <span class="small" style="color:#8fd6a4">· Old comrades +${Math.round(cb * 100)}%</span>` : ''}</div>`; })() : M.cmd ? '<div class="dim small mt">Add a second commander to form a doctrine.</div>' : ''}
     <div class="dim small mt">Abilities in this battle (hover for when they fire; the second commander brings their first two at 60%):</div><div class="fxchips">${sk}</div>
-    <div class="dim small mt">Bonuses grow as commanders level up (from battles), gain stars (from their fragments, drawn at the Altar) and spend talent points. Full breakdown: Heroes tab, then tap a commander.</div></div>`;
+    <div class="dim small mt">Bonuses grow with level, stars and talents.</div></div>`;
 }
