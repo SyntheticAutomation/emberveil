@@ -585,8 +585,8 @@ function itemCard(it, cmp) {
     delta = keys.map(k => { const d = (st[k] || 0) - (old[k] || 0); return Math.abs(d) < 1e-4 ? '' : `<span class="${d > 0 ? 'up' : 'dn'}">${keyLabel(k)} ${d > 0 ? '+' : '−'}${pct(Math.abs(d))}</span>`; }).filter(Boolean).join(' '); }
   return `<div class="gi ${CS.newItem === it.id ? 'new' : ''}" style="--gc:${col}"><div class="row sp"><b style="color:${col}">${GSLOT[it.slot].icon} ${it.name}${it.plus ? ` +${it.plus}` : ''}</b><span class="dim small">${RARITY[it.rar].name}</span></div>
     <div class="small">${statLine(st)}</div>${sc ? `<div class="small gset">Set · ${sc.name}: 2 pieces ${sc.text2}; 4 pieces ${sc.text4}</div>` : ''}
-    ${delta ? `<div class="small gdelta">vs equipped: ${delta}</div>` : ''}${it.by && it.by !== CS.id ? `<div class="dim small">Worn by ${cmdDef(it.by) ? cmdDef(it.by).name : it.by}</div>` : ''}
-    <div class="row" style="gap:4px;margin-top:4px">${it.by === CS.id ? `<button class="btn ghost sm" data-cs="unequip" data-id="${it.slot}">Unequip</button>` : `<button class="btn sm" data-cs="equip" data-id="${it.id}">Equip</button>`}
+    ${delta && !(it.by && it.by !== CS.id) ? `<div class="small gdelta">vs equipped: ${delta}</div>` : ''}${it.by && it.by !== CS.id ? `<div class="dim small">Worn by ${cmdDef(it.by) ? cmdDef(it.by).name : it.by}</div>` : ''}
+    <div class="row" style="gap:4px;margin-top:4px">${it.by === CS.id ? `<button class="btn ghost sm" data-cs="unequip" data-id="${it.slot}">Unequip</button>` : it.by ? '' : `<button class="btn sm" data-cs="equip" data-id="${it.id}">Equip</button>`}
       ${it.plus < 5 ? `<button class="btn ghost sm" data-cs="reforge" data-id="${it.id}" title="${Object.entries(reforgeCost(it)).map(([k, v]) => fmt(v) + ' ' + k).join(', ')}">Reforge +${it.plus + 1}</button>` : ''}
       ${!it.by ? `<button class="btn ghost sm" data-cs="salvage" data-id="${it.id}">Salvage</button>` : ''}</div></div>`;
 }

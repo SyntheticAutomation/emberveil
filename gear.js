@@ -64,7 +64,9 @@ function setCounts(id) { const c = cmdState(id), sets = {}; if (c && c.eq) for (
 function equip(cid, itemId) {
   const c = cmdState(cid), it = itemById(itemId); if (!c || !it) return 'No such item.';
   if (c.busy) return `${cmdDef(cid).name.split(' ')[0]} is away. Change equipment when they return.`;
-  if (it.by && it.by !== cid) { const o = cmdState(it.by); if (o && o.busy) return `${cmdDef(it.by).name.split(' ')[0]} is using it in the field.`; if (o && o.eq) delete o.eq[it.slot]; }
+  // a piece another commander wears stays theirs: unequip it from them first
+  if (it.by && it.by !== cid && cmdState(it.by)) return `${cmdDef(it.by) ? cmdDef(it.by).name.split(' ')[0] : 'Another commander'} is wearing it. Unequip it from them first.`;
+  if (it.by && it.by !== cid) it.by = null;
   c.eq ||= {}; const old = itemById(c.eq[it.slot]); if (old) old.by = null;
   c.eq[it.slot] = it.id; it.by = cid; return null;
 }
