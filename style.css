@@ -1155,3 +1155,13 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 #nfPop.hidden{display:none}
 #nfPop .cpol{display:flex;flex-wrap:wrap;gap:4px}
 .cduty{margin:4px 0;color:#f2c14e}
+
+/* the catch-up screen shown while time away is played out */
+#xpCatch{position:fixed;inset:0;z-index:57;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(20,30,56,.96),rgba(4,6,12,.98));transition:opacity .4s}
+#xpCatch.out{opacity:0;pointer-events:none}
+#xpCatch .xcc{width:min(440px,90vw);padding:22px 24px;border-radius:16px}
+#xpCatch .xct{font-family:Cinzel,serif;letter-spacing:.08em;font-size:18px;color:#9fc3ff;margin-bottom:6px}
+#xpCatch .xcs{margin-bottom:14px;line-height:1.45}
+#xpCatch .xcbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+#xpCatch .xcbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#6f8fd8,#9fc3ff)}
+#xpCatch .xcn{margin-top:8px;color:#c9d3e6}

@@ -272,32 +272,53 @@ let _xpRep = null;
 const _xpCh = typeof MessageChannel === 'function' ? new MessageChannel() : null;
 if (_xpCh) _xpCh.port1.onmessage = () => xpReplaySlice();
 const xpNext = () => _xpCh ? _xpCh.port2.postMessage(0) : setTimeout(xpReplaySlice, 0);
-function xpReplayStart(fromMs, away) {
+function xpReplayStart(fromMs, away, real) {
   const X = ensureExped(), mine = G.marches.filter(m => m.owner === 'you');
   if (!mine.length && !X.on) return false;
   const S = X.stats;
-  _xpRep = { fromMs, away, done: 0, t0: G.t, others: G.marches.filter(m => m.owner !== 'you'), before: { runs: S.runs, wins: S.wins, losses: S.losses, loot: { ...S.loot } } };
+  _xpRep = { fromMs, away, real: Math.max(away, real || 0), done: 0, t0: G.t, others: G.marches.filter(m => m.owner !== 'you'), before: { runs: S.runs, wins: S.wins, losses: S.losses, loot: { ...S.loot } } };
   G.marches = mine; _xpFast = {};
-  setTimeout(() => { if (_xpRep) notify(`Catching up ${fmtT(away)} of marches and auto-expeditions…`, 'info'); }, 300);
+  xpCatchShow();
   xpNext();
   return true;
 }
+// While the replay runs, a quiet screen covers the realm: no map, no battle sounds, no panels redrawn per battle.
+function xpCatchShow() {
+  const R = _xpRep; if (!R) return;
+  let el = document.getElementById('xpCatch');
+  if (!el) { el = document.createElement('div'); el.id = 'xpCatch'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="xcc glass"><div class="xct">☾ The Reach catches up</div>
+    <div class="dim small xcs">You were away ${fmtT(R.real)}${R.real > R.away + 60 ? `. The realm keeps up to ${fmtT(R.away)} of it` : ''}: your marches and Auto-expeditions are being played out.</div>
+    <div class="xcbar"><i></i></div><div class="row sp small xcn"><span class="xcp">0%</span><span class="xcc2"></span></div></div>`;
+  el.classList.remove('out'); xpCatchTick();
+}
+function xpCatchTick() {
+  const R = _xpRep, el = document.getElementById('xpCatch'); if (!R || !el) return;
+  const S = ensureExped().stats, pc = Math.min(100, Math.round(R.done / Math.max(1, R.away) * 100));
+  el.querySelector('.xcbar i').style.width = pc + '%'; el.querySelector('.xcp').textContent = pc + '%';
+  el.querySelector('.xcc2').textContent = `${S.runs - R.before.runs} marches sent · ${S.wins - R.before.wins} won · ${S.losses - R.before.losses} lost`;
+}
+function xpCatchHide() {
+  const el = document.getElementById('xpCatch'); if (!el) return;
+  el.classList.add('out'); setTimeout(() => { if (!_xpRep) el.remove(); }, 450);
+}
 function xpReplaySlice() {
   const R = _xpRep; if (!R) return;
-  const X = ensureExped(), quiet = window.notify, t = performance.now(); window.notify = () => { };
+  const X = ensureExped(), quiet = window.notify, onRep = UI.onReport, t = performance.now(); window.notify = () => { }; UI.onReport = null;
   try {
-    while (R.done < R.away && performance.now() - t < 40) {
+    while (R.done < R.away && performance.now() - t < 60) {
       const s = Math.min(2, R.away - R.done); R.done += s; G.t += s; _xpClock = R.fromMs + R.done * 1000;
       updateMarches(s); healTick(s); expedTick(s);
       if (!X.on && !G.marches.length) R.done = R.away;
     }
   } catch (e) { console.error(e); R.done = R.away; }
-  finally { window.notify = quiet; _xpClock = 0; }
+  finally { window.notify = quiet; UI.onReport = onRep; _xpClock = 0; }
+  xpCatchTick();
   if (R.done < R.away) { _xpWhy = `catching up the time away: ${Math.round(R.done / R.away * 100)}%`; xpNext(); return; }
   xpReplayEnd();
 }
 function xpReplayEnd() {
-  const R = _xpRep; if (!R) return; _xpRep = null; _xpFast = null; _xpWhy = '';
+  const R = _xpRep; if (!R) return; _xpRep = null; _xpFast = null; _xpWhy = ''; xpCatchHide();
   for (const k in _xpNoWin) delete _xpNoWin[k];   // its times were in the replayed hours
   const dT = G.t - R.t0; G.t = R.t0;
   for (const m of G.marches) { if (m.gEnd != null) m.gEnd -= dT; if (m.gStart != null) m.gStart -= dT; }
@@ -310,15 +331,16 @@ function xpReplayEnd() {
   }
   window.__xpReplayed = { runs, won, lost, away: R.away };
 }
-// nothing else moves while the replay runs
+// nothing else moves, and the map isn't drawn, while the replay runs
 { const _u = update; update = function () { if (_xpRep) return; return _u.apply(this, arguments); }; }
+{ const _r = render; render = function () { if (_xpRep) return; return _r.apply(this, arguments); }; }
 { const _oc = offlineCatchUp; offlineCatchUp = function () {
   if (_xpRep) return null;
-  const last = G.prog && G.prog.lastReal, away = last ? Math.min(12 * 3600, (Date.now() - last) / 1000) : 0;
+  const last = G.prog && G.prog.lastReal, real = last ? (Date.now() - last) / 1000 : 0, away = Math.min(12 * 3600, real);
   const gathering = away >= 120 ? G.marches.filter(m => m.owner === 'you' && m.phase === 'gather') : [];
   const o = _oc.apply(this, arguments); if (!o) return o;
   for (const m of gathering) m.gEnd += o.away;   // the replay moves gathering marches on itself
-  o.exped = xpReplayStart(Date.now() - o.away * 1000, o.away);
+  o.exped = xpReplayStart(Date.now() - o.away * 1000, o.away, real);
   return o;
 }; }
 // for tests: run a replay to the end right now

@@ -156,6 +156,29 @@ const QA = (() => {
       const S = JSON.parse(snap); G.exped = S.X; G.troops = S.troops; G.wounded = S.wounded; G.res = S.res; G.cmds = S.cmds; G.camps = S.camps; G.nodes = S.nodes; G.marches = S.marches; if (S.reports) G.reports = S.reports; G.prog.lastReal = S.last; G.nextDemandCamp = S.nc; G.t = t0; _xpRep = null; _xpFast = null;
     }
   });
+  test('Realm', 'Catching up time away shows a quiet progress screen: no map drawing, battle sounds or per-battle popups', () => {
+    const snap = JSON.stringify({ X: ensureExped(), troops: G.troops, wounded: G.wounded, res: G.res, cmds: G.cmds, camps: G.camps, nodes: G.nodes, marches: G.marches, reports: G.reports || null, nc: G.nextDemandCamp });
+    const t0 = G.t, or0 = UI.onReport; let reps = 0;
+    try {
+      const X = ensureExped(); X.on = true; X.mode = 'camps'; X.auto = true; X.pick = null; X.marches = 2; X.until = 0; X.odds = .8; X.surv = .85; X.keepHome = 0; X.hold = false; X.log = [];
+      for (const t of TT) if (TROOPS[t].tier === 1) G.troops[t] = 5e4;
+      G.marches = G.marches.filter(m => m.owner !== 'you');
+      UI.onReport = () => reps++;
+      if (!xpReplayStart(Date.now() - 1200 * 1000, 1200, 3 * 86400)) throw 'no replay started';
+      const el = document.getElementById('xpCatch'); if (!el || el.classList.contains('out')) throw 'no catch-up screen';
+      if (!/3d/.test(el.textContent) || !/keeps up to/.test(el.textContent)) throw 'screen does not give the real time away and the cap: ' + el.textContent.slice(0, 120);
+      const rt = R.time; render(.016); if (R.time !== rt) throw 'the map was drawn during the replay';
+      xpReplayNow(); const r = window.__xpReplayed;
+      if (!r || r.runs < 1) throw 'no marches replayed';
+      if (reps) throw reps + ' battle popups/sounds fired during the replay';
+      if (UI.onReport === null) throw 'report hook not restored';
+      if (!el.classList.contains('out')) throw 'screen not dismissed';
+      return `${r.runs} marches, ${r.won} won, screen dismissed`;
+    } finally {
+      UI.onReport = or0; document.getElementById('xpCatch')?.remove();
+      const S = JSON.parse(snap); G.exped = S.X; G.troops = S.troops; G.wounded = S.wounded; G.res = S.res; G.cmds = S.cmds; G.camps = S.camps; G.nodes = S.nodes; G.marches = S.marches; if (S.reports) G.reports = S.reports; G.nextDemandCamp = S.nc; G.t = t0; _xpRep = null; _xpFast = null;
+    }
+  });
   test('Realm', 'Auto-expeditions plan winning camp marches and full gathering loads', () => {
     const X0 = JSON.stringify(ensureExped()), t0 = { ...G.troops }, X = G.exped, busy = G.cmds.map(c => c.busy);
     try { X.auto = true; X.keepHome = 0; X.odds = .8; for (const t of TT) if (TROOPS[t].tier === 1) G.troops[t] = 2e5;

@@ -154,6 +154,7 @@ const Tut = (() => {
   ];
   const XPAWAY_T = [
     { title: 'Expeditions while you are away', enter: () => { closeModal(); UI.asub = 'field'; setTab('army'); }, target: () => card('.cexped'), text: 'Auto-expeditions keep going while you are away. If the page sleeps (a hidden tab or a sleeping computer) or the game is closed, your marches and the loop are <b>played out over the time away</b>, up to 12 hours, when you come back. The realm holds still for the few seconds that takes. Rival armies stay where they were.' },
+    { title: 'The catch-up screen', target: () => card('.cexped'), text: 'While that runs, a quiet <b>☾ The Reach catches up</b> screen shows how long you were away, a progress bar and the marches sent, won and lost so far. The map, battle sounds and per-battle popups wait until it is done; then one summary tells you what happened.' },
     { title: 'The away report', enter: () => { if (!el('#modalCard .xpgrid')) openExped(); }, target: () => vis('#modalCard .clog') || vis('#modalCard .xpgrid'), text: 'Each march in the log keeps the time it really happened, and a <b>☾ While you were away</b> line sums up the marches, wins and spoils. If no commander you picked can win at your odds, your strongest picks are tried before a march waits.', final: true, done: () => closeModal() },
   ];
   const TWOCMD_T = [
