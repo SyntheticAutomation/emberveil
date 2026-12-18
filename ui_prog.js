@@ -241,10 +241,10 @@ function abilityCards(id) {
   const d = cmdDef(id);
   return abilitiesFor(id).map(ab => { const pw = abilityPower(id, ab);
     return `<div class="abil fx-${ab.fx} ${ab.ult ? 'ult' : ''} ${ab.sig ? 'sig' : ''}"><div class="ai">${FX_ICON[ab.fx]}</div><div class="grow"><div class="row sp"><b>${ab.name}</b>${ab.evo ? ` <span class="dim small">(evolved from ${ab.baseName})</span>` : ''}<span class="dim small">${ab.sig ? '<span class="sigtag">✦ Signature</span> · grows with stars' : `${FX_NAME[ab.fx]} · ${ROLE[ab.road] ? ROLE[ab.road][0] : ''} ${JOURNEY[ab.road].title}`}</span></div>
-      <div class="small">${abilityText(ab, pw)}${ab.extra ? `, then ${abilityText({ ...ab.extra, dur: ab.extra.dur || 1 }, pw)}` : ''}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}${ab.say ? ` · “${d.name.split(' ')[0]} ${ab.say}”` : ''}</div></div></div>`; }).join('');
+      <div class="small">${abilityText(ab, pw)}${ab.extra ? `${ab.fx === 'harvest' ? ' and ' : ', then '}${abilityText({ ...ab.extra, dur: ab.extra.dur || 1 }, pw)}` : ''}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}${ab.say ? ` · “${d.name.split(' ')[0]} ${ab.say}”` : ''}</div></div></div>`; }).join('');
 }
 function journeyHTML(c, d, trees, tree) {
-  const J = JOURNEY[tree], nodes = treeOf(c.id, tree), tp = talentPoints(c), free = tp - talentSpent(c), tal = c.tal[tree] || {};
+  const J = journeyOf(c.id, tree), nodes = treeOf(c.id, tree), tp = talentPoints(c), free = tp - talentSpent(c), tal = c.tal[tree] || {};
   const nA = actsOfR(d.rarity), SUMS = nA * ACT_LEN, MAS = SUMS + 1, ROW = 78, STEPS = MAS + 1, H = STEPS * ROW + 70;
   const cx = i => 50 + 22 * Math.sin(i * .8 + .4), y = i => H - 52 - i * ROW;
   const xs = n => { if (!n.fork) return cx(n.step); const k = 'abc'.indexOf(n.id.slice(-1)), cnt = nodes.filter(x => x.step === n.step).length; return Math.max(11, Math.min(89, cx(n.step) + (k - (cnt - 1) / 2) * (cnt > 2 ? 24 : 32))); };
@@ -275,7 +275,7 @@ function journeyHTML(c, d, trees, tree) {
   const detail = `<div class="jdetail">
     <div class="jmed ${sel.summit ? 'summit' : ''}">${sel.summit ? '▲' : TICON[Object.keys(sel.fx)[0]] || '✧'}</div>
     <div class="grow"><div class="row sp"><b class="h" style="font-size:15px">${sel.name}</b><span class="dim small">${sel.cap ? sel.cap + ' · ' : ''}${sel.fork ? '⑂ Crossroads: choose one' : sel.summit ? 'Summit' : sel.mastery ? 'Endless' : `Waypoint · ${s3.r}/${sel.max}`} · stop ${sel.step + 1}</span></div>
-      ${sel.flavor ? `<div class="lore" style="margin:2px 0 6px">“${sel.flavor}”</div>` : ''}${sel.cls === 'keystone' ? `<div class="small" style="color:#ffd166">✶ ${KEYSTONE_TEXT[sel.ks]} <span style="color:#ff8f7a">Drawback: ${KEYSTONE_DRAWBACK[sel.ks].text}</span></div>` : ''}${sel.evo ? `<div class="small">Transforms this road's ability. Open the Commander Studio to compare before and after.</div>` : ''}${sel.asc ? `<div class="small" style="color:#cf8cff">✦ Ascension: transforms ${d.name.split(' ')[0]}'s signature, <b>${(signatureOf(d) || {}).name || 'their signature'}</b>.</div>` : ''}${sel.myth ? `<div class="small" style="color:#ffbb4a">✦ ${Object.keys(sel.fx).filter(k => k.startsWith('myth_')).map(k => TKEY[k]).join(' ')}</div>` : ''}
+      ${sel.flavor ? `<div class="lore" style="margin:2px 0 6px">“${sel.flavor}”</div>` : ''}${sel.cls === 'keystone' ? `<div class="small" style="color:#ffd166">✶ ${KEYSTONE_TEXT[sel.ks]} <span style="color:#ff8f7a">Drawback: ${KEYSTONE_DRAWBACK[sel.ks].text}</span></div>` : ''}${sel.evo ? `<div class="small">Transforms this road's ability. Open the Commander Studio to compare before and after.</div>` : ''}${sel.asc ? `<div class="small" style="color:#cf8cff">✦ Ascension: transforms ${d.name.split(' ')[0]}'s signature, <b>${(signatureOf(d) || {}).name || 'their signature'}</b>.</div>` : ''}${sel.myth && Object.keys(sel.fx).some(k => k.startsWith('myth_')) ? `<div class="small" style="color:#ffbb4a">✦ ${Object.keys(sel.fx).filter(k => k.startsWith('myth_')).map(k => TKEY[k]).join(' ')}</div>` : ''}
       <div class="small">${s3.r ? `Now: <b style="color:#8fd6a4">${talentText(sel.fx, s3.r)}</b>` : ''}${s3.r < sel.max ? `${s3.r ? ' · ' : ''}${s3.r ? 'Next' : 'Grants'}: <b>${talentText(sel.fx, nextR)}</b>` : ''}</div>
       ${fxWhen(sel.fx) ? `<div class="small" style="margin-top:3px">✔ Helps most in: ${fxWhen(sel.fx)}.</div>` : ''}
       ${sel.fork ? `<div class="dim small" style="margin-top:3px">Other choices here: ${nodes.filter(x => x.step === sel.step && x.id !== sel.id).map(x => `<b>${x.name}</b> (${x.evo || x.asc ? x.flavor : x.cls === 'keystone' ? KEYSTONE_TEXT[x.ks] : x.myth ? Object.keys(x.fx).filter(k => k.startsWith('myth_')).map(k => TKEY[k].replace('Mythic: ', '')).join(' ') : fxShort(x.fx)})`).join(' · ')}</div>` : ''}
@@ -284,9 +284,9 @@ function journeyHTML(c, d, trees, tree) {
   if (UI.cdet.scrolled !== sel.id) { UI.cdet.scrolled = sel.id; setTimeout(() => { const b = document.getElementById('jscroll'); if (b) b.scrollTop = Math.max(0, y(sel.step) - 280); }, 0); }
   const powers = abilitiesFor(c.id).filter(ab => ab.road === tree);
   return `<div class="sect">Talent Journey · <b style="color:#8fd6a4">${free}</b> of ${tp} points free</div>
-    <div class="subnav">${trees.map(t => `<button class="${t === tree ? 'on' : ''}" data-pa="tree" data-id="${t}">${ROLE[t] ? ROLE[t][0] + ' ' : ''}${JOURNEY[t].title} (${treeSpent(c.tal, t)})</button>`).join('')}</div>
+    <div class="subnav">${trees.map(t => `<button class="${t === tree ? 'on' : ''}" data-pa="tree" data-id="${t}">${ROLE[t] ? ROLE[t][0] + ' ' : ''}${journeyOf(c.id, t).title} (${treeSpent(c.tal, t)})</button>`).join('')}</div>
     ${powers.length ? `<div class="small" style="margin-top:6px">This road powers ${powers.map(ab => `<b>${FX_ICON[ab.fx]} ${ab.name}</b>`).join(', ')}: <span style="color:#8fd6a4">+${treeSpent(c.tal, tree)}%</span> from ${treeSpent(c.tal, tree)} points walked, plus every summit's Ability power.</div>` : ''}
-    ${roadGuideHTML(tree, c.tal)}
+    ${roadGuideHTML(tree, c.tal, 'jguide', c.id)}
     ${detail}
     <div class="journey j-${tree}" id="jscroll" style="--jc:${d.color || '#f2c14e'};max-height:560px;overflow-y:auto"><div class="jmap" style="height:${H}px">
       <div class="jsky"></div>

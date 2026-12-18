@@ -164,8 +164,9 @@ function cmdKeys(id, primary = true) {
   const add = (k, v) => o[k] = (o[k] || 0) + v, k = primary ? 1 : .6, star = 1 + .1 * ((c.stars || 1) - 1);
   add('atk', c.level * .008 * (1 + .08 * d.rarity) * k); add('def', c.level * .006 * (1 + .08 * d.rarity) * k);
   add(d.spec + '_atk', (.10 + .03 * d.rarity) * k * star); add(d.spec + '_def', (.10 + .03 * d.rarity) * k * star);
-  const tk = talentKeysOf(c.tal); for (const key in tk) if (primary || !key.startsWith('ks_')) add(key, tk[key] * k);
+  const tk = talentKeysOf(c.tal, id); for (const key in tk) if (primary || !key.startsWith('ks_')) add(key, tk[key] * k);
   for (const ab of abilitiesFor(id)) if (ab.fx === 'passive') add(ab.key, ab.p * abilityPower(id, ab, primary));
+    else if (ab.fx === 'harvest') { const pw = abilityPower(id, ab, primary); add(ab.key, ab.p * pw); if (ab.extra) add(ab.extra.key, ab.extra.p * pw); }   // gatherers' signatures (harvest.js)
   add('skill', evoFallback(id) * k);
   if (c.asc) for (const key of ['atk', 'def', 'hp']) add(key, c.asc * .01 * k);
   if (G.prog.legends[id]) add('atk', .05 * k);

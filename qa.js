@@ -809,6 +809,51 @@ const QA = (() => {
   test('Commanders', 'Lower rarities start with more points and learn faster', () => { if (!(RARITY_EDGE[0].start > RARITY_EDGE[4].start && RARITY_EDGE[0].xp > RARITY_EDGE[4].xp)) throw 'no edge'; });
   test('Commanders', 'Service records and titles', () => { const c = G.cmds[0], keep = c.rec; c.rec = null; const r = battle(marchSide('you', { spear: 3000 }, c.id, null, 'camp'), makeSide('camp', campTroops(1), null)); for (let i = 0; i < 25; i++) recordBattle(c.id, null, r, { side: 'A', kind: 'camp' }); const rec = c.rec; c.rec = keep; if (rec.battles !== 25 || rec.wins !== 25 || !rec.titles.includes('bane')) throw JSON.stringify(rec.titles); });
   test('Commanders', 'Studio opens, plans and simulates', () => { const id = G.cmds[0].id; openStudio(id); csAct('plan'); const n = CMD_TREES[CS.tree][0]; csAct('learn', n.id); if (!CS.plan || !CS.plan.tal[CS.tree]) throw 'plan'; csAct('undo'); if ((CS.plan.tal[CS.tree] || {})[n.id]) throw 'undo'; const S = simulate(id, {}, { foe: 'camp3', size: 1000, n: 10, terrain: 'plains' }, null); closeStudio(); if (!(S.res.w >= 0 && S.n === 10)) throw 'sim'; });
+  test('Commanders', 'The best pair for a camp is chosen by battle: it matches the best of every pair', () => {
+    const ids = G.cmds.filter(c => !c.busy).slice(0, 8).map(c => c.id); if (ids.length < 3) return 'needs three free commanders';
+    const tr = {}; for (const t of TT) tr[t] = TROOPS[t].tier === 1 ? 1500 : 0;
+    const L = Math.max(3, typeof fairCampLvl === 'function' ? fairCampLvl() : 5), me = player(), camp = { kind: 'camp', id: '_qa', lvl: L, troops: campTroops(L), x: me.x, y: me.y };
+    const all = []; for (const a of ids) for (const b of ids) if (a !== b) all.push({ a, b, v: pairScore(pairOdds(tr, a, b, camp, 16)) });
+    all.sort((x, y) => y.v - x.v);
+    const s = simBestPair(tr, camp, ids); if (!s || !s.cmd2 || s.cmd === s.cmd2) throw 'no pair chosen';
+    const mine = pairScore(pairOdds(tr, s.cmd, s.cmd2, camp, 40)), top = pairScore(pairOdds(tr, all[0].a, all[0].b, camp, 40));
+    if (mine < top - .2) throw `chose ${s.cmd}+${s.cmd2} (${mine.toFixed(2)}), best is ${all[0].a}+${all[0].b} (${top.toFixed(2)})`;
+    const rank = all.findIndex(r => r.a === s.cmd && r.b === s.cmd2) + 1;
+    return `camp Lv ${L}: ${cmdDef(s.cmd).name.split(' ')[0]} + ${cmdDef(s.cmd2).name.split(' ')[0]}, #${rank} of ${all.length} pairs`;
+  });
+  test('Commanders', "Gatherers have gathering signatures (no battle move), and the Bonus haul brings home more", () => {
+    const gs = COMMANDERS.filter(d => !d.custom && isHarvester(d)); if (gs.length < 30) throw 'only ' + gs.length + ' gatherers';
+    for (const d of gs) { const s = signatureOf(d); if (!s || s.fx !== 'harvest' || !s.extra || s.extra.fx !== 'harvest' || !(s.p > 0) || !HARVEST_BASE[s.key] || !HARVEST_BASE[s.extra.key]) throw 'no gathering signature for ' + d.id; if (!GATHER_SIG[d.id]) throw 'not authored: ' + d.id; }
+    const fighter = COMMANDERS.find(d => !d.custom && !isHarvester(d)); if (signatureOf(fighter).fx === 'harvest') throw 'a fighter got a harvest';
+    const g = G.cmds.find(c => isHarvester(cmdDef(c.id))); if (!g) return gs.length + ' gatherers (none recruited here)';
+    if (sideAbilities(g.id, null).some(a => a.fx === 'harvest')) throw 'a harvest went to battle';
+    const h = harvestKeys(g.id), k = cmdKeys(g.id); for (const key in h) if (!((k[key] || 0) >= h[key] - 1e-9)) throw 'harvest ' + key + ' missing from commander keys';
+    const n = { id: 'qa_node', type: 'food', amount: 1e6, x: 0, y: 0 }; G.nodes.push(n);
+    const m = { owner: 'you', tKind: 'node', tId: n.id, gAmt: 1000, loot: {}, cmd: g.id, troops: {} }, r0 = Math.random, ok = haulChance(m) > 0;
+    try { Math.random = () => 0; finishGather(m); } finally { Math.random = r0; G.nodes = G.nodes.filter(x => x !== n); }
+    if (ok && m.loot.food !== 1500) throw 'bonus haul gave ' + m.loot.food;
+    return `${gs.length} gatherers; ${cmdDef(g.id).name.split(' ')[0]}: ${Object.entries(h).map(([a, v]) => a + ' +' + Math.round(v * 100) + '%').join(', ')}`;
+  });
+  test('Talents', 'Legendaries walk their own roads: own name and Summit, every stop ×1.5, a gathering Harvest Road', () => {
+    const legs = COMMANDERS.filter(d => d.rarity === 4 && !d.custom); let n = 0;
+    for (const d of legs) for (const road of d.trees.slice(0, RARITY[4].trees)) {
+      const P = (LEG_ROADS[d.id] || {})[road]; if (!P) throw `no own road for ${d.id} ${road}`;
+      const base = treeForActs(ACTS, road), mine = treeOf(d.id, road); n++;
+      if (mine.length !== base.length || mine.some((x, i) => x.id !== base[i].id || x.max !== base[i].max)) throw `${d.id} ${road}: stops or costs differ`;
+      const su = mine.find(x => x.summit); if (su.name !== P[1] || journeyOf(d.id, road).title !== P[0]) throw `${d.id} ${road}: own names missing`;
+      for (const k in base.find(x => x.summit).fx) if (!(su.fx[k] >= base.find(x => x.summit).fx[k] * 2 - 1e-9)) throw `${d.id} summit weaker`;
+      for (const k in parseFx(P[3])) if (!(k in KEY_NAME) && !(k in TKEY)) throw `${d.id} unknown key ${k}`;
+      const at = mine.find(x => x.cls === 'attribute' && !x.legSwap), at0 = base.find(x => x.id === at.id), k = Object.keys(at0.fx)[0];
+      if (Math.abs(at.fx[k] - at0.fx[k] * 1.5) > 1e-4) throw `${d.id} ${road} not ×1.5`;
+      if (road === 'steward') { const fight = ['atk', 'opener', 'outnum', 'laststand', 'camp', 'loot', 'formation', 'counter', 'ward', 'fort', 'morale', 'def'];
+        const bad = mine.filter(x => x.legSwap && Object.keys(x.fx).some(q => fight.includes(q))); if (bad.length) throw 'battle stop left on a Legendary Harvest Road: ' + bad[0].name;
+        if (!mine.some(x => x.fx.haul)) throw 'no Bonus haul on ' + d.id; if (mine.some(x => Object.keys(x.fx).some(q => q.startsWith('myth_')))) throw 'battle Mythic on ' + d.id + "'s Harvest Road"; }
+    }
+    // the same points are worth more on a Legendary
+    const L = legs[0], E = COMMANDERS.find(d => d.rarity === 3 && d.trees.includes(L.trees[0])), road = L.trees[0], tal = { [road]: Object.fromEntries(CMD_TREES[road].filter(x => x.step < 2).map(x => [x.id, x.max])) };
+    const kl = talentKeysOf(tal, L.id), ke = talentKeysOf(tal, E.id), key = Object.keys(ke)[0]; if (!(kl[key] > ke[key] * 1.4)) throw 'Legendary talents not stronger';
+    return `${legs.length} Legendaries, ${n} roads of their own`;
+  });
   test('Gear', 'A piece another commander wears is not offered or taken: no Equip button, equip refuses', () => {
     const [a, b] = G.cmds.filter(x => !x.busy); if (!a || !b) return 'needs two free commanders';
     const ka = a.eq, kb = b.eq, gs = G.gear, cs = CS.id; G.gear = null; a.eq = {}; b.eq = {};

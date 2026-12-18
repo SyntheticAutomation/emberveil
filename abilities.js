@@ -116,10 +116,10 @@ function evoFallback(id, tal) {
 // ability strength: stars, points walked on the ability's road, Ability power, rarity focus
 function abilityPower(id, ab, primary = true, tal) {
   const c = cmdState(id), d = cmdDef(id); if (!c) return 0; tal = tal || c.tal || {};
-  const road = treeSpent(tal, ab.road) * .01, tk = talentKeysOf(tal), focus = RARITY_EDGE[d.rarity].focus;
+  const road = treeSpent(tal, ab.road) * .01, tk = talentKeysOf(tal, id), focus = RARITY_EDGE[d.rarity].focus;
   return (.6 + .1 * skillLevel(c)) * (1 + road + (tk.skill || 0) + evoFallback(id, tal) + focus) * (primary ? 1 : .6 + (tk.pairBoost || 0)) * (ab.ult && c.stars >= 6 ? 1.5 : 1);
 }
-const cmdTalentKeys = id => { const c = cmdState(id); return c ? talentKeysOf(c.tal) : {}; };
+const cmdTalentKeys = id => { const c = cmdState(id); return c ? talentKeysOf(c.tal, id) : {}; };
 function trigText(t) {
   if (!t) return 'Always on';
   if (t.at != null) return t.at === 0 ? 'Opens the battle' : `Round ${t.at + 1}`;

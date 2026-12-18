@@ -1165,3 +1165,5 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 #xpCatch .xcbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
 #xpCatch .xcbar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#6f8fd8,#9fc3ff)}
 #xpCatch .xcn{margin-top:8px;color:#c9d3e6}
+
+.legnote{color:#ffbb4a;margin-top:3px}

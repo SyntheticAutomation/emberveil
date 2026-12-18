@@ -383,7 +383,13 @@ const actsOfR = r => ROAD_ACTS[clamp(r | 0, 0, 4)];
 const _treeCache = {};
 function treeForActs(A, arch) { const k = A + arch; if (_treeCache[k]) return _treeCache[k]; const T = CMD_TREES[arch]; if (!T) return null;
   return (_treeCache[k] = T.filter(n => n.act < A || n.summit || n.mastery).map(n => n.summit ? { ...n, step: A * ACT_LEN, act: A } : n.mastery ? { ...n, step: A * ACT_LEN + 1, act: A + 1 } : n)); }
-const treeOf = (id, arch) => { const d = cmdDef(id); return treeForActs(actsOfR(d ? d.rarity : 2), arch); };
+// a Legendary walks their own version of each road (legendroads.js): same stops and costs, stronger, their own Summit
+const _legTreeCache = {};
+function treeOf(id, arch) {
+  const d = cmdDef(id), base = treeForActs(actsOfR(d ? d.rarity : 2), arch);
+  if (!d || d.rarity !== 4 || !base || typeof legendTree !== 'function') return base;
+  const k = d.id + '|' + arch; return _legTreeCache[k] || (_legTreeCache[k] = legendTree(d, arch, base));
+}
 const summitStepOf = id => { const d = cmdDef(id); return actsOfR(d ? d.rarity : 2) * ACT_LEN; };
 // rarity viability: lower rarities start with more points, learn faster, and focus harder on their one road
 const RARITY_EDGE = [{ start: 8, xp: 1.45, focus: .15 }, { start: 6, xp: 1.3, focus: .12 }, { start: 4, xp: 1.15, focus: .05 }, { start: 2, xp: 1, focus: 0 }, { start: 2, xp: 1, focus: 0 }];
@@ -472,13 +478,13 @@ function migrateTalents() {
 const fxShort = fx => Object.entries(fx).map(([k, v]) => ROUND_KEYS.has(k) ? `${KEY_SHORT[k]}${v > 1 ? ' ×' + v : ''}` : k.startsWith('ks_') ? 'Keystone' : k.startsWith('myth_') ? '✦ Mythic' : `+${pctTxt(v)} ${KEY_SHORT[k] || KEY_NAME[k] || k}`).join(', ');
 const fxWhen = fx => [...new Set(Object.keys(fx).map(k => KEY_WHEN[k]).filter(Boolean))].join('; ');
 // what a road gives so far, in plain words
-function roadSoFar(tal, arch) { const o = talentKeysOf({ [arch]: (tal || {})[arch] || {} }); return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => k.startsWith('myth_') ? '✦ ' + ((CMD_TREES[arch].find(n => n.myth && n.fx[k] && ((tal || {})[arch] || {})[n.id]) || {}).name || 'Mythic') : k.startsWith('ks_') ? (KEYSTONE_TEXT[k] ? '✶ ' + CMD_TREES[arch].find(n => n.ks === k).name : '') : ROUND_KEYS.has(k) ? KEY_SHORT[k] : `+${pctTxt(v)} ${KEY_SHORT[k] || KEY_NAME[k] || k}`).filter(Boolean); }
+function roadSoFar(tal, arch, id) { const o = talentKeysOf({ [arch]: (tal || {})[arch] || {} }, id); return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, v]) => k.startsWith('myth_') ? '✦ ' + ((CMD_TREES[arch].find(n => n.myth && n.fx[k] && ((tal || {})[arch] || {})[n.id]) || {}).name || 'Mythic') : k.startsWith('ks_') ? (KEYSTONE_TEXT[k] ? '✶ ' + CMD_TREES[arch].find(n => n.ks === k).name : '') : ROUND_KEYS.has(k) ? KEY_SHORT[k] : `+${pctTxt(v)} ${KEY_SHORT[k] || KEY_NAME[k] || k}`).filter(Boolean); }
 const pctTxt = v => `${(v * 100).toFixed(Math.abs(v) < .1 ? 1 : 0)}%`;
 const talentText = (fx, mul = 1) => Object.entries(fx).map(([k, v]) => k === 'cd' || k === 'early' ? TKEY[k] + (v * mul > 1 ? ` (${v * mul} rounds)` : '') : k.startsWith('ks_') || k.startsWith('myth_') ? TKEY[k] : `${TKEY[k] || KEY_NAME[k] || k} +${pctTxt(v * mul)}`).join(' · ');
 // talent keys of a commander (or of a planned build), with mastery's diminishing returns
-function talentKeysOf(tal) {
-  const o = {};
-  for (const a in tal || {}) if (CMD_TREES[a]) for (const n of CMD_TREES[a]) { const r = tal[a][n.id] || 0; if (!r) continue; for (const k in n.fx) o[k] = (o[k] || 0) + (n.mastery ? masteryValue(n.fx[k], r) : n.fx[k] * r); }
+function talentKeysOf(tal, id) {
+  const o = {}, d = id && cmdDef(id), own = d && d.rarity === 4;
+  for (const a in tal || {}) if (CMD_TREES[a]) for (const n of (own && treeOf(id, a)) || CMD_TREES[a]) { const r = tal[a][n.id] || 0; if (!r) continue; for (const k in n.fx) o[k] = (o[k] || 0) + (n.mastery ? masteryValue(n.fx[k], r) : n.fx[k] * r); }
   return o;
 }
 const masteryTitle = r => { let t = null; for (const [n, name] of MASTERY_TITLES) if (r >= n) t = name; return t; };

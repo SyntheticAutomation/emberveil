@@ -120,17 +120,17 @@ function statSources(id, tal) {
   const star = 1 + .1 * ((c.stars || 1) - 1);
   add('atk', 'Level ' + c.level, c.level * .008 * (1 + .08 * d.rarity)); add('def', 'Level ' + c.level, c.level * .006 * (1 + .08 * d.rarity));
   add(d.spec + '_atk', 'Specialty', (.10 + .03 * d.rarity) * star); add(d.spec + '_def', 'Specialty', (.10 + .03 * d.rarity) * star);
-  const tk = talentKeysOf(tal); for (const k in tk) add(k, 'Talents', tk[k]);
-  withTal(id, tal, () => { for (const ab of abilitiesFor(id)) if (ab.fx === 'passive') add(ab.key, ab.name, ab.p * abilityPower(id, ab, true)); add('skill', 'Evolutions (no ability on road)', evoFallback(id)); });
+  const tk = talentKeysOf(tal, id); for (const k in tk) add(k, 'Talents', tk[k]);
+  withTal(id, tal, () => { for (const ab of abilitiesFor(id)) if (ab.fx === 'passive') add(ab.key, ab.name, ab.p * abilityPower(id, ab, true)); else if (ab.fx === 'harvest') { const pw = abilityPower(id, ab, true); add(ab.key, ab.name, ab.p * pw); if (ab.extra) add(ab.extra.key, ab.name, ab.extra.p * pw); } add('skill', 'Evolutions (no ability on road)', evoFallback(id)); });
   if (c.asc) for (const k of ['atk', 'def', 'hp']) add(k, 'Ascension', c.asc * .01);
   const v = c.rec ? vetRank(c.rec) * .01 : 0; if (v) for (const k of ['atk', 'def', 'hp']) add(k, 'Veterancy', v);
   if (typeof gearKeys === 'function') { const g = gearKeys(id); for (const k in g) add(k, 'Equipment', g[k]); }
   return rows;
 }
 // the road guide: what this road is for, when to pick it, and what it gives you so far
-function roadGuideHTML(road, tal, cls = 'jguide') {
-  const R = JOURNEY[road], so = roadSoFar(tal, road), sp = treeSpent(tal, road);
-  return `<div class="${cls}"><div><b>${ROLE[road] ? ROLE[road][0] : ''} ${R.title}</b> <span class="cs-role">${R.role}</span> <span class="dim small">· ${R.tagline}</span></div>
+function roadGuideHTML(road, tal, cls = 'jguide', id) {
+  const R = (typeof journeyOf === 'function' ? journeyOf(id, road) : null) || JOURNEY[road], so = roadSoFar(tal, road, id), sp = treeSpent(tal, road);
+  return `<div class="${cls}"><div><b>${ROLE[road] ? ROLE[road][0] : ''} ${R.title}</b> <span class="cs-role">${R.role}</span> <span class="dim small">· ${R.tagline}</span></div>${R.legend ? `<div class="small legnote">✦ ${R.title !== R.baseTitle ? `${cmdDef(id).name.split(' ')[0]}'s own ${R.baseTitle}. ` : ''}${LEG_NOTE}${road === 'steward' ? LEG_NOTE_H : ''}</div>` : ''}
     <div class="small">${R.pitch}</div>
     <div class="small row" style="gap:14px;flex-wrap:wrap;margin-top:3px"><span style="color:#8fd6a4">✔ Strong for: ${R.best.join(' · ')}</span><span style="color:#ff9a86">✘ Weaker for: ${R.weak.join(' · ')}</span></div>
     <div class="small dim" style="margin-top:3px">${sp ? `<b>${sp}</b> of 81 points to the Summit · so far: ${so.slice(0, 6).join(', ')}${so.length > 6 ? '…' : ''}` : 'Nothing learned on this road yet. Four Acts of ten stops, then the Summit (81 points).'}</div></div>`;
@@ -142,7 +142,7 @@ function renderStudio() {
   const el = document.getElementById('cstudio'); if (!el) return;
   const id = CS.id, c = cmdState(id), d = cmdDef(id), rc = RARITY[d.rarity].col, trees = d.trees.slice(0, RARITY[d.rarity].trees);
   if (!trees.includes(CS.tree)) CS.tree = trees[0];
-  const tal = csTal(), pts = csPoints(), spent = csSpent(tal), free = pts - spent, J = JOURNEY[CS.tree], nodes = treeOf(CS.id, CS.tree);
+  const tal = csTal(), pts = csPoints(), spent = csSpent(tal), free = pts - spent, J = journeyOf(CS.id, CS.tree), nodes = treeOf(CS.id, CS.tree);
   const r = recOf(id), title = titleOf(id), mt = masteryTitles(id);
   /* ----- left: profile ----- */
   const srcs = statSources(id, tal);
@@ -158,7 +158,7 @@ function renderStudio() {
     <div class="mute">${title ? `<b style="color:#ffd166">${title}</b> · ` : ''}${d.title}</div>
     <div class="row" style="gap:8px;margin:6px 0;flex-wrap:wrap">${starStr(c.stars)}<span class="lvl" title="${rarityCapText(d.rarity)}">Lv ${c.level} / ${levelCap(c)}</span><span class="dim small">${FACTIONS[d.faction].name}</span></div>
     <div class="lore">“${d.lore}”</div>
-    ${typeof signatureOf === 'function' && signatureOf(d) ? (() => { const sg = signatureOf(d), c = cmdState(d.id), pw = c ? abilityPower(d.id, sg) : 1; return `<div class="cs-sig"><div class="row sp"><b>${FX_ICON[sg.fx]} ${sg.name}</b><span class="sigtag small">✦ Signature</span></div><div class="small">${abilityText(sg, pw)}, then ${abilityText({ ...sg.extra, dur: sg.extra.dur || 1 }, pw)}</div><div class="dim small">${trigText(sg.trig)} · “${d.name.split(' ')[0]} ${sg.say}”</div><div class="dim small">Theirs alone. Grows with stars${c ? ` (now ${c.stars}★)` : ''} and Ability power; talents never change it.</div></div>`; })() : ''}
+    ${typeof signatureOf === 'function' && signatureOf(d) ? (() => { const sg = signatureOf(d), c = cmdState(d.id), pw = c ? abilityPower(d.id, sg) : 1; return `<div class="cs-sig"><div class="row sp"><b>${FX_ICON[sg.fx]} ${sg.name}</b><span class="sigtag small">✦ Signature</span></div><div class="small">${abilityText(sg, pw)}${sg.fx === 'harvest' ? ' and ' : ', then '}${abilityText({ ...sg.extra, dur: sg.extra.dur || 1 }, pw)}</div><div class="dim small">${trigText(sg.trig)} · “${d.name.split(' ')[0]} ${sg.say}”</div><div class="dim small">Theirs alone. Grows with stars${c ? ` (now ${c.stars}★)` : ''} and Ability power; talents never change it.</div></div>`; })() : ''}
     ${typeof gearPanel === 'function' ? gearPanel(id) + trainPanel(id) : ''}
     <div class="sect">Service record</div>
     <div class="cs-rec"><span><b>${r.battles}</b>battles</span><span><b>${r.wins}</b>victories</span><span><b>${r.battles ? Math.round(r.wins / r.battles * 100) : 0}%</b>win rate</span><span><b>${fmt(r.largest)}</b>largest host beaten</span><span><b>${r.bestStreak}</b>best streak</span><span><b>${r.routs}</b>armies routed</span></div>
@@ -194,9 +194,9 @@ function renderStudio() {
   };
   const mini = nodes.map(n => { const [x, y] = csNodePos(n), s = st(n), k = 180 / CS_W; return `<u class="${s.r ? 'on' : ''}" style="left:${x * k}px;top:${y * k}px"></u>`; }).join('');
   const centre = `<div class="cs-centre">
-    <div class="cs-roads">${trees.map(t => `<button class="${t === CS.tree ? 'on' : ''}" data-cs="tree" data-id="${t}" title="${JOURNEY[t].role}: ${JOURNEY[t].tagline}">${ROLE[t] ? ROLE[t][0] : ''} ${JOURNEY[t].title} <i class="cs-role">${JOURNEY[t].role}</i> <small>${treeSpent(tal, t)}</small></button>`).join('')}
+    <div class="cs-roads">${trees.map(t => `<button class="${t === CS.tree ? 'on' : ''}" data-cs="tree" data-id="${t}" title="${JOURNEY[t].role}: ${JOURNEY[t].tagline}">${ROLE[t] ? ROLE[t][0] : ''} ${journeyOf(CS.id, t).title} <i class="cs-role">${JOURNEY[t].role}</i> <small>${treeSpent(tal, t)}</small></button>`).join('')}
       <span class="grow"></span><span class="cs-pts ${free > 0 ? 'has' : ''}">${CS.plan ? '<b class="cs-plan">PLAN</b> ' : ''}<b>${free}</b> of ${pts} points free</span></div>
-    ${roadGuideHTML(CS.tree, tal, 'cs-guide')}
+    ${roadGuideHTML(CS.tree, tal, 'cs-guide', CS.id)}
     <div class="cs-view" tabindex="0"><div class="cs-world" style="width:${CS_W}px;height:${CS_H}px">${bands}
       <svg class="cs-rd" viewBox="0 0 ${CS_W} ${CS_H}" width="${CS_W}" height="${CS_H}">${roads}</svg>${nodes.map(nodeHTML).join('')}</div>
       <div class="cs-mini" data-cs="mini" style="height:${CS_H * 180 / CS_W}px">${mini}<i></i></div>
@@ -254,7 +254,7 @@ function inspector(n, s, free) {
     <div class="cs-learnbar"><button class="btn ${can ? 'grn' : 'ghost'}" style="width:100%" data-cs="learn" data-id="${n.id}" ${can ? '' : 'disabled'}>${CS.plan ? 'Plan' : 'Learn'}${n.fork && !s.r ? ' · choose this' : ''} · 1 point${n.max > 1 ? ` <span class="dim">(${s.r}/${n.max})</span>` : ''}</button></div>
     <div class="dim small" style="margin:6px 0">${cls.desc}</div>${n.flavor ? `<div class="lore">“${n.flavor}”</div>` : ''}${body}${fxWhen(n.fx) ? `<div class="small" style="margin-top:6px">✔ <b>Helps most in:</b> ${fxWhen(n.fx)}.</div>` : ''}
     ${why ? `<div class="dim small" style="margin-top:8px">${why}</div>` : ''}
-    <div class="sect">Abilities with this build</div>${withTal(CS.id, csTal(), () => abilitiesFor(CS.id)).map(ab => { const pw = withTal(CS.id, csTal(), () => abilityPower(CS.id, ab)); return `<div class="cs-ab ${ab.evo ? 'evo' : ''} ${ab.sig ? 'sig' : ''}"><b>${FX_ICON[ab.fx]} ${ab.name}</b>${ab.sig ? ' <span class="sigtag small">✦ Signature</span>' : ''}${ab.evo ? ` <span class="dim small">evolved from ${ab.baseName}</span>` : ''}<div class="small">${abilityText(ab, pw)}${ab.extra ? `, then ${abilityText({ ...ab.extra, dur: ab.extra.dur || 1 }, pw)}` : ''}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}</div></div>`; }).join('')}
+    <div class="sect">Abilities with this build</div>${withTal(CS.id, csTal(), () => abilitiesFor(CS.id)).map(ab => { const pw = withTal(CS.id, csTal(), () => abilityPower(CS.id, ab)); return `<div class="cs-ab ${ab.evo ? 'evo' : ''} ${ab.sig ? 'sig' : ''}"><b>${FX_ICON[ab.fx]} ${ab.name}</b>${ab.sig ? ' <span class="sigtag small">✦ Signature</span>' : ''}${ab.evo ? ` <span class="dim small">evolved from ${ab.baseName}</span>` : ''}<div class="small">${abilityText(ab, pw)}${ab.extra ? `${ab.fx === 'harvest' ? ' and ' : ', then '}${abilityText({ ...ab.extra, dur: ab.extra.dur || 1 }, pw)}` : ''}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}</div></div>`; }).join('')}
   </div>`;
 }
 function doctrinePane() {
