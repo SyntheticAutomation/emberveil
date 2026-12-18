@@ -1,6 +1,6 @@
 /* =====================================================================
    EMBERVEIL — gatherers' signatures and the bonus haul
-   A gatherer (a commander whose first road is the Harvest Road, or whose duty is
+   A gatherer (a commander with the Harvest Road among their roads, or whose duty is
    Forager or Quartermaster) has a gathering signature instead of a battle move:
    it works on every gathering march they lead (half as second commander), and
    grows with stars and Ability power like any signature.
@@ -49,8 +49,41 @@ const GATHER_SIG = {
   tapio: ["Forest's Bounty", "opens the forest's larder", 'gather', 'haul'],
   sundiata: ['Lion of Mali', 'brings the gold home like the Lion of Mali', 'haul', 'load'],
   pachacuti: ['Remake the World', 'terraces the mountain to reach its riches', 'gather', 'load'],
+  hild: ['Hearth Wagons', 'drives the hearth wagons home at a gallop', 'gather', 'load'],
+  hallveig: ['Quarry Hammers', 'splits the seam with forge-made hammers', 'gather', 'haul'],
+  maren: ['Greenwood Larder', 'knows every larder the greenwood keeps', 'gather', 'haul'],
+  gwilym: ['Thornhedge Stores', 'stores the take behind the thornhedge', 'load', 'gather'],
+  niamh: ['Thousand Orchards', 'shakes the fruit from a thousand orchards', 'gather', 'haul'],
+  emrys: ['Root Cellars', 'digs root cellars along the way', 'load', 'haul'],
+  branwen: ['White Bough Blossom', 'brings the white bough into blossom over the deposit', 'haul', 'gather'],
+  octavia: ['Granaries of Empire', 'fills the granaries as an empire would', 'load', 'gather'],
+  eormen: ['Hearth Stores', 'keeps the hearth stores full through winter', 'load', 'haul'],
+  aethelric: ['Long Roads Home', 'knows every short way home on the long roads', 'gather', 'load'],
+  sechen: ["Regent's Tithe", 'collects the tithe before anyone else', 'haul', 'load'],
+  ulagchi: ['Ten Thousand Packs', 'loads ten thousand pack horses', 'load', 'gather'],
+  blodwen: ['Foxglove Fields', 'gathers foxglove by the armful', 'gather', 'haul'],
+  maelona: ['Green Mantle Harvest', 'spreads the green mantle over the fields', 'gather', 'haul'],
+  cerys: ["Falcon's Survey", 'spots the richest deposit from the air', 'haul', 'gather'],
+  oisin: ['Tales of Plenty', 'tells tales that keep the diggers singing', 'gather', 'load'],
+  gwenhwyfar: ['Oak Crown Harvest', 'blesses the harvest under the oak crown', 'haul', 'load'],
+  rhiannon: ['White Mare Loads', 'carries more than any horse should', 'load', 'haul'],
+  theodosia: ['Silver Bargains', 'talks every load up to its true worth', 'haul', 'load'],
+  sophia: ['Dome Storehouse', 'stacks the load like the stones of a great dome', 'load', 'gather'],
+  simorgh: ['Feather of Plenty', 'lets a feather fall where the richest seam lies', 'haul', 'gather'],
+  asvor: ["Ravens' Scouting", 'sends the ravens ahead to find the deposit', 'gather', 'haul'],
+  fridgerd: ['Farshore Cargo', 'brings the cargo home from the far shore', 'load', 'haul'],
+  nyokabi: ['Field Generators', 'powers the diggers through the night', 'gather', 'load'],
+  anahi: ['Moonlit Gathering', 'gathers by moonlight while others sleep', 'gather', 'haul'],
+  babajide: ['Star-Charted Seams', 'reads the stars to find the seam', 'haul', 'gather'],
+  septimus: ['By the Ledger', 'keeps the ledger so nothing goes missing', 'load', 'gather'],
+  helmi: ['River Barges', 'floats the load home on the river', 'load', 'haul'],
+  vaino: ['Sung from the Ground', 'sings the riches up out of the ground', 'gather', 'haul'],
+  kayode: ['Harvest Festival', 'turns the work into a festival', 'gather', 'load'],
+  romulia: ['Founding Granary', 'builds the granary before the walls', 'load', 'gather'],
+  amdaseyon: ['Highland Terraces', 'cuts terraces into the highlands', 'gather', 'load'],
+  cyrus: ['Four Corners Trade', 'trades for goods from the four corners', 'haul', 'load'],
 };
-const isHarvester = d => !!d && (d.trees[0] === 'steward' || ['forager', 'hauler'].includes(dutyOf(d)));
+const isHarvester = d => !!d && ((d.trees || []).includes('steward') || ['forager', 'hauler'].includes(dutyOf(d)));
 function harvestSig(d, name, say, k1, k2) {
   const r = 1 + .08 * (d.rarity || 0);
   return { name, fx: 'harvest', key: k1, p: HARVEST_BASE[k1] * r, extra: { fx: 'harvest', key: k2, p: HARVEST_BASE[k2] * .5 * r }, trig: { gather: 1 }, say, road: 'sig', sig: true };

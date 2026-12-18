@@ -168,7 +168,7 @@ const Tut = (() => {
     { title: 'Strongest first', target: () => card('.cexped') || vis('#tabBody'), text: 'Auto-expeditions set to <b>Strongest first</b> choose leaders and partners the same way. <b>Raise my best</b> and <b>Lowest level first</b> still pair the commanders you are raising, so both share the XP.', final: true },
   ];
   const HARVSIG_T = [
-    { title: "Gatherers' signatures", enter: harvOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard') || vis('#tabBody'), text: 'Gatherers (commanders who lead with the Harvest Road, Foragers and Quartermasters) have a <b>gathering signature</b> instead of a battle move: more gathering speed, more load, or a <b>Bonus haul</b>.' },
+    { title: "Gatherers' signatures", enter: harvOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard') || vis('#tabBody'), text: 'Gatherers (anyone with the Harvest Road among their roads, Foragers and Quartermasters) have a <b>gathering signature</b> instead of a battle move: more gathering speed, more load, or a <b>Bonus haul</b>.' },
     { title: 'The Bonus haul', enter: harvOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard') || vis('#tabBody'), text: 'The <b>Bonus haul</b> is a chance that a gathering trip brings home half as much again, without emptying the deposit faster. Signatures work in full for the leader and at half for the second commander, and grow with stars.', final: true },
   ];
   const LEGROAD_T = [
