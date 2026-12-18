@@ -241,6 +241,8 @@ function econStep(k, dt) {
     while (c.grow2 >= 4 && k.res.food > 400 && k.res.gold > 80) { c.grow2 -= 4; k.res.food -= 4; k.res.gold -= .8; const r = wRand(); k.troops[r < .12 ? civOf(k).fav : r < .4 ? rivalKey('spear') : r < .66 ? rivalKey('archer') : r < .9 ? rivalKey('rider') : rivalKey('siege')] += 4; }
     c.grow2 = Math.min(c.grow2, 40);
   }
+  // more soldiers than the realm can muster (hosts home from war, merged armies) slowly drift away
+  else if (n > cap * 1.2) { const f = .001 * dt; for (const t of TT) k.troops[t] = Math.floor(k.troops[t] * (1 - f)); }
   // storehouses overflow into development
   const capR = (30000 + 25000 * ef) * (1 + G.t / DAY * .6);
   for (const r of RES) if (k.res[r] > capR) { c.surplus = (c.surplus || 0) + (k.res[r] - capR) * RES_VALUE[r]; k.res[r] = capR; }
