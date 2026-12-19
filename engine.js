@@ -46,7 +46,7 @@ const PALETTES = [
   { deep: [16, 36, 66], shallow: [92, 148, 172], foam: [234, 246, 252], sand: [196, 194, 186], dry: [214, 222, 230], lush: [184, 198, 210], forest: [128, 116, 104], forest2: [150, 138, 124], conifer: [40, 70, 70], hill: [200, 206, 216], rock: [132, 136, 148], rock2: [178, 184, 196], snow: [250, 252, 255], snowline: .5, snowTrees: true },
 ];
 
-const TILE = 256, TILE_CACHE = 240;
+const TILE = 256, TILE_CACHE = matchMedia('(pointer: coarse)').matches ? 120 : 240;   // phones keep fewer terrain tiles in memory
 // terrain tile levels: map units per pixel, and the zoom from which each level is drawn (below the last: the overview)
 const TILE_U = [1, 4, 16], TILE_ZL = [.6, .15, .04], TILE_Z = TILE_ZL[0];
 const tileLevel = z => TILE_ZL.findIndex(t => z >= t);

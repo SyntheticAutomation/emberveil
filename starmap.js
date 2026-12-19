@@ -352,7 +352,7 @@ function selectThing(kind, id, focus = true) {
   else if (kind === 'ship' && focus) focusOn({ kind: 'ship', id: +id });
 }
 function cardHTML() {
-  const S = sel(); if (!S) return `<div class="h">Star Map</div><div class="mute small mt">Click a star to visit its system, or a world to send ships there. Left-drag to turn, right-drag to pan, scroll to zoom.</div>
+  const S = sel(); if (!S) return `<div class="h">Star Map</div><div class="mute small mt">${window.Mobile && Mobile.on ? 'Tap a star to visit its system, or a world to send ships there. Drag to turn, pinch to zoom.' : 'Click a star to visit its system, or a world to send ships there. Left-drag to turn, right-drag to pan, scroll to zoom.'}</div>
     <div class="sect">Your Fleet</div>${G.space.ships.length ? G.space.ships.map(s => `<div class="sfrow" data-sa="ship" data-id="${s.id}"><span>${HULLS[s.hull].line === 'war' ? '⟁' : '▣'}</span><span class="grow"><b>${s.name}</b><small>${statusText(s)}</small></span></div>`).join('') : '<div class="mute small">No ships yet. Build one in the Fleet tab.</div>'}`;
   if (S.kind === 'ship') { const s = shipById(S.id); if (!s) return ''; const st = shipStats(s); return `<div class="row sp"><div class="h big">${s.name}</div><button class="btn ghost sm" data-sa="clear">✕</button></div><div class="mute small">${HULLS[s.hull].name} · ${statusText(s)}</div>
     <div class="statgrid">${['hull', 'shield', 'speed', 'cargo', 'fire', 'jump'].map(k => statPill(k, st[k])).join('')}</div>${st.cargo ? `<div class="row small mt"><span class="mute">Hold</span><div class="prog grow"><i style="width:${s.cargo / st.cargo * 100}%"></i></div><span class="mono">${fmt(s.cargo)}/${fmt(st.cargo)}</span></div>` : ''}
@@ -533,7 +533,7 @@ function init() {
   bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 1.05, .7, .82); composer.addPass(bloom); composer.addPass(new OutputPass());
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
   cv.tabIndex = 0;
-  cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerup', onUp); cv.addEventListener('dblclick', onDbl);
+  cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', () => { drag = null; }); cv.addEventListener('dblclick', onDbl);
   cv.addEventListener('wheel', onWheel, { passive: false }); cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', onKey);
   q('#spaceCard').addEventListener('click', onCard);

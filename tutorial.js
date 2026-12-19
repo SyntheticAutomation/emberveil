@@ -170,6 +170,11 @@ const Tut = (() => {
     { title: 'Long roads', enter: () => { const p = player(); R.cam.tx = p.x; R.cam.ty = p.y; R.cam.tz = 1.2; }, target: () => { const p = player(); return mapPt(p.x, p.y, 54); }, text: 'The longer the road, the faster a march moves.' },
     { title: 'The Skywatch Spire', enter: () => { closeModal(); setTab('city'); }, target: () => vis('#tabBody'), text: 'Each level widens your sight. Rival cities and their plans show within its <b>watch range</b>.', final: true },
   ];
+  const PHONE_T = [
+    { title: 'The bottom bar', enter: () => { closeModal(); if (window.Mobile) Mobile.closeSheet(); }, target: () => vis('#panel .tabs'), text: 'Tap a tab to open it. Tap it again, or the map, to close it.' },
+    { title: 'Map tools', enter: () => { if (window.Mobile) Mobile.closeSheet(); }, target: () => vis('#lensbar'), text: '<b>⌂</b> flies home. Tap the lens to change it; the finders search for camps and deposits.' },
+    { title: 'Fingers', target: () => vis('#world'), text: 'One finger pans, two pinch to zoom. In the city, two fingers also twist the view. Double-tap your castle to walk in.', final: true },
+  ];
   const RSORT_T = [
     { title: 'Sort your roster', enter: () => { closeModal(); UI.csub = 'roster'; setTab('cmd'); }, target: () => card('.rsort') || vis('#tabBody'), text: '<b>Sort</b> by rarity, level, stars, Leadership and more. Your choice is remembered.' },
     { title: 'Sort and filter together', target: () => card('.rfilt') || vis('#tabBody'), text: 'Combine it with the troop-line chips: <b>Cavalry</b> by <b>Level</b>, say.', final: true },
@@ -338,6 +343,7 @@ const Tut = (() => {
     camps: { name: 'Marauder camps', icon: '⛺', desc: 'Camp levels, respawns and expedition targets.', steps: CAMPS_T, when: () => G.camps.some(c => c.lvl > 1) && (G.prog && G.prog.campWins > 0 || (G.reports || []).some(r => r.youAtk && /Camp/.test(r.title || ''))) },
     campfinder: { name: 'Find a camp', icon: '⛺', desc: 'Find a camp of any level.', steps: CF_T, when: () => !!el('#cfBtn') && G.b.keep >= 3 },
     xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Who Auto-expeditions send.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
+    phone: { name: 'Playing on a phone', icon: '📱', desc: 'The bottom bar, map tools and gestures.', steps: PHONE_T, when: () => !UI.inCity && !!(window.Mobile && Mobile.on) },
     widerealm: { name: 'The realm map', icon: '🗺', desc: 'Zooming out, rival cities, long roads and the Spire.', steps: WIDE_T, when: () => !UI.inCity },
     rostersort: { name: 'Sorting the roster', icon: '⇅', desc: 'Sorting your commanders.', steps: RSORT_T, when: () => G.cmds.length >= 2 && UI.tab === 'cmd' },
     pairbest: { name: 'The best pair, by battle', icon: '★', desc: 'How ★ Best picks a pair.', steps: PAIRBEST_T, when: () => G.cmds.length >= 3 && UI.tab === 'army' },
@@ -390,7 +396,7 @@ const Tut = (() => {
     const waiting = s.wait && !back, T = TOURS[tour];
     const dots = S.length <= 14 ? `<div class="tdots">${S.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('')}</div>` : '';
     el('#tutCard').innerHTML = `<div class="row sp"><span class="step">${T.icon} ${T.name} · ${i + 1} / ${S.length}</span><button class="btn ghost xs" data-t="end" title="End this tour (you can resume later)">✕</button></div>
-      <div class="h mt">${s.title}</div><p class="small">${s.text}</p>${waiting ? '<div class="wait">Waiting for you… or skip this step</div>' : ''}${dots}
+      <div class="h mt">${s.title}</div><p class="small">${(window.Mobile && Mobile.on ? Mobile.words(s.text) : s.text)}</p>${waiting ? '<div class="wait">Waiting for you… or skip this step</div>' : ''}${dots}
       <div class="row sp mt" style="gap:6px"><span>${i > 0 ? '<button class="btn ghost sm" data-t="back">‹ Back</button>' : (tour === 'intro' && i === 0 ? '<button class="btn ghost sm" data-t="end">Skip tour</button>' : '')}</span>
       <span class="row" style="gap:6px">${waiting ? '<button class="btn ghost sm" data-t="next">Skip step ›</button>' : `<button class="btn sm" data-t="next">${s.final ? 'Finish' : s.next && !s.wait ? s.next : 'Next ›'}</button>`}</span></div>`;
     position();
@@ -399,7 +405,7 @@ const Tut = (() => {
     const s = steps()[cur]; if (!s) return;
     let r = null; try { r = s.target ? s.target() : null; } catch (e) { r = null; }
     const spot = el('#tutSpot'), cardEl = el('#tutCard'), cw = 340, ch = cardEl.offsetHeight || 180, pad = 8;
-    if (!r) { spot.className = 'none'; Object.assign(spot.style, { left: innerWidth / 2 + 'px', top: innerHeight / 2 + 'px' }); cardEl.style.left = (innerWidth - cw) / 2 + 'px'; cardEl.style.top = (innerHeight - ch) / 2 + 'px'; return; }
+    if (!r) { spot.className = 'none'; Object.assign(spot.style, { left: innerWidth / 2 + 'px', top: innerHeight / 2 + 'px' }); cardEl.style.left = (innerWidth - cw) / 2 + 'px'; cardEl.style.top = (innerHeight - ch) / 2 + 'px'; if (window.Mobile && Mobile.on) cardEl.style.top = ((parseFloat(getComputedStyle(document.body).getPropertyValue('--sat')) || 0) + 56) + 'px'; return; }
     const big = r.width * r.height > innerWidth * innerHeight * .2;
     spot.className = big ? 'soft' : '';
     Object.assign(spot.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
@@ -409,6 +415,8 @@ const Tut = (() => {
     else { x = r.left > innerWidth / 2 ? r.left - cw - 24 : r.right + 24; if (x < 12 || x + cw > innerWidth - 12) x = clamp(r.left + r.width / 2 - cw / 2, 12, innerWidth - cw - 12); y = clamp(r.top + r.height / 2 - ch / 2, 80, innerHeight - ch - 12); }
     if (y < 12) y = 12;
     cardEl.style.left = x + 'px'; cardEl.style.top = y + 'px';
+    // phones: the card spans the screen, above or below whatever it points at
+    if (window.Mobile && Mobile.on) { const top = (parseFloat(getComputedStyle(document.body).getPropertyValue('--sat')) || 0) + 56, sh = el('#panel').getBoundingClientRect().top; cardEl.style.top = (r.top + r.height / 2 > innerHeight / 2 ? top : Math.max(top, Math.min(innerHeight, sh) - ch - 10)) + 'px'; }
   }
   function advance() { if (!tour) return; const s = steps()[cur]; try { s && s.done && s.done(); } catch (e) { } back = false; if (s && s.final) return finish(); show(cur + 1); }
   function goBack() { if (cur <= 0) return; back = true; entered = -1; show(cur - 1); }

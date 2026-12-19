@@ -621,7 +621,7 @@ const DEV = {
 /* ---------- input ---------- */
 function initInput() {
   const cv = R.cv; let drag = null;
-  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
   cv.addEventListener('pointermove', e => {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
@@ -634,6 +634,7 @@ function initInput() {
     if (drag && !drag.moved) { const h = hitTest(e.clientX, e.clientY); UI.sel = h ? { kind: h.kind, id: h.id } : null; renderInspect(); }
     drag = null;
   });
+  cv.addEventListener('pointercancel', () => { cv.classList.remove('drag'); drag = null; });
   cv.addEventListener('dblclick', e => { const h = hitTest(e.clientX, e.clientY); if (h && h.kind === 'city' && h.id === 'you' && window.City3D) City3D.enter(); });
   cv.addEventListener('wheel', e => {
     e.preventDefault();

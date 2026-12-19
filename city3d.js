@@ -667,10 +667,10 @@ function refreshBar() {
   q('[data-c=undo]').disabled = !undoS.length; q('[data-c=redo]').disabled = !redoS.length;
   q('#decorBar').classList.toggle('hidden', !edit);
   q('#decorBar').querySelectorAll('.dbtn').forEach(b => b.classList.toggle('on', !!placing && placing.type === b.dataset.d));
-  q('#cityHint').innerHTML = edit
+  q('#cityHint').innerHTML = (h => window.Mobile && Mobile.on ? Mobile.words(h) : h)(edit
     ? (placing ? `Placing <b>${DECOR[placing.type].name}</b>. Click to place, drag to paint roads, <b>R</b> rotates, <b>Esc</b> or right-click cancels.`
       : `<b>Edit mode.</b> Drag any building to move it (it snaps to the grid). Green means it fits; red means something is in the way. <b>R</b> rotates · <b>arrows</b> nudge · <b>Del</b> removes decor · <b>Ctrl+Z</b> undoes.`)
-    : `<b>${CN()}.</b> Drag to pan · right-drag or <b>Q/E</b> to turn · scroll to zoom · click a building to inspect · <b>B</b> edits the layout.`;
+    : `<b>${CN()}.</b> Drag to pan · right-drag or <b>Q/E</b> to turn · scroll to zoom · click a building to inspect · <b>B</b> edits the layout.`);
 }
 function setEdit(on) {
   edit = on; if (!on) { cancelPlacing(); hidePlate(); }
@@ -878,6 +878,9 @@ function init() {
   addEventListener('resize', () => { if (!renderer) return; renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
   cv.tabIndex = 0;
   cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerup', onUp);
+  // a second finger takes over: the one-finger gesture ends where it is; two fingers twist and tilt the view
+  cv.addEventListener('pointercancel', e => { orbit = null; pan = null; if (placing) placing.paint = false; if (drag) onUp(e); });
+  cv.__turn = (da, dy) => { cam.tyaw -= da; cam.tpitch = clamp(cam.tpitch + dy * .004, .35, 1.35); };
   cv.addEventListener('wheel', onWheel, { passive: false }); cv.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
   // toolbar

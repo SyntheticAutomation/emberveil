@@ -1171,3 +1171,83 @@ details.cfold>summary::before{content:'▸ '}details.cfold[open]>summary::before
 #xpCatch .xcn{margin-top:8px;color:#c9d3e6}
 
 .legnote{color:#ffbb4a;margin-top:3px}
+
+/* ================= Phones (body.mobile, set by mobile.js) =================
+   The map fills the screen; the side panel becomes a bottom sheet whose tab row is the bottom bar;
+   everything clears the notch and the home indicator. */
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#world,#city3d,#space3d{touch-action:none}
+body.mobile{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--sheet:58px;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+body.mobile input,body.mobile textarea,body.mobile select{font-size:16px!important;-webkit-user-select:text;user-select:text}
+body.mobile #hint,body.mobile #mapLegend,body.mobile .brand,body.mobile #clockChip,body.mobile #seasonChip,body.mobile #weatherChip,body.mobile #powerChip{display:none!important}
+/* top bar: one scrolling row of resources, then speed, menu and tours */
+body.mobile #topbar{top:calc(var(--sat) + 6px);left:calc(var(--sal) + 6px);right:calc(var(--sar) + 6px);height:44px;gap:6px;padding:0 6px;border-radius:12px}
+body.mobile #resbar{flex:1;min-width:0;overflow-x:auto;flex-wrap:nowrap;gap:4px;scrollbar-width:none}
+body.mobile #resbar::-webkit-scrollbar{display:none}
+body.mobile #resbar .rchip{min-width:0;flex:0 0 auto;padding:3px 7px 3px 4px;gap:4px}
+body.mobile #resbar .rchip b{font-size:12px}
+body.mobile #resbar .rchip small{display:none}
+body.mobile .chips{flex-wrap:nowrap;gap:4px}
+body.mobile .chips .chip{padding:0 9px;height:32px;min-width:32px;font-size:12px}
+body.mobile #devBtn{display:none}
+/* the bottom sheet */
+body.mobile #panel{top:auto;left:calc(var(--sal) + 0px);right:calc(var(--sar) + 0px);bottom:0;width:auto;height:var(--sheet);border-radius:16px 16px 0 0;padding-bottom:var(--sab);transition:height .25s ease;border-bottom:none}
+body.mobile.sheet #panel{height:min(74dvh,calc(100dvh - var(--sat) - 64px))}
+body.mobile #panel .tabs{order:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 6px 4px;border-bottom:none;border-top:1px solid var(--line);gap:2px}
+body.mobile #panel .tabs::-webkit-scrollbar{display:none}
+body.mobile #panel .tabs button{flex:0 0 auto;min-width:62px;min-height:40px;font-size:11px;padding:6px 4px}
+body.mobile #tabBody{order:1;padding:10px 10px 14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.mobile:not(.sheet) #tabBody{display:none}
+body.mobile #sheetGrip{order:0;display:block;height:20px;flex:0 0 20px;cursor:pointer;position:relative}
+body.mobile #sheetGrip::before{content:"";position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,230,180,.35)}
+body.mobile:not(.sheet) #sheetGrip{display:none}
+#sheetGrip{display:none}
+/* map tools on the left, under the top bar */
+body.mobile #lensbar{top:calc(var(--sat) + 58px);left:calc(var(--sal) + 6px);gap:5px}
+body.mobile #lensbar button{height:36px;min-width:36px;padding:0 9px}
+body.mobile #lensbar button em{display:none}
+body.mobile #lensbar:not(.open) button[data-w="lens"]:not(.on){display:none}
+body.mobile #cfPop,body.mobile #nfPop{left:calc(var(--sal) + 52px);right:8px;width:auto;top:calc(var(--sat) + 58px)}
+body.mobile #minimapWrap{width:96px;height:96px;padding:4px;left:auto;right:calc(var(--sar) + 6px);bottom:auto;top:calc(var(--sat) + 58px);border-radius:12px}
+body.mobile.sheet #minimapWrap,body.mobile.sheet #lensbar{display:none}
+/* cards that sit above the sheet */
+body.mobile #inspect{left:calc(var(--sal) + 6px);right:calc(var(--sar) + 6px);width:auto;transform:none;bottom:calc(var(--sheet) + 8px);max-height:52dvh;overflow:auto;padding:12px 12px}
+body.mobile.sheet #inspect{display:none}
+body.mobile #stewardTip{left:8px;right:8px;width:auto;bottom:calc(var(--sheet) + 8px)}
+body.mobile #tutOffer{bottom:calc(var(--sheet) + 8px);width:calc(100vw - 16px)}
+body.mobile #toasts{top:calc(var(--sat) + 56px);left:50%;width:calc(100vw - 24px)}
+body.mobile #raidTag{top:calc(var(--sat) + 54px)}
+/* windows rise from the bottom, full width */
+body.mobile #modal{align-items:flex-end}
+body.mobile .modal-card,body.mobile #modalCard[class]{width:100vw!important;max-width:100vw!important;max-height:calc(100dvh - var(--sat) - 10px);border-radius:16px 16px 0 0;padding:16px 14px calc(16px + var(--sab));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+body.mobile .btn{min-height:36px}
+body.mobile .btn.xs,body.mobile .btn.sm{min-height:32px}
+body.mobile #welcome,body.mobile #nationPick{padding:calc(var(--sat) + 8px) 8px calc(var(--sab) + 8px);align-items:flex-end}
+body.mobile #welcome .wlcard{padding:18px 16px;max-height:calc(100dvh - var(--sat) - var(--sab) - 16px)}
+/* tours */
+body.mobile #tutCard{width:auto;left:8px!important;right:8px;padding:14px 14px}
+/* the walled city and the star map */
+body.mobile #cityBar,body.mobile #spaceBar{left:6px;right:6px;transform:none;bottom:calc(var(--sheet) + 8px);overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+body.mobile #cityBar::-webkit-scrollbar,body.mobile #spaceBar::-webkit-scrollbar{display:none}
+body.mobile #cityBar button,body.mobile #spaceBar button{flex:0 0 auto}
+body.mobile #spaceCard{left:6px;right:6px;width:auto;top:calc(var(--sat) + 58px);max-height:36dvh}
+body.mobile.sheet #cityBar,body.mobile.sheet #spaceBar,body.mobile.sheet #spaceCard{display:none}
+/* full-screen pages */
+body.mobile .cstudio,body.mobile #atlas,body.mobile #journey,body.mobile #craftBench{padding-top:var(--sat);padding-bottom:var(--sab)}
+body.mobile #atlas{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}
+body.mobile #atlas .at-left,body.mobile #atlas .at-right{max-height:28dvh}
+/* phones held sideways: the sheet is a column on the right */
+body.mobile.land #panel{left:auto;width:min(420px,52vw);top:calc(var(--sat) + 56px);height:auto;border-radius:16px 0 0 0}
+body.mobile.land:not(.sheet) #panel{top:auto;height:var(--sheet)}
+body.mobile.land #inspect,body.mobile.land #stewardTip,body.mobile.land #cityBar,body.mobile.land #spaceBar{right:calc(min(420px,52vw) + 8px);bottom:calc(var(--sab) + 8px)}
+body.mobile.land.sheet #inspect{display:block}
+body.mobile.land.sheet #lensbar{display:flex}
+body.mobile #minimap{width:100%;height:100%;border-radius:9px}
+body.mobile.sheet #stewardTip{top:calc(var(--sat) + 56px);bottom:auto}
+body.mobile.sheet #tutOffer{bottom:auto;top:calc(var(--sat) + 56px)}
+body.mobile:has(#inspect:not(.hidden)) #stewardTip{top:calc(var(--sat) + 56px);bottom:auto}
+#homeBtn{display:none!important}
+body.mobile #homeBtn{display:flex!important}
+body.mobile #cityHint{top:calc(var(--sat) + 58px);left:10px;right:10px;max-width:none}
+body.mobile #decorBar{left:6px;right:6px;transform:none;bottom:calc(var(--sheet) + 64px);overflow-x:auto;scrollbar-width:none}
+body.mobile #cityTip{min-width:0;max-width:calc(100vw - 20px)}

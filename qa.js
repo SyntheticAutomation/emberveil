@@ -952,6 +952,23 @@ const QA = (() => {
   test('Legacy', 'Campaign chapters scale and resolve', () => { let p = 0; for (let n = 1; n <= 40; n++) { const c = campaignChapter(n); if (!(c.power > p)) throw n; p = c.power; } const k = G.b.keep; G.b.keep = 100; const r = campaignFight(); G.b.keep = k; if (r.err && !/starships/.test(r.err)) throw r.err; });
   test('Legacy', 'Hall of Legends needs six stars', () => { const c = G.cmds[0]; c.stars = 5; if (!legendTrial(c.id).err) throw 'entered at 5 stars'; c.stars = 6; const r = legendTrial(c.id); if (r.err && !/mastered/i.test(r.err)) throw r.err; });
   /* ----- interface ----- */
+  test('UI', 'Phones: the panel is a bottom sheet, two fingers zoom, and hints speak of touch', () => {
+    const b = document.body, had = b.classList.contains('mobile'), sh = b.classList.contains('sheet'), p = $('#panel'), cam = { ...R.cam };
+    p.style.transition = 'none'; b.classList.add('mobile');
+    try {
+      Mobile.closeSheet(); const low = p.getBoundingClientRect(); if (low.height > 120) throw 'closed sheet is ' + low.height + ' tall';
+      if (Math.abs(low.bottom - innerHeight) > 2) throw 'sheet not at the bottom';
+      Mobile.openSheet(); const hi = p.getBoundingClientRect().height; if (hi < innerHeight * .5) throw 'open sheet is ' + hi + ' tall';
+      if (getComputedStyle($('#tabBody')).display === 'none') throw 'open sheet hides its body';
+      const z0 = R.cam.tz = 1; const cv = R.cv, pe = (t, id, x, y) => cv.dispatchEvent(new PointerEvent(t, { pointerId: 900 + id, pointerType: 'touch', clientX: x, clientY: y, bubbles: true }));
+      pe('pointerdown', 1, 400, 400); pe('pointerdown', 2, 500, 400); for (let i = 1; i <= 5; i++) { pe('pointermove', 1, 400 - i * 10, 400); pe('pointermove', 2, 500 + i * 10, 400); } pe('pointerup', 1, 350, 400); pe('pointerup', 2, 550, 400);
+      if (Math.abs(R.cam.tz - 2) > .05) throw 'pinch x2 gave zoom ' + R.cam.tz.toFixed(2);
+      if (Mobile.open) throw 'touching the map did not close the sheet';
+      const w = Mobile.words('Drag to pan, scroll to zoom, <b>H</b> to fly home. Hover a number, then click it or double-click.');
+      if (/scroll|hover|Hover|click|<b>H<\/b>/.test(w)) throw w;
+      if (Tut.TOURS.phone.steps.length < 2) throw 'phone tour too short';
+    } finally { b.classList.toggle('mobile', had); b.classList.toggle('sheet', sh); p.style.transition = ''; Object.assign(R.cam, cam); }
+  });
   test('UI', 'Every tab and sub-view renders', () => { for (const t of Object.keys(TABS)) { setTab(t); if (!$('#tabBody').innerHTML.trim()) throw t + ' empty'; } for (const s of ['roster', 'altar', 'exchange', 'legends']) { UI.csub = s; TABS.cmd(); } for (const t in REALM_DEF) { UI.rsub = 'realm'; UI.rtree = t; TABS.research(); } UI.rsub = 'academy'; openCmd(G.cmds[0].id); closeModal(); showReveal([{ id: G.cmds[0].id, rarity: 2, dup: true }]); closeModal(); setTab('city'); });
   test('Saves', 'Cloud saves: upload, update, and never overwrite newer progress from another device', async () => { if (typeof Cloud === 'undefined') throw 'cloud.js missing'; const r = await Cloud._selftest(); if (r) throw r; });
   test('Saves', 'Cloud saves card appears in the Saves menu', () => { openSaves(); const c = $('#modalCard .svcloud'); closeModal(); if (!c) throw 'no cloud card'; if (Cloud.configured && !Cloud.on() && !/Sign in with Google/.test(c.innerHTML)) throw 'no sign-in button'; });

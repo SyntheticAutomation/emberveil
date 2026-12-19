@@ -183,6 +183,16 @@ Each new Age asks the Keep for building levels (shown on the City overview) and,
 | The Age of Ascendancy (71) | 250,000 | 90 | 800 |
 | The Age of Legacy (86) | 500,000 | 120 | 1,500 |
 
+## Playing on a phone
+
+`mobile.js` and the `body.mobile` rules in `style.css` take over on screens up to 760 px wide (or short touch screens held sideways). The side panel becomes a bottom sheet: its tab row is the bottom bar, a tab opens the sheet, and tapping the open tab or the map closes it. Windows rise from the bottom at full width, the top bar keeps only the resources, speed, Menu and ?, and everything clears the notch and the home indicator (`viewport-fit=cover` with `env(safe-area-inset-*)`). Held sideways, the sheet is a column on the right.
+
+- **Gestures.** One finger pans. Two fingers pinch to zoom on the realm map, in the city and on the star map; in the city they also twist and tilt the camera, which stands in for right-drag. A double tap is a double click. A finger may wander 10 px and still count as a tap.
+- **Map tools.** A ⌂ button flies home (the H key). The lens menu folds to the lens in use; tap it to unfold.
+- **Wording.** Tour cards and hints written for a mouse and keyboard ("scroll to zoom", "hover", "Ctrl+Z") are said for touch (`Mobile.words`).
+- **Memory.** Phones keep 120 terrain tiles cached instead of 240.
+- **Tour.** *Playing on a phone* (3 steps) appears on phones only.
+
 ## The realm map
 
 `bigworld.js`, `engine.js`. The map is **38,400 map units across**.
