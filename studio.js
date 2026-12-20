@@ -86,13 +86,13 @@ function withTal(id, tal, fn) { const c = cmdState(id), keep = c.tal; c.tal = ta
 
 function openStudio(id, tree) {
   const d = cmdDef(id), c = cmdState(id); if (!c) return;
-  CS.id = id; CS.tree = tree || d.trees[0]; CS.sel = null; CS.plan = null; CS.undo = []; CS.redo = []; CS.sim = null; CS.compare = null;
+  CS.id = id; CS.tree = tree || d.trees[0]; CS.sel = null; CS.mview = 'road'; CS.pane = 'node'; CS.plan = null; CS.undo = []; CS.redo = []; CS.sim = null; CS.compare = null;
   CS.partner = typeof bestPartner === 'function' ? (() => { try { return bestPartner({ cmd: id, kind: 'attack', troops: {} }); } catch (e) { return null; } })() : null;
   CS.rm = localStorage.getItem('ev.reducedMotion') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let el = document.getElementById('cstudio'); if (!el) { el = document.createElement('div'); el.id = 'cstudio'; document.body.appendChild(el); bindStudio(el); }
   el.className = 'cstudio' + (CS.rm ? ' rm' : ''); CS.zoom = Math.min(1, (innerWidth - 700) / CS_W * 1.6); CS.px = 20; CS.py = 0;
   if (typeof closeModal === 'function') closeModal();
-  renderStudio(); const v = el.querySelector('.cs-view'); CS.zoom = Math.max(.45, Math.min(.9, v.clientWidth / (CS_STEP * 6.5), v.clientHeight / CS_H)); csFocusNext(); renderStudio(); csCenter(treeOf(CS.id, CS.tree).find(n => n.id === CS.sel));
+  renderStudio(); const v = el.querySelector('.cs-view'); CS.zoom = window.Mobile && Mobile.on ? .85 : Math.max(.45, Math.min(.9, v.clientWidth / (CS_STEP * 6.5), v.clientHeight / CS_H)); csFocusNext(); renderStudio(); csCenter(treeOf(CS.id, CS.tree).find(n => n.id === CS.sel));
 }
 function closeStudio() { const el = document.getElementById('cstudio'); if (el) el.remove(); }
 
@@ -205,7 +205,7 @@ function renderStudio() {
       <div class="cs-keys dim small">Drag to pan · wheel to zoom · ←→ walk the road · ↑↓ switch option · Enter learn · Esc close</div>
     </div></div>`;
   /* ----- right: inspector ----- */
-  const right = `<div class="cs-right">${CS.pane === 'library' ? libraryPane() : CS.pane === 'balance' ? balancePane() : CS.pane === 'saga' ? sagaPane() : CS.pane === 'gear' ? armoryPane() : CS.pane === 'train' ? trainPane() : CS.pane === 'sim' ? simPane() : CS.pane === 'compare' ? comparePane() : CS.pane === 'doctrine' ? doctrinePane() : inspector(sel, st(sel), free)}</div>`;
+  const right = `<div class="cs-right">${CS.pane && CS.pane !== 'node' ? `<button class="cs-back" data-cs="pane" data-id="${CS.pane}">‹ Back</button>` : ''}${CS.pane === 'library' ? libraryPane() : CS.pane === 'balance' ? balancePane() : CS.pane === 'saga' ? sagaPane() : CS.pane === 'gear' ? armoryPane() : CS.pane === 'train' ? trainPane() : CS.pane === 'sim' ? simPane() : CS.pane === 'compare' ? comparePane() : CS.pane === 'doctrine' ? doctrinePane() : inspector(sel, st(sel), free)}</div>`;
   /* ----- bottom: build lab ----- */
   const builds = (c.builds || []).filter(Boolean);
   const bottom = `<div class="cs-bottom">
@@ -222,7 +222,9 @@ function renderStudio() {
       <button class="btn ghost sm ${CS.pane === 'doctrine' ? 'on' : ''}" data-cs="pane" data-id="doctrine">Pairings</button>
       <button class="btn sm ${CS.pane === 'sim' ? 'grn' : ''}" data-cs="pane" data-id="sim">⚔ Simulator</button>
     </div></div>`;
-  el.innerHTML = `<div class="cs-top"><b class="h">Commander Studio</b><span class="dim small">${CS.plan ? 'Planning: nothing is spent until you apply.' : 'Live build.'}</span><span class="grow"></span>
+  el.dataset.mv = CS.mview || 'road'; el.dataset.pane = CS.pane && CS.pane !== 'node' ? CS.pane : 'node';
+  const mseg = `<div class="cs-mseg">${[['road', 'Road'], ['cmd', d.name.split(' ')[0]], ['build', 'Builds']].map(([k, t]) => `<button class="${(CS.mview || 'road') === k ? 'on' : ''}" data-cs="mview" data-id="${k}">${t}</button>`).join('')}</div>`;
+  el.innerHTML = `<div class="cs-top"><b class="h">Commander Studio</b>${mseg}<span class="dim small">${CS.plan ? 'Planning: nothing is spent until you apply.' : 'Live build.'}</span><span class="grow"></span>
     <label class="small dim"><input type="checkbox" data-cs-in="rm" ${CS.rm ? 'checked' : ''}> Reduce motion</label>
     <button class="btn ghost sm ${CS.pane === 'saga' ? 'on' : ''}" data-cs="pane" data-id="saga">📜 Saga</button><button class="btn ghost sm ${CS.pane === 'balance' ? 'on' : ''}" data-cs="pane" data-id="balance">Balance report</button><button class="btn ghost sm" data-cs="creator">✦ Commander Creator</button><button class="btn ghost sm" data-cs="close">✕ Close</button></div>
     <div class="cs-grid">${left}${centre}${right}</div>${bottom}`;
@@ -364,6 +366,7 @@ function csAct(a, id, el) {
       const e2 = validateBuild(CS.id, r.tal, talentTotal(cmdDef(CS.id).rarity) + (c.asc || 0)); if (e2) { err = e2; break; }
       CS.plan ||= { tal: {}, level: c.level }; csMutate(() => { CS.plan.tal = r.tal; return null; }); CS.plan.level = Math.max(CS.plan.level, (() => { const rr = cmdDef(CS.id).rarity, need = csSpent(r.tal) - (c.asc || 0); let L = 1; while (L < RARITY_MAX[rr] && talentPointsAt(rr, L, 0) < need) L++; return L; })()); notify('Imported into your plan. Apply it when you are ready.', 'good'); break;
     }
+    case 'mview': CS.mview = id; CS.pane = 'node'; renderStudio(); if (id === 'road') csCenter(treeOf(CS.id, CS.tree).find(n => n.id === CS.sel)); return;
     case 'pane': CS.pane = CS.pane === id ? 'node' : id; if (id === 'compare') CS.compare = null; break;
     case 'simrun': {
       const b = el; b.disabled = true; b.textContent = 'Simulating…';
@@ -397,7 +400,8 @@ function csZoom(k, cx, cy) {
   const z = Math.max(.35, Math.min(2, CS.zoom * k)), f = z / CS.zoom; CS.px = cx - (cx - CS.px) * f; CS.py = cy - (cy - CS.py) * f; CS.zoom = z; csApplyView();
 }
 function bindStudio(el) {
-  el.addEventListener('click', e => { const b = e.target.closest('[data-cs]'); if (!b || b.disabled) return;
+  el.__pinchArea = '.cs-view'; el.__pinch = (f, x, y) => { const v = el.querySelector('.cs-view'); if (!v) return; const r = v.getBoundingClientRect(); csZoom(f, x - r.left, y - r.top); };
+  el.addEventListener('click', e => { if (e.target.closest('.cs-guide') && !e.target.closest('button,a')) el.classList.toggle('gopen'); const b = e.target.closest('[data-cs]'); if (!b || b.disabled) return;
     if (b.dataset.cs === 'mini') { const r = b.getBoundingClientRect(), v = el.querySelector('.cs-view'), k = 180 / CS_W; const x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k; CS.px = v.clientWidth / 2 - x * CS.zoom; CS.py = v.clientHeight / 2 - y * CS.zoom; csApplyView(); return; }
     if (CS._dragged) { CS._dragged = false; if (b.dataset.cs === 'sel') return; }
     csAct(b.dataset.cs, b.dataset.id, b); });
@@ -415,6 +419,7 @@ function bindStudio(el) {
   el.addEventListener('pointerdown', e => { const v = e.target.closest('.cs-view'); if (!v || e.target.closest('.cs-mini,.cs-zoom')) return; drag = { x: e.clientX, y: e.clientY, px: CS.px, py: CS.py, moved: false }; });
   addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { CS.px = drag.px + dx; CS.py = drag.py + dy; csApplyView(); } });
   addEventListener('pointerup', () => { if (drag && drag.moved) CS._dragged = true; drag = null; setTimeout(() => CS._dragged = false, 50); });
+  addEventListener('pointercancel', () => { drag = null; });
   el.addEventListener('wheel', e => { const v = e.target.closest('.cs-view'); if (!v) return; e.preventDefault(); const r = v.getBoundingClientRect(); csZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   addEventListener('keydown', e => {
     if (!document.getElementById('cstudio') || document.getElementById('ccreator') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;

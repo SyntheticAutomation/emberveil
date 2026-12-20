@@ -1251,3 +1251,121 @@ body.mobile #homeBtn{display:flex!important}
 body.mobile #cityHint{top:calc(var(--sat) + 58px);left:10px;right:10px;max-width:none}
 body.mobile #decorBar{left:6px;right:6px;transform:none;bottom:calc(var(--sheet) + 64px);overflow-x:auto;scrollbar-width:none}
 body.mobile #cityTip{min-width:0;max-width:calc(100vw - 20px)}
+
+/* ---------- Commander Studio on a phone: Road / Commander / Builds ---------- */
+.cs-mseg,.cs-back{display:none}
+body.mobile .cstudio{font-size:13px}
+body.mobile .cstudio .cs-top{flex-wrap:nowrap;gap:6px;padding:6px 8px;padding-top:calc(var(--sat) + 6px)}
+body.mobile .cstudio .cs-top>.h,body.mobile .cstudio .cs-top>.dim,body.mobile .cstudio .cs-top>label,body.mobile .cstudio .cs-top>.grow,body.mobile .cstudio .cs-top [data-id=balance],body.mobile .cstudio .cs-top [data-cs=creator],body.mobile .cstudio .cs-top [data-id=saga]{display:none}
+body.mobile .cs-mseg{display:flex;flex:1;background:#ffffff0d;border-radius:10px;padding:3px;gap:2px;min-width:0}
+body.mobile .cs-mseg button{all:unset;flex:1;text-align:center;padding:8px 4px;border-radius:8px;font-weight:600;font-size:13px;color:#cdbf9f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile .cs-mseg button.on{background:#f2c14e;color:#201505}
+body.mobile .cstudio .cs-top [data-cs=close]{min-height:38px;padding:0 12px}
+body.mobile .cstudio .cs-grid{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+body.mobile .cstudio .cs-left,body.mobile .cstudio .cs-right,body.mobile .cstudio .cs-centre,body.mobile .cstudio .cs-bottom{display:none}
+/* Road: the tree fills the screen; the chosen talent and its Learn button sit beneath */
+body.mobile .cstudio[data-mv=road] .cs-centre{display:flex;flex:1;min-height:0;order:0}
+body.mobile .cstudio[data-mv=road] .cs-right{display:block;flex:none;max-height:40dvh;overflow:auto;border-top:1px solid #ffffff1a;padding:10px 12px calc(10px + var(--sab));background:#0b0908}
+body.mobile .cs-roads{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 8px;gap:5px}
+body.mobile .cs-roads::-webkit-scrollbar{display:none}
+body.mobile .cs-roads button{flex:0 0 auto;padding:8px 12px;white-space:nowrap}
+body.mobile .cs-roads .cs-role,body.mobile .cs-roads>.grow{display:none}
+body.mobile .cs-pts{flex:0 0 auto;white-space:nowrap;font-size:12px;padding-left:4px}
+body.mobile .cs-guide{margin:2px 8px 4px;padding:6px 10px;font-size:12px}
+body.mobile .cstudio:not(.gopen) .cs-guide>:not(:first-child){display:none}
+body.mobile .cstudio:not(.gopen) .cs-guide>:first-child::after{content:" ▾";color:#f2c14e}
+body.mobile .cstudio:not(.gopen) .cs-guide .dim{display:none}
+body.mobile .cs-view{min-height:240px}
+body.mobile .cs-keys,body.mobile .cs-legend,body.mobile .cs-mini{display:none}
+body.mobile .cs-zoom button{width:38px;height:38px;font-size:18px}
+body.mobile .cs-learnbar .btn{min-height:44px;font-size:15px}
+/* Commander: portrait, signature, gear, record, titles, statistics */
+body.mobile .cstudio[data-mv=cmd] .cs-left{display:block;flex:1;overflow:auto;padding:12px 12px calc(16px + var(--sab))}
+body.mobile .cs-portrait{max-width:150px;margin:0 auto}
+body.mobile .cs-rec{grid-template-columns:repeat(3,1fr)}
+/* Builds: plan, respec, saved builds, library, compare, simulator */
+body.mobile .cstudio[data-mv=build] .cs-grid{flex:0}
+body.mobile .cstudio[data-mv=build] .cs-bottom{display:block;flex:1;overflow:auto;padding:12px 12px calc(16px + var(--sab));border-top:none}
+body.mobile .cstudio[data-mv=build] .cs-bottom>.row{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important}
+body.mobile .cstudio[data-mv=build] .cs-bottom .grow{display:none}
+body.mobile .cstudio[data-mv=build] .cs-bottom label,body.mobile .cstudio[data-mv=build] .cs-bottom select{grid-column:1/-1}
+body.mobile .cstudio[data-mv=build] .cs-bottom .btn{min-height:42px;justify-content:center}
+body.mobile .cstudio[data-mv=build] .cs-bottom select{min-height:42px;background:#1a1411;color:#eee;border:1px solid #ffffff25;border-radius:8px;padding:0 8px}
+/* any panel (armory, training, library, simulator…) opens full screen with a way back */
+body.mobile .cstudio:not([data-pane=node]) .cs-right{display:block;position:fixed;inset:0;z-index:5;overflow:auto;max-height:none;background:#0d0a09;padding:calc(var(--sat) + 8px) 12px calc(16px + var(--sab))}
+body.mobile .cs-back{display:inline-flex;all:unset;cursor:pointer;padding:8px 12px;margin-bottom:8px;border-radius:9px;background:#ffffff12;font-weight:600}
+body.mobile .cs-ba{grid-template-columns:1fr}
+body.mobile .cs-ba .cs-arrow{transform:rotate(90deg);justify-self:center}
+body.mobile .cs-pts{position:sticky;right:-8px;margin-left:auto;background:linear-gradient(90deg,transparent,#0b0908 14px);padding:6px 6px 6px 18px}
+body.mobile .cs-insp .row{flex-wrap:wrap}
+/* ---------- phones: decluttered reading ---------- */
+body.mobile .sect{flex-wrap:nowrap;min-width:0}
+body.mobile .sect>.dim{font-family:Inter,sans-serif;letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;font-size:11px}
+/* ---------- Research Atlas on a phone: Atlas / Plan ---------- */
+.at-mtop{display:none}
+body.mobile #atlas{display:flex;flex-direction:column}
+body.mobile #atlas .at-mtop{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#0009;border-bottom:1px solid #ffffff12}
+body.mobile #atlas .at-mtop .btn{min-height:38px;min-width:42px}
+body.mobile #atlas .at-left,body.mobile #atlas .at-right{display:none;max-height:none;border:none}
+body.mobile #atlas[data-mv=map] .at-view{flex:1;min-height:0}
+body.mobile #atlas[data-mv=map][data-sel="1"] .at-right{display:block;flex:none;max-height:44dvh;overflow:auto;border-top:1px solid #ffffff1a;padding:10px 12px calc(10px + var(--sab))}
+body.mobile #atlas[data-mv=plan] .at-view{display:none}
+body.mobile #atlas[data-mv=plan] .at-left{display:block;flex:1;overflow:auto;padding:12px 12px calc(16px + var(--sab))}
+body.mobile #atlas .at-tools [data-at=close],body.mobile #atlas .at-tools [data-at=tour]{display:none}
+body.mobile #atlas .at-tools .btn{min-height:36px;min-width:40px}
+body.mobile #atlas .at-right .btn{min-height:42px}
+/* Steward tips: a slim card on phones */
+body.mobile #stewardTip{padding:10px 12px;display:flex;align-items:center;gap:10px}
+body.mobile #stewardTip.hidden{display:none}
+body.mobile #stewardTip .stw{display:none}
+body.mobile #stewardTip>.row:first-child{flex:1;min-width:0}
+body.mobile #stewardTip .h{font-size:13px}
+body.mobile #stewardTip .small{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.mobile #stewardTip>.row.end{margin:0}
+body.mobile #stewardTip .btn{min-height:36px}
+body.mobile #atlas .at-art{display:none}
+body.mobile #atlas .at-card>.row.mt:has([data-at=start]){position:sticky;bottom:calc(-10px - var(--sab));background:#0b0e17;margin:8px -12px 0;padding:8px 12px calc(10px + var(--sab));border-top:1px solid #ffffff14;order:99}
+body.mobile #atlas .at-card{display:flex;flex-direction:column}
+/* every centred pop-up card rises from the bottom, full width, on a phone */
+body.mobile #craftBench,body.mobile #journey,body.mobile #xpCatch{align-items:flex-end;padding:0}
+body.mobile .cb2-card,body.mobile .jy-card{width:100vw;max-width:100vw;max-height:calc(100dvh - var(--sat) - 10px);border-radius:16px 16px 0 0;padding:14px 14px calc(16px + var(--sab));border-bottom:none}
+body.mobile .cb2-slots{gap:6px}
+body.mobile #modalCard .wchron>div:nth-child(n+5){display:none}
+body.mobile #modalCard .wchron+.dim{display:none}
+body.mobile .toast{white-space:normal;max-width:100%;text-align:center;font-size:13px;padding:8px 12px;line-height:1.35}
+body.mobile #toasts .toast:nth-last-child(n+3){display:none}
+/* ---------- the wardrobe on a phone: the captain on top, the controls below ---------- */
+body.mobile #wardrobe{flex-direction:column;padding-top:var(--sat)}
+body.mobile #wardStage{flex:0 0 42dvh}
+body.mobile .wtitle{left:12px;top:10px}
+body.mobile .wtitle b{font-size:18px}
+body.mobile .wbar{bottom:8px;max-width:calc(100vw - 16px);overflow-x:auto;padding:5px;gap:5px}
+body.mobile .wbar .btn{white-space:nowrap}
+body.mobile #wardPanel{width:auto;flex:1;border-left:none;border-top:1px solid rgba(242,193,78,.18);padding-bottom:var(--sab)}
+body.mobile .wtabs{overflow-x:auto;scrollbar-width:none;padding:6px 6px 0}
+body.mobile .wtabs::-webkit-scrollbar{display:none}
+body.mobile .wtabs button{flex:0 0 auto;padding:10px 10px;font-size:12px;white-space:nowrap}
+body.mobile .wbody{padding:6px 12px 16px}
+body.mobile .wchips .chip,body.mobile .wlooks .chip{padding:8px 12px;font-size:13px}
+/* tour offers wait while a full-screen page is open */
+body.mobile:has(#atlas,.cstudio,#wardrobe:not(.hidden),#craftBench:not(.hidden)) #tutOffer{display:none}
+body.mobile #wardStage{flex:none;height:50dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center}
+body.mobile #wardArt{margin-top:34px;flex:1;min-height:0;display:flex;justify-content:center}
+body.mobile #wardArt svg{width:auto;height:100%;max-width:92vw;border-radius:18px}
+body.mobile #wardThumbs{margin:6px 0 52px;max-width:100vw;overflow-x:auto;gap:6px;padding:0 8px;scrollbar-width:none}
+body.mobile #wardThumbs svg{width:44px;height:auto}
+/* two-pane layouts stack on a phone */
+body.mobile .fitwrap,body.mobile .cr-grid{grid-template-columns:1fr}
+body.mobile .fitstats.mini{grid-template-columns:repeat(2,1fr)}
+body.mobile .croad,body.mobile .ngrid{grid-template-columns:1fr}
+body.mobile .slrow{grid-template-columns:92px 1fr 70px;gap:8px}
+body.mobile .fxrow{grid-template-columns:1fr auto;}
+body.mobile .fxrow>:nth-child(3){grid-column:1/-1;text-align:left}
+body.mobile .cr-card{width:100vw;max-height:100dvh;border-radius:0}
+body.mobile .fitstats{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* the commander window on a phone */
+body.mobile #modalCard .cduty .dim,body.mobile #modalCard .cduty+.dim.small{display:none}
+body.mobile #modalCard .lore{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body.mobile #modalCard>.row:first-child>.face.big,body.mobile #modalCard>.row:first-child>img.big,body.mobile #modalCard>.row:first-child>canvas{width:76px!important;height:76px!important}
+body.mobile #modalCard>.row:first-child{gap:10px!important;align-items:flex-start}
+body.mobile.sheet #stewardTip,body.mobile:has(#modal:not(.hidden)) #stewardTip{display:none}

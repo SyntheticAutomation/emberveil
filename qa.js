@@ -969,6 +969,27 @@ const QA = (() => {
       if (Tut.TOURS.phone.steps.length < 2) throw 'phone tour too short';
     } finally { b.classList.toggle('mobile', had); b.classList.toggle('sheet', sh); p.style.transition = ''; Object.assign(R.cam, cam); }
   });
+  test('UI', 'Phones: the Studio, Atlas and wardrobe switch to one-pane layouts with talents a tap away', () => {
+    const b = document.body, had = b.classList.contains('mobile'); b.classList.add('mobile');
+    try {
+      const id = G.cmds[0].id; openCmd(id); const tb = $('#modalCard [data-csopen]'); if (!tb || !/Talents/.test(tb.textContent)) throw 'no Talents button on the commander'; closeModal();
+      openStudio(id); const st = $('#cstudio'), vis = s => { const e = st.querySelector(s); return !!e && e.getClientRects().length > 0; };
+      if (st.dataset.mv !== 'road' || !vis('.cs-mseg')) throw 'no Road/Commander/Builds switch';
+      if (!vis('.cs-view') || !vis('.cs-right') || vis('.cs-left') || vis('.cs-bottom')) throw 'Road view shows the wrong panes';
+      if (!vis('[data-cs=learn]')) throw 'no Learn button under the tree';
+      csAct('mview', 'cmd'); if (!vis('.cs-left') || vis('.cs-view')) throw 'Commander view';
+      csAct('mview', 'build'); if (!vis('.cs-bottom') || vis('.cs-left')) throw 'Builds view';
+      csAct('pane', 'library'); const r = st.querySelector('.cs-right'); if (getComputedStyle(r).position !== 'fixed' || !vis('.cs-back')) throw 'panes do not open full screen with Back';
+      csAct('pane', 'library'); if (st.dataset.pane !== 'node') throw 'Back does not return';
+      if (typeof st.__pinch !== 'function') throw 'the tree has no pinch';
+      closeStudio();
+      openAtlas(); const at = $('#atlas'); if (!at.querySelector('.at-mtop') || getComputedStyle(at.querySelector('.at-mtop')).display === 'none') throw 'Atlas has no phone bar';
+      if (at.querySelector('.at-left').getClientRects().length) throw 'Atlas plan shows over the map';
+      at.querySelector('[data-at=mview][data-v=plan]').click(); if (!$('#atlas .at-left').getClientRects().length || $('#atlas .at-view').getClientRects().length) throw 'Atlas Plan view';
+      closeAtlas();
+      if (getComputedStyle($('#wardrobe') || document.createElement('div')).flexDirection === 'row' && $('#wardrobe')) throw 'wardrobe still side by side';
+    } finally { b.classList.toggle('mobile', had); AT.mview = 'map'; if ($('#cstudio')) closeStudio(); if ($('#atlas')) closeAtlas(); closeModal(); }
+  });
   test('UI', 'Every tab and sub-view renders', () => { for (const t of Object.keys(TABS)) { setTab(t); if (!$('#tabBody').innerHTML.trim()) throw t + ' empty'; } for (const s of ['roster', 'altar', 'exchange', 'legends']) { UI.csub = s; TABS.cmd(); } for (const t in REALM_DEF) { UI.rsub = 'realm'; UI.rtree = t; TABS.research(); } UI.rsub = 'academy'; openCmd(G.cmds[0].id); closeModal(); showReveal([{ id: G.cmds[0].id, rarity: 2, dup: true }]); closeModal(); setTab('city'); });
   test('Saves', 'Cloud saves: upload, update, and never overwrite newer progress from another device', async () => { if (typeof Cloud === 'undefined') throw 'cloud.js missing'; const r = await Cloud._selftest(); if (r) throw r; });
   test('Saves', 'Cloud saves card appears in the Saves menu', () => { openSaves(); const c = $('#modalCard .svcloud'); closeModal(); if (!c) throw 'no cloud card'; if (Cloud.configured && !Cloud.on() && !/Sign in with Google/.test(c.innerHTML)) throw 'no sign-in button'; });

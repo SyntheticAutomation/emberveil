@@ -173,7 +173,8 @@ const Tut = (() => {
   const PHONE_T = [
     { title: 'The bottom bar', enter: () => { closeModal(); if (window.Mobile) Mobile.closeSheet(); }, target: () => vis('#panel .tabs'), text: 'Tap a tab to open it. Tap it again, or the map, to close it.' },
     { title: 'Map tools', enter: () => { if (window.Mobile) Mobile.closeSheet(); }, target: () => vis('#lensbar'), text: '<b>⌂</b> flies home. Tap the lens to change it; the finders search for camps and deposits.' },
-    { title: 'Fingers', target: () => vis('#world'), text: 'One finger pans, two pinch to zoom. In the city, two fingers also twist the view. Double-tap your castle to walk in.', final: true },
+    { title: 'Fingers', target: () => vis('#world'), text: 'One finger pans, two pinch to zoom. In the city, two fingers also twist the view. Double-tap your castle to walk in.' },
+    { title: 'Full-screen pages', target: () => vis('#world'), text: 'Talents and the Research Atlas open full screen. The switch at the top changes view; <b>‹ Back</b> or <b>✕</b> leaves.', final: true },
   ];
   const RSORT_T = [
     { title: 'Sort your roster', enter: () => { closeModal(); UI.csub = 'roster'; setTab('cmd'); }, target: () => card('.rsort') || vis('#tabBody'), text: '<b>Sort</b> by rarity, level, stars, Leadership and more. Your choice is remembered.' },

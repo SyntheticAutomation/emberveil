@@ -190,8 +190,11 @@ Each new Age asks the Keep for building levels (shown on the City overview) and,
 - **Gestures.** One finger pans. Two fingers pinch to zoom on the realm map, in the city and on the star map; in the city they also twist and tilt the camera, which stands in for right-drag. A double tap is a double click. A finger may wander 10 px and still count as a tap.
 - **Map tools.** A ⌂ button flies home (the H key). The lens menu folds to the lens in use; tap it to unfold.
 - **Wording.** Tour cards and hints written for a mouse and keyboard ("scroll to zoom", "hover", "Ctrl+Z") are said for touch (`Mobile.words`).
+- **Talents.** A commander's window has a **✦ Talents** button (with the points left to spend). The Commander Studio opens with a switch at the top: **Road** (the talent tree fills the screen, the chosen talent and its Learn button sit beneath), the **commander** (portrait, signature, gear, record, titles) and **Builds** (plan, respec, saved builds, library, compare, simulator). Armory, Training, Library and the rest open full screen with **‹ Back**. Two fingers zoom the tree.
+- **Research Atlas.** A switch between **Atlas** (the tree, with the chosen research and a pinned **Research now** button beneath) and **Plan** (scholars, the queue, search and filters). Two fingers zoom.
+- **Everything else.** The wardrobe puts the captain on top and the controls below. Ship fitting, the crafting bench and the Wayfarer's Road rise from the bottom at full width; two-pane windows stack. Steward tips are slim and wait while the sheet, a window or a full-screen page is open. Toasts wrap; only the newest two show. The Welcome back summary shows four events (the rest are in the Chronicle).
 - **Memory.** Phones keep 120 terrain tiles cached instead of 240.
-- **Tour.** *Playing on a phone* (3 steps) appears on phones only.
+- **Tour.** *Playing on a phone* (4 steps) is offered on phones.
 
 ## The realm map
 

@@ -65,22 +65,26 @@ const Mobile = (() => {
     // fly home: the H key, as a button on the map
     const home = () => { const bar = document.getElementById('lensbar'); if (!bar) return setTimeout(home, 300); if (document.getElementById('homeBtn')) return; const b = document.createElement('button'); b.id = 'homeBtn'; b.title = 'Fly home'; b.innerHTML = '<span>⌂</span>'; b.onclick = () => { const p = player(); R.cam.tx = p.x; R.cam.ty = p.y; if (R.cam.tz < .5) R.cam.tz = 1.2; }; bar.insertBefore(b, bar.firstChild); };
     home();
+    // walking into the city, the star map or the wardrobe puts the sheet away
+    for (const o of [window.City3D, window.Starmap, window.Avatar]) { const k = o && (o.enter ? 'enter' : o.open ? 'open' : null); if (!k) continue; const f = o[k]; o[k] = function () { api.closeSheet(); return f.apply(this, arguments); }; }
     apply();
   }
   addEventListener('resize', apply); mq.addEventListener && mq.addEventListener('change', apply);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
   // code that switches tabs (buttons, tours, links) shows the sheet
-  { const _st = setTab; setTab = function (t) { const r = _st.apply(this, arguments); const ld = document.getElementById('loading'); if (api.on && ld && ld.classList.contains('gone')) api.openSheet(); return r; }; }
+  { const _st = setTab; setTab = function (t) { const r = _st.apply(this, arguments); const ld = document.getElementById('loading'); if (api.on && ld && ld.classList.contains('gone') && !UI.inSpace && !UI.inCity && !document.querySelector('.cstudio,#atlas')) api.openSheet(); return r; }; }
 
   /* ---------- two-finger pinch, and double tap, on the three map canvases ---------- */
   const BASE = { world: 1.0015, city3d: 1.0012, space3d: 1.0013 };   // each view's wheel zoom rate
   const pts = new Map(); let pinch = null, lastTap = null;
-  const target = e => e.target && BASE[e.target.id] ? e.target : null;
+  // the three map canvases, or any page that offers its own pinch (el.__pinch(factor, x, y))
+  const target = e => { if (!e.target || !e.target.closest) return null; if (BASE[e.target.id]) return e.target; for (let p = e.target; p && p !== document.body; p = p.parentElement) if (p.__pinch) return p; return null; };
   const mid = () => { const a = [...pts.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), a: Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x) }; };
   document.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch') return; const cv = target(e); if (!cv) return;
     if (cv.id === 'world' && api.open && pts.size === 0) api.closeSheet();
+    if (cv.__pinch && pts.size === 0 && !e.target.closest(cv.__pinchArea || '*')) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2) {   // the first finger's drag ends quietly, and the two fingers zoom from here on
       const first = [...pts.keys()][0];
@@ -95,7 +99,8 @@ const Mobile = (() => {
     if (!pinch) return; e.stopImmediatePropagation();
     if (pts.size < 2) return;
     const m = mid(), f = m.d / Math.max(1, pinch.d);
-    if (Math.abs(f - 1) > .004) { const dy = -Math.log(f) / Math.log(BASE[pinch.cv.id]); pinch.cv.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: m.x, clientY: m.y, bubbles: true, cancelable: true })); pinch.d = m.d; }
+    if (pinch.cv.__pinch) { if (Math.abs(f - 1) > .004) { pinch.cv.__pinch(f, m.x, m.y); pinch.d = m.d; } }
+    else if (Math.abs(f - 1) > .004) { const dy = -Math.log(f) / Math.log(BASE[pinch.cv.id]); pinch.cv.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, clientX: m.x, clientY: m.y, bubbles: true, cancelable: true })); pinch.d = m.d; }
     if (pinch.cv.id === 'world' && window.R && R.cam) { const dx = m.x - pinch.x, dy2 = m.y - pinch.y; R.cam.x -= dx / R.cam.z; R.cam.y -= dy2 / R.cam.z; R.cam.tx = R.cam.x; R.cam.ty = R.cam.y; }
     if (pinch.cv.__turn) { let da = m.a - pinch.a; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; pinch.cv.__turn(da, m.y - pinch.y); }
     pinch.x = m.x; pinch.y = m.y; pinch.a = m.a;

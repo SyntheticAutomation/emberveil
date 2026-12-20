@@ -94,21 +94,26 @@ function renderAtlas() {
       <div class="row mt" style="gap:6px;flex-wrap:wrap"><button class="btn" data-at="start" data-id="${sel.id}" ${!blk && freeScholar() && afford(c) ? '' : 'disabled'}>Research now</button><button class="btn ghost" data-at="plan" data-id="${sel.id}">${pth.length > 1 ? `Plan path (${pth.length})` : 'Add to plan'}</button></div>` : '<div class="at-sect" style="color:#8fd6a4">Discovered</div>'}
       <label class="small mt" style="display:block"><input type="checkbox" data-at-in="focus" ${AT.focusPath ? 'checked' : ''}> Fade everything off this path</label></div>`;
   } else right = `<div class="at-card"><div class="h">How the Atlas works</div><div class="small mt">Columns are Ages, rows disciplines, lines prerequisites.</div><div class="small mt">✦ Gold frames are breakthroughs: scholars, builders, earlier tiers, Realm Points.</div><div class="small mt">Drag to pan, scroll to zoom, click any technology for details.</div><div class="at-legend"><span class="open">Ready</span><span class="busy">Researching</span><span class="done">Discovered</span><span class="locked">Needs prerequisites</span><span class="age">Future Age</span></div></div>`;
-  el.innerHTML = `<div class="at-left">${left}</div><div class="at-view"><div class="at-world" style="width:${AT_W}px;height:${AT_H}px">${w}</div>
+  el.dataset.mv = AT.mview || 'map'; el.dataset.sel = sel ? '1' : '0';
+  const mseg = `<div class="at-mtop"><div class="cs-mseg">${[['map', 'Atlas'], ['plan', `Plan${A.q.length ? ' · ' + A.q.length : ''}`]].map(([k, t]) => `<button class="${(AT.mview || 'map') === k ? 'on' : ''}" data-at="mview" data-v="${k}">${t}</button>`).join('')}</div><button class="btn ghost sm" data-at="close">✕</button></div>`;
+  el.innerHTML = `${mseg}<div class="at-left">${left}</div><div class="at-view"><div class="at-world" style="width:${AT_W}px;height:${AT_H}px">${w}</div>
     <div class="at-tools"><button class="btn ghost sm" data-at="zoom" data-v="1.2">＋</button><button class="btn ghost sm" data-at="zoom" data-v=".83">－</button><button class="btn ghost sm" data-at="fit">Now</button><button class="btn ghost sm" data-at="tour" title="Tour of the Atlas">?</button><button class="btn sm" data-at="close">✕ Close</button></div></div><div class="at-right">${right}</div>`;
   atApply();
 }
 function bindAtlas(el) {
   el.addEventListener('pointerdown', e => { const v = e.target.closest('.at-view'); if (!v || e.target.closest('.at-node,.at-tools,button')) return; AT.drag = { x: e.clientX, y: e.clientY, px: AT.px, py: AT.py, moved: false }; v.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', e => { if (!AT.drag) return; const dx = e.clientX - AT.drag.x, dy = e.clientY - AT.drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) AT.drag.moved = true; AT.px = AT.drag.px + dx; AT.py = AT.drag.py + dy; atApply(); });
-  el.addEventListener('pointerup', () => { AT.drag = null; });
+  el.addEventListener('pointerup', () => { AT.drag = null; }); el.addEventListener('pointercancel', () => { AT.drag = null; });
+  // two-finger pinch on phones (mobile.js)
+  el.__pinchArea = '.at-view'; el.__pinch = (f, x, y) => { const v = el.querySelector('.at-view'); if (!v) return; const r = v.getBoundingClientRect(), mx = x - r.left, my = y - r.top, z0 = AT.zoom, z = clamp(z0 * f, .25, 1.4); AT.px = mx - (mx - AT.px) * z / z0; AT.py = my - (my - AT.py) * z / z0; AT.zoom = z; atApply(); };
   el.addEventListener('wheel', e => { const v = e.target.closest('.at-view'); if (!v) return; e.preventDefault(); const r = v.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, z0 = AT.zoom, z = clamp(z0 * Math.pow(1.0015, -e.deltaY), .25, 1.4); AT.px = mx - (mx - AT.px) * z / z0; AT.py = my - (my - AT.py) * z / z0; AT.zoom = z; atApply(); }, { passive: false });
   el.addEventListener('input', e => { const i = e.target.closest('[data-at-in]'); if (!i) return; if (i.dataset.atIn === 'q') { AT.q = i.value; renderAtlas(); const n = document.querySelector('#atlas .at-search'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); const hit = TECHS.find(t => AT.q && t.name.toLowerCase().includes(AT.q.toLowerCase())); if (hit) atCenter(hit.id); } });
   el.addEventListener('change', e => { const i = e.target.closest('[data-at-in="focus"]'); if (i) { AT.focusPath = i.checked; renderAtlas(); } });
   el.addEventListener('click', e => {
     const b = e.target.closest('[data-at]'); if (!b || b.disabled) return; const a = b.dataset.at, id = b.dataset.id, v = b.dataset.v, i = +b.dataset.i, A = G.atlas; let err = null;
     switch (a) {
-      case 'sel': AT.sel = AT.sel === id && b.classList.contains('at-node') ? null : id; break;
+      case 'mview': AT.mview = v; break;
+      case 'sel': if (AT.mview === 'plan') AT.mview = 'map'; AT.sel = AT.sel === id && b.classList.contains('at-node') ? null : id; break;
       case 'disc': AT.disc = v || null; break;
       case 'start': err = atlasStart(id); break;
       case 'plan': { const p = atlasQueue(id); notify(p.length ? `Planned ${p.length} project${p.length > 1 ? 's' : ''} toward ${TECH_BY[id].name}` : 'Already planned.', 'good'); atlasTick(3); break; }
