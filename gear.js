@@ -100,7 +100,7 @@ const DRILLS = {
 };
 const trainSlots = () => 1 + (G.b.keep >= 8 ? 1 : 0) + (G.b.keep >= 18 ? 1 : 0);
 const training = () => G.cmds.filter(c => c.drill);
-const drillXP = (c, h) => Math.round((400 + 90 * c.level) * h);
+const drillXP = (c, h) => Math.round((400 + 150 * c.level) * h);
 const GAME_HOUR = 600;   // one drill "hour" is ten minutes of play
 function startDrill(cid, kind, hours, partner) {
   const c = cmdState(cid), D = DRILLS[kind]; if (!c || !D) return 'Unknown drill.';

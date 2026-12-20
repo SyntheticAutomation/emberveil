@@ -7,7 +7,7 @@ const NO_LEAD = 500;
 const LEAD_RAR = [1, 1.12, 1.28, 1.48, 1.75];   // Common, Uncommon, Rare, Epic, Legendary
 function leadParts(id) {
   const c = cmdState(id), d = cmdDef(id); if (!c || !d) return null;
-  const base = 400 + 90 * (c.level || 1), rar = LEAD_RAR[d.rarity] || 1, star = 1 + .12 * ((c.stars || 1) - 1), asc = 1 + .05 * (c.asc || 0);
+  const base = 400 + 150 * (c.level || 1), rar = LEAD_RAR[d.rarity] || 1, star = 1 + .12 * ((c.stars || 1) - 1), asc = 1 + .05 * (c.asc || 0);
   let gear = 0; if (c.eq && typeof itemById === 'function') for (const s in c.eq) { const it = itemById(c.eq[s]); if (it) gear += .02 * (1 + (it.rar || 0)); }
   const realm = Math.max(0, 1 + RM('lead'));
   return { base, rar, star, asc, gear: 1 + gear, realm, total: Math.round(base * rar * star * asc * (1 + gear) * realm / 10) * 10 };

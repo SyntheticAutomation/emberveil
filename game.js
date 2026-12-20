@@ -200,9 +200,9 @@ function bCost(id, L) { const o = {}, raw = cityCostRaw(id, L), f = 1 - RM('bcos
 const bTime = (id, L) => cityBuildTime(id, L) / (1 + RM('bspeed'));   // pacing lives in city.js (Ages)
 const tCost = (id, L) => scaleCost(TECH[id].base, 1.8, L);
 const tTime = (id, L) => TECH[id].t * Math.pow(1.55, L) / (1 + .1 * G.b.academy) / (1 + RM('rspeed'));
-const xpNeed = L => Math.round(100 * Math.pow(L, 1.5));
+const xpNeed = L => Math.round(100 * Math.pow(L * LV_K, 1.5) * LV_K);   // the climb to Lv 60 costs what the old climb to 100 did
 function troopPower(t) { let p = 0; for (const k in t) { const d = TROOPS[k]; if (d) p += (t[k] || 0) * (d.atk + d.def + d.hp) / 10; } return p; }
-function realmPower() { let p = troopPower(G.troops); for (const m of G.marches) if (m.owner === 'you') p += troopPower(m.troops); for (const id of BIDS) p += G.b[id] * G.b[id] * 25; for (const c of G.cmds) p += c.level * 40; return p + spacePower(); }
+function realmPower() { let p = troopPower(G.troops); for (const m of G.marches) if (m.owner === 'you') p += troopPower(m.troops); for (const id of BIDS) p += G.b[id] * G.b[id] * 25; for (const c of G.cmds) p += c.level * LV_K * 40; return p + spacePower(); }
 function findTarget(kind, id) { return kind === 'camp' ? G.camps.find(c => c.id === id) : kind === 'node' ? G.nodes.find(n => n.id === id) : kind === 'city' ? kingdomById(id) : null; }
 
 function prodRate(r) {
@@ -444,7 +444,7 @@ function makeSide(owner, troops, cmd, cmd2) {
   else if (owner !== 'camp') { const a = 1 + Math.min(G.t / 3000, .4) + (typeof aiSeasonBoost === 'function' ? aiSeasonBoost() : 0) + (typeof topCmdLevel === 'function' ? Math.max(0, topCmdLevel() - 30) * .004 : 0);   /* rival generals keep pace with yours */ S.atk *= a; S.def *= a; }
   if (cmd && cmd !== 'ai') {
     if (typeof applyCommander === 'function') { applyCommander(S, cmd, true); if (cmd2 && cmd2 !== cmd) applyCommander(S, cmd2, false); }
-    else { const c = cmdState(cmd), d = cmdDef(cmd); S.atk *= 1 + c.level * .01; S.def *= 1 + c.level * .008; S.typeAtk[d.spec] = (S.typeAtk[d.spec] || 1) * 1.15; S.typeDef[d.spec] = (S.typeDef[d.spec] || 1) * 1.15; }
+    else { const c = cmdState(cmd), d = cmdDef(cmd); S.atk *= 1 + c.level * LV_K * .01; S.def *= 1 + c.level * LV_K * .008; S.typeAtk[d.spec] = (S.typeAtk[d.spec] || 1) * 1.15; S.typeDef[d.spec] = (S.typeDef[d.spec] || 1) * 1.15; }
     if (cmd === 'oskar') S.siegeBonus = 1.25;
     if (S.cmd2 && typeof doctrineOf === 'function') {
       if (S.pair) { const k2 = cmdKeys(S.cmd2, false), f = S.pair / .6; const extra = {}; for (const k in k2) if (!k.startsWith('ks_') && k !== 'cd' && k !== 'early') extra[k] = k2[k] * f; applyKeys(S, extra); }

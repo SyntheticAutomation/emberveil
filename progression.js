@@ -61,6 +61,7 @@ function ensureProgression() {
   fullTroops(G.troops); for (const k of G.kingdoms) if (k.troops) fullTroops(k.troops); for (const c of G.camps) if (c.troops) fullTroops(c.troops);
   for (const m of G.marches) if (m.troops) fullTroops(m.troops);
   for (const c of G.cmds) { c.stars ??= 1; c.tal ??= {}; c.builds ??= [null, null, null]; c.asc ??= 0; P.met[c.id] = true; }
+  if (!P.lv60) { P.lv60 = 1; for (const c of G.cmds) { const d = cmdDef(c.id); c.level = clamp(Math.round((c.level || 1) / LV_K), 1, RARITY_MAX[d ? d.rarity : 0]); c.xp = 0; delete c.held; } }
   { const n = typeof trimTalents === 'function' ? trimTalents() : 0; }
   { const n = migrateTalents(); if (n) setTimeout(() => notify(`Talent points to spend: open a commander to choose their road.`, 'good'), 1500); }
   for (const k of ['build2', 'build3', 'build4']) G.q[k] ??= null;
@@ -71,10 +72,15 @@ function ensureProgression() {
 /* ================= commanders: altar, stars, levels ================= */
 const STAR_COST = [0, 10, 20, 40, 80, 120];               // sigils to reach 2★ … 6★
 // Rarity sets how high a commander can ever climb; stars unlock that height step by step.
-const RARITY_MAX = [20, 30, 60, 80, 100];                  // Common, Uncommon, Rare, Epic, Legendary at 6★
-const STAR_FRAC = [.4, .55, .7, .8, .9, 1];               // share of that maximum open at 1★ … 6★ (never below 20)
-const LEVEL_CAP = [20, 30, 60, 80, 100];                   // kept for older code: the 6★ caps
-const MAX_CMD_LEVEL = 100;
+const RARITY_MAX = [15, 20, 30, 40, 60];                   // Common, Uncommon, Rare, Epic, Legendary at 6★
+const STAR_FRAC = [.4, .55, .7, .8, .9, 1];               // share of that maximum open at 1★ … 6★ (never below CAP_FLOOR)
+const CAP_FLOOR = 10;
+const LEVEL_CAP = RARITY_MAX;                              // kept for older code: the 6★ caps
+const MAX_CMD_LEVEL = 60;
+// battle scale: commander level feeds combat, Leadership, marauder growth and XP as LV_K × level,
+// so Lv 60 counts as much as the old Lv 100
+const LV_K = 100 / MAX_CMD_LEVEL;
+const starCapAt = (r, s) => Math.max(Math.min(CAP_FLOOR, RARITY_MAX[r]), Math.round(RARITY_MAX[r] * STAR_FRAC[s - 1]));
 const EXCHANGE_RATE = [3, 6, 12, 25, 60];                  // Ember Sigils per commander sigil, by rarity
 const ALTAR_ODDS = [44, 30, 18, 6.5, 1.5];
 const PULL_COST = 10, PITY_EPIC = 30, PITY_LEG = 90;
@@ -85,10 +91,10 @@ const FRAG_CALL = [5, 4, 3, 3, 3], FRAG_RECRUIT = 10;
 const pityLeft = (cap, n) => Math.max(1, cap - n) === 1 ? 'next call' : cap - n;
 const owned = id => !!cmdState(id);
 // commanders who were already past their new cap when rarity caps arrived keep the level they earned (c.held)
-const levelCap = c => { const s = Math.min(6, c.stars || 1), d = cmdDef(c.id), top = RARITY_MAX[d ? d.rarity : 0]; return Math.max(Math.min(20, top), Math.round(top * STAR_FRAC[s - 1]), c.held || 0); };
-const rarityCapText = r => `${RARITY[r].name} commanders reach level ${RARITY_MAX[r]} at 6★ (${STAR_FRAC.map(f => Math.max(Math.min(20, RARITY_MAX[r]), Math.round(RARITY_MAX[r] * f))).join(' / ')} from 1★ to 6★).`;
+const levelCap = c => { const s = Math.min(6, c.stars || 1), d = cmdDef(c.id); return Math.max(starCapAt(d ? d.rarity : 0, s), c.held || 0); };
+const rarityCapText = r => `${RARITY[r].name} commanders reach level ${RARITY_MAX[r]} at 6★ (${STAR_FRAC.map((_, i) => starCapAt(r, i + 1)).join(' / ')} from 1★ to 6★).`;
 // the strongest commander you field: marauders and rivals grow to meet it
-const topCmdLevel = () => G.cmds.reduce((m, c) => Math.max(m, c.level), 1);
+const topCmdLevel = () => Math.round(G.cmds.reduce((m, c) => Math.max(m, c.level), 1) * LV_K);   // on the battle scale (1-100)
 function festivalCmdAvailable(d) { if (!d.unlock.startsWith('festival:')) return true; return currentFestival() && currentFestival().id === d.unlock.split(':')[1]; }
 function altarPool(r) { return COMMANDERS.filter(d => d.rarity === r && festivalCmdAvailable(d)); }
 function rollRarity() {

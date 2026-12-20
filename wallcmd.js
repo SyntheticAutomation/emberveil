@@ -17,7 +17,7 @@ function wallValue(id) {
   const k = typeof cmdKeys === 'function' ? cmdKeys(id, true) : {};
   const lineDef = ['spear', 'archer', 'rider', 'siege'].reduce((s, l) => s + (k[l + '_def'] || 0), 0) / 4;
   const traits = (k.def || 0) + (k.hp || 0) * .7 + (k.ward || 0) + (k.fort || 0) * .5 + lineDef;   // fort: defense behind walls
-  const base = (.04 + .0025 * c.level) * (1 + .1 * ((c.stars || 1) - 1)) * (1 + .1 * d.rarity);
+  const base = (.04 + .0042 * c.level) * (1 + .1 * ((c.stars || 1) - 1)) * (1 + .1 * d.rarity);
   return base + .8 * traits;
 }
 // the walls' bonus from the commanders on them now (away on a march: their post is empty until they return)

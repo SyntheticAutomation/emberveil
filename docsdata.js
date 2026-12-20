@@ -13,7 +13,7 @@ const DocsData = {
   },
   _build() {
     const Ls = Array.from({ length: MAX_LV }, (_, i) => i);           // upgrade from level L to L+1
-    const lv = Array.from({ length: 100 }, (_, i) => i + 1);
+    const lv = Array.from({ length: 100 }, (_, i) => i + 1), lvC = lv.slice(0, MAX_CMD_LEVEL);
     const bld = {};
     for (const id of BIDS) {
       const B = BUILDINGS[id], cat = (typeof BCAT !== 'undefined' && BCAT[id]) || {};
@@ -28,10 +28,10 @@ const DocsData = {
       troops: TT.map(t => { const u = { ...TROOPS[t], ...(typeof NU_BASE !== 'undefined' && NU_BASE[t] ? NU_BASE[t] : {}) }; return { id: t, name: u.name, line: u.line || t.replace(/\d/, ''), tier: u.tier || +t.slice(-1), opens: TIER_UNLOCK[(u.tier || +t.slice(-1)) - 1], atk: u.atk, def: u.def, hp: u.hp, load: u.load, spd: u.spd, cost: u.cost, time: u.time }; }),
       commanders: {
         rarity: RARITY.map((r, i) => ({ name: r.name, max: RARITY_MAX[i], start: RARITY_EDGE[i].start, lead: LEAD_RAR[i], trees: r.trees })),
-        starFrac: STAR_FRAC, roadCost: ROAD_COST,
-        xp: lv.map(L => xpNeed(L)),
-        talent: RARITY.map((_, r) => lv.map(L => L <= RARITY_MAX[r] ? talentPointsAt(r, L, 0) : null)),
-        lead: RARITY.map((_, r) => lv.map(L => L <= RARITY_MAX[r] ? Math.round((400 + 90 * L) * LEAD_RAR[r] / 10) * 10 : null)),
+        starFrac: STAR_FRAC, capFloor: CAP_FLOOR, roadCost: ROAD_COST,
+        xp: lvC.map(L => xpNeed(L)),
+        talent: RARITY.map((_, r) => lvC.map(L => L <= RARITY_MAX[r] ? talentPointsAt(r, L, 0) : null)),
+        lead: RARITY.map((_, r) => lvC.map(L => L <= RARITY_MAX[r] ? Math.round((400 + 150 * L) * LEAD_RAR[r] / 10) * 10 : null)),
       },
       camps: {
         power: lv.map(L => { let p = 0; for (let i = 0; i < 8; i++) p += troopPower(campTroops(L)); return Math.round(p / 8); }),
