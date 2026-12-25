@@ -549,6 +549,35 @@ const QA = (() => {
     for (const d of COMMANDERS.filter(x => !x.custom).slice(0, 260)) for (const a of d.trees.slice(0, 1)) { const h = roadGuideHTML(a, {}, 'x', d.id); if (/undefined|NaN/.test(h)) throw `${d.name} ${a}: ${h.match(/.{30}undefined.{0,20}/)}`; }
     if (!document.body.classList.contains('mobile')) { fitTopbar(); const b = $('#topbar'); if (b.scrollWidth > b.clientWidth + 1) throw 'top bar overflows'; }
   });
+  test('Onboarding', 'Claim all collects every finished chapter and task with one toast', () => {
+    const k0 = G.b.keep, ch0 = { ...G.prog.chapters }, s0 = G.prog.esig, shown = [], q = window.notify;
+    try {
+      G.b.keep = Math.max(k0, 6); for (const c of CHAPTERS) if (c.id.startsWith('keep')) delete G.prog.chapters[c.id];
+      const want = claimableChapters().length; if (want < 2) throw 'fixture: ' + want + ' chapters ready';
+      UI.gsub = 'chap'; if (!/data-pa="claimAll"/.test(guideChaptersHTML())) throw 'no Claim all button';
+      window.notify = m => shown.push(String(m));
+      const n = claimAll('chapters'); if (n !== want) throw `claimed ${n} of ${want}`;
+      if (claimableChapters().length) throw 'chapters left unclaimed';
+      if (G.prog.esig <= s0) throw 'no sigils paid';
+      if (shown.length !== 1 || !/Claimed \d+ chapters: \+\d+ Ember Sigils/.test(shown[0])) throw 'toasts: ' + JSON.stringify(shown);
+      if (/data-pa="claimAll"/.test(guideChaptersHTML())) throw 'button stays after claiming';
+      shown.length = 0; claimAll('chapters'); if (!/Nothing to claim/.test(shown[0] || '')) throw 'empty claim: ' + shown[0];
+    } finally { window.notify = q; G.b.keep = k0; G.prog.chapters = ch0; }
+  });
+  test('Combat', 'The Oracle predicts losses, wounded and dead, and flags a costly victory', () => {
+    const c = G.camps.slice().sort((x, y) => x.lvl - y.lvl)[0], tr = { spear: 300 }, sent = 300;
+    const r = oracle(() => marchSide('you', tr, G.cmds[0].id, G.cmds[1] && G.cmds[1].id, 'camp', terrainAt(c.x, c.y)), enemySide(c), 60);
+    if (!(r.lossLo <= r.loss + 1e-9 && r.loss <= r.lossHi + 1e-9)) throw `range ${r.lossLo} ${r.loss} ${r.lossHi}`;
+    if (Math.abs(r.loss - (1 - r.surv) * sent) > 2) throw `loss ${r.loss} vs survive ${r.surv}`;
+    const k = oracleCasualties(r); if (Math.abs(k.wounded + k.died - r.loss) > 1) throw 'wounded + dead != losses';
+    const W = G.wounded, L = G.b.infirmary;
+    try {
+      if (!/Costly victory/.test(oracleLossHTML({ p: .95, surv: .55, loss: 180, lossLo: 160, lossHi: 200, mend: 0 }, 400))) throw 'no costly flag at 45% losses';
+      if (/Costly victory/.test(oracleLossHTML({ p: .95, surv: .9, loss: 40, lossLo: 30, lossHi: 50, mend: 0 }, 400))) throw 'costly flag at 10% losses';
+      if (/Costly victory/.test(oracleLossHTML({ p: .4, surv: .3, loss: 280, lossLo: 260, lossHi: 300, mend: 0 }, 400))) throw 'costly flag on a likely defeat';
+      G.b.infirmary = 0; const z = oracleCasualties({ loss: 100, mend: 0 }); if (z.wounded !== 0 || z.died !== 100 || !z.full) throw 'no beds should mean all dead';
+    } finally { G.wounded = W; G.b.infirmary = L; }
+  });
   test('Commanders', 'Exchange recruits a met commander', () => { const d = COMMANDERS.find(x => !owned(x.id) && x.unlock === 'altar'); if (!d) return; G.prog.met[d.id] = true; G.prog.esig = 1e5; G.prog.csig[d.id] = 0; exchangeBuy(d.id, 5); exchangeBuy(d.id, 5); if (!owned(d.id)) throw 'not recruited'; });
   test('Commanders', 'Two commanders lead one army', () => { const [a, b] = G.cmds; const S1 = makeSide('you', { spear: 100 }, a.id), S2 = makeSide('you', { spear: 100 }, a.id, b.id); if (!(S2.atk >= S1.atk)) throw 'secondary added nothing'; });
   test('Commanders', 'Legendary questlines are defined', () => { for (const d of COMMANDERS.filter(x => x.rarity === 4 && x.unlock === 'quest')) if (!LEGEND_QUESTS[d.id] || LEGEND_QUESTS[d.id].length !== 3) throw d.id; });

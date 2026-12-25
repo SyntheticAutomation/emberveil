@@ -41,7 +41,7 @@ const Tut = (() => {
     { title: 'Train Lancers', enter: () => { if (UI.asub !== 'train') { UI.asub = 'train'; renderPanel(true); } }, target: () => vis('#tabBody [data-act=train][data-id=spear]'), text: 'Lancers beat Outriders, Outriders beat Longbows, Longbows beat Lancers. Press <b>Train</b> on Lancers.', wait: () => !!G.q.train, done: () => hurry('train') },
     { title: 'Marauders nearby', enter: () => { const c = nearestCamp(); if (c) { R.cam.tx = c.x; R.cam.ty = c.y; R.cam.tz = 1.6; } }, target: () => { const c = nearestCamp(); return c ? mapPt(c.x, c.y, 40) : null; }, text: 'A marauder camp near home. <b>Click it.</b>', wait: () => UI.sel && UI.sel.kind === 'camp' },
     { title: 'Prepare the attack', target: () => vis('#inspect [data-act=attack]'), text: 'Press <b>Attack</b>.', wait: () => !!UI.march || G.marches.some(m => m.owner === 'you') },
-    { title: 'The Oracle', target: () => vis('#modalCard'), text: 'Pick commanders and troops. The <b>Oracle</b> shows your odds. Press <b>March to War</b>.', wait: () => G.marches.some(m => m.owner === 'you') },
+    { title: 'The Oracle', target: () => vis('#modalCard'), text: 'Pick commanders and troops. The <b>Oracle</b> shows your odds and expected losses. Press <b>March to War</b>.', wait: () => G.marches.some(m => m.owner === 'you') },
     { title: 'The clash', enter: () => { closeModal(); firstRep = (G.reports[0] || {}).id; const m = G.marches.find(x => x.owner === 'you' && x.phase === 'out'); if (m) { R.cam.tx = m.x1; R.cam.ty = m.y1; R.cam.tz = 1.6; } }, target: () => { const m = G.marches.find(x => x.owner === 'you'); return m ? mapPt(m.x1, m.y1, 44) : null; }, text: 'Your army is on the road. The battle plays out when it arrives.', wait: () => !!newRep(), tick: () => { for (const m of G.marches) if (m.owner === 'you' && m.phase === 'out' && m.p < .92) m.p = .92; } },
     { title: 'After the battle', enter: () => { const r = newRep(); if (r) openReport(r.id); }, target: () => vis('#modalCard'), text: () => { const r = newRep(); return r && r.win ? 'Victory. Survivors march home with the spoils; the wounded recover in the Healing Halls. Fewer losses next time: try another mix of troops in the Oracle.' : 'A defeat. The wounded recover in the Healing Halls. Train more troops, or pick a weaker camp, and try again.'; } },
     { title: 'Friends and rivals', enter: () => closeModal(), target: () => vis('.tabs [data-tab=realms]'), text: 'Rival realms share the Reach. Open the <b>Realms</b> tab.', wait: () => UI.tab === 'realms' },
@@ -104,6 +104,7 @@ const Tut = (() => {
   const PROGRESS = [
     { title: 'Your guide', enter: () => setTab('guide'), target: () => vis('#tabBody .steward') || vis('#tabBody'), text: 'The Steward suggests what to do next. Daily and weekly tasks pay Ember Sigils.' },
     { title: 'Chapters', target: () => vis('.guidenav'), text: '<b>Now</b>, <b>Tasks</b>, <b>Chapters</b> and <b>Tours</b>. A green number means a reward to claim.' },
+    { title: 'Claim all', enter: () => { UI.gsub = 'chap'; renderPanel(true); }, target: () => vis('#tabBody .claimall') || vis('.guidenav'), text: 'Tasks and Chapters each have <b>Claim all</b> when rewards are ready.' },
     { title: 'Realm talents', enter: () => { setTab('research'); UI.rsub = 'realm'; renderPanel(true); }, target: () => vis('#tabBody'), text: 'Realm Points buy permanent bonuses. One free respec a day.' },
     { title: 'Events and the Legacy', enter: () => { UI.rsub = 'academy'; setTab('legacy'); }, target: () => vis('#tabBody'), text: 'Seasonal <b>events</b>, and from City Level 60 the <b>Legacy</b>: Rift Sieges, Wonders and the Starborne Campaign. Ascension at 100.', final: true },
   ];
@@ -390,7 +391,7 @@ const Tut = (() => {
     exped: { name: 'Expeditions on autopilot', icon: '⚙', desc: 'Camps or gathering on a loop.', steps: EXPED, when: () => UI.tab === 'army' && UI.asub === 'field' && !!el('.cexped') },
     saves: { name: 'Keeping your realm safe', icon: '💾', desc: 'Backups, export, import and recovery.', steps: SAVES, when: () => !!el('#modalCard .svprot') },
     cloud: { name: 'Cloud saves', icon: '☁', desc: 'Your games in Google Drive.', steps: CLOUD_T, when: () => !!el('#modalCard .svcloud') && typeof Cloud !== 'undefined' && Cloud.configured },
-    progress: { name: 'Long-term progress', icon: '❦', desc: 'Tasks, chapters, realm talents and the Legacy.', steps: PROGRESS, when: () => UI.tab === 'guide' },
+    progress: { name: 'Long-term progress', icon: '❦', desc: 'Tasks, chapters and Claim all, realm talents and the Legacy.', steps: PROGRESS, when: () => UI.tab === 'guide' },
   };
 
   /* ---------- engine: tours, back / skip, resume, first-visit offers ---------- */

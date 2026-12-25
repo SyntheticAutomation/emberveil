@@ -338,12 +338,28 @@ function researchTabP() {
   return h;
 }
 
+/* ---------- Claim all: every finished task or chapter, one summary toast ---------- */
+const claimableTasks = () => ['daily', 'weekly'].flatMap(w => (w === 'weekly' ? G.prog.weekly : G.prog.tasks).list.map((t, i) => !t.claimed && taskProg(t) >= t.n ? [w, i] : null)).filter(Boolean);
+const claimableChapters = () => CHAPTERS.filter(c => !G.prog.chapters[c.id] && c.test());
+function claimAll(kind) {
+  const s0 = G.prog.esig, r0 = G.prog.rpBonus || 0, quiet = window.notify; let n = 0;
+  window.notify = () => { };
+  try {
+    if (kind === 'tasks') for (const [w, i] of claimableTasks()) { if (!claimTask(w, i)) n++; }
+    else for (const c of claimableChapters()) { if (!claimChapter(c.id)) n++; }
+  } finally { window.notify = quiet; }
+  invalidateGuide();
+  if (!n) { notify('Nothing to claim right now.'); return 0; }
+  const ds = G.prog.esig - s0, dr = (G.prog.rpBonus || 0) - r0;
+  notify(`Claimed ${plural(n, kind === 'tasks' ? 'task' : 'chapter')}: +${fmt(ds)} Ember Sigils${dr ? `, +${dr} Realm Points` : ''}`, 'good');
+  return n;
+}
+
 /* ---------- Guide ---------- */
 function goRec(act) {
   if (!act) return;
   // claim recommendations collect everything that is ready, right here
-  if (act.claim === 'tasks') { let n = 0; for (const w of ['daily', 'weekly']) (w === 'weekly' ? G.prog.weekly : G.prog.tasks).list.forEach((t, i) => { if (!claimTask(w, i)) n++; }); notify(n ? `Claimed ${n} task${n > 1 ? 's' : ''}` : 'Nothing to claim right now.', n ? 'good' : ''); invalidateGuide(); return true; }
-  if (act.claim === 'chapters') { let n = 0; for (const c of CHAPTERS) if (!G.prog.chapters[c.id] && c.test() && !claimChapter(c.id)) n++; if (!n) notify('Nothing to claim right now.'); invalidateGuide(); return true; }
+  if (act.claim === 'tasks' || act.claim === 'chapters') { claimAll(act.claim); return true; }
   if (act.asub) UI.asub = act.asub; if (act.sub === 'altar') UI.csub = 'altar'; if (act.sub === 'realm') UI.rsub = 'realm';
   if (act.tab) setTab(act.tab);
   if (act.id && act.tab === 'cmd') openCmd(act.id);
@@ -376,6 +392,7 @@ function guideTab() {
 function guideTasksHTML() {
   const P = G.prog; let h = '';
   const taskCard = (set, which, title, reset) => `<div class="sect">${title} <span class="dim small">· resets ${reset}</span></div>` + set.list.map((t, i) => { const p = taskProg(t); return `<div class="card task ${t.claimed ? 'done' : ''}"><div class="row sp"><span class="small">${t.text}</span>${t.claimed ? '<span class="dim small">✔ claimed</span>' : `<button class="btn sm ${p >= t.n ? '' : 'ghost'}" data-pa="claimTask" data-id="${which}:${i}" ${p >= t.n ? '' : 'disabled'}>✦ ${which === 'weekly' ? 30 : 8}</button>`}</div><div class="prog"><i style="width:${p / t.n * 100}%"></i></div><div class="dim small">${fmt(p)} / ${fmt(t.n)}</div></div>`; }).join('') + `<div class="dim small" style="margin:2px 4px 6px">All done: ✦${which === 'weekly' ? 60 : 12} + 1 Realm Point${set.bonus ? ' ✔' : ''}</div>`;
+  const nc = claimableTasks().length; if (nc) h += `<div class="row sp claimall"><span class="small">${plural(nc, 'task')} ready</span><button class="btn sm grn" data-pa="claimAll" data-id="tasks">Claim all</button></div>`;
   h += taskCard(P.tasks, 'daily', 'Daily tasks', 'at midnight') + taskCard(P.weekly, 'weekly', 'Weekly tasks', 'on Monday');
   return h;
 }
@@ -383,6 +400,7 @@ function guideChaptersHTML() {
   const P = G.prog; let h = '';
   const done = CHAPTERS.filter(c => P.chapters[c.id]).length, ready = CHAPTERS.filter(c => !P.chapters[c.id] && c.test()), next = CHAPTERS.filter(c => !P.chapters[c.id] && !c.test()).slice(0, 6);
   h += `<div class="sect">Chapters · ${done} / ${CHAPTERS.length}</div>`;
+  if (ready.length) h += `<div class="row sp claimall"><span class="small">${plural(ready.length, 'chapter')} ready</span><button class="btn sm grn" data-pa="claimAll" data-id="chapters">Claim all</button></div>`;
   for (const c of [...ready, ...next]) h += `<div class="card task"><div class="row sp"><span class="small"><span class="dim">${c.group} ·</span> ${c.text}</span>${c.test() ? `<button class="btn sm" data-pa="claimCh" data-id="${c.id}">✦ ${c.sig}${c.rp ? ` +${c.rp}RP` : ''}</button>` : `<span class="dim small">✦ ${c.sig}</span>`}</div></div>`;
   return h;
 }
@@ -452,6 +470,7 @@ document.addEventListener('click', e => {
     case 'go': if (!goRec(recommendations()[+id].act)) panel = false; break;
     case 'claimTask': { const [w, i] = id.split(':'); err = claimTask(w, +i); break; }
     case 'claimCh': err = claimChapter(id); break;
+    case 'claimAll': claimAll(id); break;
     case 'claimEv': { const [k, i] = id.split(':'); err = claimEvent(k, +i); break; }
     case 'shop': err = festShopBuy(id); break;
     case 'tourney': { const best = G.cmds.filter(c => !c.busy).sort((x, y) => (y.level * (1 + y.stars)) - (x.level * (1 + x.stars)))[0], r = tournamentFight(best && best.id); if (r.err) err = r.err; else notify(r.win ? 'Victory in the arena! On to the next champion.' : `${r.champ} wins this bout. Try again.`, r.win ? 'good' : 'bad'); break; }

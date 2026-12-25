@@ -27,7 +27,7 @@ Not reproduced: the tester's exact City Level 8 planner state (their save is not
 
 | Item | Type | Impact | Complexity | Notes / dependencies |
 |---|---|---|---|---|
-| Claim All for chapter and task rewards (15 clicks → 1) | Design | H | L | Chapters and tasks already track claimable state |
+| ~~Claim All for chapter and task rewards (15 clicks → 1)~~ | Design | H | L | **Done, 20261224b**: button on both Guide lists, one summary toast, tour step, QA test |
 | Opening order: Keep → economy → troops → commander → scout → army → battle → review → first reward equip → diplomacy | Design | H | M | Partly done (battle and review now precede diplomacy). Add scout and equip-reward steps |
 | Persistent "current priorities" card (top 3 actionable goals with Go buttons) | Design | H | M | `progression.js` already ranks advice (`add(75, 'hero', …)`); surface it |
 | Nation recommendation by playstyle (3 questions → 2 suggestions) | Design | M | L | Nation data has curve/rep/fx tags to score against |
@@ -40,8 +40,8 @@ Existing systems to strengthen first (already in code): troop counters, terrain 
 
 | Item | Type | Impact | Complexity |
 |---|---|---|---|
-| Oracle: expected survivors, wounded, permanent losses, with a range (10th–90th percentile) | Design | H | L (oracle already runs 120 sims) |
-| "Costly victory" label when win ≥ 80% but expected losses ≥ 35% | Design | H | L |
+| ~~Oracle: expected losses, wounded, dead, with a range (10th–90th percentile)~~ | Design | H | **Done, 20261224b** |
+| ~~"Costly victory" label when win ≥ 80% but expected losses ≥ 35%~~ | Design | H | **Done, 20261224b** |
 | "Why": top 3 advantages/disadvantages (counter matchups, band weakness, terrain, doctrine) | Design | H | M |
 | Suggested composition (re-run Oracle on 3 alternative mixes within Leadership) | Design | H | M |
 | Compare two saved army presets side by side | Design | M | M |

@@ -427,7 +427,14 @@ function updateMarchSummary() {
     bar.style.width = (r.p * 100) + '%';
     txt.innerHTML = known ? `${Math.round(r.p * 100)}% victory <span class="dim small">· ~${Math.round(r.surv * 100)}% survive</span>` : '<span class="dim">clouded — needs Skywatch</span>';
     if (!known) bar.style.width = '50%';
+    const ora = bar.closest('.oracle'); ora.querySelector('.oraloss')?.remove();
+    if (known && M.kind !== 'gather') ora.insertAdjacentHTML('beforeend', oracleLossHTML(r, sum(tr)));
   }, 120);
+}
+function oracleLossHTML(r, sent) {
+  const c = oracleCasualties(r), costly = r.p >= .8 && r.loss >= .35 * sent;
+  const range = r.lossHi > r.lossLo ? ` <span class="dim">(${fmt(r.lossLo)}–${fmt(r.lossHi)})</span>` : '';
+  return `<div class="oraloss small">${costly ? '<span class="warnchip">Costly victory</span> ' : ''}Losses ~${fmt(Math.round(r.loss))}${range}: ~${fmt(c.wounded)} wounded, ~${fmt(c.died)} dead${c.full ? ' <span class="bad">· Healing Halls full</span>' : ''}</div>`;
 }
 function dispatch() {
   const M = UI.march, e = findTarget(M.tKind, M.tId);

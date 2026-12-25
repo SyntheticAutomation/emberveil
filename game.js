@@ -579,9 +579,16 @@ function battle(A, D) {
   return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: fought, rv: 2, log, routed, terrain, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name] };
 }
 function oracle(mkA, mkD, n = 120) {
-  let w = 0, surv = 0;
-  for (let i = 0; i < n; i++) { const A = mkA(), D = mkD(), r = battle(A, D); if (r.win) w++; surv += sum(r.a1) / Math.max(1, sum(r.a0)); }
-  return { p: w / n, surv: surv / n };
+  let w = 0, surv = 0, mend = 0; const loss = [];
+  for (let i = 0; i < n; i++) { const A = mkA(), D = mkD(), r = battle(A, D); if (r.win) w++; surv += sum(r.a1) / Math.max(1, sum(r.a0)); loss.push(sum(r.a0) - sum(r.a1)); mend = A.mend || 0; }
+  loss.sort((a, b) => a - b); const q = f => loss[Math.min(n - 1, Math.floor(f * n))] || 0;
+  return { p: w / n, surv: surv / n, loss: loss.reduce((a, b) => a + b, 0) / n, lossLo: q(.1), lossHi: q(.9), mend };
+}
+// expected wounded and dead for an attacking march: the Healing Halls take a share of the fallen while beds last
+function oracleCasualties(r) {
+  const share = Math.min(.95, WOUND_SHARE.attack + (r.mend || 0)), free = Math.max(0, woundCap() - woundedTotal());
+  const wounded = Math.min(Math.floor(r.loss * share), free);
+  return { wounded, died: Math.max(0, Math.round(r.loss - wounded)), full: Math.floor(r.loss * share) > free };
 }
 // mentoring: whenever a commander earns XP, everyone else on the roster learns 15% of it
 const CMD_XP_RATE = .5;   // commanders learn at half the original pace, so talent points come slower

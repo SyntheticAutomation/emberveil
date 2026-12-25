@@ -11,6 +11,8 @@ An original browser strategy game about growing a medieval fantasy city into a s
 - **Tutorials.** Guided tours for every system. Every step can be skipped or reversed, and you can replay any tour from the Guide. A step that waits for an action checks that exact action (the Sunfields step waits for Sunfields, and points at the Keep first when the Keep holds Sunfields back). Steps that point into the side panel open the right sub-tab and keep the tour card clear of the panel. *First steps* watches the first battle land and opens its report before moving on to diplomacy.
 - **Notifications.** Toasts are plain text; the same message again folds into one toast with a count; at most four show. The developer console button and hint show only with `?dev` in the address or after the console has been opened once with the backtick key.
 - **Battle rounds.** A report's round count is the number of rounds fought; the replay has one point per round and ends on the report's survivors (a rout's pursuit belongs to the last round).
+- **Oracle losses.** Under the odds, the Oracle gives expected losses with a likely range (10th to 90th percentile of its simulations), split into wounded (three quarters of the fallen, while Healing Hall beds last) and dead. *Costly victory* marks a march that should win (80% or better) but lose at least 35% of its troops.
+- **Claim all.** The Guide's Tasks and Chapters lists collect every finished reward at once, with one summary toast.
 
 ## Player guide
 
