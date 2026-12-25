@@ -294,10 +294,10 @@ function planForecast() {
     for (const s of steps) {
       free.sort((x, y) => x - y); let t = Math.max(free[0], tNow);
       const c = bCost(s.id, s.L); for (const r of RES) res[r] += rate[r] * (t - tNow); tNow = t;
-      let wait = 0; for (const r in c) if (res[r] < c[r]) wait = Math.max(wait, (c[r] - res[r]) / Math.max(1e-6, rate[r]));
+      let wait = 0, wr = null; for (const r in c) if (res[r] < c[r]) { const w = (c[r] - res[r]) / Math.max(1e-6, rate[r]); if (w > wait) { wait = w; wr = r; } }
       if (wait > 0) { for (const r of RES) res[r] += rate[r] * wait; tNow += wait; t = tNow; }
       for (const r in c) res[r] -= c[r];
-      const end = t + bTime(s.id, s.L); free[0] = end; out.push({ ...s, start: t, end, wait });
+      const end = t + bTime(s.id, s.L); free[0] = end; out.push({ ...s, start: t, end, wait, wr });
     }
     p.eta = out.length ? out[out.length - 1].end : 0;
   }
@@ -318,7 +318,7 @@ function nextProject() {
   const P = POLICIES[C.admin.policy] || POLICIES.balanced, k = G.b.keep, cands = [];
   // with only a plan (administrator resting), spare builders still work: they take the policy's best
   // non-Keep upgrades, but never spend what the plan's next steps need
-  const helper = !C.admin.on, need = helper ? planNeed() : null;
+  const helper = !C.admin.on;
   for (const id of BIDS) {
     if (isBuilding(id) || G.b[id] >= MAX_LV || !(typeof bldOpen !== 'function' || bldOpen(id))) continue;
     if (id !== 'keep' && G.b[id] >= k) continue;
@@ -329,7 +329,7 @@ function nextProject() {
     cands.push({ id, u });
   }
   cands.sort((a, b) => b.u - a.u);
-  if (helper) { for (const c of cands.slice(0, 6)) if (canStart(c.id) && afterNeed(bCost(c.id, G.b[c.id]), need)) return { id: c.id, why: 'helper' }; return null; }
+  if (helper) { for (const c of cands.slice(0, 6)) if (canStart(c.id) && planDelay(bCost(c.id, G.b[c.id])) <= PLAN_SLACK) return { id: c.id, why: 'helper' }; return null; }
   C.saving = null;
   for (const c of cands.slice(0, 3)) if (canStart(c.id, true)) return { id: c.id, why: 'admin' };
   // none of the top three is affordable above the reserve: save for the best one only if it's close (10 minutes),
@@ -352,6 +352,34 @@ function planNeed() {
   for (const p of G.city.plan) { if (G.b[p.id] >= p.to) continue; const s = planSteps(p.id, p.to, b).find(x => x.L >= G.b[x.id]); if (!s) continue;
     const L = isBuilding(s.id) && s.L === G.b[s.id] ? s.L + 1 : s.L; const c = bCost(s.id, Math.min(L, MAX_LV - 1)); for (const r in c) need[r] = (need[r] || 0) + c[r]; }
   return need;
+}
+// the plan's next step that cannot start yet for want of resources: the work spare builders must not hold up
+function planBlocked() {
+  const b = { ...G.b };
+  for (const p of G.city.plan) { if (G.b[p.id] >= p.to) continue; const s = planSteps(p.id, p.to, b).find(x => x.L === G.b[x.id] && !isBuilding(x.id)); if (!s) continue;
+    const c = bCost(s.id, s.L); if (!afford(c)) return { id: s.id, L: s.L, c }; }
+  return null;
+}
+const resWait = (need, have) => { let w = 0; for (const r in need) { const d = need[r] - (have[r] || 0); if (d > 0) w = Math.max(w, d / Math.max(1e-6, prodRate(r))); } return w; };
+// seconds by which spending c now pushes back the plan's next blocked step (0 if nothing in the plan is waiting)
+function planDelay(c) {
+  const B = planBlocked(); if (!B) return 0;
+  const after = { ...G.res }; for (const r in c) after[r] -= c[r];
+  const w0 = resWait(B.c, G.res), w1 = resWait(B.c, after);
+  return Math.max(0, w1 - w0) - Math.max(0, .1 * w0);   // a tenth of the existing wait is free slack
+}
+const PLAN_SLACK = 120;
+// why a builder stands idle, in plain words
+function idleReason() {
+  const C = ensureCity();
+  if (C.paused) return 'the plan and administrator are paused';
+  if (!C.plan.length && !C.admin.on) return '';
+  const B = C.plan.length ? planBlocked() : null;
+  if (C.admin.on && C.saving && BUILDINGS[C.saving.id]) return `administrator saving for ${BUILDINGS[C.saving.id].name}${C.saving.w < Infinity ? ` (~${fmtT(C.saving.w)})` : ''}${(C.admin.reserve || 0) > 0 ? ', keeping its reserve' : ''}`;
+  if (B) { const r = Object.keys(B.c).filter(r => G.res[r] < B.c[r]).sort((a, b) => (B.c[b] - G.res[b]) / prodRate(b) - (B.c[a] - G.res[a]) / prodRate(a))[0];
+    return `${BUILDINGS[B.id].name} → Lv ${B.L + 1} needs ${fmt(Math.ceil(B.c[r] - G.res[r]))} more ${RES_NAME[r]} (~${fmtT(resWait(B.c, G.res))})${C.admin.on ? '' : '; nothing affordable would keep it on schedule'}`; }
+  if (C.admin.on && (C.admin.reserve || 0) > 0) return 'nothing affordable above the administrator\'s reserve';
+  return 'nothing affordable to build';
 }
 const afterNeed = (c, need) => Object.keys(c).every(r => G.res[r] - c[r] >= (need[r] || 0));
 function canStart(id, admin) {
@@ -421,8 +449,12 @@ function prodBreakdown(r) {
   return rows;
 }
 function bottleneck() {
-  // which resource most delays the plan (or the next sensible upgrade)?
-  const steps = planForecast(); const need = {}; for (const s of steps.slice(0, 8)) { const c = bCost(s.id, s.L); for (const r in c) need[r] = (need[r] || 0) + c[r]; }
+  // which resource holds up the plan's next works: the first step that has to wait for income, and how long
+  // (the forecast already spends earlier steps' costs and counts income until each step starts)
+  const steps = planForecast();
+  const s = steps.find(x => x.wait > 60 && x.wr); if (s) return { r: s.wr, t: s.wait, id: s.id, L: s.L, at: s.start };
+  if (steps.length) return null;
+  const need = {};
   if (!steps.length) for (const id of BIDS) if (G.b[id] < G.b.keep || id === 'keep') { const c = bCost(id, G.b[id]); for (const r in c) need[r] = (need[r] || 0) + c[r] / BIDS.length; }
   let worst = null; for (const r in need) { const t = Math.max(0, need[r] - G.res[r]) / Math.max(1e-6, prodRate(r)); if (!worst || t > worst.t) worst = { r, t }; }
   return worst && worst.t > 60 ? worst : null;

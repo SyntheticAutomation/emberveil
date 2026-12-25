@@ -89,7 +89,7 @@ function fragDrop(minR, maxR, n) {
 }
 // open a chest: returns the lines of what was inside
 function openChest(kind, lvl) {
-  const L = campLoot(lvl), out = [], res = r => { const n = Math.round(L * (kind === 'wood' ? .3 : kind === 'iron' ? .6 : 1.2) * (r === 'gold' ? .3 : 1) * (.7 + Math.random() * .6)); G.res[r] += n; out.push(`${ic(r)} ${fmt(n)}`); };
+  const L = campLoot(lvl), out = [], res = r => { const n = Math.round(L * (kind === 'wood' ? .3 : kind === 'iron' ? .6 : 1.2) * (r === 'gold' ? .3 : 1) * (.7 + Math.random() * .6)); G.res[r] += n; out.push(`${fmt(n)} ${RES_NAME[r]}`); };
   const spd = () => {};   // chests no longer hold speedups (those come from building up and the Wayfarer's Road)
   if (kind === 'wood') { res(pick(['food', 'wood', 'stone'])); if (Math.random() < .5 && typeof giveMat === 'function') { const k = pick(Object.keys(MATS).filter(x => x !== 'glass')); giveMat(k, 1); out.push(`${MATS[k].icon} 1 ${MATS[k].name}`); } }
   if (kind === 'iron') { const a = pick(RES), b = pick(RES.filter(r => r !== a)); res(a); res(b); out.push(`✦ ${giveSigils(1 + Math.floor(Math.random() * 3), 'an iron chest')} Ember Sigils`); if (Math.random() < .6) spd(900); }
@@ -115,7 +115,9 @@ function campSpoils(m, c, loot) {
   if (!m.auto || rare) notify(`${CHESTS[best.kind].icon} ${chests.map(x => CHESTS[x.kind].name).join(' + ')} from the ${B ? B.name : 'camp'}: ${[...chests.flatMap(x => x.items), ...drops].slice(0, 5).join(' · ')}${chests.flatMap(x => x.items).length + drops.length > 5 ? ' …' : ''}`, rare ? 'season' : 'good');
   return sp;
 }
-const spoilsHTML = sp => !sp ? '' : `<div class="card spoilcard"><div class="mute small">CHESTS AND FINDS</div>${sp.chests.map(x => `<div class="row" style="gap:8px;align-items:flex-start"><span style="font-size:20px">${CHESTS[x.kind].icon}</span><div><b style="color:${CHESTS[x.kind].col}">${CHESTS[x.kind].name}</b><div class="small">${x.items.join(' · ')}</div></div></div>`).join('')}${sp.drops.length ? `<div class="small mt">${sp.drops.join(' · ')}</div>` : ''}</div>`;
+// rewards are kept as plain text; icons are added only where HTML is drawn (older reports already hold their icons)
+const spoilItemHTML = s => { s = String(s); if (/<svg/.test(s)) return s; const e = esc(s); for (const r of RES) { const m = e.match(new RegExp(`^([\\d.,]+[KMB]?) ${RES_NAME[r]}$`)); if (m) return `${ic(r)} ${m[1]}`; } return e; };
+const spoilsHTML = sp => !sp ? '' : `<div class="card spoilcard"><div class="mute small">CHESTS AND FINDS</div>${sp.chests.map(x => `<div class="row" style="gap:8px;align-items:flex-start"><span style="font-size:20px">${CHESTS[x.kind].icon}</span><div><b style="color:${CHESTS[x.kind].col}">${CHESTS[x.kind].name}</b><div class="small">${x.items.map(spoilItemHTML).join(' · ')}</div></div></div>`).join('')}${sp.drops.length ? `<div class="small mt">${sp.drops.map(spoilItemHTML).join(' · ')}</div>` : ''}</div>`;
 
 // the camp card: who they are, what they're weak to, what they pay, and the chest odds
 function bandCardHTML(c) {

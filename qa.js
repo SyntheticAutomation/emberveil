@@ -486,6 +486,69 @@ const QA = (() => {
     for (let r = 0; r < 5; r++) if (talentPointsAt(r, RARITY_MAX[r], 0) < roadCost(r)) throw 'rarity ' + r + ' cannot finish its road';
     const c = G.cmds[0], l0 = c.level; try { c.level = 30; const t = topCmdLevel(); if (G.cmds.every(x => x === c || x.level <= 30) && t !== 50) throw 'topCmdLevel ' + t; } finally { c.level = l0; }
   });
+  test('Fixes', 'Tutorial: the Sunfields step waits for Sunfields, and points at the Keep when the Keep holds it back', () => {
+    const st = Tut.STEPS.find(x => x.title === 'Grow the economy'), b0 = { ...G.b }, q0 = JSON.stringify(G.q);
+    try {
+      for (const k of BUILD_Q) G.q[k] = null; G.b.keep = 1; G.b.farm = 1;
+      const t = typeof st.text === 'function' ? st.text() : st.text; if (!/Keep/.test(t)) throw 'did not name the Keep: ' + t;
+      G.q.build = { id: 'keep', start: G.t, end: G.t + 60 }; if (st.wait()) throw 'a Keep upgrade finished the Sunfields step';
+      G.q.build = null; G.b.keep = 2; const t2 = st.text(); if (!/Sunfields/.test(t2) || /Keep first/.test(t2)) throw 'still pointed at the Keep: ' + t2;
+      G.q.build = { id: 'farm', start: G.t, end: G.t + 60 }; if (!st.wait()) throw 'Sunfields upgrade did not finish the step';
+    } finally { Object.assign(G.b, b0); Object.assign(G.q, JSON.parse(q0)); }
+  });
+  test('Fixes', 'Toasts never show markup, chest rewards are plain text, and repeats fold into one', () => {
+    const box = $('#toasts'), n0 = box.children.length;
+    UI.toast(`${ic('wood')} 1,200 test <b>bold</b>`); const last = box.lastElementChild; if (/[<>]/.test(last.textContent) || !/1,200 test bold/.test(last.textContent)) throw 'toast showed markup: ' + last.textContent;
+    UI.toast('QA repeat'); UI.toast('QA repeat'); const rep = [...box.children].filter(x => x.dataset.txt === 'QA repeat'); if (rep.length !== 1 || !/×2$/.test(rep[0].textContent)) throw 'repeats not folded';
+    const r0 = { ...G.res }; try { for (const k of ['wood', 'iron', 'gold', 'ember']) for (const it of openChest(k, 5)) if (/[<>]/.test(it)) throw `${k} chest item holds markup: ${it}`; } finally { Object.assign(G.res, r0); }
+    if (!/<svg/.test(spoilItemHTML('1,200 Timber'))) throw 'spoils card lost its icon';
+    [...box.children].slice(n0).forEach(x => x.remove());
+  });
+  test('Fixes', 'Battles: rounds counted from one, the replay ends on the report, routs and one-round fights', () => {
+    const seen = { rout: 0, one: 0, loss: 0, win: 0 };
+    for (let i = 0; i < 400; i++) {
+      const lvl = 1 + (i % 12), mine = { spear: 20 + (i * 37) % 400, archer: (i * 53) % 300, rider: (i * 71) % 250 };
+      const A = marchSide('you', mine, G.cmds[0].id, G.cmds[1] && G.cmds[1].id, 'camp', null), D = makeSide('camp', campTroops(lvl), null); D.abil = campAbilities(lvl);
+      const r = battle(A, D);
+      if (r.tl.length !== r.rounds + 1) throw `timeline ${r.tl.length} points for ${r.rounds} rounds`;
+      const last = r.tl[r.tl.length - 1]; if (last[0] !== sum(r.a1) || last[1] !== sum(r.d1)) throw `replay ends ${last} but the report says ${sum(r.a1)},${sum(r.d1)}`;
+      if (r.mtl && r.mtl.length > r.tl.length) throw 'morale line longer than the battle';
+      if (r.routed) seen.rout++; if (r.rounds === 1) seen.one++; r.win ? seen.win++ : seen.loss++;
+    }
+    if (!seen.win || !seen.loss) throw 'test armies did not cover wins and losses ' + JSON.stringify(seen);
+    const rep = { rv: 2, rounds: 1 }, old = { rounds: 0 }; if (roundsOf(rep) !== 1 || roundsOf(old) !== 1 || plural(1, 'round') !== '1 round' || plural(9, 'round') !== '9 rounds') throw 'round wording';
+  });
+  test('Fixes', 'The march bonuses panel reads the troops on the sliders', () => {
+    const c = G.camps[0]; if (!c || G.cmds.length < 2) return; const s0 = UI.sel, t0 = { ...G.troops };
+    try {
+      G.troops.spear = Math.max(G.troops.spear, 200); G.troops.archer = Math.max(G.troops.archer, 200); G.troops.rider = Math.max(G.troops.rider, 200);
+      UI.sel = { kind: 'camp', id: c.id }; openMarch('attack'); const M = UI.march; if (!M) throw 'no march window'; M.cmd = M.cmd || G.cmds[0].id; M.cmd2 = M.cmd2 || G.cmds.find(x => x.id !== M.cmd).id; renderMarch();
+      for (const t of TT) M.troops[t] = 0; renderMarch();
+      const sl = $('#modalCard [data-mt="archer"]'); if (!sl) throw 'no archer slider'; sl.value = 50; sl.dispatchEvent(new Event('input', { bubbles: true }));
+      const fx = $('#modalCard .mqfx'); if (fx && /no Archers sent/.test(fx.textContent) && /archer/i.test(fx.textContent)) throw 'bonuses still say no archers after the slider moved';
+      if (M.troops.archer !== 50) throw 'slider did not set the march';
+    } finally { closeModal(); UI.march = null; UI.sel = s0; Object.assign(G.troops, t0); }
+  });
+  test('Fixes', 'Planner: spare builders take affordable work that does not hold up the plan; the bottleneck is the next step, not the whole queue', () => {
+    const C = ensureCity(), snap = JSON.stringify({ plan: C.plan, admin: C.admin, b: G.b, res: G.res, q: G.q });
+    try {
+      for (const k of BUILD_Q) G.q[k] = null; C.admin.on = false; C.paused = false;
+      for (const id of BIDS) G.b[id] = Math.max(G.b[id] || 0, 9); G.b.keep = 10; G.b.quarry = 5;
+      const big = bCost('keep', 10); for (const r of RES) G.res[r] = 0;
+      for (const r in bCost('quarry', 5)) G.res[r] = bCost('quarry', 5)[r] * 1.01;
+      C.plan = [{ id: 'keep', to: 11 }];
+      const B = planBlocked(); if (!B || B.id !== 'keep') throw 'blocked step not found';
+      const d = planDelay(bCost('quarry', 5)); const n = nextProject();
+      if (d <= PLAN_SLACK && (!n || n.why !== 'helper')) throw `a spare builder stayed idle (delay ${Math.round(d)}s)`;
+      if (!/needs .* more/.test(idleReason())) throw 'idle reason is vague: ' + idleReason();
+      C.plan = [{ id: 'keep', to: 11 }, { id: 'farm', to: 30 }, { id: 'mill', to: 30 }]; const bn = bottleneck(), fc = planForecast(), first = fc.find(x => x.wait > 60);
+      if (bn && first && Math.abs(bn.t - first.wait) > 1) throw 'bottleneck is not the next step\'s wait';
+    } finally { const o = JSON.parse(snap); C.plan = o.plan; C.admin = o.admin; Object.assign(G.b, o.b); Object.assign(G.res, o.res); Object.assign(G.q, o.q); }
+  });
+  test('Fixes', 'Road guides never print undefined; the top bar never overlaps itself', () => {
+    for (const d of COMMANDERS.filter(x => !x.custom).slice(0, 260)) for (const a of d.trees.slice(0, 1)) { const h = roadGuideHTML(a, {}, 'x', d.id); if (/undefined|NaN/.test(h)) throw `${d.name} ${a}: ${h.match(/.{30}undefined.{0,20}/)}`; }
+    if (!document.body.classList.contains('mobile')) { fitTopbar(); const b = $('#topbar'); if (b.scrollWidth > b.clientWidth + 1) throw 'top bar overflows'; }
+  });
   test('Commanders', 'Exchange recruits a met commander', () => { const d = COMMANDERS.find(x => !owned(x.id) && x.unlock === 'altar'); if (!d) return; G.prog.met[d.id] = true; G.prog.esig = 1e5; G.prog.csig[d.id] = 0; exchangeBuy(d.id, 5); exchangeBuy(d.id, 5); if (!owned(d.id)) throw 'not recruited'; });
   test('Commanders', 'Two commanders lead one army', () => { const [a, b] = G.cmds; const S1 = makeSide('you', { spear: 100 }, a.id), S2 = makeSide('you', { spear: 100 }, a.id, b.id); if (!(S2.atk >= S1.atk)) throw 'secondary added nothing'; });
   test('Commanders', 'Legendary questlines are defined', () => { for (const d of COMMANDERS.filter(x => x.rarity === 4 && x.unlock === 'quest')) if (!LEGEND_QUESTS[d.id] || LEGEND_QUESTS[d.id].length !== 3) throw d.id; });

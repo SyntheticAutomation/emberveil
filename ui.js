@@ -28,12 +28,29 @@ const prog = (q, cls = '') => `<div class="prog ${cls}"><i style="width:${q.end 
 /* ---------- toasts ---------- */
 function notify(msg, kind = 'info') {
   const box = $('#toasts'); if (!box) return;
-  const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = msg; box.appendChild(d);
-  while (box.children.length > 5) box.firstChild.remove();
-  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 500); }, kind === 'season' ? 5200 : 4200);
+  // toasts are plain text: any markup that slips in (an icon, a <b>) is dropped rather than shown as code
+  const txt = String(msg).replace(/<svg[\s\S]*?<\/svg>/gi, '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s{2,}/g, ' ').trim();
+  // the same message again while it is still showing: one toast with a count, and its timer restarts
+  const same = [...box.children].find(x => x.dataset.txt === txt && !x.classList.contains('out'));
+  if (same) { const n = (+same.dataset.n || 1) + 1; same.dataset.n = n; same.textContent = `${txt} ×${n}`; clearTimeout(same._t); same._t = setTimeout(() => { same.classList.add('out'); setTimeout(() => same.remove(), 500); }, 4200); return; }
+  const d = document.createElement('div'); d.className = 'toast ' + kind; d.textContent = txt; d.dataset.txt = txt; box.appendChild(d);
+  while (box.children.length > 4) box.firstChild.remove();
+  d._t = setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 500); }, kind === 'season' ? 5200 : 4200);
 }
 
 /* ---------- top bar ---------- */
+// hide the least important chips, one at a time, until nothing in the bar overlaps
+function fitTopbar() {
+  const bar = $('#topbar'); if (!bar || document.body.classList.contains('mobile')) return;
+  const order = ['#weatherChip', '#seasonChip', '#powerChip', '#topbar .brand'].map(s => document.querySelector(s)).filter(Boolean);
+  order.forEach(e => e.classList.remove('fitoff'));
+  const over = () => bar.scrollWidth > bar.clientWidth + 1 || [...bar.children].some(c => c.scrollWidth > c.clientWidth + 1);
+  for (const e of order) { if (!over()) break; e.classList.add('fitoff'); }
+}
+UI.toast = notify;   // the toast itself, for tests (other code wraps notify)
+addEventListener('resize', () => requestAnimationFrame(fitTopbar));
+setInterval(fitTopbar, 2000);
+
 /* ---------- the resource bar: every resource, with a hover card (sources, income per hour, uses, protection) ---------- */
 ICON.metal = `<svg viewBox="0 0 24 24"><defs><linearGradient id="gM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f4ff"/><stop offset="1" stop-color="#5a7cae"/></linearGradient></defs><path d="M12 2.5l7.5 4.5v9L12 21.5 4.5 16V7z" fill="url(#gM)" stroke="#2c3e5e" stroke-width=".8"/><path d="M12 2.5v19M4.5 7l15 9M19.5 7l-15 9" stroke="#ffffff" stroke-opacity=".35" stroke-width=".6"/></svg>`;
 ICON.esig = `<svg viewBox="0 0 24 24"><defs><radialGradient id="gE"><stop offset="0" stop-color="#fff3c4"/><stop offset=".6" stop-color="#ff9a3d"/><stop offset="1" stop-color="#a8381c"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#gE)" stroke="#6b2410" stroke-width=".8"/><path d="M12 6.5c1.6 2.2 3 3.4 3 5.6a3 3 0 0 1-6 0c0-1.2.6-2 1.2-2.6.1 1 .6 1.6 1.2 1.8-.4-1.8.2-3.4.6-4.8z" fill="#fff6d8"/></svg>`;
@@ -67,6 +84,8 @@ function initTopbar() {
   if (G.resLog) delete G.resLog;   // the old batch-income sampler is gone
   $('#speedChip').onclick = () => { const s = [1, 2, 5, 20]; G.speed = s[(s.indexOf(G.speed) + 1) % s.length] || 1; G.paused = false; };
   $('#devBtn').onclick = () => Con.toggle();
+  // developer tools stay out of sight in ordinary play: ?dev (or ?qa) in the address, or opening the console once, shows them
+  if (/[?&](dev|qa)\b/.test(location.search) || localStorage.getItem('emberveil.dev')) document.body.classList.add('dev');
 }
 function updateTopbar() {
   for (const x of XRES) { $('#r_' + x.id).textContent = fmt(x.get()); const e = x.rate ? x.rate() : null; $('#rr_' + x.id).textContent = e == null ? '' : `+${fmt(e)}/h`; /* only resources produced on a timer show an income */ }
@@ -155,7 +174,7 @@ function researchTab() {
 function reportsTab() {
   if (!G.reports.length) return `<div class="card idle" style="margin-top:10px">No battles recorded yet. Strike a Marauder camp to begin your chronicle.</div>`;
   return `<div class="sect">Battle Chronicle</div>` + G.reports.map(r => `<div class="card rep" data-act="report" data-id="${r.id}"><div class="badge ${r.win ? 'win' : 'loss'}">${r.win ? 'V' : 'D'}</div>
-    <div class="grow"><div class="h">${r.title}</div><div class="mute small">${r.youAtk ? 'Assault' : 'Defense'} · ${fmtWhen(r.at || wallAt(r.t))} · ${r.rounds} rounds</div></div><span class="dim">›</span></div>`).join('');
+    <div class="grow"><div class="h">${r.title}</div><div class="mute small">${r.youAtk ? 'Assault' : 'Defense'} · ${fmtWhen(r.at || wallAt(r.t))} · ${plural(roundsOf(r), 'round')}</div></div><span class="dim">›</span></div>`).join('');
 }
 function dipBtn(k, act, label, score, need, cls = 'ghost') {
   const ok = score == null || score >= need;
@@ -460,7 +479,7 @@ function battleLogHTML(r) {
     ? `<div class="bl round"><span class="br">R${e.r + 1}</span><span class="dim">${an} lost ${fmt(e.la)} · ${dn} lost ${fmt(e.ld)}</span></div>`
     : `<div class="bl"><span class="br">R${e.r + 1}</span><span class="bi">${FX_ICON[e.fx] || '✧'}</span><span><b style="color:${e.side === 'A' ? ac : dc}">${e.by}</b> <i>${e.name}</i>: ${e.text}</span></div>`).join('');
   const n = r.log.filter(e => !e.round).length;
-  return `<div class="sect">Battle Log <span class="dim small">· ${n} ability${n === 1 ? '' : ' moves'} over ${r.rounds + 1} rounds</span> <button class="btn ghost sm" data-act="logall" style="float:right">${all ? 'Moves only' : 'Show every round'}</button></div>
+  return `<div class="sect">Battle Log <span class="dim small">· ${n} ability${n === 1 ? '' : ' moves'} over ${plural(roundsOf(r), 'round')}</span> <button class="btn ghost sm" data-act="logall" style="float:right">${all ? 'Moves only' : 'Show every round'}</button></div>
     <div class="blog">${lines || '<div class="dim small">No abilities fired: neither side had a commander with battle moves.</div>'}</div>`;
 }
 function drawTimeline() {
@@ -489,7 +508,7 @@ function drawTimeline() {
   const i = UI.reportIdx, px = X(i);
   x.strokeStyle = 'rgba(255,240,200,.7)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(px, pad); x.lineTo(px, H - pad); x.stroke(); x.setLineDash([]);
   for (const [k, col] of [[0, r.att.color], [1, r.def.color]]) { x.fillStyle = '#fff'; x.beginPath(); x.arc(px, Y(r.tl[i][k]), 4.5, 0, TAU); x.fill(); x.fillStyle = col; x.beginPath(); x.arc(px, Y(r.tl[i][k]), 3, 0, TAU); x.fill(); }
-  const t = $('#tlt'); if (t) t.innerHTML = `Round ${i} · <span style="color:${r.att.color}">${fmt(r.tl[i][0])}</span> vs <span style="color:${r.def.color}">${fmt(r.tl[i][1])}</span>`;
+  const t = $('#tlt'); if (t) t.innerHTML = `${i ? 'Round ' + i : 'Start'} · <span style="color:${r.att.color}">${fmt(r.tl[i][0])}</span> vs <span style="color:${r.def.color}">${fmt(r.tl[i][1])}</span>`;
 }
 function playReplay() {
   if (!UI.report) return; UI.reportIdx = 0; const n = UI.report.tl.length;
@@ -650,7 +669,7 @@ function initInput() {
 
   const keys = {};
   addEventListener('keydown', e => {
-    if (e.key === '`' || e.key === '~') { e.preventDefault(); Con.toggle(); return; }
+    if (e.key === '`' || e.key === '~') { e.preventDefault(); document.body.classList.add('dev'); try { localStorage.setItem('emberveil.dev', '1'); } catch (_) { } Con.toggle(); return; }
     if (e.key === 'Escape') { if (!$('#console').classList.contains('hidden')) Con.toggle(false); else if (!$('#modal').classList.contains('hidden')) closeModal(); else { UI.sel = null; renderInspect(); } return; }
     if (e.target.tagName === 'INPUT') return;
     keys[e.key.toLowerCase()] = true;
@@ -743,6 +762,9 @@ function hitTest(x, y) {
 }
 
 /* ---------- saves menu ---------- */
+// reports saved before rounds counted from one stored the last round's index
+const roundsOf = r => r.rv ? r.rounds : (r.rounds || 0) + 1;
+const plural = (n, w, ws) => `${fmt(n)} ${n === 1 ? w : ws || w + 's'}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function ago(ms) { const s = (Date.now() - ms) / 1000; return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : new Date(ms).toLocaleDateString(); }
 function openSaves(mode) {

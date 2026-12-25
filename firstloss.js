@@ -32,7 +32,7 @@ function firstLossHTML(e) {
   const free = typeof woundCap === 'function' ? Math.max(0, woundCap() - woundedTotal()) : 0, healT = rate > 0 ? W.wounded / rate : 0;
   const foeCol = e.foe.color || '#ff8f7a';
   return `<div class="flmodal"><div class="flhead"><div class="flicon">🏚</div><div><div class="h big" style="font-size:22px">${CN()} has fallen</div>
-      <div class="mute small"><b style="color:${foeCol}">${esc(e.foe.name)}</b> broke through your defenses after ${e.rounds || '?'} rounds.</div></div></div>
+      <div class="mute small"><b style="color:${foeCol}">${esc(e.foe.name)}</b> broke through your defenses after ${e.rounds ? plural(e.rounds, 'round') : 'a fight'}.</div></div></div>
     <div class="flkv"><div><small>You felled</small><b class="w">${fmt(e.felled)}</b><span>${flPct(e.felled, theirSent)}% of their ${fmt(theirSent)}</span></div>
       <div><small>You lost</small><b class="l">${fmt(e.lost)}</b><span>${flPct(e.lost, e.sent)}% of your ${fmt(e.sent)}</span></div>
       <div><small>They carried off</small><b>${loot ? '' : '—'}</b><span>${loot || 'nothing: your vaults held'}</span></div></div>

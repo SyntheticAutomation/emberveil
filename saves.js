@@ -236,6 +236,7 @@ const Saves = (() => {
     loadCurrent() { const id = api.current(); if (!id) return null; const { best } = readSlot(id); return best ? best.data : null; },
     // what boot() starts from: saved data, null for a new game; a damaged save opens the recovery screen instead
     async boot() {
+      if (window.__noSave && /[?&]fresh\b/.test(location.search)) return null;   // testing: a brand-new realm that is never saved
       const id = api.current(); if (!id) return null;
       const { best, all } = readSlot(id), known = read().some(s => s.id === id);
       if (best) {

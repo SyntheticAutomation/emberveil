@@ -40,11 +40,11 @@ function recordCampFight(m, t, res, A, rep) {
   const noFat = !!(A.ks_longwar || A.ks_supply || (A.doctrine && A.doctrine.supply));
   const e = {
     id: G.nextId++, at: Date.now(), lvl: t.lvl, win: !!res.win, auto: !!m.auto, cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, cmd2: m.cmd2 || null,
-    lv: m.cmd && cmdState(m.cmd) ? cmdState(m.cmd).level : 0, terr: res.terrain || null, rounds: res.rounds + 1,
+    lv: m.cmd && cmdState(m.cmd) ? cmdState(m.cmd).level : 0, terr: res.terrain || null, rounds: res.rounds,
     routed: res.routed === 'A' ? 'you' : res.routed === 'D' ? 'them' : null, mine, foe,
     lossF: (a0 - sum(res.a1)) / Math.max(1, a0), killF: (d0 - sum(res.d1)) / Math.max(1, d0),
     pow: Object.values(linePower(res.a0)).reduce((x, y) => x + y, 0) / Math.max(1, Object.values(linePower(res.d0)).reduce((x, y) => x + y, 0) * (t.kind === 'camp' ? campWarlord(t.lvl) : 1)),   // the camp warlord hardens high camps
-    my: moves('A').slice(0, 8), their: moves('D').slice(0, 8), fat: res.rounds >= 10 && !noFat,
+    my: moves('A').slice(0, 8), their: moves('D').slice(0, 8), fat: res.rounds >= 11 && !noFat,
     waver: res.log.some(x => x.side === 'A' && x.name === 'Morale wavers'), ks: ksOf(A).map(k => k),
     terrBonus: res.terrain ? A[res.terrain] || 0 : 0, rep: rep ? rep.id : null,
   };

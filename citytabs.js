@@ -53,7 +53,7 @@ function revealCity(sel) {
   for (const [k] of subs) {
     if (k === was) continue;
     UI[key] = k; t.innerHTML = TABS[UI.tab]();
-    if (t.content.querySelector(sel)) { renderPanel(true); return revealCity(sel); }
+    if (t.content.querySelector(sel.replace(/^#tabBody\s+/, '') || sel)) { renderPanel(true); return revealCity(sel); }   // the template is the panel's inside: drop a #tabBody prefix
   }
   UI[key] = was; return null;
 }

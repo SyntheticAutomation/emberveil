@@ -541,7 +541,7 @@ function battle(A, D) {
   const BA = mkB(a0), BD = mkB(d0); BA.other = BD; BD.other = BA;
   const terrain = A.terrain || D.terrain || null, siege = !!D.isCity;
   const sa = fieldMods(A, D, siege, true, terrain), sd = fieldMods(D, A, siege, false, terrain);
-  let lostA = 0, lostD = 0, r = 0, routed = null;
+  let lostA = 0, lostD = 0, r = 0, routed = null, fought = 0;
   if (D0 > 0 && A0 > 0) for (; r < 60; r++) {
     const ma = roundMods(A, r, a, d, A0), md = roundMods(D, r, d, a, D0);
     const l0 = log.length, xa = abilityRound(A, BA, r, a, d, A0, D0, lostA, log, 'A'), xd = abilityRound(D, BD, r, d, a, D0, A0, lostD, log, 'D');
@@ -566,14 +566,17 @@ function battle(A, D) {
     mtl.push([Math.max(0, BA.morale), Math.max(0, BD.morale)]);
     if (rA || rD) {
       routed = rA && rD ? (ta / A0 < td / D0 ? 'A' : 'D') : rA ? 'A' : 'D';
-      const loser = routed === 'A' ? a : d; for (const k of TT) loser[k] *= .92;   // the pursuit
-      tl.push([sum(a), sum(d)]); break;
+      const loser = routed === 'A' ? a : d; for (const k of TT) loser[k] *= .92;   // the pursuit ends this same round
+      fought = r + 1; break;
     }
-    if (ta <= A0 * .06 || td <= D0 * .06) break;
+    if (ta <= A0 * .06 || td <= D0 * .06) { fought = r + 1; break; }
   }
+  if (!fought) fought = r;
   const win = routed ? routed === 'D' : D0 <= 0 || (A0 > 0 && sum(a) / A0 > sum(d) / D0);
   for (const k of TT) { a[k] = Math.round(a[k]); d[k] = Math.round(d[k]); }
-  return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: r, log, routed, terrain, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name] };
+  // one timeline point per round fought, the last one exactly the survivors in the report
+  tl.length = fought + 1; mtl.length = Math.min(mtl.length, fought + 1); tl[fought] = [sum(a), sum(d)];
+  return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: fought, rv: 2, log, routed, terrain, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name] };
 }
 function oracle(mkA, mkD, n = 120) {
   let w = 0, surv = 0;
@@ -730,7 +733,7 @@ function makeReport(m, t, res, loot, helpers = []) {
     title: youAtk ? `${t.kind === 'camp' ? `Marauder Camp Lv ${t.lvl}` : t.name}` : `Defense of ${CN()}`,
     att: { name: ownerName(m.owner), color: ownerColor(m.owner), cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, warlord: m.cmd === 'ai' ? kingdomById(m.owner).warlord : null, t0: res.a0, t1: res.a1 },
     def: { cmd: m._ward || null, name: t.kind === 'camp' ? `Marauders (Lv ${t.lvl})` : t.name + (helpers.length ? ' + ' + helpers.map(h => h[0].short).join(', ') : ''), color: t.kind === 'camp' ? '#ff7a6b' : t.color, t0: res.d0, t1: res.d1 },
-    loot, tl: res.tl, rounds: res.rounds, wound: m._wound || null, log: res.log, mtl: res.mtl || null, routed: res.routed || null, terrain: res.terrain || null, doctrine: res.doctrine || null,
+    loot, tl: res.tl, rounds: res.rounds, rv: res.rv || 0, wound: m._wound || null, log: res.log, mtl: res.mtl || null, routed: res.routed || null, terrain: res.terrain || null, doctrine: res.doctrine || null,
   };
   G.reports.unshift(rep); if (G.reports.length > 40) G.reports.pop();
   if (UI.onReport) UI.onReport(rep);

@@ -1369,3 +1369,10 @@ body.mobile #modalCard .lore{display:-webkit-box;-webkit-line-clamp:2;-webkit-bo
 body.mobile #modalCard>.row:first-child>.face.big,body.mobile #modalCard>.row:first-child>img.big,body.mobile #modalCard>.row:first-child>canvas{width:76px!important;height:76px!important}
 body.mobile #modalCard>.row:first-child{gap:10px!important;align-items:flex-start}
 body.mobile.sheet #stewardTip,body.mobile:has(#modal:not(.hidden)) #stewardTip{display:none}
+/* developer tools only when asked for */
+body:not(.dev) #devBtn,body:not(.dev) .devonly{display:none!important}
+/* the top bar never overlaps itself: resources keep their width, low-priority chips step aside (ui.js fitTopbar) */
+body:not(.mobile) #resbar{flex-shrink:0}
+body:not(.mobile) #topbar>.chips{flex-wrap:nowrap;min-width:0;margin-left:auto}
+body:not(.mobile) #topbar>.chips>*{flex-shrink:0;white-space:nowrap}
+#topbar .fitoff{display:none!important}

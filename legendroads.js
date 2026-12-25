@@ -148,7 +148,7 @@ function legendTree(d, arch, base) {
 function journeyOf(id, arch) {
   const J = JOURNEY[arch], d = id && cmdDef(id); if (!J || !d || d.rarity !== 4) return J;
   const P = (LEG_ROADS[d.id] || {})[arch];
-  return { ...J, title: P ? P[0] : J.title, summitName: P ? P[1] : J.summitName, legend: true, baseTitle: J.title };
+  return { ...J, title: P ? P[0] : J.title, summitName: P ? P[1] : J.summitName, legendary: true, baseTitle: J.title };
 }
 const LEG_NOTE = 'Legendary road: every stop gives half as much again, and the Summit is twice as strong with a gift of their own.';
 const LEG_NOTE_H = ' On their Harvest Road the battle stops become gathering stops, with the Bonus haul.';

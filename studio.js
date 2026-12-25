@@ -38,7 +38,7 @@ function recordBattle(id, partner, res, o) {
   if (partner) r.pairs[partner] = (r.pairs[partner] || 0) + 1;
   const first = cmdDef(id).name.split(' ')[0];
   for (const e of res.log) if (!e.round && e.side === mine && e.by === first) r.abil[e.name] = (r.abil[e.name] || 0) + 1;
-  r.hist.unshift({ t: G.t, won, kind: o.kind, e0, m0, rounds: res.rounds + 1, routed: res.routed === mine ? 'us' : res.routed ? 'them' : null }); if (r.hist.length > 12) r.hist.pop();
+  r.hist.unshift({ t: G.t, won, kind: o.kind, e0, m0, rounds: res.rounds, routed: res.routed === mine ? 'us' : res.routed ? 'them' : null }); if (r.hist.length > 12) r.hist.pop();
   const before = vetRank({ battles: r.battles - 1 });
   for (const T of TITLES) if (!r.titles.includes(T.id) && T.test(r)) { r.titles.push(T.id); r.shown ||= T.id; notify(`${cmdDef(id).name} earned the title “${T.name}”!`, 'good'); if (typeof annal === 'function') annal(`${cmdDef(id).name} is now called ${T.name}.`, '#ffd166'); }
   if (vetRank(r) > before) notify(`${cmdDef(id).name} is now ${VET_RANKS[vetRank(r)]} (veterancy +${vetRank(r)}%).`, 'good');
@@ -130,7 +130,7 @@ function statSources(id, tal) {
 // the road guide: what this road is for, when to pick it, and what it gives you so far
 function roadGuideHTML(road, tal, cls = 'jguide', id) {
   const R = (typeof journeyOf === 'function' ? journeyOf(id, road) : null) || JOURNEY[road], so = roadSoFar(tal, road, id), sp = treeSpent(tal, road);
-  return `<div class="${cls}"><div><b>${ROLE[road] ? ROLE[road][0] : ''} ${R.title}</b> <span class="cs-role">${R.role}</span> <span class="dim small">· ${R.tagline}</span></div>${R.legend ? `<div class="small legnote">✦ ${R.title !== R.baseTitle ? `${cmdDef(id).name.split(' ')[0]}'s own ${R.baseTitle}. ` : ''}${LEG_NOTE}${road === 'steward' ? LEG_NOTE_H : ''}</div>` : ''}
+  return `<div class="${cls}"><div><b>${ROLE[road] ? ROLE[road][0] : ''} ${R.title}</b> <span class="cs-role">${R.role}</span> <span class="dim small">· ${R.tagline}</span></div>${R.legendary ? `<div class="small legnote">✦ ${R.title !== R.baseTitle ? `${cmdDef(id).name.split(' ')[0]}'s own ${R.baseTitle}. ` : ''}${LEG_NOTE}${road === 'steward' ? LEG_NOTE_H : ''}</div>` : ''}
     <div class="small">${R.pitch}</div>
     <div class="small row" style="gap:14px;flex-wrap:wrap;margin-top:3px"><span style="color:#8fd6a4">✔ Strong for: ${R.best.join(' · ')}</span><span style="color:#ff9a86">✘ Weaker for: ${R.weak.join(' · ')}</span></div>
     <div class="small dim" style="margin-top:3px">${sp ? `<b>${sp}</b> of 81 points to the Summit · so far: ${so.slice(0, 6).join(', ')}${so.length > 6 ? '…' : ''}` : 'Nothing learned on this road yet.'}</div></div>`;
@@ -299,7 +299,7 @@ function simulate(id, tal, opt, partner) {
     for (let i = 0; i < n; i++) {
       const A = marchSide('you', army, id, partner || null, opt.foe.startsWith('camp') ? 'camp' : 'field', opt.terrain); A.god = false;
       const r = battle(A, mkD());
-      if (r.win) o.w++; o.surv += sum(r.a1) / sum(r.a0); o.rounds += r.rounds + 1; if (r.routed === 'D') o.rout++; if (r.routed === 'A') o.routed++; o.dl += sum(r.d0) - sum(r.d1);
+      if (r.win) o.w++; o.surv += sum(r.a1) / sum(r.a0); o.rounds += r.rounds; if (r.routed === 'D') o.rout++; if (r.routed === 'A') o.routed++; o.dl += sum(r.d0) - sum(r.d1);
       for (const e of r.log) if (!e.round && e.side === 'A') o.ab[e.name] = (o.ab[e.name] || 0) + 1;
     }
     return o;

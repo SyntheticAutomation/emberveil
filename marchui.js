@@ -49,6 +49,9 @@ renderMarch = function () {
   const fx = $('#modalCard .mqfx'); if (fx) fx.addEventListener('toggle', () => { M.fx = fx.open; });
   updateMarchSummary();
 };
+// the bonuses panel reads the same troop counts as the Oracle and the march itself, so it redraws with every slider move
+{ const _ums = updateMarchSummary; updateMarchSummary = function () { const r = _ums.apply(this, arguments); const M = UI.march, fx = document.querySelector('#modalCard .mqfx');
+    if (M && M.cmd && fx) { const sm = fx.querySelector('summary'); fx.innerHTML = ''; fx.appendChild(sm); fx.insertAdjacentHTML('beforeend', marchEffects(M)); } return r; }; }
 { const _cm = closeModal; closeModal = function () { const c = document.getElementById('modalCard'); if (c) c.classList.remove('mq'); return _cm.apply(this, arguments); }; }
 document.addEventListener('click', e => {
   const b = e.target.closest('#modalCard [data-mq]'); if (!b || !UI.march) return; const M = UI.march, a = b.dataset.mq, id = b.dataset.id;

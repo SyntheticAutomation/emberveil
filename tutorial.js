@@ -18,19 +18,33 @@ const Tut = (() => {
   const hurry = (qk, s = 4) => { for (const k of qk === 'build' ? BUILD_Q : [qk]) { const q = G.q[k]; if (q && q.end - G.t > s) q.end = G.t + s; } };
   const nearestCamp = () => { const p = player(); let b = null, bd = Infinity; for (const c of G.camps) { const d = dist(c.x, c.y, p.x, p.y); if (d < bd) { bd = d; b = c; } } return b; };
   const city = () => window.City3D && City3D.active, space = () => window.Starmap && Starmap.active;
+  // what stands between the player and a Sunfields upgrade, and where to press
+  function econGoal() {
+    const F = BUILDINGS.farm.name, K = BUILDINGS.keep.name;
+    if (isBuilding('keep')) return { id: 'keep', text: `The ${K} is rising. ${F} can follow it to the next level.` };
+    if (G.b.farm >= G.b.keep) return { id: 'keep', text: `${F} can't pass the ${K}'s level. Press <b>Upgrade</b> on the <b>${K}</b> first.` };
+    if (!freeBuilder()) return { id: 'farm', text: `Every builder is busy. ${F} is next when one is free.` };
+    if (!afford(bCost('farm', G.b.farm))) return { id: 'farm', text: `Farms feed everything. ${F} needs more resources; they arrive every second.` };
+    return { id: 'farm', text: `Farms feed everything. Press <b>Upgrade</b> on <b>${F}</b>.` };
+  }
+  let firstRep = null;
+  const newRep = () => { const r = G.reports[0]; return r && r.youAtk && r.id !== firstRep ? r : null; };
+  const textOf = s => typeof s.text === 'function' ? s.text() : s.text;
 
   const INTRO = [
     { title: 'Welcome, Sovereign', text: 'Grow <b>' + CN() + '</b>, raise armies, deal with rival realms, then take to the stars. <b>‹ Back</b> and <b>Skip step</b> work on every step; more tours are under <b>?</b>.', next: 'Begin the tour', skip: true },
     { title: 'Your treasury', target: () => vis('#resbar'), text: 'Grain, Timber, Stone and Gold build the realm. <b>Starmetal</b> builds ships; <b>Ember Sigils</b> recruit commanders. Green numbers are income per hour; hover one for details.' },
     { title: '' + CN() + '', enter: () => { const p = player(); R.cam.tx = p.x; R.cam.ty = p.y; R.cam.tz = 1.4; }, target: () => { const p = player(); return mapPt(p.x, p.y, 54); }, text: 'Your city. Drag to pan, scroll to zoom, <b>H</b> to fly home.' },
-    { title: 'Grow the economy', enter: () => setTab('city'), target: () => vis('#tabBody [data-act=build][data-id=farm]'), text: 'Farms feed everything. Press <b>Upgrade</b> on <b>Sunfields</b>.', wait: () => !!G.q.build || G.b.farm > 1, done: () => hurry('build') },
+    { title: 'Grow the economy', enter: () => setTab('city'), target: () => vis(`#tabBody [data-act=build][data-id=${econGoal().id}]`), text: () => econGoal().text, wait: () => G.b.farm > 1 || isBuilding('farm'), tick: () => { if (isBuilding('keep')) hurry('build', 2); }, done: () => hurry('build') },
     { title: 'Time and speed', target: () => vis('#speedChip'), text: 'Day, night and seasons follow your real clock. Building, training and research take time; tap here to change the game speed.' },
     { title: 'Raise an army', target: () => vis('.tabs [data-tab=army]'), text: 'Open the <b>Army</b> tab.', wait: () => UI.tab === 'army' },
     { title: 'Train Lancers', enter: () => { if (UI.asub !== 'train') { UI.asub = 'train'; renderPanel(true); } }, target: () => vis('#tabBody [data-act=train][data-id=spear]'), text: 'Lancers beat Outriders, Outriders beat Longbows, Longbows beat Lancers. Press <b>Train</b> on Lancers.', wait: () => !!G.q.train, done: () => hurry('train') },
     { title: 'Marauders nearby', enter: () => { const c = nearestCamp(); if (c) { R.cam.tx = c.x; R.cam.ty = c.y; R.cam.tz = 1.6; } }, target: () => { const c = nearestCamp(); return c ? mapPt(c.x, c.y, 40) : null; }, text: 'A marauder camp near home. <b>Click it.</b>', wait: () => UI.sel && UI.sel.kind === 'camp' },
     { title: 'Prepare the attack', target: () => vis('#inspect [data-act=attack]'), text: 'Press <b>Attack</b>.', wait: () => !!UI.march || G.marches.some(m => m.owner === 'you') },
     { title: 'The Oracle', target: () => vis('#modalCard'), text: 'Pick commanders and troops. The <b>Oracle</b> shows your odds. Press <b>March to War</b>.', wait: () => G.marches.some(m => m.owner === 'you') },
-    { title: 'Friends and rivals', target: () => vis('.tabs [data-tab=realms]'), text: 'Rival realms share the Reach. Open the <b>Realms</b> tab.', wait: () => UI.tab === 'realms' },
+    { title: 'The clash', enter: () => { closeModal(); firstRep = (G.reports[0] || {}).id; const m = G.marches.find(x => x.owner === 'you' && x.phase === 'out'); if (m) { R.cam.tx = m.x1; R.cam.ty = m.y1; R.cam.tz = 1.6; } }, target: () => { const m = G.marches.find(x => x.owner === 'you'); return m ? mapPt(m.x1, m.y1, 44) : null; }, text: 'Your army is on the road. The battle plays out when it arrives.', wait: () => !!newRep(), tick: () => { for (const m of G.marches) if (m.owner === 'you' && m.phase === 'out' && m.p < .92) m.p = .92; } },
+    { title: 'After the battle', enter: () => { const r = newRep(); if (r) openReport(r.id); }, target: () => vis('#modalCard'), text: () => { const r = newRep(); return r && r.win ? 'Victory. Survivors march home with the spoils; the wounded recover in the Healing Halls. Fewer losses next time: try another mix of troops in the Oracle.' : 'A defeat. The wounded recover in the Healing Halls. Train more troops, or pick a weaker camp, and try again.'; } },
+    { title: 'Friends and rivals', enter: () => closeModal(), target: () => vis('.tabs [data-tab=realms]'), text: 'Rival realms share the Reach. Open the <b>Realms</b> tab.', wait: () => UI.tab === 'realms' },
     { title: 'Diplomacy', target: () => vis('#tabBody'), text: 'Gifts raise relations; trade, pacts and alliances follow. Allies defend you and answer your Call to Arms.' },
     { title: 'Walk into your city', enter: () => setTab('city'), target: () => vis('#tabBody [data-act=enterCity]'), text: 'Press <b>Walk In</b> to enter ' + CN() + ', or double-click your castle.', wait: city },
     { title: 'Edit the layout', target: () => vis('#cEdit'), text: 'Press <b>Edit Layout</b> (or <b>B</b>).', wait: () => city() && City3D._debug().edit },
@@ -394,10 +408,10 @@ const Tut = (() => {
     const s = S[i]; if (!s) return finish();
     if (entered !== i) { entered = i; try { s.enter && s.enter(); } catch (e) { } }
     el('#tut').classList.remove('hidden'); hideOffer();
-    const waiting = s.wait && !back, T = TOURS[tour];
+    const waiting = s.wait && !back, T = TOURS[tour]; s._shown = textOf(s);
     const dots = S.length <= 14 ? `<div class="tdots">${S.map((_, j) => `<i class="${j < i ? 'd' : j === i ? 'c' : ''}"></i>`).join('')}</div>` : '';
     el('#tutCard').innerHTML = `<div class="row sp"><span class="step">${T.icon} ${T.name} · ${i + 1} / ${S.length}</span><button class="btn ghost xs" data-t="end" title="End this tour (you can resume later)">✕</button></div>
-      <div class="h mt">${s.title}</div><p class="small">${(window.Mobile && Mobile.on ? Mobile.words(s.text) : s.text)}</p>${waiting ? '<div class="wait">Waiting for you… or skip this step</div>' : ''}${dots}
+      <div class="h mt">${s.title}</div><p class="small">${(window.Mobile && Mobile.on ? Mobile.words(textOf(s)) : textOf(s))}</p>${waiting ? '<div class="wait">Waiting for you… or skip this step</div>' : ''}${dots}
       <div class="row sp mt" style="gap:6px"><span>${i > 0 ? '<button class="btn ghost sm" data-t="back">‹ Back</button>' : (tour === 'intro' && i === 0 ? '<button class="btn ghost sm" data-t="end">Skip tour</button>' : '')}</span>
       <span class="row" style="gap:6px">${waiting ? '<button class="btn ghost sm" data-t="next">Skip step ›</button>' : `<button class="btn sm" data-t="next">${s.final ? 'Finish' : s.next && !s.wait ? s.next : 'Next ›'}</button>`}</span></div>`;
     position();
@@ -415,6 +429,9 @@ const Tut = (() => {
     else if (r.width > innerWidth * .45) { x = clamp(r.left + r.width / 2 - cw / 2, 12, innerWidth - cw - 12); y = r.bottom + 18; if (y + ch > innerHeight - 12) y = r.top - ch - 18; }
     else { x = r.left > innerWidth / 2 ? r.left - cw - 24 : r.right + 24; if (x < 12 || x + cw > innerWidth - 12) x = clamp(r.left + r.width / 2 - cw / 2, 12, innerWidth - cw - 12); y = clamp(r.top + r.height / 2 - ch / 2, 80, innerHeight - ch - 12); }
     if (y < 12) y = 12;
+    // a target in the side panel: keep the card clear of the whole panel, so what the step talks about stays readable
+    const pn = el('#panel'), pr = pn && pn.getBoundingClientRect();
+    if (!big && pr && pr.width && r.left >= pr.left - 1 && r.right <= pr.right + 1 && pr.left - cw - 16 >= 12) x = pr.left - cw - 16;
     cardEl.style.left = x + 'px'; cardEl.style.top = y + 'px';
     // phones: the card spans the screen, above or below whatever it points at
     if (window.Mobile && Mobile.on) { const top = (parseFloat(getComputedStyle(document.body).getPropertyValue('--sat')) || 0) + 56, sh = el('#panel').getBoundingClientRect().top; cardEl.style.top = (r.top + r.height / 2 > innerHeight / 2 ? top : Math.max(top, Math.min(innerHeight, sh) - ch - 10)) + 'px'; }
@@ -431,6 +448,9 @@ const Tut = (() => {
   function tick() {
     if (cur < 0 || !tour) return; const s = steps()[cur];
     if (s.wait && !back) { let ok = false; try { ok = s.wait(); } catch (e) { } if (ok) return advance(); }
+    if (s.tick && !back) try { s.tick(); } catch (e) { }
+    // steps whose words follow the game (a prerequisite met, a builder freed) redraw when those words change
+    if (typeof s.text === 'function') { const t = textOf(s); if (t !== s._shown) { s._shown = t; show(cur); return; } }
     position();
   }
   function start(force) { startTour('intro', force ? 0 : rec('intro').at || 0); }
