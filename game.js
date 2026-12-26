@@ -202,6 +202,19 @@ const tCost = (id, L) => scaleCost(TECH[id].base, 1.8, L);
 const tTime = (id, L) => TECH[id].t * Math.pow(1.55, L) / (1 + .1 * G.b.academy) / (1 + RM('rspeed'));
 const xpNeed = L => Math.round(100 * Math.pow(L * LV_K, 1.5) * LV_K);   // the climb to Lv 60 costs what the old climb to 100 did
 function troopPower(t) { let p = 0; for (const k in t) { const d = TROOPS[k]; if (d) p += (t[k] || 0) * (d.atk + d.def + d.hp) / 10; } return p; }
+// where Realm Power comes from, for the top bar's breakdown (adds up to realmPower())
+function realmPowerParts() {
+  const march = G.marches.filter(m => m.owner === 'you').reduce((p, m) => p + troopPower(m.troops), 0);
+  const blds = BIDS.map(id => [BUILDINGS[id].name + ' ' + G.b[id], G.b[id] * G.b[id] * 25]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const cmds = G.cmds.map(c => [cmdDef(c.id).name + ' Lv ' + c.level, c.level * LV_K * 40]).sort((a, b) => b[1] - a[1]);
+  return [
+    { name: 'Troops at home', v: troopPower(G.troops), sub: TT.filter(t => G.troops[t] > 0).map(t => [TROOPS[t].name + ' ×' + fmt(G.troops[t]), troopPower({ [t]: G.troops[t] })]).sort((a, b) => b[1] - a[1]) },
+    { name: 'Troops marching', v: march, sub: [] },
+    { name: 'Buildings', v: blds.reduce((s, x) => s + x[1], 0), sub: blds, note: 'level² × 25 each' },
+    { name: 'Commanders', v: cmds.reduce((s, x) => s + x[1], 0), sub: cmds, note: 'level × ' + (LV_K * 40) + ' each' },
+    { name: 'Fleet', v: spacePower(), sub: [] },
+  ];
+}
 function realmPower() { let p = troopPower(G.troops); for (const m of G.marches) if (m.owner === 'you') p += troopPower(m.troops); for (const id of BIDS) p += G.b[id] * G.b[id] * 25; for (const c of G.cmds) p += c.level * LV_K * 40; return p + spacePower(); }
 function findTarget(kind, id) { return kind === 'camp' ? G.camps.find(c => c.id === id) : kind === 'node' ? G.nodes.find(n => n.id === id) : kind === 'city' ? kingdomById(id) : null; }
 

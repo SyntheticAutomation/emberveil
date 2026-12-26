@@ -175,7 +175,7 @@ document.addEventListener('change', e => { const t = e.target; if (t.dataset && 
 function cmdTabP() {
   const subs = [['roster', `Roster (${G.cmds.length})`], ['altar', 'Ember Altar'], ['exchange', 'Exchange'], ['legends', 'Legends']];
   let h = `<div class="subnav">${subs.map(([k, n]) => `<button class="${UI.csub === k ? 'on' : ''}" data-pa="csub" data-id="${k}">${n}</button>`).join('')}</div>
-    <div class="sigbar"><span>✦ <b>${fmt(G.prog.esig)}</b> Ember Sigils</span>${typeof openBench === 'function' ? `<button class="btn ghost xs cb2open" data-cb2="open" title="Craft equipment from marauder materials">⚒ Craft gear · ${Object.values(matState()).reduce((a, b) => a + b, 0)} materials</button>` : ''}<span class="dim small" title="Commanders still to find">${G.cmds.length} / ${COMMANDERS.length}</span></div>`;
+    <div class="sigbar"><span>✦ <b>${fmt(G.prog.esig)}</b> Ember Sigils</span>${typeof openBench === 'function' ? `<button class="btn ghost xs cb2open" data-cb2="open" title="Craft equipment from marauder materials">⚒ Craft gear · ${Object.values(matState()).reduce((a, b) => a + b, 0)} materials</button>${gearState().items.length ? `<button class="btn ghost xs gearall" data-pa="gearAll" title="Every commander at home picks their best gear from the whole armory, Legendary first; full sets are preferred">⛨ Auto-equip all</button><button class="btn ghost xs" data-pa="gearNone" title="Takes the gear off every commander at home">Unequip all</button>` : ''}` : ''}<span class="dim small" title="Commanders still to find">${G.cmds.length} / ${COMMANDERS.length}</span></div>`;
   if (UI.csub === 'altar') return h + altarHTML();
   if (UI.csub === 'exchange') return h + exchangeHTML();
   if (UI.csub === 'legends') return h + legendsHTML();
@@ -475,6 +475,8 @@ document.addEventListener('click', e => {
     case 'claimTask': { const [w, i] = id.split(':'); err = claimTask(w, +i); break; }
     case 'claimCh': err = claimChapter(id); break;
     case 'claimAll': claimAll(id); break;
+    case 'gearAll': { const r = autoEquipAll(); notify(`${r.heroes} commander${r.heroes === 1 ? '' : 's'} equipped${r.away ? ` · ${r.away} away, not changed` : ''}.`, 'good'); if (window.Sound) Sound.play('good'); break; }
+    case 'gearNone': if (confirm('Take the gear off every commander at home?')) notify(`${unequipEveryone()} pieces back in the armory.`); break;
     case 'claimEv': { const [k, i] = id.split(':'); err = claimEvent(k, +i); break; }
     case 'shop': err = festShopBuy(id); break;
     case 'tourney': { const best = G.cmds.filter(c => !c.busy).sort((x, y) => (y.level * (1 + y.stars)) - (x.level * (1 + x.stars)))[0], r = tournamentFight(best && best.id); if (r.err) err = r.err; else notify(r.win ? 'Victory in the arena! On to the next champion.' : `${r.champ} wins this bout. Try again.`, r.win ? 'good' : 'bad'); break; }

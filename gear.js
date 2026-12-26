@@ -71,6 +71,51 @@ function equip(cid, itemId) {
   c.eq[it.slot] = it.id; it.by = cid; return null;
 }
 function unequip(cid, slot) { const c = cmdState(cid); if (!c || !c.eq || !c.eq[slot]) return null; if (c.busy) return 'They are away.'; const it = itemById(c.eq[slot]); if (it) it.by = null; delete c.eq[slot]; return null; }
+/* ---------- auto-equip ---------- */
+// what a stat is worth to this commander, in "base rolls" (a Worn main stat = 1): their own troop line counts most,
+// other lines little; gathering stats only matter to gatherers, and the city/fort stats a little to everyone
+function gearWeight(cid, k) {
+  const d = cmdDef(cid), gath = d && typeof isGatherer === 'function' && isGatherer(cid);
+  if (/_atk$/.test(k) && k !== 'atk') return k === d.spec + '_atk' ? 1.4 : .35;
+  if (k === 'gather' || k === 'load') return gath ? 1.5 : .3;
+  if (k === 'loot' || k === 'xp' || k === 'pair' || k === 'march') return .7;
+  return 1;
+}
+const gearBase = k => GBASE[k] || (/_atk$/.test(k) ? GBASE.line_atk : k === 'city' || k === 'fort' ? .03 : k === 'cd' ? .02 : .03);
+const keysValue = (cid, o) => Object.entries(o).reduce((s, [k, v]) => s + gearWeight(cid, k) * v / gearBase(k), 0);
+const itemValue = (cid, it) => keysValue(cid, itemStats(it));
+const SET_PREF = 1.5;   // set bonuses count half again: a set beats loose pieces of about the same strength
+function setValue(cid, set, n) { const S = GSETS[set]; return SET_PREF * ((n >= 2 ? keysValue(cid, S.two) : 0) + (n >= 4 ? keysValue(cid, S.four) : 0)); }
+// the best loadout for a commander from a pool: the best piece per slot, or the best set loadout (each set tried
+// with as many of its pieces as the pool has, the other slots filled with the best piece left), whichever scores higher
+function bestLoadout(cid, pool) {
+  const by = {}; for (const s in GSLOT) by[s] = pool.filter(i => i.slot === s).sort((a, b) => itemValue(cid, b) - itemValue(cid, a));
+  const score = L => { let v = 0; const sets = {}; for (const s in L) { v += itemValue(cid, L[s]); if (L[s].set) sets[L[s].set] = (sets[L[s].set] || 0) + 1; } for (const k in sets) v += setValue(cid, k, sets[k]); return v; };
+  const plain = {}; for (const s in by) if (by[s][0]) plain[s] = by[s][0];
+  let best = plain, bv = score(plain);
+  for (const set in GSETS) {
+    const L = {}; for (const s in by) { const p = by[s].find(i => i.set === set) || by[s][0]; if (p) L[s] = p; }
+    const v = score(L); if (v > bv + 1e-9) { best = L; bv = v; }
+  }
+  return best;
+}
+const canGear = c => c && !c.busy;
+function unequipAll(cid) { const c = cmdState(cid); if (!c) return 'Not recruited.'; if (!canGear(c)) return `${cmdDef(cid).name.split(' ')[0]} is away. Change equipment when they return.`; for (const s in (c.eq || {})) unequip(cid, s); return null; }
+// one commander: the best of what nobody else wears, plus what they wear now
+function autoEquip(cid) {
+  const c = cmdState(cid); if (!c) return 'Not recruited.'; if (!canGear(c)) return `${cmdDef(cid).name.split(' ')[0]} is away. Change equipment when they return.`;
+  const L = bestLoadout(cid, gearState().items.filter(i => !i.by || i.by === cid || !cmdState(i.by)));
+  let n = 0; for (const s in L) if ((c.eq || {})[s] !== L[s].id) { equip(cid, L[s].id); n++; } return { n };
+}
+// everyone at home: gear is pooled, and commanders choose in order (Legendary first, then by level)
+function autoEquipAll() {
+  const home = G.cmds.filter(canGear); for (const c of home) for (const s in (c.eq || {})) unequip(c.id, s);
+  const order = home.slice().sort((a, b) => cmdDef(b.id).rarity - cmdDef(a.id).rarity || b.level - a.level || b.stars - a.stars);
+  let n = 0;
+  for (const c of order) { const L = bestLoadout(c.id, gearState().items.filter(i => !i.by)); for (const s in L) { equip(c.id, L[s].id); n++; } }
+  return { n, heroes: order.length, away: G.cmds.length - home.length };
+}
+function unequipEveryone() { let n = 0; for (const c of G.cmds) if (canGear(c)) for (const s in (c.eq || {})) { unequip(c.id, s); n++; } return n; }
 const salvageValue = it => ({ wood: 150 * (it.rar + 1) * (1 + it.plus * .5), stone: 150 * (it.rar + 1) * (1 + it.plus * .5), gold: 40 * (it.rar + 1) });
 function salvage(itemId) {
   const it = itemById(itemId); if (!it) return 'No such item.'; if (it.by) return 'Unequip it first.';

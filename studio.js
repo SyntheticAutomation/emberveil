@@ -391,6 +391,10 @@ function csAct(a, id, el) {
     case 'armory': CS.pane = 'gear'; CS.gslot = id || null; break;
     case 'equip': err = equip(CS.id, +id); if (!err && window.Sound) Sound.play('good'); break;
     case 'unequip': err = unequip(CS.id, id); break;
+    case 'gauto': { const r = autoEquip(CS.id); if (r.err || typeof r === 'string') err = r; else { notify(r.n ? `${r.n} piece${r.n > 1 ? 's' : ''} changed.` : 'Already wearing the best free gear.', 'good'); if (r.n && window.Sound) Sound.play('good'); } break; }
+    case 'gnone': err = unequipAll(CS.id); break;
+    case 'gall': { const r = autoEquipAll(); notify(`${r.heroes} commander${r.heroes === 1 ? '' : 's'} equipped${r.away ? ` · ${r.away} away, not changed` : ''}.`, 'good'); break; }
+    case 'gallnone': if (confirm('Take the gear off every commander at home?')) notify(`${unequipEveryone()} pieces back in the armory.`); break;
     case 'salvage': { const it = itemById(+id); if (it && (it.rar < 3 || confirm(`Salvage ${it.name}? It cannot be undone.`))) { const v = salvageValue(it); err = salvage(+id); if (!err) notify(`Salvaged for ${Object.entries(v).map(([k, n]) => fmt(Math.round(n)) + ' ' + k).join(', ')}.`, 'good'); } break; }
     case 'reforge': err = reforge(+id); if (!err && window.Sound) Sound.play('build'); break;
     case 'forge': { const r = forge(id, cmdDef(CS.id).spec); if (r.err) err = r.err; else { notify(`The Forge made ${r.it.name} (${GRAR[r.it.rar].name}).`, 'good'); CS.newItem = r.it.id; } break; }
@@ -647,7 +651,7 @@ function itemCard(it, cmp) {
 }
 function gearPanel(id) {
   const c = cmdState(id), sets = setCounts(id);
-  return `<div class="sect">Equipment <button class="btn ghost sm" style="float:right" data-cs="armory">Armory (${gearState().items.length})</button></div>
+  return `<div class="sect">Equipment <span style="float:right" class="row"><button class="btn ghost sm" data-cs="gauto" title="The best free pieces for ${cmdDef(id).name.split(' ')[0]}; full sets are preferred" ${gearState().items.length ? '' : 'disabled'}>Auto-equip</button><button class="btn ghost sm" data-cs="gnone" ${Object.keys(c.eq || {}).length ? '' : 'disabled'}>Unequip all</button><button class="btn ghost sm" data-cs="armory">Armory (${gearState().items.length})</button></span></div>
     <div class="gslots">${Object.entries(GSLOT).map(([s, S]) => { const it = itemById((c.eq || {})[s]); return `<button class="gslot ${it ? 'has' : ''} ${CS.pane === 'gear' && CS.gslot === s ? 'on' : ''}" data-cs="slot" data-id="${s}" style="--gc:${it ? RARITY[it.rar].col : '#555'}" title="${it ? it.name + ': ' + statLine(itemStats(it)) : 'Empty: ' + S.name}"><span>${S.icon}</span><small>${it ? (it.plus ? '+' + it.plus : RARITY[it.rar].name.slice(0, 3)) : S.name}</small></button>`; }).join('')}</div>
     ${Object.keys(sets).length ? `<div class="small dim">${Object.entries(sets).map(([s, n]) => `${GSETS[s].name} ${n}/4${n >= 2 ? ' ✓' : ''}${n >= 4 ? '✓' : ''}`).join(' · ')}</div>` : ''}`;
 }
@@ -662,6 +666,7 @@ function armoryPane() {
   const cost = forgeCost();
   return `<div class="cs-insp"><div class="h" style="font-size:17px">Armory${slot ? ' · ' + GSLOT[slot].name : ''}</div>
     <div class="subnav" style="margin:6px 0"><button class="${!slot ? 'on' : ''}" data-cs="armory">All</button>${Object.entries(GSLOT).map(([s, S]) => `<button class="${slot === s ? 'on' : ''}" data-cs="armory" data-id="${s}">${S.icon} ${S.name}</button>`).join('')}</div>
+    <div class="row" style="gap:4px;margin:4px 0 6px"><button class="btn sm grn" data-cs="gauto">Auto-equip ${cmdDef(CS.id).name.split(' ')[0]}</button><button class="btn ghost sm" data-cs="gall" title="Every commander at home picks from the whole armory, Legendary first">Auto-equip all heroes</button><button class="btn ghost sm" data-cs="gallnone">Unequip all heroes</button></div>
     <div class="gforge"><div class="small"><b>The Forge</b> · makes a random ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'}${slot === 'weapon' ? ` for ${LINE_NAME[cmdDef(CS.id).spec]}` : ''}. Better odds at higher City Levels; every 10th piece is blessed. Or craft exactly what you want: <button class="btn ghost xs" data-cb2="open" data-v="${slot || 'armor'}">⚒ Crafting bench</button></div>${costHTML(cost)}
       <div class="row" style="gap:4px;flex-wrap:wrap">${(slot ? [slot] : Object.keys(GSLOT)).map(s => `<button class="btn sm" data-cs="forge" data-id="${s}" ${afford(cost) ? '' : 'disabled'}>Forge ${GSLOT[s].name.toLowerCase()}</button>`).join('')}</div></div>
     ${items.length ? items.map(it => itemCard(it, it.by === CS.id ? undefined : itemById((c.eq || {})[it.slot]) || null)).join('') : '<div class="dim small" style="margin-top:8px">No equipment yet. Marauder camps drop pieces, and the Forge makes them.</div>'}

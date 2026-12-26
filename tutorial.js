@@ -245,8 +245,10 @@ const Tut = (() => {
     { title: 'Where gear comes from', target: () => vis('.cb2open') || vis('#panel'), text: 'From camps, chests and the Forge. Rarer is stronger; <b>sets</b> add bonuses at 2 and 4 pieces.' },
     { title: 'Materials', enter: () => openBench('armor'), target: () => vis('#craftBench .cb2-mats') || vis('#craftBench'), text: 'Each band leaves its own <b>material</b>. Salvaging gear gives some back.' },
     { title: 'Crafting', target: () => vis('#craftBench .cb2-odds') || vis('#craftBench'), text: 'Add up to 10 materials; the bar shows your odds. Three or more of one kind steer toward its set.' },
+    { title: 'Craft all', target: () => vis('#craftBench [data-cb2=all]') || vis('#craftBench'), text: '<b>⚡ Craft all</b> uses your best materials first, ten at a time, until materials or gold run out. <b>✦ Any</b> picks the slot you have least of.' },
     { title: 'Wear it', target: () => vis('#craftBench [data-cb2=craft]') || vis('#craftBench'), text: 'Equip it in the Studio\'s <b>Armory</b>, and reforge it there.', done: () => closeBench() },
-    { title: 'One wearer at a time', enter: () => closeBench(), target: () => vis('.cb2open') || vis('#panel'), text: 'A piece is worn by one commander at a time.', final: true },
+    { title: 'Auto-equip', enter: () => closeBench(), target: () => vis('.gearall') || vis('.cb2open') || vis('#panel'), text: '<b>Auto-equip all</b> gives each commander their best gear, strongest first, and prefers full sets. Each commander\'s Equipment has its own Auto-equip and Unequip all.' },
+    { title: 'One wearer at a time', target: () => vis('.cb2open') || vis('#panel'), text: 'A piece is worn by one commander at a time.', final: true },
   ];
   const JOURNEY_T = [
     { title: 'The Wayfarer\'s Road', enter: () => { closeModal(); openJourney(); }, target: () => vis('#journey .jroad') || vis('#journey'), text: 'A road of <b>48 stops</b>. Each step costs a <b>🥾 Waystone</b>.' },

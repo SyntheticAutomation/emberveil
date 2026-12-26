@@ -72,28 +72,47 @@ on('campWin', ({ lvl, camp }) => {
 
 /* ---------- the bench ---------- */
 const CB2 = { slot: 'armor', load: {}, last: null };
+const loadSize = L => Object.values(L).reduce((a, b) => a + b, 0);
+// the strongest load the store allows: the highest-quality materials first, up to 10
+function bestLoad(M = matState()) { const L = {}; let left = CRAFT_MAX; for (const k of Object.keys(MATS).sort((x, y) => MATS[y].q - MATS[x].q)) { const t = Math.min(M[k] || 0, left); if (t) { L[k] = t; left -= t; } } return L; }
+// "Any slot": the slot your armory holds the fewest pieces for
+function neediestSlot() { const n = {}; for (const s in GSLOT) n[s] = 0; for (const it of gearState().items) n[it.slot]++; return Object.keys(GSLOT).sort((a, b) => n[a] - n[b])[0]; }
+// what Craft all would do: full loads of the best materials (or one smaller load if a full one isn't possible), while the gold lasts
+function craftAllCount(M = matState()) {
+  const left = { ...M }, c = craftCost(); let gold = G.res.gold || 0, n = 0;
+  for (let g = 0; g < 500; g++) { const L = bestLoad(left), k = loadSize(L); if (!k || (k < CRAFT_MAX && n) || gold < c.gold) break; for (const m in L) left[m] -= L[m]; gold -= c.gold; n++; if (k < CRAFT_MAX) break; }
+  return n;
+}
+function craftAll(slot = CB2.slot) {
+  const made = [];
+  for (let g = 0; g < 500; g++) {
+    const L = bestLoad(), k = loadSize(L); if (!k || (k < CRAFT_MAX && made.length)) break;
+    const r = craft(slot === 'any' ? neediestSlot() : slot, L, null); if (r.err) break; made.push(r); if (k < CRAFT_MAX) break;
+  }
+  return made;
+}
+const RCOL = ['#c8c8c8', '#8fd16a', '#5aa9ff', '#b88cff', '#ffa94d'];
 function benchHTML() {
-  const M = matState(), load = CB2.load, n = Object.values(load).reduce((a, b) => a + b, 0), odds = craftOdds(load), st = craftSet(load), c = craftCost();
-  const pc = v => v >= .995 ? '100%' : v < .005 ? '0%' : Math.round(v * 100) + '%';
-  return `<div class="cb2-card"><div class="row sp"><div><div class="h big">⚒ Crafting bench</div><div class="dim small">Turn the spoils of marauder bands into equipment for your commanders.</div></div><button class="btn ghost sm" data-cb2="close">✕</button></div>
-    <div class="sect">1 · What to make</div>
-    <div class="cb2-slots">${Object.entries(GSLOT).map(([s, S]) => `<button class="cb2-slot ${CB2.slot === s ? 'on' : ''}" data-cb2="slot" data-v="${s}"><span>${S.icon}</span>${S.name}<small>${{ weapon: 'attack', armor: 'defense & health', helm: 'health, morale, abilities', standard: 'march, load, XP' }[s]}</small></button>`).join('')}</div>
-    <div class="sect">2 · Materials <span class="dim small">(${n}/${CRAFT_MAX})</span></div>
-    <div class="cb2-mats">${Object.entries(MATS).map(([k, m]) => { const have = M[k] || 0, put = load[k] || 0; return `<div class="cb2-mat ${have ? '' : 'none'}" style="--mc:${m.col}">
-      <div class="cb2-mi">${m.icon}</div><div class="grow"><b>${m.name}</b><div class="dim small">${have} in store · from ${BANDS[m.band] ? BANDS[m.band].name : m.band}${m.set ? ` · leans ${GSETS[m.set].name}` : ' · pure quality'}</div></div>
-      <div class="cb2-ctl"><button class="btn ghost xs" data-cb2="sub" data-v="${k}" ${put ? '' : 'disabled'}>−</button><b>${put}</b><button class="btn ghost xs" data-cb2="add" data-v="${k}" ${put < have && n < CRAFT_MAX ? '' : 'disabled'}>+</button></div></div>`; }).join('')}</div>
-    <div class="sect">3 · What you'll get</div>
+  const M = matState(), load = CB2.load, n = loadSize(load), odds = craftOdds(load), st = craftSet(load), c = craftCost(), all = craftAllCount();
+  const pc = v => v >= .995 ? '100%' : v < .005 ? '0%' : Math.round(v * 100) + '%', slot = CB2.slot, one = slot === 'any' ? neediestSlot() : slot;
+  const L = CB2.last;
+  const last = !L ? '' : L.many ? `<div class="cb2-last">Made <b>${L.many.length}</b>: ${GRAR.map((R, i) => [R, i, L.many.filter(r => r.it.rar === i).length]).filter(x => x[2]).reverse().map(([R, i, k]) => `<b style="color:${RCOL[i]}">${k} ${R.name}</b>`).join(' · ')}${L.many.some(r => r.master) ? ` · ✨ ${L.many.filter(r => r.master).length} Masterwork` : ''}.</div>`
+    : `<div class="cb2-last ${L.master ? 'master' : ''}">${L.master ? '✨ <b>Masterwork!</b> ' : ''}Made <b style="color:${RCOL[L.it.rar]}">${esc(L.it.name)}</b> (${GRAR[L.it.rar].name}).</div>`;
+  return `<div class="cb2-card"><div class="cb2-head"><b class="h">⚒ Crafting</b><span class="dim small" title="Materials come from marauder camps (each band its own), Iron, Gold and Ember chests, and salvaged gear.">${costHTML(c)} each</span><button class="btn ghost sm" data-cb2="close">✕</button></div>
+    <div class="cb2-slots">${Object.entries(GSLOT).map(([s, S]) => `<button class="cb2-slot ${slot === s ? 'on' : ''}" data-cb2="slot" data-v="${s}" title="${{ weapon: 'Attack', armor: 'Defense and health', helm: 'Health, morale, abilities', standard: 'March, load, XP' }[s]}"><span>${S.icon}</span>${S.name}</button>`).join('')}<button class="cb2-slot ${slot === 'any' ? 'on' : ''}" data-cb2="slot" data-v="any" title="The slot your armory has the fewest pieces for"><span>✦</span>Any</button></div>
+    <div class="cb2-mats">${Object.entries(MATS).map(([k, m]) => { const have = M[k] || 0, put = load[k] || 0; return `<div class="cb2-mat ${have ? '' : 'none'} ${put ? 'in' : ''}" style="--mc:${m.col}" title="${m.name}: from ${BANDS[m.band] ? BANDS[m.band].name : m.band}${m.set ? ', leans ' + GSETS[m.set].name : ', pure quality'}">
+      <span class="cb2-mi">${m.icon}</span><span class="cb2-mn">${m.name}<small>${have}</small></span><span class="cb2-ctl"><button class="btn ghost xs" data-cb2="sub" data-v="${k}" ${put ? '' : 'disabled'}>−</button><b>${put}</b><button class="btn ghost xs" data-cb2="add" data-v="${k}" ${put < have && n < CRAFT_MAX ? '' : 'disabled'}>+</button></span></div>`; }).join('')}</div>
     <div class="cb2-odds">${GRAR.map((R, i) => `<div style="flex:${Math.max(.0001, odds[i])}" class="r${i}" title="${R.name} ${pc(odds[i])}"></div>`).join('')}</div>
     <div class="cb2-oddl">${GRAR.map((R, i) => `<span class="r${i}t">${R.name} <b>${pc(odds[i])}</b></span>`).join('')}</div>
-    <div class="small mt">${st ? `<b>${Math.round(st.chance * 100)}%</b> chance of an <b>${GSETS[st.set].name}</b> set piece (Tempered or better): ${GSETS[st.set].text2}.` : 'Put in 3 or more of one material to steer the piece toward its set.'} · ${Math.round(MASTERWORK * 100)}% chance of a <b>Masterwork</b> (one rarity higher).</div>
-    <div class="row sp mt"><span>${costHTML(c)}</span><span class="row" style="gap:6px"><button class="btn ghost sm" data-cb2="best">Fill with my best</button><button class="btn sm" data-cb2="craft" ${n && afford(c) ? '' : 'disabled'}>⚒ Craft ${GSLOT[CB2.slot].name.toLowerCase()}</button></span></div>
-    ${CB2.last ? `<div class="cb2-last ${CB2.last.master ? 'master' : ''}">${CB2.last.master ? '✨ <b>Masterwork!</b> ' : ''}You made <b style="color:${['#c8c8c8', '#8fd16a', '#5aa9ff', '#b88cff', '#ffa94d'][CB2.last.it.rar]}">${esc(CB2.last.it.name)}</b> (${GRAR[CB2.last.it.rar].name}). Equip it on a commander in the Heroes tab → Studio → Armory.</div>` : ''}
-    <div class="dim small mt">Materials come from beating marauder camps (each band leaves its own), from Iron, Gold and Ember chests, and from salvaging gear you don't need.</div></div>`;
+    <div class="dim small cb2-note">${n}/${CRAFT_MAX} materials${st ? ` · <b>${Math.round(st.chance * 100)}%</b> ${GSETS[st.set].name} set` : ' · 3+ of one kind steers its set'} · ${Math.round(MASTERWORK * 100)}% Masterwork</div>
+    ${last}
+    <div class="cb2-foot"><button class="btn ghost sm" data-cb2="best">Best load</button><button class="btn sm" data-cb2="craft" ${n && afford(c) ? '' : 'disabled'}>⚒ Craft ${slot === 'any' ? GSLOT[one].name.toLowerCase() : 'one'}</button><button class="btn grn sm" data-cb2="all" ${all ? '' : 'disabled'} title="Crafts with the best materials first, ten at a time, until the materials or gold run out">⚡ Craft all${all ? ' · ' + all : ''}</button></div></div>`;
 }
 function openBench(slot) {
   if (slot) CB2.slot = slot; let el = document.getElementById('craftBench');
   if (!el) { el = document.createElement('div'); el.id = 'craftBench'; document.body.appendChild(el); }
-  el.innerHTML = benchHTML(); el.classList.remove('hidden');
+  const old = el.querySelector('.cb2-card'), top = old ? old.scrollTop : 0;   // redraws keep your place
+  el.innerHTML = benchHTML(); el.classList.remove('hidden'); const cd = el.querySelector('.cb2-card'); if (cd) cd.scrollTop = top;
 }
 const closeBench = () => { const el = document.getElementById('craftBench'); if (el) el.classList.add('hidden'); };
 document.addEventListener('click', e => {
@@ -103,7 +122,8 @@ document.addEventListener('click', e => {
   if (a === 'slot') CB2.slot = v;
   if (a === 'add' && (L[v] || 0) < (M[v] || 0) && n < CRAFT_MAX) L[v] = (L[v] || 0) + 1;
   if (a === 'sub' && L[v]) { L[v]--; if (!L[v]) delete L[v]; }
-  if (a === 'best') { CB2.load = {}; let left = CRAFT_MAX; for (const k of Object.keys(MATS).sort((x, y) => MATS[y].q - MATS[x].q)) { const t = Math.min(M[k] || 0, left); if (t) { CB2.load[k] = t; left -= t; } } }
-  if (a === 'craft') { const r = craft(CB2.slot, CB2.load, null); if (r.err) notify(r.err, 'bad'); else { CB2.last = r; CB2.load = {}; if (window.Sound) Sound.play('build'); notify(`${r.master ? '✨ Masterwork! ' : ''}Crafted ${r.it.name} (${GRAR[r.it.rar].name}).`, r.it.rar >= 3 || r.master ? 'season' : 'good'); } }
+  if (a === 'best') CB2.load = bestLoad(M);
+  if (a === 'all') { const made = craftAll(); if (!made.length) notify('Not enough materials or gold.', 'bad'); else { CB2.last = { many: made }; CB2.load = {}; if (window.Sound) Sound.play('build'); const top = Math.max(...made.map(r => r.it.rar)); notify(`Crafted ${made.length} piece${made.length > 1 ? 's' : ''}, best ${GRAR[top].name}.`, top >= 3 ? 'season' : 'good'); } }
+  if (a === 'craft') { const r = craft(CB2.slot === 'any' ? neediestSlot() : CB2.slot, CB2.load, null); if (r.err) notify(r.err, 'bad'); else { CB2.last = r; CB2.load = {}; if (window.Sound) Sound.play('build'); notify(`${r.master ? '✨ Masterwork! ' : ''}Crafted ${r.it.name} (${GRAR[r.it.rar].name}).`, r.it.rar >= 3 || r.master ? 'season' : 'good'); } }
   openBench();
 });

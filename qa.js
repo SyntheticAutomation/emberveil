@@ -524,6 +524,40 @@ const QA = (() => {
     Cloud._renew.reset(); const st = Cloud._renew.state(); if (st.autoFail || st.asking) throw 'starts failed';
     if (document.getElementById('cloudChip') && !Cloud._renew.state().autoFail) throw 'Reconnect shown before any try';
   });
+  test('Fixes', 'Craft all: best materials first, ten at a time, until materials or gold run out', () => {
+    const snap = JSON.stringify({ m: G.mats, g: G.gear, gold: G.res.gold, cr: G.prog.stats.crafted, last: CB2.last, slot: CB2.slot });
+    try {
+      G.mats = { pelt: 12, scrap: 0, iron: 5, leather: 4, silk: 0, glass: 6 }; G.res.gold = 1e9; const n0 = gearState().items.length;
+      if (craftAllCount() !== 2) throw 'expected 2 crafts from 27 materials, got ' + craftAllCount();
+      const L = bestLoad(); if (L.glass !== 6 || L.leather !== 4) throw 'first load is not the best materials: ' + JSON.stringify(L);
+      const made = craftAll('any'); if (made.length !== 2 || gearState().items.length !== n0 + 2) throw 'made ' + made.length;
+      if (loadSize(matState()) !== 7) throw 'leftovers ' + loadSize(matState());
+      G.mats = { pelt: 3, scrap: 0, iron: 0, leather: 0, silk: 0, glass: 0 }; if (craftAllCount() !== 1) throw 'a small store should make one piece';
+      G.mats.pelt = 30; G.res.gold = craftCost().gold * 2 + 1; if (craftAllCount() !== 2) throw 'gold limit ignored';
+      openBench('armor'); if (!document.querySelector('#craftBench [data-cb2=all]')) throw 'no Craft all button';
+      const css = document.createElement('style'); css.id = 'qaCb2'; css.textContent = '.cb2-card{max-height:120px!important}'; document.head.appendChild(css); openBench(); const cd = document.querySelector('#craftBench .cb2-card'); cd.scrollTop = 60; const t = cd.scrollTop; document.querySelector('#craftBench [data-cb2=add]').click(); if (document.querySelector('#craftBench .cb2-card').scrollTop !== t) throw 'a click scrolled the bench back to the top';
+    } finally { const q = document.getElementById('qaCb2'); if (q) q.remove(); closeBench(); const o = JSON.parse(snap); G.mats = o.m; G.gear = o.g; G.res.gold = o.gold; G.prog.stats.crafted = o.cr; CB2.last = o.last; CB2.slot = o.slot; }
+  });
+  test('Fixes', 'Auto-equip: best pieces, sets preferred, one commander or all; unequip all', () => {
+    const snap = JSON.stringify({ g: G.gear, eq: G.cmds.map(c => [c.id, c.eq, c.busy]) });
+    try {
+      for (const c of G.cmds) { c.eq = {}; c.busy = false; } G.gear = { items: [], next: 1, forged: 0 };
+      const c = G.cmds[0], d = cmdDef(c.id), mk = (slot, rar, set) => { const it = makeItem(slot, rar, d.spec); it.set = set || null; return it; };
+      const loose = ['weapon', 'armor', 'helm', 'standard'].map(s => mk(s, 2)), war = ['weapon', 'armor', 'helm', 'standard'].map(s => mk(s, 2, 'warden'));
+      for (const it of war) it.stats = { ...loose.find(l => l.slot === it.slot).stats };   // same stats: only the set differs
+      const r = autoEquip(c.id); if (typeof r === 'string') throw r;
+      if (Object.keys(c.eq).length !== 4) throw 'not every slot filled';
+      if (!Object.values(c.eq).every(id => itemById(id).set === 'warden')) throw 'the set was not preferred';
+      const strong = mk('weapon', 4); strong.set = null; autoEquip(c.id); if (c.eq.weapon !== strong.id && keysValue(c.id, itemStats(strong)) > keysValue(c.id, itemStats(war[0])) + setValue(c.id, 'warden', 4) - setValue(c.id, 'warden', 3)) throw 'ignored a much stronger piece';
+      if (unequipAll(c.id) || Object.keys(c.eq).length) throw 'unequip all';
+      if (G.cmds.length > 1) { const A = autoEquipAll(); if (!A.heroes) throw 'nobody equipped'; const worn = gearState().items.filter(i => i.by); if (new Set(worn.map(i => i.id)).size !== worn.length) throw 'a piece on two commanders'; if (unequipEveryone() !== worn.length) throw 'unequip everyone'; }
+    } finally { const o = JSON.parse(snap); G.gear = o.g; for (const [id, eq, b] of o.eq) { const c = cmdState(id); c.eq = eq; c.busy = b; } }
+  });
+  test('Fixes', 'Realm Power shows its sources, and they add up', () => {
+    const P = realmPowerParts(), t = P.reduce((s, x) => s + x.v, 0); if (Math.abs(t - realmPower()) > 1) throw `parts ${t} vs ${realmPower()}`;
+    UI._pwT = 0; updateTopbar(); if (!/Troops at home/.test($('#powerChip').title)) throw 'no hover breakdown';
+    openPowerBreakdown(); const ok = /Buildings/.test($('#modalCard').innerText) && /Commanders/.test($('#modalCard').innerText); closeModal(); if (!ok) throw 'no breakdown window';
+  });
   test('Fixes', 'Tutorial: the Sunfields step waits for Sunfields, and points at the Keep when the Keep holds it back', () => {
     const st = Tut.STEPS.find(x => x.title === 'Grow the economy'), b0 = { ...G.b }, q0 = JSON.stringify(G.q);
     try {
@@ -964,7 +998,7 @@ const QA = (() => {
       // where materials come from
       const before = G.mats.pelt; emit('campWin', { lvl: 20, camp: { band: 'wolves' } }); if (!(G.mats.pelt > before)) throw 'a wolf camp left no pelts';
       const items = openChest('ember', 10).join(' '); if (!/Ashen Glass/.test(items)) throw 'ember chest has no Ashen Glass';
-      openBench('armor'); if (!/Crafting bench/.test($('#craftBench').innerText) || document.querySelectorAll('#craftBench .cb2-mat').length !== 6) throw 'bench does not show';
+      openBench('armor'); if (!/Crafting/.test($('#craftBench').innerText) || document.querySelectorAll('#craftBench .cb2-mat').length !== 6) throw 'bench does not show';
       closeBench();
     } finally { G.mats = JSON.parse(M0); G.res = r0; G.gear = JSON.parse(g0); G.prog.stats.crafted = st; G.prog.stats.campWins = cw; G.spd = JSON.parse(sp0); G.prog.esig = es0; closeBench(); }
   });

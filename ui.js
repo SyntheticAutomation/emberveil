@@ -95,6 +95,7 @@ function updateTopbar() {
   const s = season(); $('#seasonChip').innerHTML = `<span class="dot" style="color:${SEASON_COL[s]}"></span>${SEASONS[s]}`;
   const w = WEATHER[G.weather.type]; $('#weatherChip').innerHTML = `${w.icon} ${w.name}`; $('#weatherChip').title = `March speed ×${w.march}`;
   $('#powerChip').innerHTML = `<span style="color:var(--gold)">⚜</span> ${fmt(realmPower())}`;
+  if (!UI._pwT || Date.now() - UI._pwT > 3000) { UI._pwT = Date.now(); const P = realmPowerParts(), tot = P.reduce((s, x) => s + x.v, 0) || 1; $('#powerChip').title = `Realm Power ${fmt(realmPower())}\n` + P.filter(x => x.v > 0).map(x => `${x.name}: ${fmt(x.v)} (${Math.round(x.v / tot * 100)}%)`).join('\n') + '\nClick for details'; }
   $('#speedChip').textContent = G.paused ? '❚❚ Paused' : `▶ ${G.speed}×`;
 }
 
@@ -929,3 +930,13 @@ async function boot() {
   setTimeout(() => Tut.boot(), 1600);
 }
 boot();
+
+// Realm Power, source by source
+function openPowerBreakdown() {
+  const P = realmPowerParts(), tot = P.reduce((s, x) => s + x.v, 0) || 1;
+  openModal(`<div class="h big" style="font-size:20px">⚜ Realm Power ${fmt(realmPower())}</div>
+    ${P.map(x => `<details class="pwrow" ${x.v / tot > .3 ? 'open' : ''}><summary class="row sp"><span>${x.name}${x.note ? ` <span class="dim small">· ${x.note}</span>` : ''}</span><span><b>${fmt(x.v)}</b> <span class="dim small">${Math.round(x.v / tot * 100)}%</span></span></summary>
+      <div class="pwbar"><i style="width:${x.v / tot * 100}%"></i></div>${x.sub.length ? `<div class="small">${x.sub.slice(0, 12).map(([n, v]) => `<div class="row sp"><span class="mute">${esc(n)}</span><span>${fmt(v)}</span></div>`).join('')}${x.sub.length > 12 ? `<div class="dim">+${x.sub.length - 12} more</div>` : ''}</div>` : ''}</details>`).join('')}
+    <div class="row end mt"><button class="btn" data-act="close">Close</button></div>`);
+}
+document.addEventListener('click', e => { if (e.target.closest('#powerChip')) openPowerBreakdown(); });
