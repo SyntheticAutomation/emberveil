@@ -1,0 +1,7782 @@
+[
+{
+"id": "eadric",
+"name": "Eadric Sunhelm",
+"title": "Shield of the Hearth",
+"faction": "reach",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "A farmer's son who held a ford against forty raiders.",
+"unlock": "start",
+"src": "commanders.js",
+"oldsig": {
+"name": "Hearthward",
+"fx": "guard",
+"p": 0.28,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.06,
+null
+],
+"say": "plants his shield before the hearth"
+}
+},
+{
+"id": "wynn",
+"name": "Wynn Hallowmere",
+"title": "Marsh Archer",
+"faction": "reach",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Can split a reed at two hundred paces, or so the taverns swear.",
+"unlock": "start",
+"src": "commanders.js",
+"oldsig": {
+"name": "Reedmarsh Volley",
+"fx": "burst",
+"p": 0.55,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "looses from the reeds, unseen"
+}
+},
+{
+"id": "batu",
+"name": "Batu Kara",
+"title": "Dust Rider",
+"faction": "vharr",
+"rarity": 0,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Rode the salt flats for three summers without seeing a wall.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Dust Devil",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"guard",
+0.12,
+"1"
+],
+"say": "vanishes into his own dust and strikes"
+}
+},
+{
+"id": "ayla",
+"name": "Ayla Demir",
+"title": "Ironstring",
+"faction": "vharr",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Her bowstrings are braided with iron wire; so is her patience.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Ironstring Draw",
+"fx": "burst",
+"p": 0.45,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"rally",
+0.06,
+"1"
+],
+"say": "draws the iron bow to the ear"
+}
+},
+{
+"id": "rhian",
+"name": "Rhian Glas",
+"title": "Hedgewarden",
+"faction": "sylvan",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"steward"
+],
+"lore": "Keeps the hedgerows, and everyone who hides behind them.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Hedge Snare",
+"fx": "weaken",
+"p": 0.2,
+"dur": 2,
+"trig": "T.r(1)",
+"extra": [
+"mend",
+0.06,
+null
+],
+"say": "springs the hedge snares"
+}
+},
+{
+"id": "cian",
+"name": "Cian Mac Dara",
+"title": "Oakspear",
+"faction": "sylvan",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Carved his first spear from a lightning-split oak.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Oakroot Stand",
+"fx": "guard",
+"p": 0.3,
+"dur": 2,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.08,
+"2"
+],
+"say": "stands like an oak in the storm"
+}
+},
+{
+"id": "darius",
+"name": "Darius Mehr",
+"title": "Gate Captain",
+"faction": "dusk",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Has never lost a gate, though he has lost several gatekeepers.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Bar the Gate",
+"fx": "guard",
+"p": 0.32,
+"dur": 2,
+"trig": "T.hit(.08)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "bars the gate behind the line"
+}
+},
+{
+"id": "eleni",
+"name": "Eleni Doukaina",
+"title": "Lamp Archer",
+"faction": "dusk",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Shoots by lamplight in the narrow streets of Duskmere.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Lamplight Volley",
+"fx": "burst",
+"p": 0.5,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "lights the lamps and looses by their glow"
+}
+},
+{
+"id": "thrainn",
+"name": "Thráinn Steinsson",
+"title": "Stonebreaker",
+"faction": "iron",
+"rarity": 0,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Quarried half a mountain and wants the other half.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Stonebreaker Blow",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "brings down the great hammer"
+}
+},
+{
+"id": "ailsa",
+"name": "Ailsa Glencairn",
+"title": "Glen Scout",
+"faction": "iron",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"skirmish"
+],
+"lore": "Knows every sheep path in the Holds by name.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Glen Ambush",
+"fx": "burst",
+"p": 0.65,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"guard",
+0.1,
+"1"
+],
+"say": "springs the glen ambush"
+}
+},
+{
+"id": "haru",
+"name": "Haru Minase",
+"title": "Dock Pilot",
+"faction": "star",
+"rarity": 0,
+"spec": "rider",
+"trees": [
+"starward"
+],
+"lore": "Flew cargo skiffs before he could legally buy a drink.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Harbour Run",
+"fx": "rally",
+"p": 0.16,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "runs the harbour lanes at full tilt"
+}
+},
+{
+"id": "cassia",
+"name": "Cassia Valeria",
+"title": "Road Centurion",
+"faction": "wander",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"warlord"
+],
+"lore": "Marches the old imperial roads for whoever pays on time.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Road Discipline",
+"fx": "rally",
+"p": 0.15,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "calls the cadence of the road"
+}
+},
+{
+"id": "godric",
+"name": "Godric Ashford",
+"title": "Siege Reeve",
+"faction": "reach",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"warlord"
+],
+"lore": "Rebuilt ${CN()}'s walls twice; burned an enemy's once.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Reeve\\'s Barrage",
+"fx": "burst",
+"p": 0.55,
+"dur": 0,
+"trig": "T.every(3, 2)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "orders the engines to loose together"
+}
+},
+{
+"id": "hild",
+"name": "Hild Emberlay",
+"title": "Hearthrider",
+"faction": "reach",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry",
+"steward"
+],
+"lore": "Carries embers from the Keep's hearth to every new village.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Hearthfire Charge",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "rides out with the hearthfire banner"
+}
+},
+{
+"id": "altan",
+"name": "Altan Khesig",
+"title": "Guard of the Yurt",
+"faction": "vharr",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry",
+"vanguard"
+],
+"lore": "Sworn bodyguard to three warlords, and outlived all of them.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Yurt Guard",
+"fx": "guard",
+"p": 0.3,
+"dur": 2,
+"trig": "T.low(.55)",
+"extra": [
+"burst",
+0.35,
+null
+],
+"say": "circles the riders and turns on them"
+}
+},
+{
+"id": "borte",
+"name": "Börte Ulaankhan",
+"title": "Red Horizon",
+"faction": "vharr",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"marksman",
+"skirmish"
+],
+"lore": "Her red banner is the last thing her enemies see on the horizon.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Red Horizon",
+"fx": "weaken",
+"p": 0.22,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.3,
+null
+],
+"say": "fills the horizon with red-fletched arrows"
+}
+},
+{
+"id": "caerwyn",
+"name": "Caerwyn Dál",
+"title": "Spring Warden",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"steward",
+"marksman"
+],
+"lore": "Speaks to the first buds of spring; they answer in harvests.",
+"unlock": "festival:spring",
+"src": "commanders.js",
+"oldsig": {
+"name": "Spring Rain",
+"fx": "mend",
+"p": 0.15,
+"dur": 0,
+"trig": "T.low(.5)",
+"extra": [
+"guard",
+0.12,
+"2"
+],
+"say": "calls the spring rain over the wounded"
+}
+},
+{
+"id": "aoife",
+"name": "Aoife Ní Cheallaigh",
+"title": "Harvest Keeper",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward",
+"vanguard"
+],
+"lore": "Counts the Concord's granaries the way others count blessings.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Harvest Home",
+"fx": "mend",
+"p": 0.12,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "feeds the line from the harvest carts"
+}
+},
+{
+"id": "bryn",
+"name": "Bryn Llewellyn",
+"title": "Hillrunner",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish"
+],
+"lore": "Outran a storm across the Concord hills, then raced it back.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Hillrunner\\'s Flank",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "comes down the hill on their flank"
+}
+},
+{
+"id": "roxana",
+"name": "Roxana Mehrzad",
+"title": "Silk Lancer",
+"faction": "dusk",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry",
+"mystic"
+],
+"lore": "Rides with silk banners that hide where her lances will fall.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Silk Road Lance",
+"fx": "burst",
+"p": 0.65,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "lowers the silk-pennoned lances"
+}
+},
+{
+"id": "nikephoros",
+"name": "Nikephoros Argyros",
+"title": "Fire Engineer",
+"faction": "dusk",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"mystic"
+],
+"lore": "Keeps the recipe for Duskmere fire in his head and nowhere else.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Sea Fire",
+"fx": "burst",
+"p": 0.8,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.15,
+"2"
+],
+"say": "unleashes the liquid fire"
+}
+},
+{
+"id": "hallveig",
+"name": "Hallveig Ormsdóttir",
+"title": "Forge Mother",
+"faction": "iron",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"steward"
+],
+"lore": "Her forge has never gone cold in thirty winters.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Forge Mother\\'s Blessing",
+"fx": "rally",
+"p": 0.16,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "blesses every blade she forged"
+}
+},
+{
+"id": "duncan",
+"name": "Duncan MacTavish",
+"title": "Pike of the Glen",
+"faction": "iron",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "Holds the narrow glen road with a pike and a grudge.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Pike Hedge",
+"fx": "guard",
+"p": 0.3,
+"dur": 2,
+"trig": "T.r(1)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "sets the pikes against the charge"
+}
+},
+{
+"id": "ragna",
+"name": "Ragna Bjarkadóttir",
+"title": "Ice Rider",
+"faction": "iron",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry",
+"vanguard"
+],
+"lore": "Rides the frozen lakes when no one else dares the ice.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Ice Ride",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.kill(.5)",
+"extra": [
+"weaken",
+0.15,
+"2"
+],
+"say": "rides across the frozen field"
+}
+},
+{
+"id": "zawadi",
+"name": "Zawadi Nuru",
+"title": "Lightkeeper",
+"faction": "star",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"starward",
+"marksman"
+],
+"lore": "Tends the beacon at Wardlight; ships trust her more than their charts.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Lighthouse Beam",
+"fx": "weaken",
+"p": 0.2,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.35,
+null
+],
+"say": "turns the great lamp on the enemy"
+}
+},
+{
+"id": "adebayo",
+"name": "Adebayo Adeyemi",
+"title": "Caravan Master",
+"faction": "wander",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward",
+"warlord"
+],
+"lore": "His caravans cross every border; his ledgers cross every lie.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Caravan Circle",
+"fx": "guard",
+"p": 0.3,
+"dur": 2,
+"trig": "T.low(.5)",
+"extra": [
+"mend",
+0.1,
+null
+],
+"say": "draws the caravan into a circle"
+}
+},
+{
+"id": "ysolde",
+"name": "Ysolde Ashveil",
+"title": "The Ember Warden",
+"faction": "reach",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "She walked out of the burning of the old capital carrying its last ember.",
+"unlock": "start",
+"src": "commanders.js",
+"oldsig": {
+"name": "Ember Vigil",
+"fx": "guard",
+"p": 0.3,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"3"
+],
+"say": "keeps the ember vigil"
+}
+},
+{
+"id": "corvin",
+"name": "Corvin Hale",
+"title": "The Stormrider",
+"faction": "reach",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish"
+],
+"lore": "His horse has never once been caught, not by riders, nor by rain.",
+"unlock": "start",
+"src": "commanders.js",
+"oldsig": {
+"name": "Ride the Storm",
+"fx": "burst",
+"p": 0.8,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "rides in on the thunderhead"
+}
+},
+{
+"id": "maren",
+"name": "Maren Thistlewood",
+"title": "The Greenbow",
+"faction": "reach",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"steward"
+],
+"lore": "Speaks to the old forests, and they keep her secrets.",
+"unlock": "start",
+"src": "commanders.js",
+"oldsig": {
+"name": "Greenwood Arrows",
+"fx": "burst",
+"p": 0.55,
+"dur": 0,
+"trig": "T.every(2, 1)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "looses from the green shade"
+}
+},
+{
+"id": "oskar",
+"name": "Oskar Brann",
+"title": "The Iron Mason",
+"faction": "reach",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"vanguard"
+],
+"lore": "Built the Bastion Walls, then built the engines that could break them.",
+"unlock": "start",
+"src": "commanders.js",
+"oldsig": {
+"name": "Mason\\'s Bastion",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.35,
+null
+],
+"say": "raises a field bastion overnight"
+}
+},
+{
+"id": "arslan",
+"name": "Arslan Tegin",
+"title": "Lion of the Steppe",
+"faction": "vharr",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard"
+],
+"lore": "Took his name the day he faced a lion with a broken spear.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Lion\\'s Roar",
+"fx": "rally",
+"p": 0.22,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "roars like the lion of the steppe"
+}
+},
+{
+"id": "saran",
+"name": "Saran Gerel",
+"title": "Moonlight Volley",
+"faction": "vharr",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"mystic"
+],
+"lore": "Her archers loose only by moonlight, and rarely miss.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Moonlight Volley",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.r(3)",
+"extra": [
+"weaken",
+0.15,
+"2"
+],
+"say": "looses by the light of the moon"
+}
+},
+{
+"id": "saoirse",
+"name": "Saoirse Mac Brannagh",
+"title": "Free Arrow",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"skirmish",
+"marksman"
+],
+"lore": "Refused three crowns; kept one bow.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Free Arrow",
+"fx": "burst",
+"p": 0.75,
+"dur": 0,
+"trig": "T.kill(.6)",
+"extra": [
+"guard",
+0.12,
+"2"
+],
+"say": "lets fly the free arrow"
+}
+},
+{
+"id": "gwilym",
+"name": "Gwilym ap Rhys",
+"title": "Thornwall",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"steward"
+],
+"lore": "Grew a wall of thorn around a village in a single night.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Thornwall",
+"fx": "guard",
+"p": 0.34,
+"dur": 3,
+"trig": "T.r(1)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "grows the thornwall across the field"
+}
+},
+{
+"id": "theodora",
+"name": "Theodora Kallistrate",
+"title": "The Quiet Blade",
+"faction": "dusk",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"mystic",
+"skirmish"
+],
+"lore": "Duskmere's spymistress; she reads letters before they are written.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "The Quiet Blade",
+"fx": "weaken",
+"p": 0.28,
+"dur": 2,
+"trig": "T.r(1)",
+"extra": [
+"burst",
+0.45,
+null
+],
+"say": "is behind their captain before anyone sees"
+}
+},
+{
+"id": "kaveh",
+"name": "Kaveh Azar",
+"title": "Smith of Embers",
+"faction": "dusk",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"siegecraft"
+],
+"lore": "Forged the Covenant's lances in fires he claims never die.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Ember Smithing",
+"fx": "rally",
+"p": 0.18,
+"dur": 3,
+"trig": "T.r(1)",
+"extra": [
+"guard",
+0.12,
+"2"
+],
+"say": "reforges the blades mid-battle"
+}
+},
+{
+"id": "eirikur",
+"name": "Eiríkur Hammarsson",
+"title": "Thunder Mason",
+"faction": "iron",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"warlord"
+],
+"lore": "His engines sound like thunder; so does his laugh.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Thunder Mason",
+"fx": "burst",
+"p": 0.75,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "brings the walls down like thunder"
+}
+},
+{
+"id": "akari",
+"name": "Akari Tsukishiro",
+"title": "Moon Castle Archer",
+"faction": "star",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"starward",
+"marksman"
+],
+"lore": "Trained on the orbital ranges above Halcyon Drift.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Moon Castle Volley",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.every(3, 2)",
+"extra": [
+"guard",
+0.12,
+"1"
+],
+"say": "looses from the castle walls"
+}
+},
+{
+"id": "arjun",
+"name": "Arjun Taravana",
+"title": "Star Forger",
+"faction": "star",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"starward",
+"siegecraft"
+],
+"lore": "Forges hull plates and siege engines on the same anvil.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Star Forge",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.r(1)",
+"extra": [
+"burst",
+0.4,
+null
+],
+"say": "lights the star forge"
+}
+},
+{
+"id": "tiberius",
+"name": "Tiberius Marcellus",
+"title": "Legion Marshal",
+"faction": "wander",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard"
+],
+"lore": "Commanded a legion that no longer exists; he remembers every name.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Legion Wedge",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.14,
+"2"
+],
+"say": "forms the legion wedge"
+}
+},
+{
+"id": "sigrun",
+"name": "Sigrun Flamecrest",
+"title": "Valkyrie of the Reach",
+"faction": "reach",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord",
+"mystic"
+],
+"lore": "Rides at the head of every charge, singing the old victory songs.",
+"unlock": "deed:keep:25",
+"src": "commanders.js",
+"oldsig": {
+"name": "Valkyrie\\'s Choice",
+"fx": "burst",
+"p": 0.9,
+"dur": 0,
+"trig": "T.kill(.5)",
+"extra": [
+"mend",
+0.1,
+null
+],
+"say": "chooses who falls and who rises"
+}
+},
+{
+"id": "khulan",
+"name": "Khulan Tengerin",
+"title": "Sky Rider",
+"faction": "vharr",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish",
+"warlord"
+],
+"lore": "The Dominion says the sky itself rides with her.",
+"unlock": "deed:campWins:30",
+"src": "commanders.js",
+"oldsig": {
+"name": "Sky Rider\\'s Descent",
+"fx": "burst",
+"p": 0.85,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "falls on them out of the open sky"
+}
+},
+{
+"id": "oktay",
+"name": "Oktay Bozkurt",
+"title": "Grey Wolf Engineer",
+"faction": "vharr",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"warlord",
+"vanguard"
+],
+"lore": "Moves siege engines across the steppe faster than most armies march.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Grey Wolf Engines",
+"fx": "burst",
+"p": 0.65,
+"dur": 0,
+"trig": "T.every(2, 2)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "lets the grey wolf engines howl"
+}
+},
+{
+"id": "niamh",
+"name": "Niamh of the Thousand Oaks",
+"title": "Forest Queen",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"marksman",
+"steward",
+"mystic"
+],
+"lore": "Every oak in the Concord is said to answer to her.",
+"unlock": "deed:gathered:1000000",
+"src": "commanders.js",
+"oldsig": {
+"name": "Thousand Oaks",
+"fx": "guard",
+"p": 0.3,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.5,
+null
+],
+"say": "wakes the thousand oaks"
+}
+},
+{
+"id": "emrys",
+"name": "Emrys Tanglewood",
+"title": "Root Sage",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"mystic",
+"steward"
+],
+"lore": "His engines are grown, not built, and they grow back.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Root and Branch",
+"fx": "weaken",
+"p": 0.26,
+"dur": 3,
+"trig": "T.r(1)",
+"extra": [
+"burst",
+0.45,
+null
+],
+"say": "binds their engines in root and branch"
+}
+},
+{
+"id": "anahita",
+"name": "Anahita Shabnam",
+"title": "Dew of Dawn",
+"faction": "dusk",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"marksman",
+"skirmish"
+],
+"lore": "Her volleys fall like morning dew: quietly, and everywhere.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Dew of Dawn",
+"fx": "mend",
+"p": 0.2,
+"dur": 0,
+"trig": "T.low(.45)",
+"extra": [
+"guard",
+0.18,
+"2"
+],
+"say": "lets the dew of dawn fall on the wounded"
+}
+},
+{
+"id": "basil",
+"name": "Basil Phokas",
+"title": "The Purple Wall",
+"faction": "dusk",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord",
+"mystic"
+],
+"lore": "A wall of purple shields that has never once broken.",
+"unlock": "deed:cityWins:10",
+"src": "commanders.js",
+"oldsig": {
+"name": "The Purple Wall",
+"fx": "guard",
+"p": 0.38,
+"dur": 3,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "raises the purple wall"
+}
+},
+{
+"id": "grimur",
+"name": "Grímur Frostbeard",
+"title": "Hold Defender",
+"faction": "iron",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord",
+"siegecraft"
+],
+"lore": "Has defended the Holds through forty winters and every siege.",
+"unlock": "deed:defends:5",
+"src": "commanders.js",
+"oldsig": {
+"name": "Hold the Hold",
+"fx": "guard",
+"p": 0.36,
+"dur": 3,
+"trig": "T.low(.6)",
+"extra": [
+"mend",
+0.1,
+null
+],
+"say": "will not give one step of the hold"
+}
+},
+{
+"id": "isla",
+"name": "Isla Strathmore",
+"title": "Mist Archer",
+"faction": "iron",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"skirmish",
+"marksman",
+"mystic"
+],
+"lore": "Shoots from the highland mists and is gone before they clear.",
+"unlock": "",
+"src": "commanders.js",
+"oldsig": {
+"name": "Mistcloak",
+"fx": "guard",
+"p": 0.3,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.55,
+null
+],
+"say": "hides the archers in the mist, then looses"
+}
+},
+{
+"id": "zuberi",
+"name": "Zuberi Nyota",
+"title": "Starstrong",
+"faction": "star",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"starward",
+"cavalry",
+"warlord"
+],
+"lore": "Mapped five systems on a single fuel load.",
+"unlock": "deed:charted:5",
+"src": "commanders.js",
+"oldsig": {
+"name": "Starstrong",
+"fx": "rally",
+"p": 0.24,
+"dur": 3,
+"trig": "T.r(1)",
+"extra": [
+"burst",
+0.4,
+null
+],
+"say": "shows them what starstrong means"
+}
+},
+{
+"id": "kenji",
+"name": "Kenji Hoshikawa",
+"title": "River of Stars",
+"faction": "star",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"starward",
+"vanguard",
+"skirmish"
+],
+"lore": "Champion of the Sunspear Games three summers running.",
+"unlock": "festival:summer",
+"src": "commanders.js",
+"oldsig": {
+"name": "River of Stars",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"guard",
+0.12,
+"1"
+],
+"say": "flows through them like a river of stars"
+}
+},
+{
+"id": "lumi",
+"name": "Lumi Aaltonen",
+"title": "First Snow",
+"faction": "wander",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"mystic",
+"skirmish"
+],
+"lore": "Arrives with the first snow and leaves only after the thaw.",
+"unlock": "festival:winter",
+"src": "commanders.js",
+"oldsig": {
+"name": "First Snow",
+"fx": "weaken",
+"p": 0.3,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.14,
+"2"
+],
+"say": "brings the first snow down on the field"
+}
+},
+{
+"id": "leofric",
+"name": "Leofric Dawnbringer",
+"title": "The Undimmed Crown",
+"faction": "reach",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord",
+"mystic"
+],
+"lore": "The first king of the Reach, returned from legend when the embers called.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "The Undimmed Crown",
+"fx": "rally",
+"p": 0.25,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"guard",
+0.16,
+"3"
+],
+"say": "raises the undimmed crown"
+}
+},
+{
+"id": "temurek",
+"name": "Temürek Steppefire",
+"title": "Khan of Ten Thousand",
+"faction": "vharr",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord",
+"skirmish"
+],
+"lore": "United the steppe clans in a single summer of fire.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "Ten Thousand Riders",
+"fx": "burst",
+"p": 1.0,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"weaken",
+0.2,
+"2"
+],
+"say": "sends ten thousand riders"
+}
+},
+{
+"id": "branwen",
+"name": "Branwen Silverbough",
+"title": "The White Bough",
+"faction": "sylvan",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"marksman",
+"mystic",
+"steward"
+],
+"lore": "A silver tree grows wherever she stands for an hour.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "White Bough",
+"fx": "mend",
+"p": 0.22,
+"dur": 0,
+"trig": "T.low(.5)",
+"extra": [
+"burst",
+0.7,
+null
+],
+"say": "raises the white bough: the fallen rise and loose"
+}
+},
+{
+"id": "kassandra",
+"name": "Kassandra Lykaina",
+"title": "She Who Foresaw",
+"faction": "dusk",
+"rarity": 4,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"mystic",
+"warlord"
+],
+"lore": "Foresaw the fall of three cities, and arranged two of them.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "Foretold",
+"fx": "weaken",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.16,
+"2"
+],
+"say": "already knew where they would strike"
+}
+},
+{
+"id": "asdis",
+"name": "Ásdís Mountainheart",
+"title": "Heart of the Holds",
+"faction": "iron",
+"rarity": 4,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"vanguard",
+"warlord"
+],
+"lore": "Carries a stone from every hold; together they make a mountain.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "Mountainheart",
+"fx": "guard",
+"p": 0.38,
+"dur": 3,
+"trig": "T.hit(.08)",
+"extra": [
+"burst",
+0.7,
+null
+],
+"say": "answers with the heart of the mountain"
+}
+},
+{
+"id": "inti",
+"name": "Inti Qhapaq",
+"title": "Sun of the Void",
+"faction": "star",
+"rarity": 4,
+"spec": "siege",
+"trees": [
+"starward",
+"siegecraft",
+"mystic"
+],
+"lore": "Fires suns between the stars and calls it diplomacy.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "Sun of the Void",
+"fx": "burst",
+"p": 1.1,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "lets the sun of the void rise over the field"
+}
+},
+{
+"id": "meera",
+"name": "Meera Akashvani",
+"title": "Voice of the Sky",
+"faction": "star",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"starward",
+"marksman",
+"mystic"
+],
+"lore": "Her arrows carry messages across light-years, and verdicts.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "Voice of the Sky",
+"fx": "rally",
+"p": 0.24,
+"dur": 3,
+"trig": "T.r(1)",
+"extra": [
+"weaken",
+0.18,
+"2"
+],
+"say": "speaks, and the sky answers"
+}
+},
+{
+"id": "octavia",
+"name": "Octavia Aureliana",
+"title": "The Last Empress",
+"faction": "wander",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard",
+"steward"
+],
+"lore": "Empress of an empire that fell; she intends to found another.",
+"unlock": "quest",
+"src": "commanders.js",
+"oldsig": {
+"name": "Empire Reborn",
+"fx": "rally",
+"p": 0.26,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"mend",
+0.12,
+null
+],
+"say": "raises the eagle of the empire reborn"
+}
+},
+{
+"id": "aldwyn",
+"name": "Aldwyn Reedholt",
+"title": "Ferryman of the Ash",
+"faction": "reach",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"steward"
+],
+"lore": "Ran the only ferry on the Ash for twenty years and never lost a bale, a cow or a passenger.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ferry Run",
+"fx": "rally",
+"p": 0.14,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "poles the whole host across before the enemy can blink"
+}
+},
+{
+"id": "hrefna",
+"name": "Hrefna Saltbrow",
+"title": "Fishwife of Embermouth",
+"faction": "reach",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Feeds half of Embermouth from one boat and a temper nobody argues with.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Net and Gaff",
+"fx": "weaken",
+"p": 0.16,
+"dur": 2,
+"trig": "T.r(1)",
+"extra": [
+"mend",
+0.05,
+null
+],
+"say": "casts her nets across the enemy line"
+}
+},
+{
+"id": "osric",
+"name": "Osric Fenwalker",
+"title": "Bog Warden",
+"faction": "reach",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Knows every safe step through the Ashfen; invaders tend not to.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Firm Ground",
+"fx": "guard",
+"p": 0.26,
+"dur": 2,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.06,
+"1"
+],
+"say": "finds the one firm path through the bog"
+}
+},
+{
+"id": "wulfgar",
+"name": "Wulfgar Coalbiter",
+"title": "Charcoal Burner",
+"faction": "reach",
+"rarity": 0,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Burns charcoal for the forges of the Reach and knows exactly how hot a gate can get.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Smoulder Pits",
+"fx": "burst",
+"p": 0.5,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "lights the charcoal pits under their feet"
+}
+},
+{
+"id": "edda",
+"name": "Edda Lambsfold",
+"title": "Shepherd of the Downs",
+"faction": "reach",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Has kept her flock safe from wolves, bandits and one very confused bear.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sling and Stone",
+"fx": "burst",
+"p": 0.45,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "whirls the shepherd's sling"
+}
+},
+{
+"id": "cyneric",
+"name": "Cyneric Tollgate",
+"title": "Bridgekeeper",
+"faction": "reach",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Has held the Tollgate bridge against bandits, floods and a tax collector.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "None Shall Pass",
+"fx": "guard",
+"p": 0.3,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "plants himself in the middle of the bridge"
+}
+},
+{
+"id": "saewynn",
+"name": "Saewynn Gullcry",
+"title": "Coast Watcher",
+"faction": "reach",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Her beacon chain carries a warning sixty leagues in an hour.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Signal Fires",
+"fx": "rally",
+"p": 0.15,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.3,
+null
+],
+"say": "lights the coastal beacons in a running line"
+}
+},
+{
+"id": "thurstan",
+"name": "Thurstan Hollowoak",
+"title": "Woodward of the Ash",
+"faction": "reach",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Hunts marauders through forests they thought nobody else could ride.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ride the Thicket",
+"fx": "burst",
+"p": 0.55,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"guard",
+0.08,
+"1"
+],
+"say": "breaks out of the thicket at full gallop"
+}
+},
+{
+"id": "aelfgifu",
+"name": "Ælfgifu Wellspring",
+"title": "Healer of the Hundreds",
+"faction": "reach",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Has stitched more wounds than any surgeon in the Reach, and remembers every one.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Wellspring",
+"fx": "mend",
+"p": 0.12,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.06,
+"2"
+],
+"say": "draws water from the old healing well"
+}
+},
+{
+"id": "beornwulf",
+"name": "Beornwulf Ironhand",
+"title": "Smith of the Hundred",
+"faction": "reach",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Forged his first battering ram at twelve. Has been improving it ever since.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ironhand Ram",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "swings the iron-shod ram himself"
+}
+},
+{
+"id": "godwine",
+"name": "Godwine Ashgrove",
+"title": "Thane of the Long Hall",
+"faction": "reach",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"warlord"
+],
+"lore": "Every warrior in his hall swore the same oath. None has broken it.",
+"duty": "anchor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Mead-Hall Oath",
+"fx": "rally",
+"p": 0.16,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "reminds them of the oath sworn in the long hall"
+}
+},
+{
+"id": "leofwen",
+"name": "Leofwen Starling",
+"title": "Messenger of the King's Road",
+"faction": "reach",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"skirmish",
+"cavalry"
+],
+"lore": "Carried the king's word across the Reach in a day and a night.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Swift as Starlings",
+"fx": "rally",
+"p": 0.18,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.35,
+null
+],
+"say": "rides the length of the line with the orders"
+}
+},
+{
+"id": "eadmund",
+"name": "Eadmund Kettleford",
+"title": "Captain of the Fyrd",
+"faction": "reach",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "Turns farmers into a shield wall in one afternoon, and has done it eleven times.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Fyrd Muster",
+"fx": "guard",
+"p": 0.3,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "calls every farmer in the shire to the line"
+}
+},
+{
+"id": "sunniva",
+"name": "Sunniva Brightwater",
+"title": "River Priestess",
+"faction": "reach",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"mystic",
+"marksman"
+],
+"lore": "The river answers her; the drowned fords of the Ash prove it.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "River Blessing",
+"fx": "mend",
+"p": 0.13,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "blesses the river and turns it against them"
+}
+},
+{
+"id": "hrothgar",
+"name": "Hrothgar Wolfsbane",
+"title": "Hunter of the Grey Pack",
+"faction": "reach",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"skirmish"
+],
+"lore": "Cleared the Grey Pack out of the northern hundreds; now hunts marauders the same way.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Wolf Trap",
+"fx": "weaken",
+"p": 0.18,
+"dur": 2,
+"trig": "T.r(1)",
+"extra": [
+"burst",
+0.4,
+null
+],
+"say": "springs the wolf traps along their path"
+}
+},
+{
+"id": "ricola",
+"name": "Ricola Thornmere",
+"title": "Lady of the Moat",
+"faction": "reach",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"vanguard"
+],
+"lore": "Designed the moats of three castles. All three still stand.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Flood the Moat",
+"fx": "guard",
+"p": 0.3,
+"dur": 2,
+"trig": "T.hit(.08)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "opens the sluices and floods the moat"
+}
+},
+{
+"id": "cuthred",
+"name": "Cuthred Barrowborn",
+"title": "Gravedigger Captain",
+"faction": "reach",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard"
+],
+"lore": "Buried the dead of four wars and decided he would rather do the killing.",
+"duty": "avenger",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Barrow Oath",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.low(.5)",
+"extra": [
+"guard",
+0.12,
+"2"
+],
+"say": "swears on the barrows of his fathers"
+}
+},
+{
+"id": "aethelwyn",
+"name": "Æthelwyn Burhwright",
+"title": "Lady of the Burhs",
+"faction": "reach",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"warlord"
+],
+"lore": "Built a ring of fortified towns that the raiders never broke.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Raise the Burh",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.06,
+null
+],
+"say": "raises a fortified burh overnight"
+}
+},
+{
+"id": "wystan",
+"name": "Wystan Mosswood",
+"title": "Poacher Turned Ranger",
+"faction": "reach",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"skirmish",
+"marksman"
+],
+"lore": "Poached the king's deer for a decade. The king made him a ranger to stop him.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Poacher's Snare",
+"fx": "burst",
+"p": 0.55,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.08,
+"1"
+],
+"say": "already knows where their stores are hidden"
+}
+},
+{
+"id": "brihtric",
+"name": "Brihtric Stormcrown",
+"title": "Lord of the Ninefold Hall",
+"faction": "reach",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord",
+"vanguard"
+],
+"lore": "Lord of nine halls, nine hundred riders and one very long grudge against the Vharr.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ninefold Charge",
+"fx": "burst",
+"p": 0.85,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "leads nine hundred riders in one charge"
+}
+},
+{
+"id": "eormen",
+"name": "Eormen Hearthfire",
+"title": "Keeper of the Ember Hearth",
+"faction": "reach",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"mystic",
+"vanguard",
+"steward"
+],
+"lore": "The ember hearth of the Reach has never gone out. She is the reason.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hearth Undying",
+"fx": "mend",
+"p": 0.16,
+"dur": 0,
+"trig": "T.low(.5)",
+"extra": [
+"guard",
+0.14,
+"2"
+],
+"say": "tends the hearth that has burned since the Reach began"
+}
+},
+{
+"id": "ragnvald",
+"name": "Ragnvald Seaborne",
+"title": "Raider of the Grey Coast",
+"faction": "reach",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"skirmish",
+"cavalry",
+"warlord"
+],
+"lore": "Raided every coast from the Ashen Reach to the Dusk Sea, then came home to defend his own.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Longship Landing",
+"fx": "burst",
+"p": 0.8,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "comes ashore before the alarm is raised"
+}
+},
+{
+"id": "wynflaed",
+"name": "Wynflæd Greycloak",
+"title": "Spymistress of the Crown",
+"faction": "reach",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"skirmish",
+"mystic",
+"marksman"
+],
+"lore": "Knows what every lord in the Reach had for breakfast, and why.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Whispers at Court",
+"fx": "weaken",
+"p": 0.24,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "already knew their battle plan"
+}
+},
+{
+"id": "oswin",
+"name": "Oswin the Unbowed",
+"title": "Last of the Old Guard",
+"faction": "reach",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord",
+"mystic"
+],
+"lore": "Fought in every war the Reach has had for forty years and has not taken a step back in any of them.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Old Guard",
+"fx": "guard",
+"p": 0.36,
+"dur": 3,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "closes ranks with the last of the old guard"
+}
+},
+{
+"id": "hildegyth",
+"name": "Hildegyth Ravenhelm",
+"title": "Shieldmaiden of the Fells",
+"faction": "reach",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"cavalry",
+"warlord"
+],
+"lore": "The ravens follow her to every battle. They have learned it is worth it.",
+"duty": "avenger",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Raven's Due",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.low(.5)",
+"extra": [
+"rally",
+0.16,
+"2"
+],
+"say": "fights on with the ravens circling"
+}
+},
+{
+"id": "ealdred",
+"name": "Ealdred Bookhand",
+"title": "Chronicler of the Reach",
+"faction": "reach",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"steward",
+"mystic",
+"warlord"
+],
+"lore": "Has written down every battle of the Reach. His commanders read it, and learn.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Chronicle",
+"fx": "rally",
+"p": 0.18,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.08,
+null
+],
+"say": "reads them the chronicle of every victory before this one"
+}
+},
+{
+"id": "aelfric",
+"name": "Ælfric Dawnspear",
+"title": "First Spear of the Reach",
+"faction": "reach",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord",
+"cavalry"
+],
+"lore": "The first spear raised in every battle the Reach has won for twenty years was his.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "First Light",
+"fx": "burst",
+"p": 1.0,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"guard",
+0.2,
+"2"
+],
+"say": "strikes as the first light hits the field"
+}
+},
+{
+"id": "eadgyth",
+"name": "Eadgyth of the Burning Isle",
+"title": "The Ember Queen",
+"faction": "reach",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"mystic",
+"marksman",
+"warlord"
+],
+"lore": "Ruled the Burning Isle until it burned. Now she carries the fire with her.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Queen's Pyre",
+"fx": "burst",
+"p": 0.95,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.2,
+"3"
+],
+"say": "lights the queen's pyre"
+}
+},
+{
+"id": "sigeweard",
+"name": "Sigeweard Gatekeeper",
+"title": "The Warden Who Stayed",
+"faction": "reach",
+"rarity": 4,
+"spec": "siege",
+"trees": [
+"vanguard",
+"siegecraft",
+"warlord"
+],
+"lore": "Kept the great gate of the Reach shut for thirty winters of siege.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Gate That Stayed",
+"fx": "guard",
+"p": 0.42,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"rally",
+0.16,
+"2"
+],
+"say": "bars the gate he has never once opened to an enemy"
+}
+},
+{
+"id": "aethelric",
+"name": "Æthelric the Far-Rider",
+"title": "Lord of the Long Roads",
+"faction": "reach",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"cavalry",
+"steward",
+"skirmish"
+],
+"lore": "Rode every road in the Reach in a single season and mapped the ones nobody knew.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Long Roads",
+"fx": "rally",
+"p": 0.24,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.5,
+null
+],
+"say": "has already ridden around their flank"
+}
+},
+{
+"id": "orkhan",
+"name": "Orkhan Saltsteppe",
+"title": "Caravan Guard",
+"faction": "vharr",
+"rarity": 0,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Has guarded the salt caravans across the steppe since he could sit a horse.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Caravan Ring",
+"fx": "guard",
+"p": 0.24,
+"dur": 2,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.06,
+"1"
+],
+"say": "circles the wagons"
+}
+},
+{
+"id": "tuyaa",
+"name": "Tuyaa Brightfelt",
+"title": "Felt Maker",
+"faction": "vharr",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"steward"
+],
+"lore": "Her felt keeps out arrows, snow and the worst of the steppe wind.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Felt Shields",
+"fx": "guard",
+"p": 0.22,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"mend",
+0.05,
+null
+],
+"say": "hands out felt shields soaked in water"
+}
+},
+{
+"id": "bekir",
+"name": "Bekir Dustwhistle",
+"title": "Herd Boy Grown",
+"faction": "vharr",
+"rarity": 0,
+"spec": "rider",
+"trees": [
+"skirmish"
+],
+"lore": "Learned to command a herd of a thousand horses with one whistle. Soldiers are easier.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Whistle Signal",
+"fx": "rally",
+"p": 0.14,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.25,
+null
+],
+"say": "whistles, and every horse turns at once"
+}
+},
+{
+"id": "nergui",
+"name": "Nergui Stoneface",
+"title": "Yurt Smith",
+"faction": "vharr",
+"rarity": 0,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "His name means 'no one', so the spirits will not notice him. The enemy does.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hot Rivets",
+"fx": "burst",
+"p": 0.48,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "fires a cart of hot rivets"
+}
+},
+{
+"id": "sarnai",
+"name": "Sarnai Rosewind",
+"title": "Steppe Archer",
+"faction": "vharr",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Shoots roses off the bush from the saddle, at a gallop, for fun.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Rose Volley",
+"fx": "burst",
+"p": 0.46,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "looses a volley of red-fletched arrows"
+}
+},
+{
+"id": "alpaslan",
+"name": "Alpaslan Ironmane",
+"title": "Horse Breaker",
+"faction": "vharr",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Breaks horses no one else can ride, then rides them into battle.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Breaking Charge",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.08,
+"1"
+],
+"say": "rides in on an unbroken stallion"
+}
+},
+{
+"id": "gerel",
+"name": "Gerel Lanternsong",
+"title": "Night Rider",
+"faction": "vharr",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"skirmish"
+],
+"lore": "Hangs lanterns on riderless horses and attacks from the dark beside them.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Lantern Feint",
+"fx": "weaken",
+"p": 0.18,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.3,
+null
+],
+"say": "hangs lanterns on empty saddles"
+}
+},
+{
+"id": "kutlu",
+"name": "Kutlu Waterfinder",
+"title": "Well Digger",
+"faction": "vharr",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Has found water in eleven deserts. The army that follows him never goes thirsty.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sweet Water",
+"fx": "mend",
+"p": 0.11,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.06,
+"2"
+],
+"say": "finds water where there should be none"
+}
+},
+{
+"id": "oyunaa",
+"name": "Oyunaa Skyreader",
+"title": "Shaman of the Blue Sky",
+"faction": "vharr",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"mystic"
+],
+"lore": "The Eternal Sky speaks to her. Mostly it talks about the weather; sometimes about war.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sky Sign",
+"fx": "weaken",
+"p": 0.18,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"rally",
+0.07,
+"2"
+],
+"say": "reads the sky and tells them where to stand"
+}
+},
+{
+"id": "temur",
+"name": "Temür Anvilback",
+"title": "Camp Engineer",
+"faction": "vharr",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Can build a siege engine from whatever the camp has, including the camp.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Steppe Trebuchet",
+"fx": "burst",
+"p": 0.62,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "assembles a trebuchet out of yurt poles"
+}
+},
+{
+"id": "batbayar",
+"name": "Batbayar Ninehorse",
+"title": "Courier of Nine Horses",
+"faction": "vharr",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Rides with nine horses and changes mounts at the gallop. Nobody delivers faster.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Relay",
+"fx": "rally",
+"p": 0.15,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.06,
+"1"
+],
+"say": "switches horses without slowing"
+}
+},
+{
+"id": "chaghan",
+"name": "Chaghan Longbow",
+"title": "Master of the Thousand",
+"faction": "vharr",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"warlord"
+],
+"lore": "Commands a thousand archers with a flag and a look.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Thousand Arrows",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "signals the thousand bows at once"
+}
+},
+{
+"id": "erdene",
+"name": "Erdene Goldsaddle",
+"title": "Princess of the Horse Fairs",
+"faction": "vharr",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"cavalry",
+"steward"
+],
+"lore": "Owns more horses than some kingdoms have people.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Horse Fair",
+"fx": "rally",
+"p": 0.18,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"mend",
+0.07,
+null
+],
+"say": "brings fresh horses from the fair"
+}
+},
+{
+"id": "kara",
+"name": "Kara Blackwind",
+"title": "Raider of the Southern Pass",
+"faction": "vharr",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"skirmish",
+"cavalry"
+],
+"lore": "The southern caravans pay her tolls. The ones that do not, pay more.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Black Wind",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "comes down the pass like the black wind"
+}
+},
+{
+"id": "dorgon",
+"name": "Dorgon Shieldwall",
+"title": "Nightguard Commander",
+"faction": "vharr",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "Nobody has reached the khan's tent on his watch. Several have tried.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Nightguard",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.1,
+"1"
+],
+"say": "posts the Nightguard around the khan's tent"
+}
+},
+{
+"id": "ilkay",
+"name": "Ilkay Moonbow",
+"title": "Hunter of the Snow Leopard",
+"faction": "vharr",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"skirmish"
+],
+"lore": "Tracked a snow leopard for forty days. The leopard gave up first.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Leopard's Leap",
+"fx": "burst",
+"p": 0.62,
+"dur": 0,
+"trig": "T.kill(.4)",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "strikes like the snow leopard"
+}
+},
+{
+"id": "jorgal",
+"name": "Jorgal Ashwalker",
+"title": "Outcast Prince",
+"faction": "vharr",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord"
+],
+"lore": "Exiled by his father, he built his own horde from other exiles.",
+"duty": "duelist",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Exile's Pride",
+"fx": "rally",
+"p": 0.2,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.4,
+null
+],
+"say": "rides out alone to challenge their champion"
+}
+},
+{
+"id": "altantsetseg",
+"name": "Altantsetseg Goldflower",
+"title": "Keeper of the Grasslands",
+"faction": "vharr",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"steward",
+"mystic"
+],
+"lore": "The grasslands bloom gold wherever she walks.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Golden Grass",
+"fx": "mend",
+"p": 0.14,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "lays the wounded on the healing grass"
+}
+},
+{
+"id": "yesun",
+"name": "Yesün Stormbanner",
+"title": "Banner Lord of the Hundred Clans",
+"faction": "vharr",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"warlord",
+"cavalry",
+"vanguard"
+],
+"lore": "One hundred clans fly their banners under his. He remembers every one of their quarrels.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hundred Banners",
+"fx": "rally",
+"p": 0.24,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.12,
+"2"
+],
+"say": "raises the banners of a hundred clans"
+}
+},
+{
+"id": "odval",
+"name": "Odval Ironwrist",
+"title": "Undefeated Wrestler",
+"faction": "vharr",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish",
+"warlord"
+],
+"lore": "No man has ever beaten her in a wrestling match. Many have bet their horses on it.",
+"duty": "duelist",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Wrestler's Throw",
+"fx": "burst",
+"p": 0.85,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "throws their champion off his horse"
+}
+},
+{
+"id": "arigh",
+"name": "Arigh Frostmane",
+"title": "Winter Khan",
+"faction": "vharr",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"vanguard",
+"warlord"
+],
+"lore": "Only fights in winter. He has never lost one.",
+"duty": "anchor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Winter Campaign",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.16,
+"3"
+],
+"say": "rides out in the dead of winter when no one else will"
+}
+},
+{
+"id": "sechen",
+"name": "Sechen Silkhand",
+"title": "Regent of the Golden Tent",
+"faction": "vharr",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"warlord",
+"steward",
+"mystic"
+],
+"lore": "Ran the Dominion for five years while the khans argued.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Regent's Council",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.08,
+null
+],
+"say": "gathers the council and gives the orders"
+}
+},
+{
+"id": "tumen",
+"name": "Tumen Swiftarrow",
+"title": "The Fourth Hound",
+"faction": "vharr",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"marksman",
+"cavalry",
+"skirmish"
+],
+"lore": "One of the four hounds of the khan. He is the fast one.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hound's Volley",
+"fx": "burst",
+"p": 0.82,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "looses from the saddle before the charge"
+}
+},
+{
+"id": "sorkhan",
+"name": "Sorkhan Ironforge",
+"title": "Siege Master of the Dominion",
+"faction": "vharr",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"warlord",
+"vanguard"
+],
+"lore": "Has taken thirty-one cities. Thirty surrendered when they saw his engines.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Dominion Battery",
+"fx": "burst",
+"p": 0.9,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "turns forty engines on one gate"
+}
+},
+{
+"id": "tengri",
+"name": "Tengri Skyborn",
+"title": "Voice of the Eternal Sky",
+"faction": "vharr",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"mystic",
+"marksman",
+"warlord"
+],
+"lore": "When he speaks, the Dominion listens. When the sky speaks, he translates.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Sky Answers",
+"fx": "weaken",
+"p": 0.3,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.7,
+null
+],
+"say": "calls down the anger of the sky"
+}
+},
+{
+"id": "ulagchi",
+"name": "Ulagchi Thousand-Road",
+"title": "The Khan's Road",
+"faction": "vharr",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"cavalry",
+"steward",
+"skirmish"
+],
+"lore": "Built the relay road that lets a message cross the Dominion in nine days.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ten Thousand Hooves",
+"fx": "rally",
+"p": 0.25,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.55,
+null
+],
+"say": "opens the khan's road across the steppe"
+}
+},
+{
+"id": "asena",
+"name": "Asena Wolfmother",
+"title": "Mother of the Grey Wolf Clans",
+"faction": "vharr",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"warlord",
+"mystic",
+"cavalry"
+],
+"lore": "Every clan of the grey wolf traces its line to her. She raised half of them.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Wolf Mother's Call",
+"fx": "rally",
+"p": 0.26,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"mend",
+0.12,
+null
+],
+"say": "calls the grey wolf clans to her side"
+}
+},
+{
+"id": "bedwyr",
+"name": "Bedwyr Mossback",
+"title": "Hedge Layer",
+"faction": "sylvan",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Lays hedges so thick that cattle, wolves and armies all go round.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Living Hedge",
+"fx": "guard",
+"p": 0.26,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "lays a thorn hedge across the field"
+}
+},
+{
+"id": "morwen",
+"name": "Morwen Hazelcroft",
+"title": "Hazel Gatherer",
+"faction": "sylvan",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"steward"
+],
+"lore": "Knows every nut tree, berry bush and mushroom ring for twenty miles.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hazel Wands",
+"fx": "mend",
+"p": 0.1,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "passes out hazel wands that ease the pain"
+}
+},
+{
+"id": "tegid",
+"name": "Tegid Otterbank",
+"title": "River Scout",
+"faction": "sylvan",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"skirmish"
+],
+"lore": "Swims the Sylvan rivers faster than most people walk beside them.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Otter Path",
+"fx": "rally",
+"p": 0.13,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.25,
+null
+],
+"say": "slips down the river paths"
+}
+},
+{
+"id": "eithne",
+"name": "Eithne Bramblewick",
+"title": "Thornwitch's Apprentice",
+"faction": "sylvan",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"mystic"
+],
+"lore": "Only an apprentice, she says. The brambles do not seem to know that.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Bramble Curse",
+"fx": "weaken",
+"p": 0.16,
+"dur": 2,
+"trig": "T.r(1)",
+"extra": [
+"burst",
+0.25,
+null
+],
+"say": "mutters a curse and the brambles answer"
+}
+},
+{
+"id": "cadoc",
+"name": "Cadoc Barrowsong",
+"title": "Barrow Watcher",
+"faction": "sylvan",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Watches the barrows at night so the dead stay down and the living stay out.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Barrow Ward",
+"fx": "guard",
+"p": 0.25,
+"dur": 2,
+"trig": "T.hit(.08)",
+"extra": [
+"mend",
+0.05,
+null
+],
+"say": "wakes the old barrow wards"
+}
+},
+{
+"id": "gwenllian",
+"name": "Gwenllian Ferncloak",
+"title": "Fern Ranger",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Lies hidden in the ferns for days to catch a marauder band unawares.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Fern Cloak Ambush",
+"fx": "burst",
+"p": 0.5,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"guard",
+0.06,
+"1"
+],
+"say": "rises out of the ferns"
+}
+},
+{
+"id": "iolo",
+"name": "Iolo Harpstring",
+"title": "War Bard",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"warlord"
+],
+"lore": "His harp has been heard over the noise of eleven battles.",
+"duty": "anchor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Song of the Long Fight",
+"fx": "rally",
+"p": 0.16,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.05,
+null
+],
+"say": "plays the song of the long fight"
+}
+},
+{
+"id": "niall",
+"name": "Niall Stagrunner",
+"title": "Stag Rider",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Rides a great white stag that will not let anyone else near it.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Stag Leap",
+"fx": "burst",
+"p": 0.55,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.08,
+"1"
+],
+"say": "leaps the stag clean over their shields"
+}
+},
+{
+"id": "ffion",
+"name": "Ffion Honeycomb",
+"title": "Beekeeper of the Concord",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Her honey heals wounds. Her bees cause them.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Honey Salve",
+"fx": "mend",
+"p": 0.12,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "smears honey salve on the wounds, and opens a hive on them"
+}
+},
+{
+"id": "dyfrig",
+"name": "Dyfrig Oakenshaw",
+"title": "Woodcutter Engineer",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Can drop a tree exactly where he wants it. Usually on a gate.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Felled Oak",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "fells an oak across their line"
+}
+},
+{
+"id": "saoirlaith",
+"name": "Saorlaith Riverlark",
+"title": "Ford Warden",
+"faction": "sylvan",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Held the ford at Afon Llwyd for a day and a night.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hold the Ford",
+"fx": "guard",
+"p": 0.28,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"rally",
+0.06,
+"1"
+],
+"say": "holds the ford knee-deep in the current"
+}
+},
+{
+"id": "cadwgan",
+"name": "Cadwgan Ironbark",
+"title": "Chief of the Oak Clans",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "Leads the Oak Clans. Tough as ironbark and about as easy to move.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ironbark",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "stands like bark that does not burn"
+}
+},
+{
+"id": "blodwen",
+"name": "Blodwen Foxglove",
+"title": "Herbalist of the Deep Wood",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward"
+],
+"lore": "Every remedy in the Deep Wood is hers. So is every poison.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Foxglove Draught",
+"fx": "mend",
+"p": 0.14,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "passes round the foxglove draught (and drops some in their water)"
+}
+},
+{
+"id": "fionn",
+"name": "Fionn Swiftwater",
+"title": "Salmon Leap Skirmisher",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"skirmish",
+"marksman"
+],
+"lore": "Leaps the waterfalls of the Concord like the salmon he is named for.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Salmon Leap",
+"fx": "burst",
+"p": 0.65,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "leaps the river and takes them from behind"
+}
+},
+{
+"id": "deirdre",
+"name": "Deirdre Mistveil",
+"title": "Mist Caller",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"mystic",
+"skirmish"
+],
+"lore": "Calls the mist. The mist has never failed to come.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Calling the Mist",
+"fx": "guard",
+"p": 0.28,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "calls the mist down off the hills"
+}
+},
+{
+"id": "gruffydd",
+"name": "Gruffydd Hillhammer",
+"title": "Lord of the High Cantref",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord"
+],
+"lore": "His riders come down the mountain faster than water.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Down from the Hills",
+"fx": "burst",
+"p": 0.72,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "thunders down from the high cantref"
+}
+},
+{
+"id": "seren",
+"name": "Seren Starfall",
+"title": "Night Archer",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"mystic"
+],
+"lore": "Shoots by starlight. Has never needed more.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Falling Star",
+"fx": "burst",
+"p": 0.66,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "looses an arrow that falls like a star"
+}
+},
+{
+"id": "emrhys",
+"name": "Emrhys Wellkeeper",
+"title": "Keeper of the Sacred Well",
+"faction": "sylvan",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"steward",
+"vanguard"
+],
+"lore": "The sacred well has never run dry. He makes sure of it.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sacred Well",
+"fx": "mend",
+"p": 0.13,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "draws from the sacred well"
+}
+},
+{
+"id": "maelona",
+"name": "Maelona Greenmantle",
+"title": "High Druid of the Concord",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward",
+"marksman"
+],
+"lore": "The oldest druid of the Concord. The forest leans toward her when she passes.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Green Mantle",
+"fx": "mend",
+"p": 0.16,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.16,
+"3"
+],
+"say": "spreads the green mantle over the host"
+}
+},
+{
+"id": "brannoc",
+"name": "Brannoc Wildhunt",
+"title": "Master of the Wild Hunt",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish",
+"marksman"
+],
+"lore": "Leads the Wild Hunt across the sky on stormy nights. Marauders hear the horns and run.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Wild Hunt",
+"fx": "burst",
+"p": 0.85,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "sounds the horn of the Wild Hunt"
+}
+},
+{
+"id": "aranrhod",
+"name": "Aranrhod Silverwheel",
+"title": "Lady of the Silver Wheel",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"warlord",
+"marksman"
+],
+"lore": "Her silver wheel turns the fates of battles. Usually toward her side.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Silver Wheel",
+"fx": "weaken",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "turns the silver wheel of the stars"
+}
+},
+{
+"id": "tadhg",
+"name": "Tadhg Stonecircle",
+"title": "Builder of the Stone Rings",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"mystic",
+"vanguard"
+],
+"lore": "Raised the great stone rings of the Concord. Nobody knows how. He is not telling.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Stone Ring",
+"fx": "guard",
+"p": 0.36,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "raises a ring of standing stones around the host"
+}
+},
+{
+"id": "cerys",
+"name": "Cerys Hawkwing",
+"title": "Falconer of the High Woods",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"marksman",
+"skirmish",
+"steward"
+],
+"lore": "Her falcons see the whole battlefield; she sees through them.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Falcon's Eye",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.6,
+null
+],
+"say": "sends her falcons over the enemy"
+}
+},
+{
+"id": "oisin",
+"name": "Oisín Evergreen",
+"title": "Ageless Wanderer",
+"faction": "sylvan",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward",
+"skirmish"
+],
+"lore": "Came back from the young land after three hundred years. He looks thirty.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Tales of the Young Land",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.1,
+null
+],
+"say": "tells the tale of the young land"
+}
+},
+{
+"id": "gwenhwyfar",
+"name": "Gwenhwyfar Oakcrown",
+"title": "The Green Queen",
+"faction": "sylvan",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"warlord",
+"mystic",
+"steward"
+],
+"lore": "The Concord crowns no kings. It made an exception for her.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Crown of Oak",
+"fx": "rally",
+"p": 0.26,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"mend",
+0.12,
+null
+],
+"say": "raises the oak crown over the host"
+}
+},
+{
+"id": "cernach",
+"name": "Cernach Antlerborn",
+"title": "The Horned One",
+"faction": "sylvan",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"cavalry",
+"mystic",
+"skirmish"
+],
+"lore": "Some say he was born in the deep forest to a stag. He does not deny it.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Antlered Charge",
+"fx": "burst",
+"p": 1.05,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.2,
+"2"
+],
+"say": "lowers the great antlers and charges"
+}
+},
+{
+"id": "rhiannon",
+"name": "Rhiannon Windmare",
+"title": "Rider of the White Mare",
+"faction": "sylvan",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"cavalry",
+"steward",
+"marksman"
+],
+"lore": "Her white mare never seems to hurry, and is never caught.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The White Mare",
+"fx": "rally",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.6,
+null
+],
+"say": "rides the white mare no one can catch"
+}
+},
+{
+"id": "farrokh",
+"name": "Farrokh Inkwell",
+"title": "Tax Scribe",
+"faction": "dusk",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Has never lost a coin of the tax. He has found a few the tax did not know about.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ledger of Plenty",
+"fx": "rally",
+"p": 0.13,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"mend",
+0.05,
+null
+],
+"say": "has counted every sack in the train twice"
+}
+},
+{
+"id": "parisa",
+"name": "Parisa Lampwick",
+"title": "Lamplighter of the Old City",
+"faction": "dusk",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"mystic"
+],
+"lore": "Lights the eight hundred lamps of the old city every evening, alone, in an hour.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Lamplight",
+"fx": "weaken",
+"p": 0.16,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "lights every lamp on the wall at once"
+}
+},
+{
+"id": "theon",
+"name": "Theon Saltmarket",
+"title": "Market Watchman",
+"faction": "dusk",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Keeps the peace in the busiest market in the Covenant with a stick and a bell.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Market Bell",
+"fx": "guard",
+"p": 0.25,
+"dur": 2,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "rings the market bell and the watch comes running"
+}
+},
+{
+"id": "mahin",
+"name": "Mahin Moonwell",
+"title": "Well Guardian",
+"faction": "dusk",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Guards the caravan wells of the southern desert from bandits and worse.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Moonwell Shot",
+"fx": "burst",
+"p": 0.45,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"weaken",
+0.05,
+"1"
+],
+"say": "shoots by the light of the moonwell"
+}
+},
+{
+"id": "kyros",
+"name": "Kyros Wheelwright",
+"title": "Engine Mender",
+"faction": "dusk",
+"rarity": 0,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Can fix any wheel, axle or siege engine with a hammer, rope and complaints.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Mended Wheels",
+"fx": "burst",
+"p": 0.48,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"guard",
+0.06,
+"1"
+],
+"say": "has the broken engine firing again before the dust clears"
+}
+},
+{
+"id": "shirin",
+"name": "Shirin Rosewater",
+"title": "Perfumer of the Bazaar",
+"faction": "dusk",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"steward"
+],
+"lore": "Her perfumes sell for gold. Her rosewater heals for free.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Rosewater",
+"fx": "mend",
+"p": 0.11,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.06,
+"2"
+],
+"say": "sprinkles rosewater over the wounded"
+}
+},
+{
+"id": "bardas",
+"name": "Bardas Purplecloak",
+"title": "Palace Guardsman",
+"faction": "dusk",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Thirty years in the palace guard, and the purple shields have never been passed.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Purple Line",
+"fx": "guard",
+"p": 0.28,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "locks the purple shields"
+}
+},
+{
+"id": "darya",
+"name": "Darya Sandstrider",
+"title": "Desert Guide",
+"faction": "dusk",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Crosses the desert by roads only she can see.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sand Strider",
+"fx": "rally",
+"p": 0.15,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.28,
+null
+],
+"say": "leads the host across the dunes by the shortest road"
+}
+},
+{
+"id": "nikandros",
+"name": "Nikandros Fireflask",
+"title": "Alchemist of the Arsenal",
+"faction": "dusk",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Keeps the secret of the liquid fire. Keeps his eyebrows, mostly.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Liquid Fire",
+"fx": "burst",
+"p": 0.62,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "hurls flasks of liquid fire"
+}
+},
+{
+"id": "roxane",
+"name": "Roxane Silkroad",
+"title": "Caravan Mistress",
+"faction": "dusk",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"steward"
+],
+"lore": "Runs the longest caravan in the Covenant. It has never been robbed twice.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Laden Camels",
+"fx": "rally",
+"p": 0.14,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "brings up the laden camels"
+}
+},
+{
+"id": "babak",
+"name": "Babak Lionheart",
+"title": "Arena Champion",
+"faction": "dusk",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"warlord"
+],
+"lore": "Won three hundred bouts in the arena before he ever saw a real battle.",
+"duty": "duelist",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Arena Roar",
+"fx": "burst",
+"p": 0.6,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.08,
+"1"
+],
+"say": "roars the arena challenge"
+}
+},
+{
+"id": "eirene",
+"name": "Eirene Mosaic",
+"title": "Keeper of the Archives",
+"faction": "dusk",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"steward",
+"mystic"
+],
+"lore": "Keeps the archives of the Covenant. Every battle ever fought is in there somewhere.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Archives",
+"fx": "rally",
+"p": 0.18,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.1,
+"2"
+],
+"say": "knows how this battle was won the last four times"
+}
+},
+{
+"id": "kourosh",
+"name": "Kourosh Sunblade",
+"title": "Immortal Captain",
+"faction": "dusk",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "When one of his Immortals falls, another steps in. The line never shortens.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Immortals",
+"fx": "guard",
+"p": 0.3,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.08,
+null
+],
+"say": "steps a fresh man into every gap"
+}
+},
+{
+"id": "zoe",
+"name": "Zoe Greekfire",
+"title": "Admiral of the Fire Ships",
+"faction": "dusk",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"starward"
+],
+"lore": "Burned an entire fleet in a single night and was home for breakfast.",
+"duty": "admiral",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Fire Ships",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "sends the fire ships in"
+}
+},
+{
+"id": "arash",
+"name": "Arash Farshot",
+"title": "The Archer of the Border",
+"faction": "dusk",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"warlord"
+],
+"lore": "Once shot an arrow that set the border of a kingdom. He is still proud of it.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Border Arrow",
+"fx": "burst",
+"p": 0.72,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "draws the bow with all his strength"
+}
+},
+{
+"id": "theodosia",
+"name": "Theodosia Silvertongue",
+"title": "Envoy of the Covenant",
+"faction": "dusk",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"warlord",
+"steward"
+],
+"lore": "Has ended more wars with words than most generals have with swords.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Silver Tongue",
+"fx": "weaken",
+"p": 0.22,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "offers them terms they cannot refuse"
+}
+},
+{
+"id": "mitra",
+"name": "Mitra Dawnfire",
+"title": "Priest of the Morning Fire",
+"faction": "dusk",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"mystic",
+"vanguard"
+],
+"lore": "Tends the fire that has greeted every dawn in the Covenant for a thousand years.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Morning Fire",
+"fx": "mend",
+"p": 0.14,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "lights the morning fire over the wounded"
+}
+},
+{
+"id": "leon",
+"name": "Leon Doubleaxe",
+"title": "Varangian Captain",
+"faction": "dusk",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "A northerner who came south and stayed. The Covenant pays him in gold; he fights for them anyway.",
+"duty": "avenger",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Twin Axes",
+"fx": "burst",
+"p": 0.66,
+"dur": 0,
+"trig": "T.low(.5)",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "swings both axes into the press"
+}
+},
+{
+"id": "anastasia",
+"name": "Anastasia Porphyra",
+"title": "Empress in Waiting",
+"faction": "dusk",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"warlord",
+"mystic",
+"vanguard"
+],
+"lore": "Born in the purple room of the palace. She intends to die on its throne.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Born in the Purple",
+"fx": "rally",
+"p": 0.24,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.14,
+"2"
+],
+"say": "speaks as one born in the purple room"
+}
+},
+{
+"id": "rostam",
+"name": "Rostam Lionmane",
+"title": "Hero of the Seven Labours",
+"faction": "dusk",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord",
+"vanguard"
+],
+"lore": "Fought a lion, a dragon, a witch and four more besides on one long road.",
+"duty": "duelist",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Seven Labours",
+"fx": "burst",
+"p": 0.9,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "meets their champion, as he met the seven monsters"
+}
+},
+{
+"id": "sophia",
+"name": "Sophia Domeweaver",
+"title": "Architect of the Great Dome",
+"faction": "dusk",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"steward",
+"mystic"
+],
+"lore": "Designed a dome that has stood through ninety earthquakes.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Great Dome",
+"fx": "guard",
+"p": 0.36,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "raises a dome of shields over the host"
+}
+},
+{
+"id": "bahram",
+"name": "Bahram Wildass",
+"title": "The Hunter King",
+"faction": "dusk",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"marksman",
+"skirmish"
+],
+"lore": "Hunts wild asses at the gallop. Marauders are slower.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The King's Hunt",
+"fx": "burst",
+"p": 0.82,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "rides down the quarry from the saddle"
+}
+},
+{
+"id": "irene",
+"name": "Irene Nightlamp",
+"title": "Mistress of Spies",
+"faction": "dusk",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"skirmish",
+"mystic",
+"warlord"
+],
+"lore": "Has a lamp burning in every enemy camp. None of them know which one.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Night Lamp",
+"fx": "weaken",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.5,
+null
+],
+"say": "already has a lamp in their camp"
+}
+},
+{
+"id": "manuchehr",
+"name": "Manuchehr Ironwall",
+"title": "Lord of the Marches",
+"faction": "dusk",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"siegecraft",
+"warlord"
+],
+"lore": "Has held the eastern march against every invasion for forty years.",
+"duty": "anchor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The March Holds",
+"fx": "guard",
+"p": 0.34,
+"dur": 4,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "holds the march as he has for forty years"
+}
+},
+{
+"id": "simorgh",
+"name": "Simurgh Featherlight",
+"title": "The Many-Coloured Sage",
+"faction": "dusk",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward",
+"marksman"
+],
+"lore": "Raised in the nest of the great bird. Her feathers heal any wound.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Healing Feather",
+"fx": "mend",
+"p": 0.22,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"guard",
+0.2,
+"3"
+],
+"say": "lays a healing feather over the wounded"
+}
+},
+{
+"id": "alexios",
+"name": "Alexios Thunderhelm",
+"title": "Strategos of the Covenant",
+"faction": "dusk",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"warlord",
+"cavalry",
+"vanguard"
+],
+"lore": "Has never lost a battle he chose to fight. He chooses carefully.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Strategos",
+"fx": "rally",
+"p": 0.28,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"guard",
+0.16,
+"2"
+],
+"say": "sends the reserve exactly where it is needed"
+}
+},
+{
+"id": "roshanak",
+"name": "Roshanak Brightstar",
+"title": "Daughter of the Sun Throne",
+"faction": "dusk",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"marksman",
+"mystic",
+"warlord"
+],
+"lore": "The sun throne chose her before her brothers. They are still angry about it.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sun Throne",
+"fx": "burst",
+"p": 1.0,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"rally",
+0.18,
+"3"
+],
+"say": "lets the light of the sun throne fall on them"
+}
+},
+{
+"id": "gunnar",
+"name": "Gunnar Peatcutter",
+"title": "Peat Cutter",
+"faction": "iron",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Cuts the peat that keeps the Holds warm through the long dark.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Peat Fires",
+"fx": "mend",
+"p": 0.1,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "lights the peat fires to warm the wounded"
+}
+},
+{
+"id": "solveig",
+"name": "Solveig Pickaxe",
+"title": "Mine Foreman",
+"faction": "iron",
+"rarity": 0,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Has dug more tunnels than anyone alive. Walls collapse when she frowns at them.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Undermine",
+"fx": "burst",
+"p": 0.48,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "digs under their wall and lights the props"
+}
+},
+{
+"id": "kolbeinn",
+"name": "Kolbeinn Snowshoe",
+"title": "Mountain Runner",
+"faction": "iron",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"skirmish"
+],
+"lore": "Carries messages over the passes in winter when no horse can.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Snowshoe Run",
+"fx": "rally",
+"p": 0.13,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.25,
+null
+],
+"say": "runs the high passes on snowshoes"
+}
+},
+{
+"id": "morag",
+"name": "Morag Stonewall",
+"title": "Dyke Builder",
+"faction": "iron",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Builds walls without mortar that have stood two hundred years.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Drystone Dyke",
+"fx": "guard",
+"p": 0.26,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"mend",
+0.05,
+null
+],
+"say": "builds a drystone dyke without mortar in a morning"
+}
+},
+{
+"id": "hamish",
+"name": "Hamish Glenbow",
+"title": "Deer Stalker",
+"faction": "iron",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Has stalked deer in the glens since he was a boy. Marauders are bigger and slower.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Stalk",
+"fx": "burst",
+"p": 0.46,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "takes the first shot from three hundred yards"
+}
+},
+{
+"id": "ingrid",
+"name": "Ingrid Hearthkettle",
+"title": "Hold Cook",
+"faction": "iron",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Her broth has brought more soldiers back from the brink than any surgeon.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hot Broth",
+"fx": "mend",
+"p": 0.12,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.06,
+"2"
+],
+"say": "ladles hot broth to the wounded"
+}
+},
+{
+"id": "torvald",
+"name": "Torvald Ironpike",
+"title": "Pikeman Sergeant",
+"faction": "iron",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Has drilled pikemen for twenty years. His squares do not break.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Pike Square",
+"fx": "guard",
+"p": 0.28,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "forms the pike square"
+}
+},
+{
+"id": "eilidh",
+"name": "Eilidh Heatherbell",
+"title": "Piper of the Glens",
+"faction": "iron",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"warlord"
+],
+"lore": "When her pipes play, the Holds do not retreat.",
+"duty": "anchor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Pipes",
+"fx": "rally",
+"p": 0.16,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.06,
+"1"
+],
+"say": "strikes up the pipes"
+}
+},
+{
+"id": "halldor",
+"name": "Halldór Smeltwater",
+"title": "Smelter",
+"faction": "iron",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Smelts the iron for every hold. Has opinions about how it should be poured on attackers.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Molten Pour",
+"fx": "burst",
+"p": 0.62,
+"dur": 0,
+"trig": "T.hit(.08)",
+"extra": [
+"weaken",
+0.08,
+"1"
+],
+"say": "pours molten iron from the walls"
+}
+},
+{
+"id": "sigrid",
+"name": "Sigrid Fjordfarer",
+"title": "Ferry Captain of the Fjords",
+"faction": "iron",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"steward"
+],
+"lore": "Runs the ferries across every fjord in the Holds. Nothing crosses without her.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Fjord Ferry",
+"fx": "rally",
+"p": 0.14,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "ferries the whole train across the fjord"
+}
+},
+{
+"id": "angus",
+"name": "Angus Redcairn",
+"title": "Cairn Raiser",
+"faction": "iron",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"warlord"
+],
+"lore": "Has raised a cairn for every soldier he lost. The hillsides are full of them.",
+"duty": "avenger",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Raise the Cairn",
+"fx": "rally",
+"p": 0.16,
+"dur": 2,
+"trig": "T.low(.5)",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "swears to raise a cairn for every one fallen"
+}
+},
+{
+"id": "brynja",
+"name": "Brynja Frostshield",
+"title": "Shield of the North Gate",
+"faction": "iron",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord"
+],
+"lore": "Has held the north gate of Kaldaholt against every raid for ten years.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "North Gate",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "bars the north gate with her own shield"
+}
+},
+{
+"id": "fergus",
+"name": "Fergus Blackwatch",
+"title": "Captain of the Black Watch",
+"faction": "iron",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"skirmish"
+],
+"lore": "His watchmen see everything in the highlands. Then they shoot it.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Black Watch",
+"fx": "burst",
+"p": 0.66,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.1,
+"2"
+],
+"say": "opens fire from the black watch posts"
+}
+},
+{
+"id": "thora",
+"name": "Thóra Runecarver",
+"title": "Rune Carver",
+"faction": "iron",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"mystic",
+"siegecraft"
+],
+"lore": "Her runes break shields, gates and curses.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Carved Runes",
+"fx": "weaken",
+"p": 0.2,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.4,
+null
+],
+"say": "carves a rune of breaking into their gate"
+}
+},
+{
+"id": "duncanmor",
+"name": "Donnchadh Mòr",
+"title": "Big Duncan of the Hills",
+"faction": "iron",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard"
+],
+"lore": "The biggest man in the hills. Also the gentlest, until someone starts a fight.",
+"duty": "duelist",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Big Man's Challenge",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "steps out to fight their biggest man"
+}
+},
+{
+"id": "ragnhild",
+"name": "Ragnhild Coldforge",
+"title": "Master of the Cold Forge",
+"faction": "iron",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"vanguard"
+],
+"lore": "Forges iron in the cold. Says it makes it harder. She is right.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Cold Iron",
+"fx": "burst",
+"p": 0.74,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "fires bolts of cold-forged iron"
+}
+},
+{
+"id": "calum",
+"name": "Calum Stormpiper",
+"title": "Storm Piper",
+"faction": "iron",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord"
+],
+"lore": "Pipes the cavalry down the glen and rides with them.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Piper's Charge",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "pipes the charge down the glen"
+}
+},
+{
+"id": "vigdis",
+"name": "Vigdís Lighthouse",
+"title": "Keeper of the Long Light",
+"faction": "iron",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"steward",
+"marksman"
+],
+"lore": "Her lighthouse guides every ship home. Her bow sends the others away.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Long Light",
+"fx": "rally",
+"p": 0.18,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.1,
+"2"
+],
+"say": "lights the long light and shows the way"
+}
+},
+{
+"id": "skardi",
+"name": "Skarði Axegrin",
+"title": "Laughing Axeman",
+"faction": "iron",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord",
+"skirmish"
+],
+"lore": "Laughs in every fight. The enemy finds this deeply worrying.",
+"duty": "avenger",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Laughing Axe",
+"fx": "burst",
+"p": 0.85,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.16,
+"2"
+],
+"say": "laughs, and leaps the frozen river"
+}
+},
+{
+"id": "asvor",
+"name": "Ásvör Ravenwise",
+"title": "Wise Woman of the Holds",
+"faction": "iron",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward",
+"warlord"
+],
+"lore": "The ravens tell her everything. She tells the jarls only what they need.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ravens' Counsel",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.1,
+null
+],
+"say": "listens to the ravens and gives their counsel"
+}
+},
+{
+"id": "kenneth",
+"name": "Coinneach Seer",
+"title": "The Seer of the Glen",
+"faction": "iron",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"marksman",
+"skirmish"
+],
+"lore": "Has the second sight. He has seen how this battle ends. He is smiling.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Second Sight",
+"fx": "weaken",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.14,
+"2"
+],
+"say": "sees their move before they make it"
+}
+},
+{
+"id": "grima",
+"name": "Gríma Lavaborn",
+"title": "Warden of the Fire Mountain",
+"faction": "iron",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"vanguard",
+"mystic"
+],
+"lore": "Built the hold on the side of a volcano. The lava has never come in; it has gone out, toward attackers.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Fire Mountain",
+"fx": "guard",
+"p": 0.34,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.6,
+null
+],
+"say": "opens the lava channels below the walls"
+}
+},
+{
+"id": "ewan",
+"name": "Ewan Glenshield",
+"title": "Chief of the Nine Glens",
+"faction": "iron",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"vanguard",
+"warlord"
+],
+"lore": "Nine glens answer his call. They have never failed to come.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Nine Glens Muster",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.16,
+"2"
+],
+"say": "calls out the men of nine glens"
+}
+},
+{
+"id": "fridgerd",
+"name": "Friðgerður Farshore",
+"title": "Explorer of the Western Sea",
+"faction": "iron",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"starward",
+"skirmish",
+"steward"
+],
+"lore": "Sailed west until the maps ran out, then kept going.",
+"duty": "admiral",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Farshore Landing",
+"fx": "burst",
+"p": 0.75,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "makes landfall on a shore no one has seen"
+}
+},
+{
+"id": "hrafnhildur",
+"name": "Hrafnhildur Allfather's Eye",
+"title": "Oracle of the Deep Holds",
+"faction": "iron",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"mystic",
+"warlord",
+"marksman"
+],
+"lore": "Gave one eye for wisdom, and says it was a bargain.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The All-Seeing Eye",
+"fx": "weaken",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.2,
+"3"
+],
+"say": "sees everything on the field at once"
+}
+},
+{
+"id": "bjarnolf",
+"name": "Bjarnólfur Bearheart",
+"title": "Lord of the High Holds",
+"faction": "iron",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"vanguard",
+"warlord",
+"siegecraft"
+],
+"lore": "Has the heart of a bear, the beard of one, and on bad days the temper.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Bear's Heart",
+"fx": "guard",
+"p": 0.42,
+"dur": 4,
+"trig": "T.low(.6)",
+"extra": [
+"burst",
+0.6,
+null
+],
+"say": "stands up like a bear among dogs"
+}
+},
+{
+"id": "mairi",
+"name": "Màiri Thunderglen",
+"title": "Queen of the Highland Storm",
+"faction": "iron",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"cavalry",
+"mystic",
+"warlord"
+],
+"lore": "The highland storms follow her. Sometimes she leads them.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Highland Storm",
+"fx": "burst",
+"p": 1.05,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.18,
+"2"
+],
+"say": "rides the storm down the mountain"
+}
+},
+{
+"id": "stigandr",
+"name": "Stígandr Deepdelver",
+"title": "King Under the Holds",
+"faction": "iron",
+"rarity": 4,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"steward",
+"vanguard"
+],
+"lore": "Knows every vein of ore beneath the Holds. The mountain gives him whatever he asks.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Deep Veins",
+"fx": "mend",
+"p": 0.18,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"burst",
+0.8,
+null
+],
+"say": "opens the deep veins of the mountain"
+}
+},
+{
+"id": "hoshi",
+"name": "Hoshi Tanabe",
+"title": "Dock Loader",
+"faction": "star",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Loads freighters on the Halcyon docks faster than the cranes.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Cargo Lift",
+"fx": "rally",
+"p": 0.13,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.06,
+"1"
+],
+"say": "has the whole train loaded before the order"
+}
+},
+{
+"id": "amara",
+"name": "Amara Juma",
+"title": "Signal Runner",
+"faction": "star",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"skirmish"
+],
+"lore": "Ran signals across the frontier stations before the relays were built.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Relay Signal",
+"fx": "rally",
+"p": 0.13,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.25,
+null
+],
+"say": "relays the signal down the line"
+}
+},
+{
+"id": "killa",
+"name": "Killa Ccori",
+"title": "Terrace Farmer",
+"faction": "star",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Grows potatoes on terraces so steep the goats complain.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Terrace Harvest",
+"fx": "mend",
+"p": 0.1,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "brings the terrace harvest to the camp"
+}
+},
+{
+"id": "ravi",
+"name": "Ravi Lanternhull",
+"title": "Hull Welder",
+"faction": "star",
+"rarity": 0,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Welds starship hulls for a living. Gates are thinner.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Plasma Torch",
+"fx": "burst",
+"p": 0.48,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "cuts through their gate with a welding torch"
+}
+},
+{
+"id": "sora",
+"name": "Sora Kirisame",
+"title": "Rain Archer",
+"faction": "star",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Practices archery in the rain because the rain never lets her stop.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Drizzle Volley",
+"fx": "burst",
+"p": 0.46,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"weaken",
+0.05,
+"1"
+],
+"say": "looses a drizzle of arrows that never stops"
+}
+},
+{
+"id": "juma",
+"name": "Juma Kisasi",
+"title": "Frontier Ranger",
+"faction": "star",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Patrols the frontier between the stations. Nothing gets through unnoticed.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ranger's Mark",
+"fx": "burst",
+"p": 0.52,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "marks the target for the whole volley"
+}
+},
+{
+"id": "yuki",
+"name": "Yuki Shirogane",
+"title": "Snow Fortress Engineer",
+"faction": "star",
+"rarity": 1,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Built the snow fortress on Kōri station. It has not melted in nine years.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ice Wall",
+"fx": "guard",
+"p": 0.28,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "freezes a wall of ice in an hour"
+}
+},
+{
+"id": "tupaq",
+"name": "Tupaq Wayra",
+"title": "Road Runner of the Andean Stations",
+"faction": "star",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Runs the mountain roads between the stations with messages and medicine.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Chaski Relay",
+"fx": "rally",
+"p": 0.15,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.28,
+null
+],
+"say": "passes the message to the next runner without slowing"
+}
+},
+{
+"id": "priya",
+"name": "Priya Suryavanshi",
+"title": "Field Medic",
+"faction": "star",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Has run a field hospital through three wars and an outbreak.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Triage",
+"fx": "mend",
+"p": 0.12,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "sorts the wounded faster than they fall"
+}
+},
+{
+"id": "kofi",
+"name": "Kofi Mensah",
+"title": "Drum Captain",
+"faction": "star",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"warlord"
+],
+"lore": "His drums keep the whole host in step through the longest fight.",
+"duty": "anchor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "War Drums",
+"fx": "rally",
+"p": 0.16,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.05,
+null
+],
+"say": "beats out the long march on the war drums"
+}
+},
+{
+"id": "haruki",
+"name": "Haruki Tsubasa",
+"title": "Glider Scout",
+"faction": "star",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"skirmish"
+],
+"lore": "Flies gliders off the station spires. Lands on things that do not expect it.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Glider Drop",
+"fx": "burst",
+"p": 0.55,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.06,
+"1"
+],
+"say": "drops onto their supply wagons from a glider"
+}
+},
+{
+"id": "neema",
+"name": "Neema Wanjiru",
+"title": "Quartermaster of Halcyon",
+"faction": "star",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"steward",
+"warlord"
+],
+"lore": "Has never let a station run short of anything. Not once, in twenty years.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Supply Drop",
+"fx": "mend",
+"p": 0.12,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "drops a full supply crate exactly on the line"
+}
+},
+{
+"id": "arjan",
+"name": "Arjan Starbow",
+"title": "Orbital Archer",
+"faction": "star",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"starward",
+"marksman"
+],
+"lore": "Trained on the orbital ranges. Hits targets on the surface from the edge of space.",
+"duty": "admiral",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Orbital Volley",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.every(3, 1)",
+"extra": [
+"weaken",
+0.1,
+"1"
+],
+"say": "calls down an orbital volley"
+}
+},
+{
+"id": "chiyo",
+"name": "Chiyo Hanabira",
+"title": "Blossom Duelist",
+"faction": "star",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"skirmish",
+"warlord"
+],
+"lore": "Duels with a blade so fast the petals fall in two.",
+"duty": "duelist",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Petal Strike",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"guard",
+0.1,
+"1"
+],
+"say": "steps through the falling petals"
+}
+},
+{
+"id": "mosi",
+"name": "Mosi Okonkwo",
+"title": "Iron Beetle Driver",
+"faction": "star",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"vanguard"
+],
+"lore": "Drives the armoured crawler that the frontier calls the Iron Beetle.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Iron Beetle",
+"fx": "burst",
+"p": 0.72,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "drives the iron beetle into their wall"
+}
+},
+{
+"id": "inkasisa",
+"name": "Inkasisa Qhari",
+"title": "Condor Rider",
+"faction": "star",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish"
+],
+"lore": "Rides the giant condors of the high plateau. They respect her.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Condor's Dive",
+"fx": "burst",
+"p": 0.72,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "dives on them from the high air"
+}
+},
+{
+"id": "lakshmi",
+"name": "Lakshmi Ratnavali",
+"title": "Jewel Merchant of the Belt",
+"faction": "star",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"steward",
+"mystic"
+],
+"lore": "Owns half the asteroid mines in the belt. Insists she is a simple merchant.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Jewel of Plenty",
+"fx": "mend",
+"p": 0.13,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "spends a fortune on the wounded and calls it an investment"
+}
+},
+{
+"id": "takeshi",
+"name": "Takeshi Kurogane",
+"title": "Black Iron Sentinel",
+"faction": "star",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"vanguard",
+"starward"
+],
+"lore": "Guards the outer airlocks of Halcyon. Nothing has ever come in without asking.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Black Iron",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "closes the black iron blast doors"
+}
+},
+{
+"id": "nyokabi",
+"name": "Nyokabi Skyline",
+"title": "Station Architect",
+"faction": "star",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"starward",
+"steward"
+],
+"lore": "Designed the five great stations of the frontier. The shields were her idea.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Shield Generator",
+"fx": "guard",
+"p": 0.36,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "switches on the station shield generator"
+}
+},
+{
+"id": "raiden",
+"name": "Raiden Ikazuchi",
+"title": "Thunder General",
+"faction": "star",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"warlord",
+"starward"
+],
+"lore": "The thunder follows him. On the frontier they say he is the thunder.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Thunderclap",
+"fx": "burst",
+"p": 0.88,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "strikes like a thunderclap"
+}
+},
+{
+"id": "anahi",
+"name": "Anahí Quilla",
+"title": "Moon Priestess of the High Plateau",
+"faction": "star",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"marksman",
+"steward"
+],
+"lore": "The moon answers her prayers. The wounded wake up healed.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Moonlit Healing",
+"fx": "mend",
+"p": 0.17,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "bathes the wounded in moonlight"
+}
+},
+{
+"id": "devraj",
+"name": "Devraj Starforge",
+"title": "Admiral of the Outer Fleet",
+"faction": "star",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"starward",
+"warlord",
+"siegecraft"
+],
+"lore": "Commands the outer fleet. Has never lost a ship he did not choose to lose.",
+"duty": "admiral",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Fleet Broadside",
+"fx": "burst",
+"p": 0.86,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "turns every gun in the fleet on one target"
+}
+},
+{
+"id": "fumiko",
+"name": "Fumiko Kagenui",
+"title": "Shadow Stitcher",
+"faction": "star",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"skirmish",
+"mystic",
+"marksman"
+],
+"lore": "Pins her enemies' shadows with needles. Somehow it works.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Shadow Stitch",
+"fx": "weaken",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.55,
+null
+],
+"say": "stitches their shadows to the ground"
+}
+},
+{
+"id": "babajide",
+"name": "Babajide Starwise",
+"title": "Navigator of the Seven Systems",
+"faction": "star",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"starward",
+"steward",
+"mystic"
+],
+"lore": "Has charted all seven systems twice and taught half the navigators on the frontier.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Star Charts",
+"fx": "rally",
+"p": 0.2,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.1,
+null
+],
+"say": "reads them a better road from his star charts"
+}
+},
+{
+"id": "hikari",
+"name": "Hikari Amatsu",
+"title": "Dawn Empress of the Frontier",
+"faction": "star",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"starward",
+"mystic",
+"warlord"
+],
+"lore": "The first light on every station is called by her name.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Dawn Over the Void",
+"fx": "burst",
+"p": 1.0,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.2,
+"3"
+],
+"say": "brings the dawn over the void"
+}
+},
+{
+"id": "makena",
+"name": "Makena Starshield",
+"title": "Warden of the Five Stations",
+"faction": "star",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"vanguard",
+"starward",
+"warlord"
+],
+"lore": "Holds the defence of all five stations. They have never fallen.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Five Stations Stand",
+"fx": "guard",
+"p": 0.44,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"mend",
+0.12,
+null
+],
+"say": "links the five station shields into one"
+}
+},
+{
+"id": "pachak",
+"name": "Pachak Sunfoam",
+"title": "The Sea-Foam Wanderer",
+"faction": "star",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"starward",
+"cavalry",
+"mystic"
+],
+"lore": "Arrived on the frontier walking out of the sea foam, and has been walking ever since.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Walk on the Foam",
+"fx": "rally",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.6,
+null
+],
+"say": "walks across the stars as if they were sea foam"
+}
+},
+{
+"id": "vikram",
+"name": "Vikram Vajra",
+"title": "Lord of the Thunderbolt",
+"faction": "star",
+"rarity": 4,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"starward",
+"warlord"
+],
+"lore": "Carries a thunderbolt that breaks any gate, wall or hull.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Vajra Strike",
+"fx": "burst",
+"p": 1.1,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.2,
+"2"
+],
+"say": "hurls the thunderbolt at their gate"
+}
+},
+{
+"id": "marcus",
+"name": "Marcus Viator",
+"title": "Road Mender",
+"faction": "wander",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Has mended every Roman-straight road between here and the sea.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Paved Road",
+"fx": "rally",
+"p": 0.13,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.06,
+"1"
+],
+"say": "lays a paved road under the marching host"
+}
+},
+{
+"id": "ayo",
+"name": "Ayo Olorun",
+"title": "Market Drummer",
+"faction": "wander",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"warlord"
+],
+"lore": "Her drum can say anything. Mostly it says 'keep going'.",
+"duty": "anchor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Talking Drum",
+"fx": "rally",
+"p": 0.14,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"mend",
+0.04,
+null
+],
+"say": "sends orders down the line on the talking drum"
+}
+},
+{
+"id": "aino",
+"name": "Aino Lakeside",
+"title": "Ice Fisher",
+"faction": "wander",
+"rarity": 0,
+"spec": "archer",
+"trees": [
+"steward"
+],
+"lore": "Fishes through the ice all winter and never comes home empty.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Through the Ice",
+"fx": "mend",
+"p": 0.1,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"weaken",
+0.05,
+"1"
+],
+"say": "cuts through the ice and feeds the host"
+}
+},
+{
+"id": "flavia",
+"name": "Flavia Nightwatch",
+"title": "Watch Captain",
+"faction": "wander",
+"rarity": 0,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Commands the night watch of a city that sleeps soundly because of her.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Night Watch",
+"fx": "guard",
+"p": 0.25,
+"dur": 2,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.05,
+"1"
+],
+"say": "rings the watch bell"
+}
+},
+{
+"id": "tunde",
+"name": "Tunde Ironsmith",
+"title": "Village Smith",
+"faction": "wander",
+"rarity": 0,
+"spec": "siege",
+"trees": [
+"siegecraft"
+],
+"lore": "Shoes horses, mends ploughs and builds rams when the village needs one.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Smith's Ram",
+"fx": "burst",
+"p": 0.48,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "swings the village ram"
+}
+},
+{
+"id": "lucia",
+"name": "Lucia Lanterna",
+"title": "Lantern Bearer",
+"faction": "wander",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"mystic"
+],
+"lore": "Carries a lantern that has never gone out. Ghosts and marauders both avoid it.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Lantern Light",
+"fx": "weaken",
+"p": 0.17,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"rally",
+0.06,
+"1"
+],
+"say": "holds up the lantern and the dark recedes"
+}
+},
+{
+"id": "kalle",
+"name": "Kalle Birchbark",
+"title": "Woodsman of the North Lakes",
+"faction": "wander",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"marksman"
+],
+"lore": "Shoots with a bow of birchbark and sinew. Misses about as often as the sun does.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Birchbark Bow",
+"fx": "burst",
+"p": 0.52,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.06,
+"1"
+],
+"say": "draws the birchbark bow"
+}
+},
+{
+"id": "adaeze",
+"name": "Adaeze Kolawole",
+"title": "Caravan Captain",
+"faction": "wander",
+"rarity": 1,
+"spec": "rider",
+"trees": [
+"cavalry"
+],
+"lore": "Has led caravans across three kingdoms and through two wars.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Caravan Gallop",
+"fx": "rally",
+"p": 0.15,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.28,
+null
+],
+"say": "turns the caravan into a cavalry charge"
+}
+},
+{
+"id": "gaius",
+"name": "Gaius Ferrum",
+"title": "Retired Centurion",
+"faction": "wander",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"vanguard"
+],
+"lore": "Retired three times. Keeps being asked back.",
+"duty": "bulwark",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Testudo",
+"fx": "guard",
+"p": 0.28,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.06,
+"1"
+],
+"say": "forms the tortoise"
+}
+},
+{
+"id": "yemisi",
+"name": "Yemisi Adebola",
+"title": "Herb Seller",
+"faction": "wander",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"steward"
+],
+"lore": "Her bitter leaf tastes awful and works every time.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Bitter Leaf",
+"fx": "mend",
+"p": 0.12,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.06,
+"2"
+],
+"say": "presses bitter leaf into the wounds"
+}
+},
+{
+"id": "aatu",
+"name": "Aatu Snowfox",
+"title": "Trapper",
+"faction": "wander",
+"rarity": 1,
+"spec": "archer",
+"trees": [
+"skirmish"
+],
+"lore": "Runs a trap line a hundred miles long. Marauders keep walking into it.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Snare Line",
+"fx": "weaken",
+"p": 0.16,
+"dur": 2,
+"trig": "T.r(1)",
+"extra": [
+"burst",
+0.3,
+null
+],
+"say": "springs the snare line along their path"
+}
+},
+{
+"id": "cassius",
+"name": "Cassius Aquila",
+"title": "Eagle Bearer",
+"faction": "wander",
+"rarity": 1,
+"spec": "spear",
+"trees": [
+"warlord"
+],
+"lore": "Has carried the eagle through every battle. Lost it once; went back for it alone.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Eagle",
+"fx": "rally",
+"p": 0.16,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"guard",
+0.08,
+"2"
+],
+"say": "raises the eagle standard"
+}
+},
+{
+"id": "folake",
+"name": "Folake Ogunleye",
+"title": "Iron Priestess",
+"faction": "wander",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"mystic",
+"vanguard"
+],
+"lore": "Serves the spirit of iron. Shields she blesses do not crack.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Iron Oath",
+"fx": "guard",
+"p": 0.32,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.4,
+null
+],
+"say": "calls the iron spirit into the shields"
+}
+},
+{
+"id": "ilmari",
+"name": "Ilmari Forgeborn",
+"title": "Smith of the Sky Lid",
+"faction": "wander",
+"rarity": 2,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"mystic"
+],
+"lore": "Says he forged the lid of the sky once. Nobody can prove he did not.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Hammered Sky",
+"fx": "burst",
+"p": 0.74,
+"dur": 0,
+"trig": "T.r(2)",
+"extra": [
+"weaken",
+0.12,
+"2"
+],
+"say": "strikes as if hammering the sky itself"
+}
+},
+{
+"id": "valeria",
+"name": "Valeria Swiftstep",
+"title": "Skirmish Tribune",
+"faction": "wander",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"skirmish",
+"warlord"
+],
+"lore": "Her skirmishers throw every javelin before the enemy has drawn a sword.",
+"duty": "spearhead",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Javelin Storm",
+"fx": "burst",
+"p": 0.7,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"rally",
+0.1,
+"2"
+],
+"say": "throws a storm of javelins before the lines meet"
+}
+},
+{
+"id": "dayo",
+"name": "Dayo Akinola",
+"title": "Merchant Prince",
+"faction": "wander",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"steward",
+"cavalry"
+],
+"lore": "Turned one donkey into the biggest trading house in the south.",
+"duty": "hauler",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Merchant's Train",
+"fx": "rally",
+"p": 0.17,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"mend",
+0.08,
+null
+],
+"say": "brings up the merchant train"
+}
+},
+{
+"id": "kaija",
+"name": "Kaija Northwind",
+"title": "Reindeer Rider",
+"faction": "wander",
+"rarity": 2,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish"
+],
+"lore": "Rides a reindeer faster than most riders on horses.",
+"duty": "outrider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "North Wind",
+"fx": "rally",
+"p": 0.18,
+"dur": 2,
+"trig": "T.open",
+"extra": [
+"burst",
+0.4,
+null
+],
+"say": "rides in on the north wind"
+}
+},
+{
+"id": "septimus",
+"name": "Septimus Lex",
+"title": "Military Jurist",
+"faction": "wander",
+"rarity": 2,
+"spec": "spear",
+"trees": [
+"warlord",
+"steward"
+],
+"lore": "Wrote the rules of war the Wanderers follow. Has amended them only twice.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "By the Book",
+"fx": "rally",
+"p": 0.18,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "reminds every officer of the rules of war"
+}
+},
+{
+"id": "oyelaran",
+"name": "Oyelaran Ironhorn",
+"title": "Hunter of the Great Herd",
+"faction": "wander",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"marksman",
+"cavalry"
+],
+"lore": "Hunts the great herds of the southern plains. Camps are smaller and slower.",
+"duty": "hunter",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Ironhorn",
+"fx": "burst",
+"p": 0.68,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.1,
+"2"
+],
+"say": "sounds the ironhorn and the hunt begins"
+}
+},
+{
+"id": "helmi",
+"name": "Helmi Pearlriver",
+"title": "River Healer",
+"faction": "wander",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward"
+],
+"lore": "The river carries her song to every wounded soldier on the field.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "River Song",
+"fx": "mend",
+"p": 0.14,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.12,
+"2"
+],
+"say": "sings the river song over the wounded"
+}
+},
+{
+"id": "aurelius",
+"name": "Aurelius Severus",
+"title": "Legate of the Wandering Legion",
+"faction": "wander",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard",
+"siegecraft"
+],
+"lore": "Commands a legion that has no home and has never lost a battle.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Legate's Order",
+"fx": "rally",
+"p": 0.24,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"guard",
+0.14,
+"2"
+],
+"say": "gives one order, and the legion moves as one"
+}
+},
+{
+"id": "yewande",
+"name": "Yewande Thunderqueen",
+"title": "Priestess of the Storm God",
+"faction": "wander",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"warlord",
+"marksman"
+],
+"lore": "The storm god speaks through her. He says things like 'now'.",
+"duty": "invoker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Storm God's Wrath",
+"fx": "burst",
+"p": 0.88,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"weaken",
+0.16,
+"2"
+],
+"say": "calls down the storm god's lightning"
+}
+},
+{
+"id": "vaino",
+"name": "Väinö Runesinger",
+"title": "Eternal Singer",
+"faction": "wander",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward",
+"warlord"
+],
+"lore": "Sang the world into being, he says. Sings his enemies into the swamp.",
+"duty": "mentor",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sung into the Ground",
+"fx": "weaken",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "sings their front rank into the ground"
+}
+},
+{
+"id": "lavinia",
+"name": "Lavinia Corvina",
+"title": "Raven of the Legion",
+"faction": "wander",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish",
+"warlord"
+],
+"lore": "Raids so fast that the enemy finds the stores gone before the alarm.",
+"duty": "raider",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Raven's Raid",
+"fx": "burst",
+"p": 0.82,
+"dur": 0,
+"trig": "T.open",
+"extra": [
+"weaken",
+0.14,
+"2"
+],
+"say": "falls on their supply train like a raven"
+}
+},
+{
+"id": "oduya",
+"name": "Oduya Gatekeeper",
+"title": "Keeper of the Seven Gates",
+"faction": "wander",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"mystic",
+"warlord"
+],
+"lore": "Keeps the seven gates of the wandering city. All seven have held.",
+"duty": "warden",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Seven Gates",
+"fx": "guard",
+"p": 0.38,
+"dur": 3,
+"trig": "T.hit(.08)",
+"extra": [
+"rally",
+0.14,
+"2"
+],
+"say": "closes the seven gates one by one"
+}
+},
+{
+"id": "louhi",
+"name": "Louhi Frostmother",
+"title": "Mistress of the Northland",
+"faction": "wander",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"mystic",
+"siegecraft",
+"vanguard"
+],
+"lore": "Rules the frozen north. Her winters have broken more sieges than any army.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Northland Frost",
+"fx": "weaken",
+"p": 0.26,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.6,
+null
+],
+"say": "freezes their engines and their nerve"
+}
+},
+{
+"id": "kayode",
+"name": "Kayode Joybringer",
+"title": "Hero of the Returning Road",
+"faction": "wander",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"vanguard",
+"steward"
+],
+"lore": "His name means 'he brings joy home'. He brings soldiers home too.",
+"duty": "medic",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Joy Returns",
+"fx": "mend",
+"p": 0.16,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"rally",
+0.16,
+"2"
+],
+"say": "brings joy back to the broken line"
+}
+},
+{
+"id": "romulia",
+"name": "Romulia Wolfnursed",
+"title": "Founder of the Wandering City",
+"faction": "wander",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard",
+"steward"
+],
+"lore": "Raised by wolves, she says, and founded a city on a hill. The wolves still visit.",
+"duty": "tactician",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Founding",
+"fx": "rally",
+"p": 0.28,
+"dur": 4,
+"trig": "T.open",
+"extra": [
+"guard",
+0.16,
+"2"
+],
+"say": "marks the line of the new city's walls with her spear"
+}
+},
+{
+"id": "adigun",
+"name": "Adigun Ironway",
+"title": "Clearer of the Road",
+"faction": "wander",
+"rarity": 4,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"vanguard",
+"warlord"
+],
+"lore": "Clears roads through forests, mountains and walls. Especially walls.",
+"duty": "breaker",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "The Road Through",
+"fx": "burst",
+"p": 1.1,
+"dur": 0,
+"trig": "T.r(1)",
+"extra": [
+"guard",
+0.18,
+"2"
+],
+"say": "clears the road through their wall with an iron blade"
+}
+},
+{
+"id": "kullervo",
+"name": "Kullervo Stormborn",
+"title": "The Unbound Sword",
+"faction": "wander",
+"rarity": 4,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish",
+"warlord"
+],
+"lore": "Born in a storm, raised in a war, and very hard to stop.",
+"duty": "avenger",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Unbound",
+"fx": "burst",
+"p": 1.0,
+"dur": 0,
+"trig": "T.low(.5)",
+"extra": [
+"rally",
+0.22,
+"3"
+],
+"say": "fights on long after the wise would have fallen"
+}
+},
+{
+"id": "ayomide",
+"name": "Ayomide Goldriver",
+"title": "Lady of the Sweet Waters",
+"faction": "wander",
+"rarity": 4,
+"spec": "archer",
+"trees": [
+"mystic",
+"steward",
+"marksman"
+],
+"lore": "Where she walks, the rivers run sweet and the fields grow gold.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Sweet Waters",
+"fx": "mend",
+"p": 0.2,
+"dur": 0,
+"trig": "T.low(.6)",
+"extra": [
+"rally",
+0.18,
+"3"
+],
+"say": "opens the sweet waters over the host"
+}
+},
+{
+"id": "janus",
+"name": "Janus Twofold",
+"title": "Keeper of Doors and Roads",
+"faction": "wander",
+"rarity": 4,
+"spec": "spear",
+"trees": [
+"vanguard",
+"skirmish",
+"mystic"
+],
+"lore": "Watches every door and every road. Has never been caught looking the wrong way.",
+"duty": "duelist",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Two Faces",
+"fx": "guard",
+"p": 0.36,
+"dur": 3,
+"trig": "T.open",
+"extra": [
+"burst",
+0.8,
+null
+],
+"say": "looks both ways and is ready for both"
+}
+},
+{
+"id": "tapio",
+"name": "Tapio Mossbeard",
+"title": "Warden of the Deep Forest",
+"faction": "wander",
+"rarity": 2,
+"spec": "archer",
+"trees": [
+"steward",
+"skirmish"
+],
+"lore": "The deep forest feeds whoever he says it should. Marauders try to hide in it from him; the forest never lets them.",
+"duty": "forager",
+"unlock": "altar",
+"src": "roster2.js",
+"oldsig": {
+"name": "Forest's Bounty",
+"fx": "mend",
+"p": 0.13,
+"dur": 0,
+"trig": "T.low(.55)",
+"extra": [
+"guard",
+0.1,
+"2"
+],
+"say": "opens the forest's larder to the host"
+}
+},
+{
+"id": "yisunsin",
+"name": "Yi Sun-sin",
+"title": "Admiral of the Turtle Ships",
+"faction": "joseon",
+"nation": "Joseon",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"vanguard",
+"starward",
+"siegecraft"
+],
+"lore": "Never lost a battle at sea, and won his greatest with thirteen ships against more than a hundred.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Turtle Ship', 'guard', .36, 3, T.open, SIGX('burst', .6), 'brings up the iron-roofed turtle ships'"
+}
+},
+{
+"id": "subutai",
+"name": "Subutai",
+"title": "The Dog of War",
+"faction": "mongol",
+"nation": "The Mongol Empire",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"cavalry",
+"skirmish",
+"warlord"
+],
+"lore": "Directed more than twenty campaigns across two continents and was never beaten in the field.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Feigned Retreat', 'guard', .3, 1, T.r(1), SIGX('burst', .8), 'feigns a retreat, then turns on the pursuers'"
+}
+},
+{
+"id": "belisarius",
+"name": "Belisarius",
+"title": "The Last of the Romans",
+"faction": "byzantium",
+"nation": "The Byzantine Empire",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"warlord",
+"vanguard",
+"siegecraft"
+],
+"lore": "Won back Africa and Italy for the empire with armies smaller than the cities he took.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Few Against Many', 'guard', .34, 3, T.low(.6), SIGX('rally', .16, 2), 'shows how few can hold against many'"
+}
+},
+{
+"id": "sundiata",
+"name": "Sundiata Keita",
+"title": "The Lion of Mali",
+"faction": "mali",
+"nation": "The Mali Empire",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"steward",
+"warlord",
+"cavalry"
+],
+"lore": "Rose from exile to unite the Mande peoples and found an empire of gold.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Lion of Mali', 'rally', .2, 3, T.open, SIGX('mend', .1), 'lets the lion of Mali roar'"
+}
+},
+{
+"id": "yuefei",
+"name": "Yue Fei",
+"title": "The Loyal General",
+"faction": "song",
+"nation": "The Song Dynasty",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"marksman",
+"warlord"
+],
+"lore": "His army was said to be easier to move a mountain than to shake.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Repay the Nation', 'rally', .2, 3, T.r(1), SIGX('guard', .14, 2), 'reminds them whom they serve'"
+}
+},
+{
+"id": "tomoe",
+"name": "Tomoe Gozen",
+"title": "Rider of the Genpei War",
+"faction": "kamakura",
+"nation": "Kamakura Japan",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"cavalry",
+"marksman",
+"skirmish"
+],
+"lore": "An archer of rare strength and a rider no horse could throw; a warrior worth a thousand.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Rider of the Genpei', 'burst', .8, 0, T.open, SIGX('rally', .12, 2), 'rides into the thick of it, bow in hand'"
+}
+},
+{
+"id": "scipio",
+"name": "Scipio Africanus",
+"title": "Victor of Zama",
+"faction": "rome",
+"nation": "The Roman Republic",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"warlord",
+"siegecraft",
+"vanguard"
+],
+"lore": "Beat Hannibal at his own game and ended a war that had nearly ended Rome.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Lanes of Zama', 'weaken', .3, 2, T.r(1), SIGX('burst', .55), 'opens lanes in the line; their charge runs through'"
+}
+},
+{
+"id": "henryv",
+"name": "Henry V",
+"title": "The Victor of Agincourt",
+"faction": "england",
+"nation": "The Kingdom of England",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"marksman",
+"warlord",
+"vanguard"
+],
+"lore": "Led a sick, outnumbered army through the mud of Agincourt and won.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Longbows at Agincourt', 'burst', .7, 0, T.every(3, 1), SIGX('weaken', .14, 1), 'plants the stakes and the longbows sing'"
+}
+},
+{
+"id": "joan",
+"name": "Joan of Arc",
+"title": "The Maid of Orléans",
+"faction": "france",
+"nation": "The Kingdom of France",
+"rarity": 3,
+"spec": "rider",
+"trees": [
+"warlord",
+"mystic",
+"cavalry"
+],
+"lore": "A farmer's daughter who lifted the siege of Orléans and crowned a king.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'The Maid\\'s Banner', 'rally', .22, 3, T.low(.6), SIGX('mend', .1), 'raises her banner where the fighting is thickest'"
+}
+},
+{
+"id": "amdaseyon",
+"name": "Amda Seyon",
+"title": "Pillar of Zion",
+"faction": "ethiopia",
+"nation": "The Ethiopian Empire",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"vanguard",
+"mystic",
+"steward"
+],
+"lore": "Doubled the size of his empire and turned back every army that crossed his mountains.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Pillar of Zion', 'guard', .34, 3, T.open, SIGX('rally', .12, 2), 'stands like a pillar'"
+}
+},
+{
+"id": "moctezuma",
+"name": "Moctezuma I",
+"title": "He Who Shoots Arrows at the Sky",
+"faction": "aztec",
+"nation": "The Aztec Empire",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"warlord",
+"skirmish",
+"mystic"
+],
+"lore": "Built the Triple Alliance into an empire and Tenochtitlan into a wonder.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Arrows at the Sky', 'burst', .7, 0, T.r(2), SIGX('rally', .12, 2), 'shoots arrows at the sky'"
+}
+},
+{
+"id": "mehmed",
+"name": "Mehmed II",
+"title": "The Conqueror",
+"faction": "ottoman",
+"nation": "The Ottoman Empire",
+"rarity": 3,
+"spec": "siege",
+"trees": [
+"siegecraft",
+"warlord",
+"marksman"
+],
+"lore": "Took Constantinople at twenty-one, with guns cast for the purpose.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'The Great Bombard', 'burst', .95, 0, T.r(2), SIGX('weaken', .14, 2), 'fires the great bombard'"
+}
+},
+{
+"id": "hardrada",
+"name": "Harald Hardrada",
+"title": "The Last Viking King",
+"faction": "norse",
+"nation": "The Norse Kingdoms",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"skirmish",
+"vanguard",
+"warlord"
+],
+"lore": "Guarded an emperor in Constantinople before taking a crown of his own.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Shield Wall Breaker', 'burst', .75, 0, T.hit(.1), SIGX('rally', .12, 2), 'breaks through their shield wall'"
+}
+},
+{
+"id": "cyrus",
+"name": "Cyrus the Great",
+"title": "King of the Four Corners",
+"faction": "persia",
+"nation": "Achaemenid Persia",
+"rarity": 3,
+"spec": "archer",
+"trees": [
+"warlord",
+"steward",
+"cavalry"
+],
+"lore": "Founded an empire from the Aegean to the Indus and let its peoples keep their gods.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Four Corners', 'weaken', .24, 3, T.open, SIGX('rally', .14, 2), 'calls the four corners of the world to war'"
+}
+},
+{
+"id": "pachacuti",
+"name": "Pachacuti",
+"title": "He Who Remakes the World",
+"faction": "inca",
+"nation": "The Inca Empire",
+"rarity": 3,
+"spec": "spear",
+"trees": [
+"steward",
+"vanguard",
+"warlord"
+],
+"lore": "Turned a small kingdom around Cusco into the largest empire of the Americas.",
+"unlock": "nation",
+"src": "nations.js",
+"oldsig": {
+"raw": "'Remake the World', 'mend', .16, 0, T.low(.5), SIGX('rally', .14, 3), 'remakes the battle from the ground up'"
+}
+}
+]

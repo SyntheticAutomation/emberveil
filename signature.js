@@ -92,4 +92,4 @@ function signatureOf(d) {
   const list = (ABIL[d.trees && d.trees[0]] || ABIL.warlord).filter(a => a.fx !== 'passive'), b = list[d.name.length % list.length];
   return { ...b, name: d.title || b.name, trig: { ...b.trig }, p: b.p * 1.1, extra: b.fx === 'rally' ? SIGX('guard', .1, 2) : SIGX('rally', .1, 2), road: 'sig', sig: true };
 }
-{ const _af = abilitiesFor; abilitiesFor = function (id, tal) { const list = _af(id, tal), s = signatureOf(cmdDef(id)); return s ? [s, ...list] : list; }; }
+{ const _af = abilitiesFor; abilitiesFor = function (id, tal) { const list = _af(id, tal), s = typeof sigKit === 'function' && sigKit(id) ? null : signatureOf(cmdDef(id)); return s ? [s, ...list] : list; }; }

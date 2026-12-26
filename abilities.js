@@ -222,11 +222,16 @@ function abilityRound(S, B, r, me, them, start, themStart, lostLast, log, sideKe
     else if (t.enemyBelow) fire = !st.has(ab) && sum(them) < themStart * t.enemyBelow;
     else if (t.hit) fire = lostLast > start * t.hit && !(B.cool.get(ab) > r);
     if (!fire) continue;
+    if (B.captured && B.captured.has(ab)) continue;   // held captive by an enemy signature
     st.add(ab); if (t.hit) B.cool.set(ab, r + 3); if (t.at != null) B.docEarly = true;
-    fireOne(ab, false);
+    if (B.silence > 0) { B.silence--; log.push({ r, side: sideKey, by: ab.by, name: ab.name + ' · smothered', fx: 'sig', icon: '🤐', text: 'the move is smothered before it lands' }); continue; }
+    fireOne(ab, false); if (B.sgMove) B.sgMove(ab, false);
   }
+  // moves fired again by signatures (openers re-fired, copies), a few per round at most
+  for (let i = 0; B.refire && B.refire.length && i < 6; i++) { const ab = B.refire.shift(); fireOne(ab, true); if (B.sgMove) B.sgMove(ab, true); }
+  if (B.refire) B.refire.length = 0;
   for (const e of B.echo.filter(e => e.at === r)) fireOne(e.ab, true);
-  for (const b of B.buf) if (b.from <= r && b.until > r) { if (b.k === 'atk') out.atk += b.v; else if (b.k === 'guard') out.guard += b.v; else if (b.k === 'weak') out.atk -= b.v; }
-  out.atk = Math.max(.2, out.atk); out.guard = Math.min(.75, out.guard);
+  for (const b of B.buf) if (b.from <= r && b.until > r) { if (b.k === 'atk') out.atk += b.v; else if (b.k === 'guard') out.guard += b.v; else if (b.k === 'weak') out.atk -= b.v; else if (b.k === 'expose') out.guard -= b.v; }
+  out.atk = Math.max(.2, out.atk); out.guard = Math.max(-.5, Math.min(.75, out.guard));
   return out;
 }

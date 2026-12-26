@@ -485,7 +485,7 @@ function kills(src, dst, S, T) {
     const n = src[i]; if (!(n > 0)) continue; const ti = TROOPS[i];
     for (const j of TT) {
       const m = dst[j]; if (!(m > 0)) continue; const tj = TROOPS[j];
-      let dmg = n * ti.atk * (S.unit && S.unit[i] || 1) * S.atk * (S.typeAtk[ti.line] || 1) * ((COUNTER[ti.line] && COUNTER[ti.line][tj.line]) || 1) * (m / td) * .12 * (.92 + Math.random() * .16);
+      let dmg = n * ti.atk * (S.unit && S.unit[i] || 1) * S.atk * (S.typeAtk[ti.line] || 1) * ((COUNTER[ti.line] && COUNTER[ti.line][tj.line]) || 1) * (m / td) * .12 * (.92 + BRNG() * .16);
       if (ti.line === 'siege' && T.isCity) dmg *= 2 * S.siegeBonus;
       const um = T.unit && T.unit[j] || 1; k[j] = (k[j] || 0) + dmg / (tj.hp * um * (T.hp || 1) * (1 + tj.def * um * T.def * (T.typeDef[tj.line] || 1) / 25));
     }
@@ -529,7 +529,7 @@ function fieldMods(S, O, siege, attacker, terrain) {
 // effects that change round by round
 function stateRound(S, B, r, me, them, start, log, side) {
   let atk = 1, guard = 0; const n = sum(me), frac = n / Math.max(1, start), outnum = sum(them) > n;
-  const noFatigue = S.ks_longwar || S.ks_supply || (S.doctrine && S.doctrine.supply);
+  const noFatigue = S.ks_longwar || S.ks_supply || (S.doctrine && S.doctrine.supply) || B.fatigueOff;
   if (r >= 10 && !noFatigue) { atk -= Math.min(.2, (r - 9) * .012); if (r === 10 && !S.god) log.push({ r, side, by: 'The host', name: 'Fatigue', fx: 'field', text: 'arms grow heavy: attack falls a little every round' }); }
   if (B.morale < 40) { atk -= .1; guard -= .08; }
   if (S.vengeance) atk += S.vengeance * Math.min(4, Math.floor((1 - frac) * 10));
@@ -554,6 +554,7 @@ function moraleStep(S, B, lostFrac, enemyLostFrac, outnum, log, side, r) {
   if (!B.waver && B.morale < 40) { B.waver = true; log.push({ r, side, by: 'The host', name: 'Morale wavers', fx: 'morale', text: 'the ranks waver (attack −10%, damage taken +8%)' }); }
   if (B.morale <= 0) {
     if (S.ks_unbroken && !B.unbroken) { B.unbroken = true; B.morale = 50; B.waver = false; B.unbrokenUntil = r + 3; log.push({ r, side, by: 'Keystone', name: 'The Unbroken', fx: 'keystone', text: 'the line should break, and does not (morale back to 50, damage taken −30% for 2 rounds)' }); return false; }
+    if (B.sgRout && B.sgRout(r)) return false;
     log.push({ r, side, by: 'The host', name: 'Rout', fx: 'morale', text: 'breaks and flees the field' }); return true;
   }
   return false;
@@ -566,17 +567,21 @@ function battle(A, D) {
   const terrain = A.terrain || D.terrain || null, siege = !!D.isCity;
   const sa = fieldMods(A, D, siege, true, terrain), sd = fieldMods(D, A, siege, false, terrain);
   let lostA = 0, lostD = 0, r = 0, routed = null, fought = 0;
+  const rng0 = BRNG; if (A.seed != null) BRNG = mulberry32(A.seed);
+  const SG = typeof sigBattle === 'function' ? sigBattle(A, D, BA, BD, a, d, A0, D0, log) : null; if (SG) SG.begin();
   if (D0 > 0 && A0 > 0) for (; r < 60; r++) {
+    if (SG) SG.round(r);
     const ma = roundMods(A, r, a, d, A0), md = roundMods(D, r, d, a, D0);
     const l0 = log.length, xa = abilityRound(A, BA, r, a, d, A0, D0, lostA, log, 'A'), xd = abilityRound(D, BD, r, d, a, D0, A0, lostD, log, 'D');
     for (let j = l0; j < log.length; j++) { const e = log[j]; if (e.fx === 'burst' || e.fx === 'weaken' || e.fx === 'rally') (e.side === 'A' ? BD : BA).counterAt = r + 1; }
     const ya = stateRound(A, BA, r, a, d, A0, log, 'A'), yd = stateRound(D, BD, r, d, a, D0, log, 'D');
     ma[0] *= xa.atk * ya.atk * sa[0]; ma[1] *= sa[1]; md[0] *= xd.atk * yd.atk * sd[0]; md[1] *= sd[1];
-    const ga = Math.max(-.2, Math.min(.8, xa.guard + ya.guard)), gd = Math.max(-.2, Math.min(.8, xd.guard + yd.guard));
+    const ga = Math.max(-.5, Math.min(.8, xa.guard + ya.guard)), gd = Math.max(-.5, Math.min(.8, xd.guard + yd.guard));
     A.atk *= ma[0]; A.def *= ma[1]; D.atk *= md[0]; D.def *= md[1];
     const kd = kills(a, d, A, D), ka = kills(d, a, D, A);
     A.atk /= ma[0]; A.def /= ma[1]; D.atk /= md[0]; D.def /= md[1];
-    const pa = sum(a), pd = sum(d);
+    if (SG) SG.hit(kd, ka);
+    const pa = sum(a), pd = sum(d), preA = SG ? { ...a } : null, preD = SG ? { ...d } : null;
     for (const k of TT) { if (!D.god) d[k] = Math.max(0, d[k] - (kd[k] || 0) * (1 - gd)); if (!A.god) a[k] = Math.max(0, a[k] - (ka[k] || 0) * (1 - ga)); }
     // reinforcements and supply lines
     for (const [S, me, B, side] of [[A, a, BA, 'A'], [D, d, BD, 'D']]) {
@@ -586,25 +591,29 @@ function battle(A, D) {
       const sup = (S.ks_supply ? .015 : 0) + (S.doctrine && S.doctrine.supply || 0) + (S.wagon && r < 6 ? S.wagon : 0);
       if (sup) for (const k of TT) me[k] += Math.max(0, ((B.t0[k] || 0) - me[k]) * sup);
     }
+    if (SG) SG.after(preA, preD);
     const ta = sum(a), td = sum(d); tl.push([ta, td]); lostA = Math.max(0, pa - ta); lostD = Math.max(0, pd - td); log.push({ r, round: true, la: Math.round(lostA), ld: Math.round(lostD) });
     const fa = lostA / Math.max(1, A0), fd = lostD / Math.max(1, D0);
     const rA = moraleStep(A, BA, fa, fd, td > ta, log, 'A', r), rD = moraleStep(D, BD, fd, fa, ta > td, log, 'D', r);
     mtl.push([Math.max(0, BA.morale), Math.max(0, BD.morale)]);
+    const fw = SG && SG.forced();
+    if (fw) { routed = fw === 'A' ? 'D' : 'A'; log.push({ r, side: fw, by: 'The field', name: 'The day is decided', fx: 'sig', icon: '⚑', text: 'the enemy yields the field' }); fought = r + 1; break; }
     if (rA || rD) {
       routed = rA && rD ? (ta / A0 < td / D0 ? 'A' : 'D') : rA ? 'A' : 'D';
       const loser = routed === 'A' ? a : d; for (const k of TT) loser[k] *= .92;   // the pursuit ends this same round
       fought = r + 1; break;
     }
-    if (ta <= A0 * .06 || td <= D0 * .06) { fought = r + 1; break; }
+    if ((ta <= A0 * .06 && !(SG && SG.holds('A'))) || (td <= D0 * .06 && !(SG && SG.holds('D'))) || ta <= 0 || td <= 0) { fought = r + 1; break; }
   }
   if (!fought) fought = r;
+  const sigSum = SG ? SG.end() : null; BRNG = rng0;
   const win = routed ? routed === 'D' : D0 <= 0 || (A0 > 0 && sum(a) / A0 > sum(d) / D0);
   for (const k of TT) { a[k] = Math.round(a[k]); d[k] = Math.round(d[k]); }
   // echoes never count as real survivors: their share of the survivors leaves with them
   let echoBack = null; if (BA.echoIn) { echoBack = {}; for (const k of TT) { const e = BA.echoIn[k] || 0; if (!e) continue; const back = Math.min(a[k], Math.round(a[k] * e / Math.max(1, (a0[k] || 0) + e))); a[k] -= back; echoBack[k] = back; } }
   // one timeline point per round fought, the last one exactly the survivors in the report
   tl.length = fought + 1; mtl.length = Math.min(mtl.length, fought + 1); tl[fought] = [sum(a), sum(d)];
-  return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: fought, rv: 2, log, routed, terrain, echoIn: BA.echoIn || null, echoBack, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name] };
+  return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: fought, rv: 2, log, routed, terrain, echoIn: BA.echoIn || null, echoBack, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name], sig: sigSum };
 }
 function oracle(mkA, mkD, n = 120) {
   let w = 0, surv = 0, mend = 0; const loss = [];
