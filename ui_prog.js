@@ -191,7 +191,35 @@ function cmdTabP() {
       <div class="prog xp"><i style="width:${c.level >= cap ? 100 : c.xp / need * 100}%"></i></div></div>`;
   }
   h += '</div>';
-  return h;
+  return h + lockedHTML(F);
+}
+/* commanders not yet recruited: greyed tiles, tap for a preview and how to get them */
+function lockHow(d) {
+  const u = d.unlock || 'altar', P = G.prog;
+  if (u === 'quest') { const st = LEGEND_QUESTS[d.id] || [], n = st.filter(questStepDone).length; return { tag: 'Quest', text: `Legendary questline: ${n} / ${st.length} steps.`, sub: 'legends', steps: st }; }
+  if (u.startsWith('deed:')) { const [, k, n] = u.split(':'), cur = k === 'keep' ? G.b.keep : k === 'charted' ? (G.space ? G.space.known.length : 0) : (P.stats[k] || 0); return { tag: 'Deed', text: `${{ keep: 'Reach City Level', campWins: 'Win camp battles', gathered: 'Gather resources', cityWins: 'Win battles against cities', defends: 'Repel attacks on ' + CN(), charted: 'Chart star systems' }[k]}: ${fmt(Math.min(cur, +n))} / ${fmt(+n)}.`, sub: 'legends' }; }
+  if (u.startsWith('festival:')) { const f = FESTIVALS[u.split(':')[1]]; return { tag: 'Festival', text: `Called at the Ember Altar during ${f.name}, or bought with its tokens.`, sub: 'altar' }; }
+  const fr = P.csig[d.id] || 0, outright = d.rarity >= 3;
+  return { tag: outright ? 'Altar' : `${fr}/${FRAG_RECRUIT}`, text: outright ? 'Joins outright the first time the Ember Altar calls them.' : `Ember Altar or Exchange: ${fr} / ${FRAG_RECRUIT} fragments.`, sub: P.met[d.id] && !outright ? 'exchange' : 'altar' };
+}
+function lockedHTML(F) {
+  const show = UI.rlock ?? (() => { try { return localStorage.getItem('ev_rlock') !== '0'; } catch (_) { return true; } })();
+  const all = COMMANDERS.filter(d => !owned(d.id) && (F === 'all' || d.spec === F)).sort((a, b) => b.rarity - a.rarity || a.name.localeCompare(b.name));
+  if (!all.length) return '';
+  let h = `<div class="sect row sp lkhead"><span>Not yet recruited <span class="dim small">${all.length}</span></span><button class="btn ghost xs" data-pa="rlock" data-id="${show ? 0 : 1}">${show ? 'Hide' : 'Show'}</button></div>`;
+  if (!show) return h;
+  h += '<div class="cmdgrid lkgrid">';
+  for (const d of all) { const w = lockHow(d); h += `<div class="cmdtile lktile click" data-pa="lockOpen" data-id="${d.id}" style="--rc:${RARITY[d.rarity].col}" title="${d.name}, ${d.title} · ${RARITY[d.rarity].name} ${LINE_NAME[d.spec]}"><div class="ctface">${face(d.id, 56)}<i class="lkicon">🔒</i></div><div class="ctname">${d.name.split(' ')[0]}</div><div class="ctlv">${w.tag}</div></div>`; }
+  return h + '</div>';
+}
+function openLocked(id) {
+  const d = cmdDef(id); if (!d) return; const w = lockHow(d), sg = typeof signatureOf === 'function' ? signatureOf(d) : null, fa = FACTIONS[d.faction];
+  openModal(`<div class="lkprev"><div class="row" style="gap:12px">${face(d.id, 96)}<div class="grow"><div class="h big" style="color:${RARITY[d.rarity].col}">${d.name}</div><div class="mute small">${d.title}</div><div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">${rarTag(d.rarity)}<span class="small">${LINE_NAME[d.spec]}</span>${fa ? `<span class="small" style="color:${fa.col}">${fa.name}</span>` : ''}</div></div></div>
+    ${d.lore ? `<div class="lore mt">“${d.lore}”</div>` : ''}
+    <div class="card mt small"><div>${d.bonus || ''}</div>${typeof dutyText === 'function' ? `<div>${dutyText(d)}</div>` : ''}</div>
+    ${sg ? `<div class="cs-sig"><div class="row sp"><b>${FX_ICON[sg.fx]} ${sg.name}</b><span class="sigtag small">✦ Signature</span></div><div class="small">${abilityText(sg, 1)}${sg.fx === 'harvest' ? ' and ' : ', then '}${abilityText({ ...sg.extra, dur: sg.extra.dur || 1 }, 1)}</div><div class="dim small">${trigText(sg.trig)}</div></div>` : ''}
+    <div class="sect">How to recruit</div><div class="card small">${w.text}${w.steps ? w.steps.map(s => `<div class="qstep ${questStepDone(s) ? 'done' : ''}">${questStepDone(s) ? '✔' : '○'} ${s[2]}</div>`).join('') : ''}</div>
+    <div class="row mt" style="justify-content:flex-end;gap:6px"><button class="btn ghost" data-pa="lockGo" data-id="${w.sub}">${{ altar: 'Ember Altar', exchange: 'Exchange', legends: 'Legends' }[w.sub]}</button><button class="btn ghost" onclick="closeModal()">Close</button></div></div>`);
 }
 function altarHTML() {
   const P = G.prog, f = currentFestival(), fc = cmdDef(f.cmd);
@@ -445,6 +473,9 @@ document.addEventListener('click', e => {
   switch (a) {
     case 'csub': UI.csub = id; break;
     case 'rfilt': UI.rfilt = id; break;
+    case 'rlock': UI.rlock = id === '1'; try { localStorage.setItem('ev_rlock', id); } catch (_) {} break;
+    case 'lockOpen': openLocked(id); panel = false; break;
+    case 'lockGo': closeModal(); UI.csub = id; break;
     case 'rsub': UI.rsub = id; break;
     case 'cmdOpen': if (typeof openStudio === 'function') openStudio(id); else openCmd(id); panel = false; break;
     case 'star': err = starUp(UI.cdet.id); renderCmd(); break;

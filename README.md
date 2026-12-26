@@ -172,7 +172,7 @@ The City tab has four sub-tabs, each with a badge when something needs you: **Ov
 
 Long tabs are split into sub-tabs, and long lists fold. Badges show where something needs you (a green number means something is ready to claim, build or upgrade), and the details live in tooltips.
 
-- **Heroes:** the roster is a portrait grid, coloured by rarity, filterable by troop line and sortable (rarity, level, stars, Leadership, talent points to spend, ready first, name, newest; the choice is remembered). Badges on a portrait show unspent talent points (green), a star ready to raise (gold) and a commander in the field (⚔).
+- **Heroes:** the roster is a portrait grid, coloured by rarity, filterable by troop line and sortable (rarity, level, stars, Leadership, talent points to spend, ready first, name, newest; the choice is remembered). Badges on a portrait show unspent talent points (green), a star ready to raise (gold) and a commander in the field (⚔). Commanders not yet recruited sit below the roster, greyed (**Hide** folds them away); tapping one previews their line, duty, lore and signature, with how to recruit them and progress so far (fragments, questline steps, deed count or festival).
 - **Guide:** four sub-tabs: **Now** (the Steward), **Tasks** (daily and weekly), **Chapters** and **Tours**.  A step about one commander (such as raising their stars) opens their window over the Guide.
 - **Fleet:** the hull catalogues fold, and only open hulls plus the next one to unlock are listed.
 

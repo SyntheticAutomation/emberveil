@@ -312,6 +312,18 @@ const QA = (() => {
     } finally { UI.rsort = k0; if (l0 == null) localStorage.removeItem('ev_rsort'); else localStorage.setItem('ev_rsort', l0); }
     return Object.keys(ROSTER_SORT).length + ' sorts';
   });
+  test('Commanders', 'Commanders not yet recruited show greyed below the roster, follow the line filter, and each preview says how to recruit them', () => {
+    const r0 = UI.rlock, f0 = UI.rfilt, l0 = localStorage.getItem('ev_rlock');
+    try { UI.rlock = true; UI.rfilt = 'all'; const box = document.createElement('div'); box.innerHTML = cmdTabP();
+      const ids = [...box.querySelectorAll('.lkgrid [data-pa=lockOpen]')].map(e => e.dataset.id), miss = COMMANDERS.filter(d => !owned(d.id));
+      if (ids.length !== miss.length) throw `${ids.length} locked tiles for ${miss.length} missing`; if (ids.some(owned)) throw 'an owned commander shows as locked';
+      UI.rfilt = 'rider'; box.innerHTML = cmdTabP(); if ([...box.querySelectorAll('.lkgrid [data-pa=lockOpen]')].some(e => cmdDef(e.dataset.id).spec !== 'rider')) throw 'filter ignored';
+      for (const d of miss) { const w = lockHow(d); if (!w.text || !w.tag || !['altar', 'exchange', 'legends'].includes(w.sub)) throw 'no recruit path for ' + d.id; }
+      if (miss[0]) { openLocked(miss[0].id); const m = $('#modalCard').innerHTML; closeModal(); if (!m.includes('How to recruit') || !m.includes(miss[0].name)) throw 'preview incomplete'; }
+      UI.rlock = false; UI.rfilt = 'all'; box.innerHTML = cmdTabP(); if (miss.length && (box.querySelector('.lkgrid') || !box.querySelector('.lkhead'))) throw 'Hide does not fold the list';
+      return miss.length + ' to find';
+    } finally { UI.rlock = r0; UI.rfilt = f0; if (l0 == null) localStorage.removeItem('ev_rlock'); else localStorage.setItem('ev_rlock', l0); }
+  });
   test('Expeditions', 'Every auto march takes two commanders, the second following your order (Strongest first: the partner that wins most), and the log names both', () => {
     const X = ensureExped(), f0 = X.focus, idle = xpIdle(); if (idle.length < 3) return;
     try { X.focus = 'raise'; const order = xpCmdOrder(idle).map(c => c.id); if (xpSecond(order[0], order) !== order[1]) throw 'second is not the next in Raise my best order';

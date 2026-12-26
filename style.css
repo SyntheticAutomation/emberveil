@@ -1403,3 +1403,7 @@ body:not(.mobile) #topbar>.chips>*{flex-shrink:0;white-space:nowrap}
 #powerChip{cursor:pointer}
 .pwrow{padding:6px 0;border-bottom:1px solid var(--line)}.pwrow summary{cursor:pointer;list-style:none}.pwrow summary::-webkit-details-marker{display:none}
 .pwbar{height:4px;border-radius:2px;background:rgba(255,255,255,.06);margin:4px 0}.pwbar i{display:block;height:100%;border-radius:2px;background:var(--gold)}
+
+.lktile .face{filter:grayscale(.85) brightness(.6)}.lktile{opacity:.82}.lktile:hover{opacity:1}.lktile:hover .face{filter:grayscale(.4) brightness(.85)}
+.lkicon{position:absolute;right:2px;bottom:0;font-style:normal;font-size:13px}.lktile .ctlv{color:var(--mute,#9a9)}
+.lkhead{align-items:center;margin-top:14px}.lkprev .face{border-radius:12px}
