@@ -330,12 +330,7 @@ function researchTabP() {
   const free = realmEarned() - realmSpent();
   let h = `<div class="subnav"><button class="${UI.rsub === 'academy' ? 'on' : ''}" data-pa="rsub" data-id="academy">Academy</button><button class="${UI.rsub === 'realm' ? 'on' : ''}" data-pa="rsub" data-id="realm">Realm Talents${free ? ` (${free})` : ''}</button></div>`;
   if (UI.rsub !== 'realm') return h + researchTabBase();
-  const tree = UI.rtree || 'economy', D = REALM_DEF[tree], sp = realmSpentIn(tree);
-  h += `<div class="card"><div class="row sp"><span class="h">Realm Points</span><b style="color:var(--gold2)">${free} free · ${realmSpent()} / ${realmEarned()}</b></div><div class="dim small">3 per City Level, plus chapters, events, the Ladder and Ascension${catchup() > 0 ? ` · catch-up bonus +${Math.round(catchup() * 100)}%` : ''}.</div>
-    <div class="row end mt"><button class="btn ghost sm" data-pa="rrespec" ${G.prog.realmRespec === todayKey() ? 'disabled' : ''}>Free respec</button></div></div>
-    <div class="subnav">${Object.entries(REALM_DEF).map(([k, v]) => `<button class="${k === tree ? 'on' : ''}" data-pa="rtree" data-id="${k}" style="${k === tree ? `color:${v.col}` : ''}">${v.icon} ${v.name}</button>`).join('')}</div>
-    <div class="ttree realm">${Array.from({ length: 12 }, (_, t) => { const open = sp >= t * REALM_GATE; return `<div class="trow ${open ? '' : 'lock'}"><span class="tlab">${t + 1}</span>${REALM_TREES[tree].filter(n => n.tier === t).map(n => { const r = (G.prog.realm[tree] || {})[n.id] || 0; return `<button class="tnode ${n.major ? 'key' : ''} ${r ? 'has' : ''} ${r >= n.max ? 'max' : ''}" data-pa="rnode" data-id="${n.id}" title="${RKEY[n.key]} +${pct(n.val)} per rank" ${open ? '' : 'disabled'}><span>${n.major ? '◆ ' : ''}${RKEY[n.key]}</span><b>${r}/${n.max}</b></button>`; }).join('')}</div>`; }).join('')}</div>`;
-  return h;
+  return h + (typeof rtLoreHTML === 'function' ? rtLoreHTML() : '');
 }
 
 /* ---------- Claim all: every finished task or chapter, one summary toast ---------- */
@@ -451,9 +446,6 @@ document.addEventListener('click', e => {
     case 'csub': UI.csub = id; break;
     case 'rfilt': UI.rfilt = id; break;
     case 'rsub': UI.rsub = id; break;
-    case 'rtree': UI.rtree = id; break;
-    case 'rnode': err = realmAdd(UI.rtree || 'economy', id); break;
-    case 'rrespec': if (confirm('Refund every Realm Point? (free once a day)')) err = realmRespec(); break;
     case 'cmdOpen': if (typeof openStudio === 'function') openStudio(id); else openCmd(id); panel = false; break;
     case 'star': err = starUp(UI.cdet.id); renderCmd(); break;
     case 'tree': UI.cdet.tree = id; UI.cdet.sel = null; renderCmd(); break;

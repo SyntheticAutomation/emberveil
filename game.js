@@ -268,8 +268,8 @@ function marchSpeed(troops, cmd, owner) {
 function loadMult(cmd) { return (cmd === 'maren' ? 1.3 : 1) * (1 + RM('load') + (typeof cmdLoadBonus === 'function' && cmd && cmd !== 'ai' ? cmdLoadBonus(cmd) : 0)); }
 /* ---------- Healing Halls: wounded troops recover instead of dying ---------- */
 const WOUND_SHARE = { defend: 1, attack: .75 };   // share of the fallen who are only wounded (defenders: all of them, while beds last)
-const woundCap = (L = G.b.infirmary || 0) => L <= 0 ? 0 : Math.round(900 + 700 * L + 55 * L * L);
-const healRate = (L = G.b.infirmary || 0) => L <= 0 ? 0 : (.8 + .45 * L) * (1 + RM('tspeed'));   // troops per second
+const woundCap = (L = G.b.infirmary || 0) => L <= 0 ? 0 : Math.round((900 + 700 * L + 55 * L * L) * (1 + RM('beds')));
+const healRate = (L = G.b.infirmary || 0) => L <= 0 ? 0 : (.8 + .45 * L) * Math.max(.2, 1 + RM('tspeed') + RM('heal'));   // troops per second
 const woundedTotal = () => { let n = 0; for (const k in G.wounded || {}) n += G.wounded[k] || 0; return n; };
 // lost: { type: count }. Returns { wounded, died } after filling free beds; the rest of the fallen die
 function woundTroops(lost, share) {
@@ -581,7 +581,9 @@ function battle(A, D) {
     // reinforcements and supply lines
     for (const [S, me, B, side] of [[A, a, BA, 'A'], [D, d, BD, 'D']]) {
       if (S.reinforce && r === 4) { let n = 0; for (const k of TT) { const b = Math.floor(((B.t0[k] || 0) - me[k]) * Math.min(.5, S.reinforce)); if (b > 0) { me[k] += b; n += b; } } if (n) log.push({ r, side, by: 'Reinforcements', name: 'Fresh companies', fx: 'field', text: `${fmt(n)} stragglers and reserves rejoin the line` }); }
-      const sup = (S.ks_supply ? .015 : 0) + (S.doctrine && S.doctrine.supply || 0);
+      // Legion of Echoes: the fallen of earlier battles join at a set round (they are taken back out of the survivors below)
+      if (S.echo && r === (S.echoR || 0)) { let n = 0; B.echoIn = {}; for (const k of TT) { const e = Math.floor((S.echo[k] || 0) * (S.echoF || .6)); if (e > 0) { me[k] += e; B.echoIn[k] = e; n += e; } } if (n) log.push({ r, side, by: 'Realm talent', name: 'Legion of Echoes', fx: 'field', text: `${fmt(n)} echoes of the fallen join the line` }); }
+      const sup = (S.ks_supply ? .015 : 0) + (S.doctrine && S.doctrine.supply || 0) + (S.wagon && r < 6 ? S.wagon : 0);
       if (sup) for (const k of TT) me[k] += Math.max(0, ((B.t0[k] || 0) - me[k]) * sup);
     }
     const ta = sum(a), td = sum(d); tl.push([ta, td]); lostA = Math.max(0, pa - ta); lostD = Math.max(0, pd - td); log.push({ r, round: true, la: Math.round(lostA), ld: Math.round(lostD) });
@@ -598,9 +600,11 @@ function battle(A, D) {
   if (!fought) fought = r;
   const win = routed ? routed === 'D' : D0 <= 0 || (A0 > 0 && sum(a) / A0 > sum(d) / D0);
   for (const k of TT) { a[k] = Math.round(a[k]); d[k] = Math.round(d[k]); }
+  // echoes never count as real survivors: their share of the survivors leaves with them
+  let echoBack = null; if (BA.echoIn) { echoBack = {}; for (const k of TT) { const e = BA.echoIn[k] || 0; if (!e) continue; const back = Math.min(a[k], Math.round(a[k] * e / Math.max(1, (a0[k] || 0) + e))); a[k] -= back; echoBack[k] = back; } }
   // one timeline point per round fought, the last one exactly the survivors in the report
   tl.length = fought + 1; mtl.length = Math.min(mtl.length, fought + 1); tl[fought] = [sum(a), sum(d)];
-  return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: fought, rv: 2, log, routed, terrain, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name] };
+  return { win, a0, d0, a1: a, d1: d, tl, mtl, rounds: fought, rv: 2, log, routed, terrain, echoIn: BA.echoIn || null, echoBack, doctrine: [A.doctrine && A.doctrine.name, D.doctrine && D.doctrine.name] };
 }
 function oracle(mkA, mkD, n = 120) {
   let w = 0, surv = 0, mend = 0; const loss = [];

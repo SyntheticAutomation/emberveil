@@ -194,7 +194,6 @@ const cmdMarchBonus = id => id ? (cmdKeys(id).march || 0) : 0;
 const cmdLoadBonus = id => id ? (cmdKeys(id).load || 0) : 0;
 
 /* ================= realm trees ================= */
-// 5 trees x 12 tiers x (4 minor nodes x 2 ranks + 1 major) = 60 nodes and 108 points per tree
 const REALM_DEF = {
   economy: { name: 'Economy', icon: '◎', col: '#ffd166', minor: ['prod_food', 'prod_wood', 'prod_stone', 'prod_gold', 'gather', 'load'], major: ['prod', 'gather', 'prod'] },
   military: { name: 'Military', icon: '⚔', col: '#ff6b5e', minor: ['spear_atk', 'archer_atk', 'rider_atk', 'siege_atk', 'spear_def', 'archer_def', 'rider_def', 'siege_def', 'tspeed'], major: ['atk', 'def', 'hp'] },
@@ -204,31 +203,18 @@ const REALM_DEF = {
 };
 const RKEY = { ...KEY_NAME, prod: 'All production', prod_food: 'Grain production', prod_wood: 'Timber production', prod_stone: 'Stone production', prod_gold: 'Gold production', tspeed: 'Training speed', bspeed: 'Build speed', bcost: 'Build cost reduction', rspeed: 'Research speed', gift: 'Gift effect', trade: 'Trade income', esig: 'Ember Sigil gains', shipspeed: 'Ship speed', shipcargo: 'Ship cargo', metal: 'Starmetal yield' };
 const RVAL = { prod: .03, prod_food: .015, prod_wood: .015, prod_stone: .015, prod_gold: .015, gather: .015, load: .015, atk: .015, def: .015, hp: .015, tspeed: .015, bspeed: .015, bcost: .006, rspeed: .015, gift: .03, trade: .01, esig: .02, march: .01, shipspeed: .015, shipcargo: .02, fleet: .015, metal: .02 };
-const REALM_TREES = Object.fromEntries(Object.entries(REALM_DEF).map(([id, D]) => {
-  const nodes = [];
-  for (let t = 0; t < 12; t++) {
-    for (let i = 0; i < 4; i++) { const key = D.minor[(i + t * 2) % D.minor.length]; nodes.push({ id: `${id}${t}_${i}`, tier: t, key, max: 2, val: (RVAL[key] || .01) * (key.endsWith('_atk') || key.endsWith('_def') ? 1 : 1) }); }
-    const key = D.major[t % D.major.length]; nodes.push({ id: `${id}${t}_M`, tier: t, key, max: 1, val: (RVAL[key] || .01) * 2.5, major: true });
-  }
-  return [id, nodes];
-}));
-const REALM_GATE = 6;
 const realmEarned = () => Math.max(0, G.b.keep - 1) * 3 + (G.prog.rpBonus || 0);
-const realmSpentIn = tree => REALM_TREES[tree].reduce((s, n) => s + ((G.prog.realm[tree] || {})[n.id] || 0), 0);
-const realmSpent = () => Object.keys(REALM_TREES).reduce((s, t) => s + realmSpentIn(t), 0);
+// the talents themselves live in realmtalents.js (data and rules) and realmhooks.js (what they do)
+const realmSpentIn = tree => typeof rtSpentIn === 'function' ? rtSpentIn(tree) : 0;
+const realmSpent = () => typeof rtSpent === 'function' ? rtSpent() : 0;
 let _rm = null;
 function realmMod(key) {
   if (typeof G === 'undefined' || !G || !G.prog) return 0;
-  if (!_rm) { _rm = {}; for (const t in REALM_TREES) for (const n of REALM_TREES[t]) { const r = (G.prog.realm[t] || {})[n.id] || 0; if (r) _rm[n.key] = (_rm[n.key] || 0) + n.val * r; } _rm.bcost = Math.min(.5, _rm.bcost || 0); if (wonderActive('sunspire')) _rm.prod = (_rm.prod || 0) + .1; if (wonderActive('starwell')) _rm.rspeed = (_rm.rspeed || 0) + .2; if (wonderActive('ironcrown')) _rm.def = (_rm.def || 0) + .08; if (wonderActive('emberheart')) _rm.tspeed = (_rm.tspeed || 0) + .15; if (wonderActive('veilgate')) _rm.march = (_rm.march || 0) + .15; }
+  if (!_rm) { _rm = typeof rtStaticMods === 'function' ? rtStaticMods() : {}; _rm.bcost = Math.min(.5 + (_rm.bcost_cap || 0), _rm.bcost || 0); if (wonderActive('sunspire')) _rm.prod = (_rm.prod || 0) + .1; if (wonderActive('starwell')) _rm.rspeed = (_rm.rspeed || 0) + .2; if (wonderActive('ironcrown')) _rm.def = (_rm.def || 0) + .08; if (wonderActive('emberheart')) _rm.tspeed = (_rm.tspeed || 0) + .15; if (wonderActive('veilgate')) _rm.march = (_rm.march || 0) + .15; }
   return _rm[key] || 0;
 }
-function realmAdd(tree, nodeId) {
-  const n = REALM_TREES[tree].find(x => x.id === nodeId), cur = (G.prog.realm[tree] || {})[nodeId] || 0;
-  if (cur >= n.max) return 'Maxed.'; if (realmSpent() >= realmEarned()) return 'No Realm Points left. You earn 3 per City Level, plus chapters, events and Ascension.';
-  if (realmSpentIn(tree) < n.tier * REALM_GATE) return `Spend ${n.tier * REALM_GATE} points in ${REALM_DEF[tree].name} to open tier ${n.tier + 1}.`;
-  (G.prog.realm[tree] ||= {})[nodeId] = cur + 1; _rm = null; return null;
-}
-function realmRespec() { if (G.prog.realmRespec === todayKey()) return 'Free realm respec already used today.'; G.prog.realm = {}; G.prog.realmRespec = todayKey(); _rm = null; return null; }
+function realmAdd(tree, nodeId) { return rtLearn(nodeId); }
+function realmRespec() { return rtRespec(); }
 
 /* ================= sigil income, catch-up, keep levels ================= */
 function catchup() { const days = (Date.now() - G.prog.created) / 864e5, expect = Math.min(100, 100 * Math.sqrt(days / 730)); return clamp((expect - G.b.keep) / 20, 0, 1); }

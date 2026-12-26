@@ -149,6 +149,21 @@ A camp's spoils grow with level as `120 × lvl^1.75` of each resource (gold is 3
 
 Marauders carry off more than grain. Every camp victory has a small chance (1.6% at Lv 1, about 3.5% at Lv 33, at most 6%) to turn up one of 24 relics, each with its own story from the history of the Reach, in four rarities: Curio, Relic, Heirloom (camps Lv 15+) and Mythic (camps Lv 30+). A relic is kept forever in the Reliquary (Annals) and adds a small permanent bonus (0.5% to 4%); a second copy melts into Ember Sigils. Camps sometimes hide a cache of Ember Sigils instead. Finds are marked on the fight in the War Ledger. The code is in `relics.js`.
 
+## Realm Talents
+
+Lore tab → **Realm Talents**. 3 Realm Points per City Level, plus chapters, events, the Ladder and Ascension. One full respec a day is free.
+
+- **Five disciplines**, each a painted land with its own roads: Economy, Military, Construction, Diplomacy and Astral. Every discipline has minor (1 point a rank), major (3), keystone (5, at most two), legendary (8, one) and hidden (3) talents.
+- **Depth.** A talent at depth *d* needs 3·*d* points in its discipline, plus the talents its road names.
+- **The Crossroads.** Eighteen talents bridge two disciplines (4 points; 15 points in each parent). Three triune talents need 20 in each of three and must be found first.
+- **Hidden talents** are found by playing. The **Journal** gives a clue once you're a third of the way and remembers finds across realms on this device.
+- **Orders.** Some talents add buttons: ring the Golden Hours, escrow Ember Futures, let a resource lie fallow, call the Congress of Ash, temper troop lines with starmetal, call Starfall on a camp, and more.
+- **The sky.** The Moon of Aurel (every 8 world days), the Ember Comet (every 20) and the Warden's Pulse (every 5) open windows that Astral talents use. All three meet once every 40 world days.
+- **Plan mode** tries a build without spending, with undo, redo and a comparison, then commits it whole. Builds save and share as codes (`EV2:…`).
+- **Take back** the last talent within 2 minutes if nothing was fought since. Respecs, take-backs and plans that drop talents wait while an attack is out, a Starborne sortie is under way or temporal debt is unpaid.
+- **Titles** follow how your points are spread. Battle reports list the talents that fired; each talent shows what it has done for you so far.
+- Saves from before Realm Talents get every earlier point back, free to spend, with the day's free respec restored.
+
 ## The City tab
 
 The City tab has four sub-tabs, each with a badge when something needs you: **Overview** (your city's Age and progress, production per hour, the Age gate, Newcomer's Peace, your nation, builders and speedups), **Buildings** (every building in folding groups by class; a green number counts the ones you can upgrade now), **Plan** (the construction plan and the royal administrator, with its reserve and Keep options folded under *Options*) and **Defense** (raid protection, the Royal Vault and the Healing Halls, with a link to the Army tab's garrison report). Details live in tooltips: hover a card for its role, next milestone or the full rule. The layout lives in `citytabs.js`.

@@ -106,7 +106,7 @@ const Tut = (() => {
     { title: 'Your guide', enter: () => setTab('guide'), target: () => vis('#tabBody .steward') || vis('#tabBody'), text: 'The Steward suggests what to do next. Daily and weekly tasks pay Ember Sigils.' },
     { title: 'Chapters', target: () => vis('.guidenav'), text: '<b>Now</b>, <b>Tasks</b>, <b>Chapters</b> and <b>Tours</b>. A green number means a reward to claim.' },
     { title: 'Claim all', enter: () => { UI.gsub = 'chap'; renderPanel(true); }, target: () => vis('#tabBody .claimall') || vis('.guidenav'), text: 'Tasks and Chapters each have <b>Claim all</b> when rewards are ready.' },
-    { title: 'Realm talents', enter: () => { setTab('research'); UI.rsub = 'realm'; renderPanel(true); }, target: () => vis('#tabBody'), text: 'Realm Points buy permanent bonuses. One free respec a day.' },
+    { title: 'Realm talents', enter: () => { setTab('research'); UI.rsub = 'realm'; renderPanel(true); }, target: () => vis('#tabBody'), text: 'Realm Points buy permanent talents across five disciplines. One free respec a day.' },
     { title: 'Events and the Legacy', enter: () => { UI.rsub = 'academy'; setTab('legacy'); }, target: () => vis('#tabBody'), text: 'Seasonal <b>events</b>, and from City Level 60 the <b>Legacy</b>: Rift Sieges, Wonders and the Starborne Campaign. Ascension at 100.', final: true },
   ];
   const xpOpen = () => { if (!el('#modalCard .xpgrid')) openExped(); };
@@ -250,6 +250,16 @@ const Tut = (() => {
     { title: 'Auto-equip', enter: () => closeBench(), target: () => vis('.gearall') || vis('.cb2open') || vis('#panel'), text: '<b>Auto-equip all</b> gives each commander their best gear, strongest first, and prefers full sets. Each commander\'s Equipment has its own Auto-equip and Unequip all.' },
     { title: 'One wearer at a time', target: () => vis('.cb2open') || vis('#panel'), text: 'A piece is worn by one commander at a time.', final: true },
   ];
+  const rto = (v, sel) => () => { closeModal(); rtOpen(v, sel === undefined ? null : sel); };
+  const RTAL_T = [
+    { title: 'Realm Talents', enter: rto('economy'), target: () => vis('#rtv .rtv-tabs'), text: 'Five lands, one per discipline. The number on each is the points spent there; a gold dot means something can be learned.' },
+    { title: 'Roads upward', enter: rto('economy', 'e_seal'), target: () => vis('#rtv [data-rt=sel][data-id=e_seal]'), text: 'Talents climb from the bottom. Every 3 points spent in a land opens the next depth. Lit roads are learned.' },
+    { title: 'Reading a talent', target: () => vis('#rtv .rtv-side'), text: 'Effect, requirements, the combinations it belongs to, and what it has done for you so far. <b>Learn</b> spends points at once.' },
+    { title: 'Plan first', target: () => vis('#rtv [data-rt=plan]'), text: '<b>Plan</b> lets you try a build without spending: undo, redo, compare, then commit it as a whole.' },
+    { title: 'The Crossroads', enter: rto('cross'), target: () => vis('#rtv .rtv-stage'), text: 'Talents between two disciplines open with 15 points in each. Three rarer ones sit in the middle.' },
+    { title: 'Hidden talents', enter: rto('journal'), target: () => vis('#rtv .rtv-stage'), text: 'Some talents are found by playing, not bought. The Journal whispers clues as you draw near, and remembers finds across realms.' },
+    { title: 'Your title', enter: rto('build'), target: () => vis('#rtv .rtv-side'), text: 'How you build earns a title. Saved builds and share codes live here. One full respec a day is free.', final: true, done: () => rtClose() },
+  ];
   const JOURNEY_T = [
     { title: 'The Wayfarer\'s Road', enter: () => { closeModal(); openJourney(); }, target: () => vis('#journey .jroad') || vis('#journey'), text: 'A road of <b>48 stops</b>. Each step costs a <b>🥾 Waystone</b>.' },
     { title: 'Waystones', target: () => vis('#journey [data-jy=travel]') || vis('#journey'), text: 'Earned by building, research, gathering and tasks. Hold up to 40.' },
@@ -386,6 +396,7 @@ const Tut = (() => {
     scout: { name: 'Scouting', icon: '🔭', desc: 'Reports on rival cities.', steps: SCOUT_T, when: () => (G.b.watchtower || 0) >= 1 },
     dock: { name: 'Building inside the city', icon: '🔨', desc: 'Building from inside the walls.', steps: DOCK_T, when: () => !!City3D.active },
     gear: { name: 'Equipment and crafting', icon: '⚒', desc: 'Gear, materials and crafting.', steps: GEAR_T, when: () => G.cmds.length >= 1 && (G.prog.stats.campWins || 0) >= 2 },
+    rtal: { name: 'Realm Talents', icon: '✧', desc: 'Disciplines, plans and hidden talents.', steps: RTAL_T, when: () => !!document.getElementById('rtv') && !document.getElementById('rtv').hidden },
     journey: { name: 'The Wayfarer\'s Road', icon: '🥾', desc: 'Waystones, crossroads and rewards.', steps: JOURNEY_T, when: () => !!el('#jyBtn') && G.b.keep >= 2 },
     space: { name: 'Into the stars', icon: '⟁', desc: 'The Spaceport, ships and mining.', steps: SPACE_T, when: () => G.b.keep >= SPACEPORT_AT },
     heal: { name: 'The Healing Halls', icon: '✚', desc: 'Wounded troops and beds.', steps: HEAL_T, when: () => UI.tab === 'army' && UI.asub === 'heal' },

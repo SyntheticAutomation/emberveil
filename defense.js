@@ -52,7 +52,7 @@ function vaultRepair() {
   pay(c); V.integrity = 100; V.breached = false; return null;
 }
 // interest on the gold the Vault guards, per hour
-const vaultInterestRate = () => { const vL = G.b.vault || 0, sp = vaultSpec(); if (!vL || ensureVault().breached || sp === 'strongroom') return 0; return .002 * (1 + vL / 25) * (sp === 'counting' ? 2 : 1); };
+const vaultInterestRate = () => { const vL = G.b.vault || 0, sp = vaultSpec(); if (!vL || ensureVault().breached || sp === 'strongroom') return 0; return .002 * (1 + vL / 25) * (sp === 'counting' ? 2 : 1) * (1 + (typeof RM === 'function' ? RM('vint') : 0)); };
 const vaultInterestPerHour = () => Math.min(G.res.gold, protectedRes('gold').vault) * vaultInterestRate();
 function vaultEffects(L) {
   const s = G.b.vault; G.b.vault = L; const p = RES.map(r => protectedRes(r)), rate = vaultInterestRate(); G.b.vault = s;

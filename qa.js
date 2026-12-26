@@ -639,7 +639,8 @@ const QA = (() => {
   test('Combat', 'The Oracle predicts losses, wounded and dead, and flags a costly victory', () => {
     const c = G.camps.slice().sort((x, y) => x.lvl - y.lvl)[0], tr = { spear: 300 }, sent = 300;
     const r = oracle(() => marchSide('you', tr, G.cmds[0].id, G.cmds[1] && G.cmds[1].id, 'camp', terrainAt(c.x, c.y)), enemySide(c), 60);
-    if (!(r.lossLo <= r.loss + 1e-9 && r.loss <= r.lossHi + 1e-9)) throw `range ${r.lossLo} ${r.loss} ${r.lossHi}`;
+    const sl = sent * .02; // the mean can sit just outside the 10th-90th percentile band when one run is an outlier
+    if (!(r.lossLo <= r.lossHi && r.lossLo - sl <= r.loss && r.loss <= r.lossHi + sl)) throw `range ${r.lossLo} ${r.loss} ${r.lossHi}`;
     if (Math.abs(r.loss - (1 - r.surv) * sent) > 2) throw `loss ${r.loss} vs survive ${r.surv}`;
     const k = oracleCasualties(r); if (Math.abs(k.wounded + k.died - r.loss) > 1) throw 'wounded + dead != losses';
     const W = G.wounded, L = G.b.infirmary;
@@ -1138,7 +1139,7 @@ const QA = (() => {
     const was = UI.citysub, wo = UI.cOpen; setTab('city');
     const where = sel => CITY_SUBS.filter(([k]) => { const t = document.createElement('template'); t.innerHTML = citySubHTML(k); return t.content.querySelector(sel); }).map(([k]) => k);
     for (const [sel, k] of [['.cityhero', 'home'], ['.spdcard', 'home'], ['.cvault', 'def'], ['[data-ci=admin]', 'plan'], ['.cbcard', 'build']]) { const w = where(sel); if (w.length !== 1 || w[0] !== k) throw sel + ' is on ' + (w.join(',') || 'no sub-tab'); }
-    UI.citysub = 'home'; UI.cOpen = { cls_civic: false }; renderPanel(true);
+    UI.citysub = 'home'; UI.cOpen = { cls_civic: false }; renderPanel(true); for (const k in _subTried) delete _subTried[k];
     if (!revealCity('.cvault') || UI.citysub !== 'def') throw 'tour could not reach the vault';
     const cv = BIDS.find(id => BCAT[id].cls === 'civic' && id !== 'keep' && bldOpenC(id)) || 'keep'; const e = revealCity(`[data-act=build][data-id=${cv}]`); if (!e || UI.citysub !== 'build' || (cv !== 'keep' && !UI.cOpen.cls_civic) || e.closest('details:not([open])')) throw 'tour could not open the Civic group';
     $('details[data-fold=cls_civic] > summary').click(); if (UI.cOpen.cls_civic) throw 'group did not fold';
@@ -1146,8 +1147,61 @@ const QA = (() => {
     UI.citysub = was; UI.cOpen = wo; renderPanel(true);
   });
   test('Talents', 'Builds save and load', () => { const c = G.cmds[0], tr = cmdDef(c.id).trees[0]; c.tal = {}; talentAdd(c.id, tr, CMD_TREES[tr][0].id); talentSave(c.id, 0); c.tal = {}; if (talentLoad(c.id, 0) || talentSpent(c) !== 1) throw 'load'; });
-  test('Talents', 'Five realm trees of 60 nodes change production', () => { for (const t in REALM_TREES) if (REALM_TREES[t].length !== 60) throw t; G.prog.realm = {}; G.prog.realmRespec = null; _rm = null; const before = prodRate('food'); G.prog.rpBonus += 50; const n = REALM_TREES.economy.find(x => x.key === 'prod_food'); if (realmAdd('economy', n.id)) throw 'add failed'; if (!(prodRate('food') > before)) throw 'no effect'; });
-  test('Talents', 'Realm trees fill about 70% by level 100', () => { const total = Object.values(REALM_TREES).flat().reduce((s, n) => s + n.max, 0), k = G.b.keep; G.b.keep = 100; const e = realmEarned() - (G.prog.rpBonus || 0); G.b.keep = k; const f = e / total; if (f < .45 || f > .9) throw (f * 100).toFixed(0) + '%'; });
+  /* ----- realm talents ----- */
+  const rtKeep = fn => { const R = rtState(), o = JSON.stringify(R), k = G.b.keep, rb = G.prog.rpBonus, rr = G.prog.realmRespec, m = G.marches.slice(); try { fn(R); } finally { Object.assign(R, JSON.parse(o)); for (const x in R) if (!(x in JSON.parse(o))) delete R[x]; G.b.keep = k; G.prog.rpBonus = rb; G.prog.realmRespec = rr; G.marches = m; rtReset(); } };
+  test('Talents', 'Five disciplines, each with minor, major, keystone, legendary and hidden talents', () => {
+    for (const d in RT_DISC) { const c = r => rtInDisc(d).filter(n => n.rar === r).length; if (c('mi') < 15 || c('ma') < 8 || c('ks') < 4 || c('lg') < 2 || c('hd') < 2) throw `${d}: ${['mi', 'ma', 'ks', 'lg', 'hd'].map(c).join('/')}`; }
+    const pairs = new Set(RT_IDS.map(id => RT[id]).filter(n => n.parents && n.rar !== 'tri').map(n => n.parents.slice().sort().join('+'))); if (pairs.size < 10) throw `only ${pairs.size} of 10 discipline pairs have bridge talents`;
+    if (RT_IDS.filter(id => RT[id].rar === 'tri').length < 3) throw 'triune talents missing';
+  });
+  test('Talents', 'Every talent has a name, an effect, an existing glyph and reachable requirements', () => {
+    for (const id of RT_IDS) { const n = RT[id]; if (!n.name || !rtText(n, 1).length) throw id + ' has no text'; if (!RART_GLYPHS.includes(RT_GLYPH[id] || 'rune')) throw id + ' glyph'; for (const r of [...(n.req || []), ...(n.any || []), ...(n.ex || [])]) if (!RT[r]) throw id + ' needs missing ' + r; }
+  });
+  test('Talents', 'Learning changes production; gates, requirements, the keystone limit and one legendary hold', () => rtKeep(R => {
+    R.own = {}; G.b.keep = 100; rtReset(); const before = prodRate('food');
+    for (const id of ['e_seal', 'e_seal', 'e_seal', 'e_furrows']) { const e = rtLearn(id); if (e) throw id + ': ' + e; } if (!(prodRate('food') > before)) throw 'no effect on production';
+    if (!/depth/.test(rtWhyNot('e_ages') || '')) throw 'depth gate missing: ' + rtWhyNot('e_ages');
+    const ks = rtInDisc('military').filter(n => n.rar === 'ks'), all = {}; for (const n of rtInDisc('military')) if (n.rar === 'mi' || n.rar === 'ma') all[n.id] = n.ranks;
+    all[ks[0].id] = 1; all[ks[1].id] = 1; const third = ks.slice(2).find(n => !(n.ex || []).some(e => all[e]) && (n.req || []).every(r => all[r]) && (!n.any || n.any.some(r => all[r])));
+    if (third && !/keystone/i.test(rtWhyNot(third.id, all, 999) || '')) throw 'a third keystone was allowed';
+    const lg = rtInDisc('military').filter(n => n.rar === 'lg'); const own2 = { ...all, [lg[0].id]: 1 }; for (const r of lg[1].req || []) own2[r] = 1; for (const r of lg[1].any || []) own2[r] = 1;
+    if (!/legendary/i.test(rtWhyNot(lg[1].id, own2, 999) || '')) throw 'two legendaries in one discipline: ' + rtWhyNot(lg[1].id, own2, 999);
+  }));
+  test('Talents', 'Points earned fill most, never all, of the talents by City Level 100', () => { const tot = RT_IDS.filter(id => RT[id].rar !== 'tri').reduce((s, id) => s + RT[id].ranks * rtCost(RT[id]), 0), k = G.b.keep; G.b.keep = 100; const e = realmEarned() - (G.prog.rpBonus || 0); G.b.keep = k; const f = e / tot; if (f < .3 || f > .75) throw (f * 100).toFixed(0) + '%'; });
+  test('Talents', 'Old realm points are refunded once, and the free respec is restored', () => rtKeep(R => {
+    const P = G.prog, o = P.realm, oo = P.realmOld; try { delete R.migrated; R.own = {}; P.realm = { economy: { e3: 3, e7: 2 }, military: { m1: 4 } }; P.realmRespec = todayKey(); rtMigrate();
+      if (R.refunded !== 9 || Object.keys(P.realm).length || P.realmRespec) throw 'refund ' + R.refunded; const r2 = R.migrated; rtMigrate(); if (R.migrated !== r2) throw 'migrated twice'; } finally { P.realm = o; P.realmOld = oo; }
+  }));
+  test('Talents', 'Respecs, take-backs and plans that drop talents wait while an attack is out', () => rtKeep(R => {
+    G.b.keep = 60; R.own = {}; G.prog.realmRespec = null; rtLearn('e_seal'); G.marches.push({ owner: 'you', kind: 'attack', troops: {} });
+    if (!rtRespec()) throw 'respec allowed mid-attack'; if (!rtUndo()) throw 'take-back allowed mid-attack'; if (rtLearn('e_seal')) throw 'learning was blocked';
+    if (!rtCommit({})) throw 'a dropping plan committed mid-attack'; G.marches.pop();
+    if (rtRespec()) throw 'respec failed'; if (rtSpent()) throw 'points not refunded'; if (!rtRespec()) throw 'second free respec the same day';
+  }));
+  test('Talents', 'Share codes round-trip and a plan commits as a whole', () => rtKeep(R => {
+    G.b.keep = 60; R.own = {}; const want = { e_seal: 5, e_assay: 3, e_axles: 2, m_steel: 2 }; const code = rtExport(want), back = rtImport(code);
+    if (back.err || JSON.stringify(back.own) !== JSON.stringify(Object.fromEntries(Object.entries(want).sort()))) throw code + ' → ' + JSON.stringify(back);
+    if (!rtImport('EV2:nope9').err) throw 'bad code accepted'; if (rtCommit(want)) throw 'commit failed'; if (rtSpent() !== 12) throw 'spent ' + rtSpent();
+    if (rtCommit({ ...want, e_ages: 1 }) == null) throw 'an unreachable plan committed';
+  }));
+  test('Talents', 'Hidden talents stay hidden until found, and the Journal remembers them', () => rtKeep(R => {
+    const J = localStorage.getItem('emberveil.journal'); try { G.b.keep = 100; R.found = {}; if (!/discovered/.test(rtWhyNot('e_panic') || '')) throw 'hidden talent learnable'; if (rtTier('e_panic') === 2) throw 'shown as found';
+      rtFind('e_panic'); if (!R.found.e_panic || !rtJournal().e_panic) throw 'not recorded'; R.found = {}; if (rtTier('e_panic') !== 1) throw 'the journal forgot it';
+    } finally { J == null ? localStorage.removeItem('emberveil.journal') : localStorage.setItem('emberveil.journal', J); }
+  }));
+  test('Talents', 'The sky turns: three lamps meet once every 40 world days', () => { let tri = 0; for (let d = 0; d < 40; d += .05) if (skyNow(d).triple) tri++; if (!tri) throw 'no triple conjunction'; if (tri > 40) throw 'triple too long: ' + tri; if (!skyForecast(24).length) throw 'no forecast'; });
+  test('Talents', 'Legion of Echoes: fallen soldiers return as echoes in a later battle', () => rtKeep(R => {
+    G.b.keep = 100; R.own = { m_echoes: 1 }; R.echo = { [TT[0]]: 400 }; rtReset(); const A = marchSide('you', { [TT[0]]: 2000 }, null, null, 'camp'), D = makeSide('camp', { [TT[0]]: 2000 });
+    if (!A.echo) throw 'side carries no echoes'; const r = battle(A, D); if (!r.echoIn || !sum(r.echoIn)) throw 'echoes never joined';
+  }));
+  test('UI', 'Realm Talents: the map opens, a talent learns, a plan undoes, and it closes', () => rtKeep(R => {
+    G.b.keep = 60; R.own = {}; rtOpen('economy', null); const g = document.querySelector('#rtv [data-rt="sel"][data-id="e_seal"]'); if (!g) throw 'no medallion';
+    g.dispatchEvent(new MouseEvent('click', { bubbles: true })); const b = document.querySelector('#rtv [data-rt="learn"]'); if (!b) throw 'no detail panel'; b.click(); if (rk('e_seal') !== 1) throw 'not learned';
+    document.querySelector('#rtv [data-rt="plan"]').click(); document.querySelector('#rtv [data-rt="learn"]').click(); if (RTU.plan.e_seal !== 2 || rk('e_seal') !== 1) throw 'plan spent real points';
+    document.querySelector('#rtv [data-rt="undo"]').click(); if (RTU.plan.e_seal !== 1) throw 'undo'; document.querySelector('#rtv [data-rt="discard"]').click();
+    for (const v of ['cross', 'journal', 'build']) { document.querySelector(`#rtv [data-rt="view"][data-id="${v}"]`).click(); if (!document.querySelector('#rtv .rtv-stage').innerHTML.trim()) throw v + ' empty'; }
+    rtClose(); if (!document.getElementById('rtv').hidden) throw 'did not close';
+  }));
   /* ----- guide ----- */
   test('Guide', 'Steward recommends for every focus', () => { for (const f in FOCUS) { G.prog.focus = f; invalidateGuide(); const r = recommendations(); if (!r.length) throw f + ' empty'; for (const x of r) if (!x.text || !x.act) throw 'bad rec'; } G.prog.focus = 'balanced'; });
   test('Guide', 'Tasks complete and pay out', () => { G.prog.tasks = null; ensureTasks(); const t = G.prog.tasks.list[0]; G.prog.stats[t.stat] = (G.prog.stats[t.stat] || 0) + t.n; const s = G.prog.esig; if (claimTask('daily', 0)) throw 'claim failed'; if (!(G.prog.esig > s)) throw 'no sigils'; if (!claimTask('daily', 0)) throw 'claimed twice'; });

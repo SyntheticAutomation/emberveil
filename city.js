@@ -534,6 +534,6 @@ function citySim(profile = 'idle', days = 1200, marks = [1, 7, 30, 90, 180, 365,
 // how long until each system runs dry for a given profile (in days)
 function exhaustion() {
   let research = 0; for (const id in TECH) for (let L = 0; L < TECH[id].max; L++) research += TECH[id].t * Math.pow(1.55, L) / (1 + .1 * 10);
-  const nodes = Object.values(REALM_TREES).reduce((s, t) => s + t.reduce((a, n) => a + (n.max || 1), 0), 0);
+  const nodes = typeof RT_IDS !== 'undefined' ? RT_IDS.reduce((s, id) => s + RT[id].ranks * RT_RAR[RT[id].rar].cost, 0) : 0;
   return { researchDaysAtAcademy10: +(research / REAL_DAY).toFixed(2), researchProjects: Object.values(TECH).reduce((s, t) => s + t.max, 0), realmRanks: nodes, realmPointsAt100: 297, commanderTalentRanksPerRoad: Object.values(CMD_TREES)[0].reduce((a, n) => a + (n.max || 1), 0), commanderMaxPoints: LEVEL_CAP[5] + 8 };
 }
