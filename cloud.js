@@ -13,8 +13,11 @@
      to keep (the other one goes to Backups as a safety copy).
    - A game that is in your Drive but not in this browser can be fetched with
      "Play here". It keeps its slot id, so both devices keep syncing the same file.
-   - Google access tokens last about an hour. The next click after that renews it
-     quietly; after a browser restart a small "Reconnect" chip appears instead.
+   - Google access tokens last about an hour and are kept in localStorage, so a
+     reload inside that hour needs nothing. Otherwise the first click or key press
+     after loading asks Google again with no prompt (its window opens and closes by
+     itself for an account that already agreed). Only if that fails does a small
+     "Reconnect" chip appear.
 
    CLOUD_CLIENT_ID is an OAuth *client ID*: it is public by design (it is sent to
    every browser) and is not a secret. Its allowed origins are set in Google Cloud. */
@@ -24,6 +27,7 @@ const Cloud = (() => {
   const SCOPE = 'https://www.googleapis.com/auth/drive.appdata openid email';
   const DRIVE = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files';
   const LS = 'emberveil.cloud', SS = 'emberveil.cloud.token', EVERY = 120000;
+  const tokSet = v => { try { v ? localStorage.setItem(SS, v) : localStorage.removeItem(SS); sessionStorage.removeItem(SS); } catch (e) { } };
   const configured = !!CLOUD_CLIENT_ID;
   const C = { configured, files: null, busy: false, err: '', lastPush: 0, _test: false, hold: false, onChange: null };   // hold: the welcome screen is open, so nothing uploads yet
   let S; try { S = JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { S = {}; }
@@ -32,8 +36,8 @@ const Cloud = (() => {
   if (!S.device) { S.device = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); persist(); }
   const devName = () => { const u = navigator.userAgent; const os = /Windows/.test(u) ? 'Windows' : /iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Linux|CrOS/.test(u) ? 'Linux' : 'a device'; const br = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'a browser'; return `${br} on ${os}`; };
 
-  let token = null, exp = 0, tc = null, asking = false;
-  try { const t = JSON.parse(sessionStorage.getItem(SS) || 'null'); if (t && t.exp > Date.now() + 60000) { token = t.token; exp = t.exp; } } catch (e) { }
+  let token = null, exp = 0, tc = null, asking = false, auto = false, autoFail = false;   // auto: a silent renewal is under way; autoFail: it failed, so show Reconnect
+  try { const t = JSON.parse(localStorage.getItem(SS) || sessionStorage.getItem(SS) || 'null'); if (t && t.exp > Date.now() + 60000) { token = t.token; exp = t.exp; } } catch (e) { }
   C.ready = () => !!token && Date.now() < exp - 30000;
   C.on = () => !!S.on;
   C.email = () => S.email || '';
@@ -49,15 +53,15 @@ const Cloud = (() => {
   C.preload = () => { if (configured) gis().then(client).catch(() => { }); };
   function client() {
     if (tc) return tc;
-    tc = google.accounts.oauth2.initTokenClient({ client_id: CLOUD_CLIENT_ID, scope: SCOPE, callback: onToken, error_callback: e => { asking = false; C.err = e && e.type === 'popup_closed' ? 'Sign-in window closed.' : 'Sign-in did not finish' + (e && e.type ? ' (' + e.type + ')' : '') + '.'; redraw(); } });
+    tc = google.accounts.oauth2.initTokenClient({ client_id: CLOUD_CLIENT_ID, scope: SCOPE, callback: onToken, error_callback: e => { asking = false; if (auto) { auto = false; autoFail = true; return redraw(); } C.err = e && e.type === 'popup_closed' ? 'Sign-in window closed.' : 'Sign-in did not finish' + (e && e.type ? ' (' + e.type + ')' : '') + '.'; redraw(); } });
     return tc;
   }
   async function onToken(r) {
-    asking = false;
-    if (!r || r.error || !r.access_token) { C.err = 'Google did not grant access' + (r && r.error ? ' (' + r.error + ')' : '') + '.'; return redraw(); }
+    asking = false; const wasAuto = auto; auto = false;
+    if (!r || r.error || !r.access_token) { if (wasAuto) { autoFail = true; return redraw(); } C.err = 'Google did not grant access' + (r && r.error ? ' (' + r.error + ')' : '') + '.'; return redraw(); }
     if (google.accounts.oauth2.hasGrantedAllScopes && !google.accounts.oauth2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.appdata')) { C.err = 'Emberveil needs the "app data" permission to keep your saves in Drive. Sign in again and leave it ticked.'; return redraw(); }
-    token = r.access_token; exp = Date.now() + (+r.expires_in || 3600) * 1000; C.err = '';
-    try { sessionStorage.setItem(SS, JSON.stringify({ token, exp })); } catch (e) { }
+    token = r.access_token; exp = Date.now() + (+r.expires_in || 3600) * 1000; C.err = ''; autoFail = false;
+    tokSet(JSON.stringify({ token, exp }));
     const first = !S.on; S.on = true; persist();
     try { const u = await (await api('https://www.googleapis.com/oauth2/v3/userinfo')).json(); if (u.email) { S.email = u.email; persist(); } } catch (e) { }
     if (first) notify(`☁ Cloud saves on${S.email ? ' for ' + S.email : ''}`, 'good');
@@ -68,12 +72,12 @@ const Cloud = (() => {
   C.signIn = (quiet) => {
     if (!configured) return notify('Cloud saves are not set up on this copy of the game.', 'bad');
     if (!(window.google && google.accounts && google.accounts.oauth2)) { C.preload(); return notify('Connecting to Google… try again in a moment.'); }
-    if (asking) return; asking = true; C.err = '';
+    if (asking) return; asking = true; auto = false; C.err = '';
     client().requestAccessToken({ prompt: quiet || S.on ? '' : 'consent', login_hint: S.email || undefined });
   };
   C.signOut = () => {
     if (token && window.google && google.accounts) try { google.accounts.oauth2.revoke(token, () => { }); } catch (e) { }
-    token = null; exp = 0; sessionStorage.removeItem(SS); S.on = false; S.email = ''; S.known = {}; S.conflict = {}; C.files = null; persist();
+    token = null; exp = 0; tokSet(null); S.on = false; S.email = ''; S.known = {}; S.conflict = {}; C.files = null; persist();
     notify('Signed out. Your games stay in this browser and in your Google Drive.'); redraw();
   };
 
@@ -81,7 +85,7 @@ const Cloud = (() => {
   async function api(url, o = {}) {
     if (!C.ready()) throw new Error('not signed in');
     const r = await fetch(url, { ...o, headers: { ...(o.headers || {}), Authorization: 'Bearer ' + token } });
-    if (r.status === 401) { token = null; sessionStorage.removeItem(SS); redraw(); throw new Error('Google sign-in expired'); }
+    if (r.status === 401) { token = null; exp = 0; tokSet(null); redraw(); throw new Error('Google sign-in expired'); }
     if (!r.ok) { let m = r.status + ''; try { const j = await r.json(); m = (j.error && j.error.message) || m; } catch (e) { } throw new Error('Google Drive: ' + m); }
     return r;
   }
@@ -196,7 +200,7 @@ const Cloud = (() => {
   }
   // after a browser restart the hour-long Google sign-in is gone: one small chip offers to reconnect
   function chip() {
-    let el = document.getElementById('cloudChip'); const show = configured && S.on && !C.ready() && !window.__noSave && !document.getElementById('welcome');
+    let el = document.getElementById('cloudChip'); const show = configured && S.on && !C.ready() && autoFail && !asking && !window.__noSave && !document.getElementById('welcome');
     if (!show) { if (el) el.remove(); return; }
     if (!el) { el = document.createElement('button'); el.id = 'cloudChip'; el.className = 'btn sm'; el.dataset.cl = 'signin'; el.title = 'Google sign-in lasts about an hour. Reconnect to keep syncing this game to your Drive.'; document.body.appendChild(el); }
     el.textContent = '☁ Reconnect to Google Drive';
@@ -215,8 +219,16 @@ const Cloud = (() => {
     if (a === 'play') { const p = C.files[id].appProperties; if (confirm(`Bring “${p.title}” (Day ${p.day}, City Level ${p.keep}) to this browser and play it? Your current game is saved first.`)) run(takeCloud(id, true)); return; }
     if (a === 'drop') { const p = C.files[id].appProperties; if (confirm(`Remove “${p.title}” from your Google Drive? Copies in your browsers are not touched. This cannot be undone.`)) run(B.remove(C.files[id].id).then(() => { delete C.files[id]; delete S.known[id]; persist(); }), 'Removed from Google Drive'); return; }
   });
-  // renew the hour-long token on the next click when it is about to run out
-  document.addEventListener('pointerdown', () => { if (configured && S.on && token && exp - Date.now() < 300000 && window.google && tc && !asking) { asking = true; tc.requestAccessToken({ prompt: '', login_hint: S.email || undefined }); } }, true);
+  // the Google window may only open from a click or key press: the first one after loading (or near the
+  // hour's end) asks for a fresh token with no prompt. One silent try per page; after a failure, Reconnect.
+  const renew = () => {
+    if (!configured || !S.on || asking || autoFail || window.__noSave || document.getElementById('welcome')) return;
+    if (token && exp - Date.now() > 300000) return;
+    if (!(window.google && google.accounts && google.accounts.oauth2)) return C.preload();
+    asking = auto = true; client().requestAccessToken({ prompt: '', login_hint: S.email || undefined });
+  };
+  C._renew = { renew, state: () => ({ asking, auto, autoFail }), reset: () => { asking = auto = autoFail = false; } };
+  for (const ev of ['click', 'keydown']) document.addEventListener(ev, e => { if (e.target.closest && e.target.closest('[data-cl="signin"]')) { autoFail = false; return; } renew(); }, true);
 
   // every successful save of the game you are playing may go up to Drive
   const _save = Saves.save; Saves.save = function (reason = 'auto') { const ok = _save.call(Saves, reason); if (ok) C.queue(reason); return ok; };

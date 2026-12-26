@@ -70,6 +70,27 @@ function musterTick(dt) {
 { const _s = step; step = function (dt) { _s(dt); if (G && G.prog) musterTick(dt); }; }
 { const _e = ensureProgression; ensureProgression = function () { _e(); ensureMuster(); }; }
 
+// offline: when the War Hall frees up while you are away, auto-training and auto-promote start the next
+// batch from that moment (backdated, as the builders do), batch after batch, until the absence runs out
+{ const _off = offlineCatchUp; offlineCatchUp = function () {
+  const last = G.prog && G.prog.lastReal, away = last ? Math.min(12 * 3600, (Date.now() - last) / 1000) : 0;
+  let free = G.q.train ? Math.max(0, G.q.train.end - G.t) : 0;   // seconds into the absence when the War Hall frees
+  const o = _off(); const M = ensureMuster();
+  if (!o || away < 120 || (!M.on && !M.promote)) return o;
+  const quiet = window.notify; window.notify = () => { }; const got = {};
+  try {
+    for (let guard = 0; guard < 400 && free < away && !G.q.train; guard++) {
+      _msT = 2; musterTick(0); const q = G.q.train; if (!q) break;
+      const dur = q.end - q.start; q.start = G.t - (away - free); q.end = q.start + dur;
+      if (q.end > G.t) break;
+      const type = q.type, n = q.n; processQueues(); got[type] = (got[type] || 0) + n; free += dur;
+    }
+  } finally { window.notify = quiet; }
+  const done = Object.entries(got).map(([t, n]) => `${fmt(n)} ${TROOPS[t].name}`);
+  if (done.length) { o.ups = [...(o.ups || []), ...done]; M.log.unshift({ at: Date.now(), msg: `While you were away: ${done.join(', ')}` }); M.log.length = Math.min(M.log.length, 12); }
+  return o;
+}; }
+
 /* ---------- garrison report ---------- */
 function citySide() {
   // as in a real defence: your garrison plus a quarter of every ally's host

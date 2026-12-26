@@ -248,7 +248,7 @@ function renderCmd() {
     ${journeyHTML(c, d, trees, tree)}`;
   const prev = $('#modalCard .journey'), keep = prev && UI.cdet.keepScroll ? prev.scrollTop : null;
   openModal(h); $('#modalCard').classList.add('wide');
-  const J = $('#modalCard .journey'); if (J) { const go = () => { if (keep != null) J.scrollTo({ top: keep, behavior: 'instant' }); else { const n = J.querySelector('.jn.sel') || J.querySelector('.jn.open'); if (n) J.scrollTo({ top: n.offsetTop - J.clientHeight / 2, behavior: 'instant' }); } }; go(); requestAnimationFrame(go); setTimeout(go, 60); }
+  const J = $('#modalCard .journey'); if (J) { const go = () => { if (keep != null) { J.scrollTo({ top: keep, behavior: 'instant' }); const s = J.querySelector('.jn.sel'); if (s && (s.offsetTop < J.scrollTop + 40 || s.offsetTop > J.scrollTop + J.clientHeight - 40)) J.scrollTo({ top: s.offsetTop - J.clientHeight / 2, behavior: 'smooth' }); } else { const n = J.querySelector('.jn.sel') || J.querySelector('.jn.open'); if (n) J.scrollTo({ top: n.offsetTop - J.clientHeight / 2, behavior: 'instant' }); } }; go(); requestAnimationFrame(go); setTimeout(go, 60); }
   UI.cdet.keepScroll = false;
 }
 
@@ -297,7 +297,7 @@ function journeyHTML(c, d, trees, tree) {
       ${fxWhen(sel.fx) ? `<div class="small" style="margin-top:3px">✔ Helps most in: ${fxWhen(sel.fx)}.</div>` : ''}
       ${sel.fork ? `<div class="dim small" style="margin-top:3px">Other choices here: ${nodes.filter(x => x.step === sel.step && x.id !== sel.id).map(x => `<b>${x.name}</b> (${x.evo || x.asc ? x.flavor : x.cls === 'keystone' ? KEYSTONE_TEXT[x.ks] : x.myth ? Object.keys(x.fx).filter(k => k.startsWith('myth_')).map(k => TKEY[k].replace('Mythic: ', '')).join(' ') : fxShort(x.fx)})`).join(' · ')}</div>` : ''}
       ${why ? `<div class="dim small" style="margin-top:4px">${why}</div>` : ''}</div>
-    <button class="btn ${can ? 'grn' : 'ghost'}" data-pa="tal" data-id="${sel.id}" ${can ? '' : 'disabled'}>${sel.fork && !s3.r ? 'Take this road' : 'Learn'} · 1 pt</button></div>`;
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="btn ${can ? 'grn' : 'ghost'}" data-pa="tal" data-id="${sel.id}" ${can ? '' : 'disabled'}>${sel.fork && !s3.r ? 'Take this road' : 'Learn'} · 1 pt</button>${free > 0 && typeof quickRoad === 'function' && quickRoad(c.id) ? `<button class="btn sm" data-pa="qspend" title="Spends every free point up ${journeyOf(c.id, quickRoad(c.id)).title}, the road you last learned on, taking the best option at each crossroads">⚡ Quick spend</button>` : ''}</div></div>`;
   if (UI.cdet.scrolled !== sel.id) { UI.cdet.scrolled = sel.id; setTimeout(() => { const b = document.getElementById('jscroll'); if (b) b.scrollTop = Math.max(0, y(sel.step) - 280); }, 0); }
   const powers = abilitiesFor(c.id).filter(ab => ab.road === tree);
   return `<div class="sect">Talent Journey · <b style="color:#8fd6a4">${free}</b> of ${tp} points free</div>
@@ -361,8 +361,8 @@ function goRec(act) {
   // claim recommendations collect everything that is ready, right here
   if (act.claim === 'tasks' || act.claim === 'chapters') { claimAll(act.claim); return true; }
   if (act.asub) UI.asub = act.asub; if (act.sub === 'altar') UI.csub = 'altar'; if (act.sub === 'realm') UI.rsub = 'realm';
+  if (act.id && act.tab === 'cmd') { openCmd(act.id); return false; }   // the commander's window opens over the Guide
   if (act.tab) setTab(act.tab);
-  if (act.id && act.tab === 'cmd') openCmd(act.id);
   if (act.map) {
     const me = player(), pool = act.map === 'node' ? G.nodes.filter(n => !n.occupied) : act.map === 'rift' ? G.camps.filter(c => c.rift) : G.camps.filter(c => !c.rift && !c.wonder && troopPower(c.troops) < troopPower(G.troops) * .8);
     const e = pool.sort((a, b) => dist(a.x, a.y, me.x, me.y) - dist(b.x, b.y, me.x, me.y))[0];
@@ -458,7 +458,13 @@ document.addEventListener('click', e => {
     case 'star': err = starUp(UI.cdet.id); renderCmd(); break;
     case 'tree': UI.cdet.tree = id; UI.cdet.sel = null; renderCmd(); break;
     case 'jsel': UI.cdet.sel = id; UI.cdet.keepScroll = true; renderCmd(); break;
-    case 'tal': err = talentAdd(UI.cdet.id, UI.cdet.tree, id); if (!err && window.Sound) Sound.play('good'); UI.cdet.keepScroll = true; renderCmd(); break;
+    case 'tal': { err = talentAdd(UI.cdet.id, UI.cdet.tree, id); const c = cmdState(UI.cdet.id);
+      if (!err) { c.lastTal = UI.cdet.tree; if (window.Sound) Sound.play('good'); const n = treeOf(c.id, UI.cdet.tree).find(x => x.id === id); if (n && nodeState(c, UI.cdet.tree, n).r >= n.max) UI.cdet.sel = null; }
+      UI.cdet.keepScroll = true; renderCmd(); break; }
+    case 'qspend': { const c = cmdState(UI.cdet.id), road = quickRoad(c.id); if (!road) break; UI.cdet.tree = road;
+      const got = quickSpend(c.id, road, c.tal, talentPoints(c), nid => talentAdd(c.id, road, nid));
+      if (!got.length) err = 'Nothing left to learn on this road.'; else { if (window.Sound) Sound.play('good'); notify(`${got.length} point${got.length > 1 ? 's' : ''} on ${journeyOf(c.id, road).title}: ${[...new Set(got)].slice(0, 4).join(', ')}${new Set(got).size > 4 ? '…' : ''}`, 'good'); }
+      UI.cdet.sel = null; UI.cdet.keepScroll = true; renderCmd(); break; }
     case 'respec': err = talentRespec(UI.cdet.id); renderCmd(); break;
     case 'bsave': talentSave(UI.cdet.id, +id); notify(`Build ${+id + 1} saved`, 'good'); renderCmd(); break;
     case 'bload': err = talentLoad(UI.cdet.id, +id); renderCmd(); break;
@@ -516,7 +522,7 @@ setTimeout(function welcome() {
   const o = window.__offline; if (!o) return; window.__offline = null;
   openModal(`<div class="h big" style="font-size:22px">Welcome back</div><div class="mute">You were away for ${fmtT(o.away)}. ${CN()} kept working.</div>
     <div class="sect">Gathered</div><div class="small">${o.gained}</div>${o.ups.length ? `<div class="sect">Finished</div><div class="small">${o.ups.join(', ')}</div>` : ''}${o.world || ''}
-    <div class="dim small mt">Up to 12 hours of production and construction carry over while you are away.</div><div class="row end mt"><button class="btn" data-act="close">To work</button></div>`);
+    <div class="dim small mt">Up to 12 hours of production, construction and training carry over while you are away.</div><div class="row end mt"><button class="btn" data-act="close">To work</button></div>`);
 }, 2500);
 
 /* ---------- march: two commanders ---------- */

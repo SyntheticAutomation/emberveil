@@ -253,7 +253,7 @@ function inspector(n, s, free) {
   const can = s.open && !s.closed && s.r < n.max && free > 0;
   return `<div class="cs-insp"><div class="row" style="gap:10px"><div class="cs-bigmed c-${n.cls || 'attribute'}"><span>${n.cls === 'keystone' ? '✶' : n.cls === 'evolution' ? '⬡' : n.summit ? '▲' : TICON[Object.keys(n.fx)[0]] || '✧'}</span></div>
     <div class="grow"><div class="h" style="font-size:17px">${n.name}</div><div class="dim small">${n.cap ? n.cap + ' (Act capstone)' : cls.name} · ${n.act < csA() ? `Act ${['I', 'II', 'III', 'IV', 'V', 'VI'][n.act]}: ${JOURNEY[CS.tree].acts[n.act]}` : 'The Summit'} · stop ${n.step + 1}${n.max > 1 ? ` · ${s.r}/${n.max}` : ''}</div></div></div>
-    <div class="cs-learnbar"><button class="btn ${can ? 'grn' : 'ghost'}" style="width:100%" data-cs="learn" data-id="${n.id}" ${can ? '' : 'disabled'}>${CS.plan ? 'Plan' : 'Learn'}${n.fork && !s.r ? ' · choose this' : ''} · 1 point${n.max > 1 ? ` <span class="dim">(${s.r}/${n.max})</span>` : ''}</button></div>
+    <div class="cs-learnbar row" style="gap:6px"><button class="btn ${can ? 'grn' : 'ghost'} grow" data-cs="learn" data-id="${n.id}" ${can ? '' : 'disabled'}>${CS.plan ? 'Plan' : 'Learn'}${n.fork && !s.r ? ' · choose this' : ''} · 1 point${n.max > 1 ? ` <span class="dim">(${s.r}/${n.max})</span>` : ''}</button>${free > 0 && quickRoad(CS.id) ? `<button class="btn cs-quick" data-cs="quick" title="Spends every free point up ${journeyOf(CS.id, quickRoad(CS.id)).title}, the road you last learned on, taking the best option at each crossroads">⚡ Quick spend</button>` : ''}</div>
     <div class="dim small" style="margin:6px 0">${cls.desc}</div>${n.flavor ? `<div class="lore">“${n.flavor}”</div>` : ''}${body}${fxWhen(n.fx) ? `<div class="small" style="margin-top:6px">✔ <b>Helps most in:</b> ${fxWhen(n.fx)}.</div>` : ''}
     ${why ? `<div class="dim small" style="margin-top:8px">${why}</div>` : ''}
     <div class="sect">Abilities with this build</div>${withTal(CS.id, csTal(), () => abilitiesFor(CS.id)).map(ab => { const pw = withTal(CS.id, csTal(), () => abilityPower(CS.id, ab)); return `<div class="cs-ab ${ab.evo ? 'evo' : ''} ${ab.sig ? 'sig' : ''}"><b>${FX_ICON[ab.fx]} ${ab.name}</b>${ab.sig ? ' <span class="sigtag small">✦ Signature</span>' : ''}${ab.evo ? ` <span class="dim small">evolved from ${ab.baseName}</span>` : ''}<div class="small">${abilityText(ab, pw)}${ab.extra ? `${ab.fx === 'harvest' ? ' and ' : ', then '}${abilityText({ ...ab.extra, dur: ab.extra.dur || 1 }, pw)}` : ''}</div><div class="dim small">${ab.fx === 'passive' ? 'Always on' : trigText(ab.trig)}</div></div>`; }).join('')}
@@ -341,10 +341,18 @@ function csAct(a, id, el) {
     case 'sel': CS.sel = id; CS.pane = 'node'; break;
     case 'learn':
       if (CS.plan) err = csMutate(() => talentAddT(CS.plan.tal, CS.id, CS.tree, id, csPoints()));
-      else err = talentAdd(CS.id, CS.tree, id);
+      else { err = talentAdd(CS.id, CS.tree, id); if (!err) c.lastTal = CS.tree; }
       if (!err) csFeedback(id);
       if (!err) { const n = treeOf(CS.id, CS.tree).find(x => x.id === id), s = nodeStateT(csTal(), CS.tree, n, CS.id); if (s.r >= n.max) { const nx = treeOf(CS.id, CS.tree).find(x => x.step === n.step + 1); if (nx) CS.sel = nx.id; } }
       break;
+    case 'quick': {
+      const road = quickRoad(CS.id); if (!road) break; CS.tree = road;
+      const add = nid => CS.plan ? talentAddT(CS.plan.tal, CS.id, road, nid, csPoints()) : talentAdd(CS.id, road, nid);
+      let got = []; csMutate(() => { got = quickSpend(CS.id, road, csTal(), csPoints(), add); return got.length ? null : 'none'; });
+      if (!got.length) { err = 'Nothing left to learn on this road.'; break; }
+      if (window.Sound) Sound.play('good'); CS.sel = null; renderStudio(); csFocusNext(); csReveal(treeOf(CS.id, CS.tree).find(n => n.id === CS.sel), true);
+      notify(`${got.length} point${got.length > 1 ? 's' : ''} on ${journeyOf(CS.id, road).title}: ${[...new Set(got)].slice(0, 4).join(', ')}${new Set(got).size > 4 ? '…' : ''}`, 'good'); return;
+    }
     case 'plan': if (CS.plan) { CS.plan = null; CS.undo = []; CS.redo = []; } else CS.plan = { tal: JSON.parse(JSON.stringify(c.tal)), level: c.level }; break;
     case 'undo': if (CS.undo.length) { CS.redo.push(JSON.stringify(CS.plan.tal)); CS.plan.tal = JSON.parse(CS.undo.pop()); } break;
     case 'redo': if (CS.redo.length) { CS.undo.push(JSON.stringify(CS.plan.tal)); CS.plan.tal = JSON.parse(CS.redo.pop()); } break;
@@ -394,6 +402,48 @@ function csAct(a, id, el) {
   }
   if (err) notify(err, 'bad');
   renderStudio();
+  if (a === 'learn' || a === 'sel') csReveal(treeOf(CS.id, CS.tree).find(n => n.id === CS.sel));
+}
+// keep the selected stop on screen: pan to it (smoothly) when it is near or past the edge of the view
+function csReveal(n, force) {
+  const v = document.querySelector('#cstudio .cs-view'); if (!v || !n || CS.mview !== 'road') return;
+  const [x, y] = csNodePos(n), sx = CS.px + x * CS.zoom, sy = CS.py + y * CS.zoom, m = 70;
+  if (!force && sx > m && sx < v.clientWidth - m && sy > m && sy < v.clientHeight - m) return;
+  const tx = v.clientWidth / 2 - x * CS.zoom, ty = v.clientHeight / 2 - y * CS.zoom;
+  cancelAnimationFrame(CS._anim);
+  if (CS.rm) { CS.px = tx; CS.py = ty; return csApplyView(); }
+  const x0 = CS.px, y0 = CS.py, t0 = performance.now();
+  const f = now => { const k = Math.min(1, (now - t0) / 280), e = 1 - Math.pow(1 - k, 3); CS.px = x0 + (tx - x0) * e; CS.py = y0 + (ty - y0) * e; csApplyView(); if (k < 1) CS._anim = requestAnimationFrame(f); };
+  CS._anim = requestAnimationFrame(f);
+}
+
+/* ---------------- quick spend: the rest of the points along the road you last learned on ---------------- */
+function quickRoad(id) {
+  const c = cmdState(id), d = cmdDef(id); if (!c || !d || !talentSpent(c)) return null;
+  const roads = d.trees.slice(0, RARITY[d.rarity].trees);
+  return c.lastTal && roads.includes(c.lastTal) ? c.lastTal : roads.slice().sort((a, b) => treeSpent(c.tal, b) - treeSpent(c.tal, a))[0];
+}
+// a crossroads option's worth for this commander: gathering and fleet roads by their bonuses, combat roads by a short
+// run of the battle engine (a fixed seed, so the same build always makes the same choice)
+const QS_N = 16;
+function forkScore(id, road, tal, n) {
+  const t2 = JSON.parse(JSON.stringify(tal)); (t2[road] ||= {})[n.id] = n.max;
+  if (road === 'steward' || road === 'starward') { const k = talentKeysOf(t2, id); return Object.keys(n.fx).reduce((s, key) => s + (+k[key] || 0), 0) + (n.cls === 'keystone' || n.cls === 'evolution' ? .05 : 0); }
+  const army = simArmy(id, 3000), mk = simFoe('camp6', army), R0 = Math.random; let seed = 12345;
+  Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  try { return withTal(id, t2, () => { let s = 0; for (let i = 0; i < QS_N; i++) { const A = marchSide('you', army, id, null, 'camp', 'plains'); A.god = false; const r = battle(A, mk()); s += (r.win ? 1 : 0) + sum(r.a1) / Math.max(1, sum(r.a0)); } return s; }); }
+  finally { Math.random = R0; }
+}
+// learn stop after stop up one road until the points run out; returns the names learned, in order
+function quickSpend(id, road, tal, points, add) {
+  const T = treeOf(id, road), out = []; let free = points - csSpent(tal);
+  for (let guard = 0; free > 0 && guard < 600; guard++) {
+    const open = T.filter(n => { const s = nodeStateT(tal, road, n, id); return s.open && !s.closed && s.r < n.max; }); if (!open.length) break;
+    const step = Math.min(...open.map(n => n.step)), here = open.filter(n => n.step === step);
+    const n = here.length > 1 ? here.map(x => [x, forkScore(id, road, tal, x)]).sort((a, b) => b[1] - a[1])[0][0] : here[0];
+    if (add(n.id)) break; free--; out.push(n.name);
+  }
+  return out;
 }
 function csZoom(k, cx, cy) {
   const v = document.querySelector('#cstudio .cs-view'); if (!v) return; cx ??= v.clientWidth / 2; cy ??= v.clientHeight / 2;

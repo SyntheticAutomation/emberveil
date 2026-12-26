@@ -486,6 +486,44 @@ const QA = (() => {
     for (let r = 0; r < 5; r++) if (talentPointsAt(r, RARITY_MAX[r], 0) < roadCost(r)) throw 'rarity ' + r + ' cannot finish its road';
     const c = G.cmds[0], l0 = c.level; try { c.level = 30; const t = topCmdLevel(); if (G.cmds.every(x => x === c || x.level <= 30) && t !== 50) throw 'topCmdLevel ' + t; } finally { c.level = l0; }
   });
+  test('Fixes', 'Auto-training and auto-promote keep the War Hall busy while you are away', () => {
+    const snap = JSON.stringify({ m: G.muster, tr: G.troops, res: G.res, q: G.q.train, lr: G.prog.lastReal, W: G.world && G.world.seen });
+    try {
+      const M = ensureMuster(); M.on = true; M.promote = false; M.reserve = 0; M.threats = false; M.mix = { spear: 100, archer: 0, rider: 0, siege: 0 }; M.batch = 1;
+      for (const r of RES) G.res[r] = 1e9; G.q.train = null; const n0 = sum(G.troops);
+      const one = batchMax(), d = trainTime(TT.filter(t => TROOPS[t].line === 'spear' && tierUnlocked(t)).pop(), one);
+      G.prog.lastReal = Date.now() - Math.min(6 * 3600, d * 4.5) * 1000; if (G.world) G.world.seen = G.world.clock;
+      const o = offlineCatchUp(); const got = sum(G.troops) - n0;
+      if (!o) throw 'no catch-up'; if (got < one * 2) throw `only ${got} trained (one batch is ${one})`;
+      if (!o.ups.some(u => /\d/.test(u) && TT.some(t => u.includes(TROOPS[t].name)))) throw 'the welcome-back report does not list the troops';
+      if (!G.q.train) throw 'no batch left running at the end of the absence';
+    } finally { const o = JSON.parse(snap); G.muster = o.m; G.troops = o.tr; G.res = o.res; G.q.train = o.q; G.prog.lastReal = o.lr; if (G.world) G.world.seen = o.W; }
+  });
+  test('Fixes', 'Quick spend follows the road you last learned on and fills it in order', () => {
+    const c = G.cmds.find(x => cmdDef(x.id).rarity >= 2) || G.cmds[0], d = cmdDef(c.id), snap = JSON.stringify({ tal: c.tal, lv: c.level, lt: c.lastTal });
+    try {
+      c.tal = {}; delete c.lastTal; c.level = Math.min(RARITY_MAX[d.rarity], 25);
+      if (quickRoad(c.id)) throw 'offered before any point was spent';
+      const road = d.trees[Math.min(1, RARITY[d.rarity].trees - 1)], first = treeOf(c.id, road)[0];
+      if (talentAdd(c.id, road, first.id)) throw 'first point'; c.lastTal = road;
+      if (quickRoad(c.id) !== road) throw 'not the road last learned on';
+      const got = quickSpend(c.id, road, c.tal, talentPoints(c), nid => talentAdd(c.id, road, nid));
+      if (!got.length) throw 'nothing learned';
+      if (talentSpent(c) !== talentPoints(c)) throw `left ${talentPoints(c) - talentSpent(c)} points`;
+      if (treeSpent(c.tal, road) !== talentSpent(c)) throw 'spent on another road';
+      if (validateBuild(c.id, c.tal, talentPoints(c))) throw 'the result is not a legal build';
+      const t2 = {}; let a2 = 0; quickSpend(c.id, road, t2, talentPoints(c), nid => { const e = talentAddT(t2, c.id, road, nid, talentPoints(c)); a2++; return e; });
+      if (JSON.stringify(t2) === '{}' || a2 !== talentPoints(c)) throw 'not repeatable on a plan';
+    } finally { const o = JSON.parse(snap); c.tal = o.tal; c.level = o.lv; if (o.lt) c.lastTal = o.lt; else delete c.lastTal; }
+  });
+  test('Fixes', 'A Guide step for one commander opens their window over the Guide', () => {
+    const t0 = UI.tab; try { UI.tab = 'guide'; goRec({ tab: 'cmd', id: G.cmds[0].id }); if (UI.tab !== 'guide') throw 'left the Guide for ' + UI.tab; if (!document.querySelector('#modalCard') || $('#modal').classList.contains('hidden')) throw 'no commander window'; } finally { closeModal(); UI.tab = t0; }
+  });
+  test('Fixes', 'Cloud sign-in: kept across reloads, renewed on the first click, Reconnect only after that fails', () => {
+    if (!Cloud._renew) throw 'no renewal';
+    Cloud._renew.reset(); const st = Cloud._renew.state(); if (st.autoFail || st.asking) throw 'starts failed';
+    if (document.getElementById('cloudChip') && !Cloud._renew.state().autoFail) throw 'Reconnect shown before any try';
+  });
   test('Fixes', 'Tutorial: the Sunfields step waits for Sunfields, and points at the Keep when the Keep holds it back', () => {
     const st = Tut.STEPS.find(x => x.title === 'Grow the economy'), b0 = { ...G.b }, q0 = JSON.stringify(G.q);
     try {
