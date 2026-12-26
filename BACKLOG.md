@@ -50,6 +50,8 @@ Existing systems to strengthen first (already in code): troop counters, terrain 
 
 ## Milestone 4: Starborne campaign prototype (chapters 1–4)
 
+**Done, 20261226a** (`starborne.js`): all five rows below, for chapters 1–4. Chapters 5–40 keep the one-step launch, now with docked ships only and the charting gate. Open: real-time pacing of 8–20 min sorties, boss tuning against mid-game fleets, missions for chapters 5+.
+
 | Item | Type | Notes |
 |---|---|---|
 | Ships on missions are unavailable for mining (explicit assignment, shown on the fleet list) | Defect-like design gap | Tester: ships mined while campaigning |

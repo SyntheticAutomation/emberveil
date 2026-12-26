@@ -343,6 +343,13 @@ const Tut = (() => {
     { title: 'Staying in step', enter: clOpen, target: () => card('#modalCard .svcloud'), text: 'Your game uploads every few minutes. If another device saved newer progress, you choose which to keep.' },
     { title: 'Signing in again', enter: clOpen, target: () => card('#modalCard .svcloud'), text: '<b>☁ Reconnect</b> appears after a restart. <b>Sign out</b> stops syncing.', final: true, done: () => closeModal() },
   ];
+  const SB_T = [
+    { title: 'The Starborne Campaign', enter: () => setTab('legacy'), target: () => vis('#tabBody .sbcard') || vis('#tabBody'), text: 'Chapters 1–4 are missions: each needs a different fleet.' },
+    { title: 'Assign ships', target: () => vis('#tabBody .sbships') || vis('#tabBody .sbcard'), text: 'Tick the ships to send. Ships on a sortie can\'t mine or travel until they return.' },
+    { title: 'Hull damage', target: () => vis('#tabBody .sbcard'), text: 'Sorties damage hulls, more on a failure. Damaged ships repair while docked, or at once for starmetal.' },
+    { title: 'The boss', target: () => vis('#tabBody .sbphases') || vis('#tabBody .sbcard'), text: 'Chapter 4 has three phases. Phases won stay won. Recon in chapter 2 reveals the strong one; pick the tactic for it.' },
+    { title: 'Choices and charts', target: () => vis('#tabBody .sbcard'), text: 'Each chapter ends with a lasting choice. From chapter 5, a chapter needs its star system charted.', final: true },
+  ];
   const TOURS = {
     intro: { name: 'First steps', icon: '✦', desc: 'Economy, army, battle, diplomacy and your city.', steps: INTRO },
     city: { name: 'Building a civilization', icon: '♜', desc: 'Ages, the inspector, planning and the administrator.', steps: CITY, when: () => UI.tab === 'city' && !city() && G.b.keep >= 2 },
@@ -391,6 +398,7 @@ const Tut = (() => {
     exped: { name: 'Expeditions on autopilot', icon: '⚙', desc: 'Camps or gathering on a loop.', steps: EXPED, when: () => UI.tab === 'army' && UI.asub === 'field' && !!el('.cexped') },
     saves: { name: 'Keeping your realm safe', icon: '💾', desc: 'Backups, export, import and recovery.', steps: SAVES, when: () => !!el('#modalCard .svprot') },
     cloud: { name: 'Cloud saves', icon: '☁', desc: 'Your games in Google Drive.', steps: CLOUD_T, when: () => !!el('#modalCard .svcloud') && typeof Cloud !== 'undefined' && Cloud.configured },
+    starborne: { name: 'The Starborne Campaign', icon: '⟁', desc: 'Missions, ship assignment, hull damage, the boss and choices.', steps: SB_T, when: () => UI.tab === 'legacy' && !!el('#tabBody .sbcard') && G.b.keep >= 41 },
     progress: { name: 'Long-term progress', icon: '❦', desc: 'Tasks, chapters and Claim all, realm talents and the Legacy.', steps: PROGRESS, when: () => UI.tab === 'guide' },
   };
 

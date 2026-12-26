@@ -578,6 +578,36 @@ const QA = (() => {
       G.b.infirmary = 0; const z = oracleCasualties({ loss: 100, mend: 0 }); if (z.wounded !== 0 || z.died !== 100 || !z.full) throw 'no beds should mean all dead';
     } finally { G.wounded = W; G.b.infirmary = L; }
   });
+  test('Starborne', 'Missions use assigned ships, damage persists, the boss keeps won phases, choices last, charting gates chapters', () => {
+    const snap = JSON.stringify({ sp: G.space, sb: G.prog.sb, c: G.prog.campaign, k: G.b.keep, port: G.b.spaceport, sh: G.prog.asc.shards, e: G.prog.esig }), q = window.notify, rnd = Math.random, mult = sbMult;
+    try {
+      window.notify = () => { }; sbMult = () => 1; /* the realm's own fleet bonuses would make every roll a sure thing */ G.b.keep = 45; G.b.spaceport = 3; G.space = { metal: 0, ships: [], next: 1, known: ['aurel'], names: 0 }; G.prog.sb = null; G.prog.campaign = 0;
+      const ids = ['corvette', 'frigate', 'frigate', 'shuttle', 'hauler'].map(h => launchShip(h).id), war = ids.slice(0, 3);
+      if (!sbOdds(1, war).err) throw 'escort without a cargo ship should be refused';
+      { const e = sbLaunch(ids); if (e || shipById(ids[0]).status !== 'sortie') throw 'launch failed: ' + (e || shipById(ids[0]).status); }
+      if (!sendShips([ids[0]], 'aurelbelt')) throw 'a ship on a sortie could fly away';
+      if (!sbLaunch(ids)) throw 'second sortie allowed';
+      if (campaignFight().err !== 'Open the mission briefing.') throw 'old launch path open for chapter 1';
+      const S = sbState(); S.sortie.end = G.t; Math.random = () => 0;
+      sbResolve(); if (G.prog.campaign !== 1 || S.pending !== 1) throw 'chapter 1 not cleared';
+      if (!(shipById(G.space.ships[0].id).dmg > 0)) throw 'no hull damage';
+      const h0 = shipStats({ ...G.space.ships[0], dmg: 0 }).hull; if (!(shipStats(G.space.ships[0]).hull < h0)) throw 'damage does not lower hull';
+      if (!sbLaunch(G.space.ships.map(s => s.id))) throw 'launched with a choice pending';
+      sbChoose(1, 'lane'); if (!S.perks.lane || S.pending) throw 'choice not kept';
+      const all = G.space.ships.map(s => s.id); if (!(sbOdds(2, [all[3]]).p > sbOdds(2, all).p)) throw 'recon should favour a small fast squad';
+      sbLaunch([all[3]]); S.sortie.end = G.t; sbResolve(); if (!S.intel) throw 'recon gave no intel'; sbChoose(2, 'charts'); if (!G.space.known.includes('tessar')) throw 'charts not given';
+      if (!(sbOdds(3, all.slice(0, 4)).p < sbOdds(3, all).p)) throw 'rescue should need the hauler';
+      sbLaunch(all); S.sortie.end = G.t; sbResolve(); sbChoose(3, 'settle');
+      for (const s of G.space.ships) s.dmg = 0;
+      const tac = SB_PHASES[S.strong].id, other = SB_PHASES[(S.strong + 1) % 3].id;
+      const a = sbOdds(4, all, tac).phases.find(x => x.i === S.strong).p, b = sbOdds(4, all, other).phases.find(x => x.i === S.strong).p; if (!(a > b)) throw 'tactic does not help the strong phase';
+      Math.random = () => 1; S.boss.phase = 1; sbLaunch(all, tac); S.sortie.end = G.t; sbResolve(); if (S.boss.phase !== 1 || G.prog.campaign !== 3) throw 'a failed attempt lost or won phases';
+      if (!(G.space.ships[0].dmg >= .18)) throw 'a failed phase should hurt more';
+      Math.random = () => 0; for (const s of G.space.ships) s.dmg = 0; sbLaunch(all, tac); S.sortie.end = G.t; const r = sbResolve(); if (r.phases[0].i !== 1 || G.prog.campaign !== 4) throw 'boss did not resume from the won phase';
+      sbChoose(4, 'spare'); G.space.known = ['aurel']; if (campaignFight().err !== 'Chart Halcyon Drift first.') throw 'chapter 5 not gated by charting';
+      G.space.ships[0].status = 'mining'; const fp = fleetPower(); G.space.ships[0].status = 'docked'; if (!(fp < fleetPower())) throw 'ships away still count for the campaign';
+    } finally { Math.random = rnd; window.notify = q; sbMult = mult; const o = JSON.parse(snap); G.space = o.sp; G.prog.sb = o.sb; G.prog.campaign = o.c; G.b.keep = o.k; G.b.spaceport = o.port; G.prog.asc.shards = o.sh; G.prog.esig = o.e; }
+  });
   test('Commanders', 'Exchange recruits a met commander', () => { const d = COMMANDERS.find(x => !owned(x.id) && x.unlock === 'altar'); if (!d) return; G.prog.met[d.id] = true; G.prog.esig = 1e5; G.prog.csig[d.id] = 0; exchangeBuy(d.id, 5); exchangeBuy(d.id, 5); if (!owned(d.id)) throw 'not recruited'; });
   test('Commanders', 'Two commanders lead one army', () => { const [a, b] = G.cmds; const S1 = makeSide('you', { spear: 100 }, a.id), S2 = makeSide('you', { spear: 100 }, a.id, b.id); if (!(S2.atk >= S1.atk)) throw 'secondary added nothing'; });
   test('Commanders', 'Legendary questlines are defined', () => { for (const d of COMMANDERS.filter(x => x.rarity === 4 && x.unlock === 'quest')) if (!LEGEND_QUESTS[d.id] || LEGEND_QUESTS[d.id].length !== 3) throw d.id; });
@@ -1048,7 +1078,7 @@ const QA = (() => {
   test('Legacy', 'Ascension waits for level 100', () => { G.prog.asc.shards = 1e5; const k = G.b.keep; if (k < 100 && !ascendLine('spear')) throw 'ascended early'; G.b.keep = 100; const e = ascendLine('spear'); G.b.keep = k; if (e) throw e; });
   test('Legacy', 'Rifts and Wonders appear in the late game', () => { const k = G.b.keep; G.b.keep = 70; G.prog.nextRift = 0; riftTick(); wonderTick(); G.b.keep = k; if (!G.camps.some(c => c.rift)) throw 'no rift'; if (!G.camps.some(c => c.wonder)) throw 'no wonder'; const r = G.camps.find(c => c.rift); if (!(r.max > 0)) throw 'rift has no size'; });
   test('Legacy', 'Rift hits pay shards', () => { const r = G.camps.find(c => c.rift) || (G.b.keep = 70, G.prog.nextRift = 0, riftTick(), G.camps.find(c => c.rift)); const s = G.prog.asc.shards; const res = battle(makeSide('you', fullTroops({ spear5: 20000, archer5: 20000 }), null), makeSide('camp', r.troops, null)); onCampHit(r, res, {}); if (!(G.prog.asc.shards > s)) throw 'no shards'; });
-  test('Legacy', 'Campaign chapters scale and resolve', () => { let p = 0; for (let n = 1; n <= 40; n++) { const c = campaignChapter(n); if (!(c.power > p)) throw n; p = c.power; } const k = G.b.keep; G.b.keep = 100; const r = campaignFight(); G.b.keep = k; if (r.err && !/starships/.test(r.err)) throw r.err; });
+  test('Legacy', 'Campaign chapters scale and resolve', () => { let p = 0; for (let n = 1; n <= 40; n++) { const c = campaignChapter(n); if (!(c.power > p)) throw n; p = c.power; } const k = G.b.keep, c0 = G.prog.campaign, kn = G.space && G.space.known.slice(); G.b.keep = 100; G.prog.campaign = Math.max(c0, SB_LAST); if (G.space) G.space.known = SYSTEMS.map(s => s.id); let r; try { r = G.prog.campaign >= 40 ? {} : campaignFight(); } finally { G.b.keep = k; G.prog.campaign = c0; if (G.space) G.space.known = kn; } if (r.err && !/starships/.test(r.err)) throw r.err; });
   test('Legacy', 'Hall of Legends needs six stars', () => { const c = G.cmds[0]; c.stars = 5; if (!legendTrial(c.id).err) throw 'entered at 5 stars'; c.stars = 6; const r = legendTrial(c.id); if (r.err && !/mastered/i.test(r.err)) throw r.err; });
   /* ----- interface ----- */
   test('UI', 'Phones: the panel is a bottom sheet, two fingers zoom, and hints speak of touch', () => {

@@ -339,7 +339,7 @@ function labelTick() {
 }
 
 /* ---------------- selection card ---------------- */
-function idleShips() { return G.space.ships.filter(s => s.status !== 'travel'); }
+function idleShips() { return G.space.ships.filter(s => s.status !== 'travel' && s.status !== 'sortie'); }
 function selectThing(kind, id, focus = true) {
   UI.spaceSel = { kind, id }; cardKey = '';
   if (kind === 'body') {
@@ -373,7 +373,7 @@ function cardHTML() {
   h += `<div class="sect">Dispatch</div>`;
   if (!avail.length) return h + `<div class="mute small">${G.space.ships.length ? 'All your ships are busy or already here.' : 'No ships yet. Build one in the Fleet tab.'}</div>`;
   h += `<div class="chips">${avail.map(s => `<button class="schip ${UI.spacePick.has(s.id) ? 'on' : ''}" data-sa="pick" data-id="${s.id}" title="${statusText(s)}">${HULLS[s.hull].line === 'war' ? '⟁' : '▣'} ${s.name.replace('ECS ', '')}<small>${HULLS[s.hull].name}${s.at !== 'aurel' ? ' · ' + bodyById(s.at).name : ''}</small></button>`).join('')}</div>`;
-  const ps = [...UI.spacePick].map(shipById).filter(s => s && s.status !== 'travel' && s.at !== b.id);
+  const ps = [...UI.spacePick].map(shipById).filter(s => s && s.status !== 'travel' && s.status !== 'sortie' && s.at !== b.id);
   if (ps.length) {
     const sq = squadStats(ps), plan = planTrip(ps[0].at, b.id, sq.speed, sq.jump, sq.size), g = guard(sq), sameFrom = ps.every(s => s.at === ps[0].at);
     const prob = !sameFrom ? 'Selected ships are in different places.' : !plan ? `No route: needs jumps longer than ${sq.jump} ly.` : (b.danger || 0) > g ? `Escort strength ${g} / ${b.danger} needed.` : '';

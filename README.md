@@ -13,6 +13,7 @@ An original browser strategy game about growing a medieval fantasy city into a s
 - **Battle rounds.** A report's round count is the number of rounds fought; the replay has one point per round and ends on the report's survivors (a rout's pursuit belongs to the last round).
 - **Oracle losses.** Under the odds, the Oracle gives expected losses with a likely range (10th to 90th percentile of its simulations), split into wounded (three quarters of the fallen, while Healing Hall beds last) and dead. *Costly victory* marks a march that should win (80% or better) but lose at least 35% of its troops.
 - **Claim all.** The Guide's Tasks and Chapters lists collect every finished reward at once, with one summary toast.
+- **Starborne Campaign** (`starborne.js`). Chapters 1–4 are missions with ships you assign: an escort (needs a cargo ship), a recon (one or two fast ships; reveals the boss's strong phase), a rescue (400 cargo) and the Rustwake Corsairs, a three-phase boss whose won phases persist and whose strong phase you can prepare for with a tactic. Sorties keep their ships until they return, damage hulls (repaired while docked or for starmetal), and each chapter ends with a lasting choice. From chapter 5, chapters count only ships docked at Aurel and need their region's system charted.
 
 ## Player guide
 

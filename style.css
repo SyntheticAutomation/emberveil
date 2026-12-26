@@ -1380,3 +1380,13 @@ body:not(.mobile) #topbar>.chips>*{flex-shrink:0;white-space:nowrap}
 .oracle{flex-wrap:wrap}
 .oraloss{flex-basis:100%;color:var(--ink2,#b9b0a0)}
 .warnchip{display:inline-block;padding:1px 6px;border-radius:6px;background:rgba(230,150,60,.18);color:#f0b060;font-weight:600}
+.sbships{display:flex;flex-direction:column;gap:4px}
+.sbship{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.04);cursor:pointer}
+.sbship.off{opacity:.5;cursor:default}
+.sbship small{display:block;color:var(--ink2,#b9b0a0)}
+.sbdmg{color:#f0b060;font-weight:600;font-size:12px}
+.sbphases{display:flex;gap:6px}
+.sbph{flex:1;padding:5px 7px;border-radius:8px;background:rgba(154,208,255,.07);border:1px solid rgba(154,208,255,.2);font-size:12px}
+.sbph small{display:block;color:var(--ink2,#b9b0a0)}
+.sbph.won{background:rgba(120,200,120,.12);border-color:rgba(120,200,120,.4)}
+.sbtac .btn.on{border-color:#9ad0ff;color:#9ad0ff}

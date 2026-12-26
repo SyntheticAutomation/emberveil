@@ -256,7 +256,7 @@ function tripLeg(s) {
   for (let i = 0; i < tr.legs.length; i++) { const l = tr.legs[i]; if (t <= l.d || i === tr.legs.length - 1) return { leg: l, i, f: clamp(t / l.d, 0, 1) }; t -= l.d; }
   return null;
 }
-const statusText = s => s.status === 'docked' ? 'Docked at Aurel' : s.status === 'orbit' ? `Orbiting ${bodyById(s.at).name}` : s.status === 'mining' ? `Mining at ${bodyById(s.at).name}` : `En route to ${bodyById(s.trip.to).name} · ${fmtT(s.trip.end - G.t)}`;
+let statusText = s => s.status === 'docked' ? 'Docked at Aurel' : s.status === 'orbit' ? `Orbiting ${bodyById(s.at).name}` : s.status === 'mining' ? `Mining at ${bodyById(s.at).name}` : `En route to ${bodyById(s.trip.to).name} · ${fmtT(s.trip.end - G.t)}`;
 
 /* ---------- Fleet tab ---------- */
 const statPill = (k, v) => `<div><small>${STAT_NAME[k]}</small><b>${k === 'jump' ? v.toFixed(1) + ' ly' : fmt(v)}</b></div>`;
