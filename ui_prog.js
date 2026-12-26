@@ -117,13 +117,13 @@ function armyTabP() {
     const types = TT.filter(t => TROOPS[t].line === line), top = types.filter(tierUnlocked).pop();
     const t = UI.tierSel[line] && tierUnlocked(UI.tierSel[line]) ? UI.tierSel[line] : top, d = TROOPS[t], mx = maxTrain(t), v = Math.min(UI.trainAmt[t] ?? 100, mx);
     const c = {}; for (const k in d.cost) c[k] = d.cost[k] * v;
-    const canPromote = types.some(x => TROOPS[x].tier < TROOPS[top].tier && G.troops[x] > 0);
+    const pr = promotable(line), canPromote = pr.n > 0;
     h += `<div class="card"><div class="row sp"><span class="h">${LINE_NAME[line]}</span><span class="tierchips">${types.map(x => { const u = tierUnlocked(x); return `<button class="tchip ${x === t ? 'on' : ''} ${u ? '' : 'lock'}" data-pa="tier" data-id="${line}:${x}" title="${TROOPS[x].name}${u ? '' : ' · City Level ' + TIER_UNLOCK[TROOPS[x].tier - 1]}">T${TROOPS[x].tier}</button>`; }).join('')}</span></div>
       ${(() => { const st = typeof unitStats === 'function' ? unitStats(t) : { atk: d.atk, def: d.def, hp: d.hp, m: 1 }; return `<div class="row sp"><span class="h" style="font-size:13px">${d.name}${d.nat ? ` <span class="natunit" title="${esc(d.desc || '')}">${NATIONS[d.nat].icon || '⚑'} Nation unit · ×${st.m.toFixed(2)}</span>` : ''}</span><span class="dim small">⚔ ${st.atk} ⛨ ${st.def} ♥ ${st.hp}</span></div>${d.nat ? `<div class="dim small">Replaces ${NU_BASE[t].name}. Grows with the Barracks: ×${st.m.toFixed(2)} at Lv ${nuLevel()}, about ×4.95 at Lv 100.</div>` : ''}`; })()}
       <input type="range" min="0" max="${mx}" value="${v}" data-train="${t}">
       <div class="row sp"><span id="tc_${t}">${costHTML(c)}</span><span class="time" id="tt_${t}">${fmt(v)} · ⧗ ${fmtT(G.dev.instant ? 0 : trainTime(t, v))}</span>
       <button class="btn sm" data-act="train" data-id="${t}" ${q || !v ? 'disabled' : ''}>Train</button></div>
-      ${canPromote ? `<div class="row end mt"><button class="btn ghost sm" data-pa="promote" data-id="${line}" ${q ? 'disabled' : ''}>⇧ Promote older troops</button></div>` : ''}</div>`;
+      ${canPromote ? `<div class="row sp mt promrow"><span class="small">⇧ ${fmt(pr.n)} older troops can become <b>${TROOPS[pr.top].name}</b></span><button class="btn sm" data-pa="promote" data-id="${line}" ${q ? 'disabled' : ''}>Promote</button></div>` : ''}</div>`;
   }
   const mine = G.marches.filter(m => m.owner === 'you');
   h += `<div class="sect">Field Armies · ${mine.length}</div>`;
@@ -146,11 +146,11 @@ function renderPromote() {
   const P = UI.prom, types = TT.filter(t => TROOPS[t].line === P.line), max = G.troops[P.from] || 0; P.n = Math.min(P.n, max);
   const c = promoteCost(P.from, P.to, P.n);
   openModal(`<div class="row sp"><div class="h big" style="font-size:22px">Promote ${LINE_NAME[P.line]}</div><button class="btn ghost sm" data-act="close">✕</button></div>
-    <div class="mute small">Promotion keeps your veterans: pay the difference in cost plus 10%, and it takes 60% of normal training time.</div>
+    ${(() => { const v = promoteVsTrain(P.from, P.to), pc = Math.round((1 - v.pCost / v.tCost) * 100); return `<div class="promcmp small"><div class="row sp"><span>Promote 100</span><span>${fmt(v.pCost * 100)} resources · ${fmtT(v.pTime * 100)}</span></div><div class="row sp dim"><span>Train 100 new</span><span>${fmt(v.tCost * 100)} resources · ${fmtT(v.tTime * 100)}</span></div><div class="mt">Promoting is ${pc}% cheaper and 40% faster than training new ${TROOPS[P.to].name}. Your army keeps its size; training adds troops.</div></div>`; })()}
     <div class="sect">From</div><div class="tierchips">${types.filter(t => G.troops[t] > 0 && TROOPS[t].tier < TROOPS[P.to].tier).map(t => `<button class="tchip ${t === P.from ? 'on' : ''}" data-pa="pfrom" data-id="${t}">${TROOPS[t].name} (${fmt(G.troops[t])})</button>`).join('')}</div>
     <div class="sect">To</div><div class="tierchips">${types.filter(t => tierUnlocked(t) && TROOPS[t].tier > TROOPS[P.from].tier).map(t => `<button class="tchip ${t === P.to ? 'on' : ''}" data-pa="pto" data-id="${t}">${TROOPS[t].name}</button>`).join('')}</div>
     <div class="slrow mt"><span>Amount</span><input type="range" min="0" max="${max}" value="${P.n}" data-prom="1"><span class="v">${fmt(P.n)}</span></div>
-    <div class="row sp mt">${costHTML(c)}<span class="time">⧗ ${fmtT(trainTime(P.to, P.n) * .6)}</span></div>
+    <div class="row sp mt">${costHTML(c)}<span class="row" style="gap:8px"><span class="time">⧗ ${fmtT(trainTime(P.to, P.n) * .6)}</span><button class="btn ghost sm" data-pa="pmax">Max</button></span></div>
     <div class="row end mt"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-pa="doPromote" ${P.n && afford(c) ? '' : 'disabled'}>Promote ⇧</button></div>`);
 }
 
@@ -480,6 +480,7 @@ document.addEventListener('click', e => {
     case 'tier': { const [l, t] = id.split(':'); if (tierUnlocked(t)) UI.tierSel[l] = t; else err = `${TROOPS[t].name} unlock at City Level ${TIER_UNLOCK[TROOPS[t].tier - 1]}.`; break; }
     case 'promote': openPromote(id); panel = false; break;
     case 'pfrom': UI.prom.from = id; renderPromote(); panel = false; break;
+    case 'pmax': { const P = UI.prom, one = promoteCost(P.from, P.to, 1); let n = G.troops[P.from] || 0; for (const k in one) n = Math.min(n, Math.floor(G.res[k] / one[k])); P.n = Math.max(0, n); renderPromote(); panel = false; break; }
     case 'pto': UI.prom.to = id; renderPromote(); panel = false; break;
     case 'doPromote': err = startPromote(UI.prom.from, UI.prom.to, UI.prom.n); if (!err) { notify(`Promoting ${fmt(UI.prom.n)} to ${TROOPS[UI.prom.to].name}`, 'good'); closeModal(); } break;
     case 'mcmd2': UI.march.cmd2 = id || null; renderMarch(); panel = false; break;

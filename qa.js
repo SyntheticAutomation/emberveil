@@ -608,6 +608,19 @@ const QA = (() => {
       G.space.ships[0].status = 'mining'; const fp = fleetPower(); G.space.ships[0].status = 'docked'; if (!(fp < fleetPower())) throw 'ships away still count for the campaign';
     } finally { Math.random = rnd; window.notify = q; sbMult = mult; const o = JSON.parse(snap); G.space = o.sp; G.prog.sb = o.sb; G.prog.campaign = o.c; G.b.keep = o.k; G.b.spaceport = o.port; G.prog.asc.shards = o.sh; G.prog.esig = o.e; }
   });
+  test('Army', 'Promotion: shown on the line, cheaper and faster per troop than training, and automatic when asked', () => {
+    const snap = JSON.stringify({ tr: G.troops, k: G.b.keep, q: G.q.train, res: G.res, m: G.muster });
+    try {
+      G.b.keep = Math.max(G.b.keep, 21); G.q.train = null; for (const k of TT) G.troops[k] = 0; G.troops.spear = 1000; for (const r of RES) G.res[r] = 1e7;
+      const pr = promotable('spear'); if (pr.top !== 'spear2' || pr.n !== 1000) throw 'promotable: ' + JSON.stringify(pr);
+      UI.asub = 'train'; if (!/class="row sp mt promrow"/.test(TABS.army())) throw 'no promotion row on the Lancers card';
+      const v = promoteVsTrain('spear', 'spear2'); if (!(v.pCost < v.tCost && v.pTime < v.tTime)) throw 'promotion should be cheaper and faster per troop';
+      const M = ensureMuster(); M.on = false; M.promote = true; M.reserve = 0; M.batch = 1; M.spent = {};
+      musterTick(5); if (!G.q.train || G.q.train.promote !== 'spear' || G.q.train.type !== 'spear2') throw 'auto-promote did not start: ' + JSON.stringify(G.q.train);
+      if (G.troops.spear !== 1000 - G.q.train.n) throw 'troops not taken for promotion';
+      G.q.train = null; M.promote = false; musterTick(5); if (G.q.train) throw 'nothing should start with both toggles off';
+    } finally { const o = JSON.parse(snap); G.troops = o.tr; G.b.keep = o.k; G.q.train = o.q; G.res = o.res; G.muster = o.m; }
+  });
   test('Commanders', 'Exchange recruits a met commander', () => { const d = COMMANDERS.find(x => !owned(x.id) && x.unlock === 'altar'); if (!d) return; G.prog.met[d.id] = true; G.prog.esig = 1e5; G.prog.csig[d.id] = 0; exchangeBuy(d.id, 5); exchangeBuy(d.id, 5); if (!owned(d.id)) throw 'not recruited'; });
   test('Commanders', 'Two commanders lead one army', () => { const [a, b] = G.cmds; const S1 = makeSide('you', { spear: 100 }, a.id), S2 = makeSide('you', { spear: 100 }, a.id, b.id); if (!(S2.atk >= S1.atk)) throw 'secondary added nothing'; });
   test('Commanders', 'Legendary questlines are defined', () => { for (const d of COMMANDERS.filter(x => x.rarity === 4 && x.unlock === 'quest')) if (!LEGEND_QUESTS[d.id] || LEGEND_QUESTS[d.id].length !== 3) throw d.id; });

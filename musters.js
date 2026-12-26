@@ -47,9 +47,22 @@ function musterPlan() {
   return { why: 'Not enough resources above your reserve for a worthwhile batch.' };
 }
 let _msT = 0;
+// auto-promote: the line with the most older troops moves them up to its best open tier, above the reserve
+function promotePlan() {
+  const M = ensureMuster(), per = Math.floor(batchMax() * M.batch);
+  const lines = LINES.map(l => ({ l, ...promotable(l) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n);
+  for (const x of lines) {
+    const from = x.from[0], one = promoteCost(from, x.top, 1); let n = Math.min(G.troops[from], per);
+    for (const k in one) n = Math.min(n, Math.floor(Math.max(0, G.res[k] - musterFloor(k)) / one[k]));
+    if (n >= Math.min(G.troops[from], Math.max(10, per * .1))) return { from, to: x.top, n };
+  }
+  return lines.length ? { why: 'Not enough resources above your reserve to promote.' } : null;
+}
 function musterTick(dt) {
   _msT += dt; if (_msT < 2) return; _msT = 0;
-  const M = ensureMuster(); if (!M.on || G.q.train) return;
+  const M = ensureMuster(); if ((!M.on && !M.promote) || G.q.train) return;
+  if (M.promote) { const pp = promotePlan(); if (pp && !pp.why) { const c = promoteCost(pp.from, pp.to, pp.n); if (!startPromote(pp.from, pp.to, pp.n)) { musterSpend(c); M.promoted = (M.promoted || 0) + pp.n; M.log.unshift({ at: Date.now(), msg: `Promoting ${fmt(pp.n)} ${TROOPS[pp.from].name} to ${TROOPS[pp.to].name}` }); M.log.length = Math.min(M.log.length, 12); return; } } }
+  if (!M.on) return;
   const p = musterPlan(); M.why = p.why || ''; if (p.why) return;
   const cost = {}; for (const k in TROOPS[p.type].cost) cost[k] = TROOPS[p.type].cost[k] * p.n;
   if (!startTrain(p.type, p.n)) { musterSpend(cost); M.trained += p.n; M.log.unshift({ at: Date.now(), msg: `Training ${fmt(p.n)} ${TROOPS[p.type].name}` }); M.log.length = Math.min(M.log.length, 12); }
@@ -127,6 +140,7 @@ function musterHTML() {
   const per = Math.floor(batchMax() * M.batch);
   return `<div class="sect">Auto-training</div><div class="card cmuster">
     <label class="toggle" data-msx="on"><span class="sw ${M.on ? 'on' : ''}"></span><span><b>${M.on ? 'Auto-training is on' : 'Train automatically'}</b> <span class="dim small">· whenever the War Hall is free, it starts the next batch for you</span></span></label>
+    <label class="toggle mt" data-msx="promote"><span class="sw ${M.promote ? 'on' : ''}"></span><span><b>${M.promote ? 'Auto-promote is on' : 'Promote automatically'}</b> <span class="dim small">· older troops move up to the best open tier before new ones train</span></span></label>
     <details class="cfold" data-fold="muster" ${(UI.cOpen && 'muster' in UI.cOpen ? UI.cOpen.muster : M.on) ? 'open' : ''}><summary>Settings: the army you want and how much to spend</summary>
     <div class="msub">1 · The army you want <span class="dim">(share of your army's power, always 100% in total)</span></div>
     <div class="mpresets">${Object.entries(MUSTER_PRESETS).map(([k, [n, , d]]) => `<button class="chip ${preset === k ? 'on' : ''}" data-msp="${k}" title="${d}">${n}</button>`).join('')}<span class="dim small">${preset ? MUSTER_PRESETS[preset][2] : 'Custom mix'}</span></div>
@@ -139,6 +153,7 @@ function musterHTML() {
     <div class="mrow"><span class="mname">Always keep</span><input type="range" min="0" max="90" step="5" value="${Math.round(M.reserve * 100)}" data-ms="reserve"><b class="mpct">${Math.round(M.reserve * 100)}%</b><span class="dim small">of each resource untouched for buildings and research</span></div>
     <label class="toggle mt" data-msx="threats"><span class="sw ${M.threats ? 'on' : ''}"></span><span><b>Answer threats</b> <span class="dim small">· when an army marches on ${CN()}, train the troops that beat it</span></span></label>
     </details>
+    ${M.promote ? (() => { const pp = promotePlan(); return `<div class="small mt">${!pp ? 'No older troops to promote.' : pp.why ? pp.why : `Next promotion: <b>${fmt(pp.n)} ${TROOPS[pp.from].name} → ${TROOPS[pp.to].name}</b>`}${M.promoted ? ` · ${fmt(M.promoted)} promoted so far` : ''}</div>`; })() : ''}
     <div class="small mt">${G.q.train ? '⧗ The War Hall is busy; the next batch starts when it frees.' : p.why ? p.why : `Next batch: <b>${fmt(p.n)} ${TROOPS[p.type].name}</b> (${LINE_NAME[p.line]}, the line furthest below its target)`}${M.trained ? ` · ${fmt(M.trained)} trained so far` : ''}</div>
   </div>`;
 }
@@ -151,4 +166,5 @@ document.addEventListener('change', e => { if (e.target.dataset && e.target.data
 document.addEventListener('click', e => { const b = e.target.closest('[data-msp]'); if (!b) return; ensureMuster().mix = { ...MUSTER_PRESETS[b.dataset.msp][1] }; renderPanel(true); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-msx]'); if (!b) return; e.preventDefault(); const M = ensureMuster();
   if (b.dataset.msx === 'on') { M.on = !M.on; if (M.on) M.spent = {}; notify(M.on ? 'The Muster will keep the War Hall busy.' : 'Auto-training stopped.', M.on ? 'good' : ''); }
+  if (b.dataset.msx === 'promote') { M.promote = !M.promote; if (M.promote) M.spent = M.spent || {}; notify(M.promote ? 'Older troops will be promoted when the War Hall is free.' : 'Auto-promote stopped.', M.promote ? 'good' : ''); }
   if (b.dataset.msx === 'threats') M.threats = !M.threats; renderPanel(true); });

@@ -218,6 +218,17 @@ const batchMax = () => 200 + G.b.barracks * 150;
 const trainTime = (type, n) => n * TROOPS[type].time / (1 + .1 * G.b.barracks) / (1 + .15 * tech('drill')) / (1 + RM('tspeed'));
 // promote lower-tier troops in place: pay the difference plus 10%, takes 60% of the training time
 function promoteCost(from, to, n) { const a = TROOPS[from].cost, b = TROOPS[to].cost, c = {}; for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) { const v = Math.max(0, (b[k] || 0) - (a[k] || 0)) * 1.1 * n; if (v > 0) c[k] = Math.ceil(v); } return c; }
+// what a line can promote: its best open tier, and the older troops below it
+function promotable(line) {
+  const types = TT.filter(t => TROOPS[t].line === line), top = types.filter(tierUnlocked).pop();
+  const from = top ? types.filter(t => TROOPS[t].tier < TROOPS[top].tier && (G.troops[t] || 0) > 0) : [];
+  return { top, from, n: from.reduce((a, t) => a + G.troops[t], 0) };
+}
+// one promoted troop against one newly trained troop of the same tier
+function promoteVsTrain(from, to) {
+  const tot = c => Object.values(c).reduce((a, b) => a + b, 0), tt = trainTime(to, 1);
+  return { pCost: tot(promoteCost(from, to, 1)), tCost: tot(TROOPS[to].cost), pTime: tt * .6, tTime: tt };
+}
 function startPromote(from, to, n) {
   n = Math.floor(n); if (n <= 0) return 'Choose an amount.'; if (G.q.train) return 'The War Hall is busy.';
   if (TROOPS[from].line !== TROOPS[to].line || TROOPS[to].tier <= TROOPS[from].tier) return 'Pick a higher tier of the same line.';

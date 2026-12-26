@@ -490,7 +490,7 @@ function recommendations() {
   }
   if (!G.q.train) { const t = TT.filter(k => tierUnlocked(k)).sort((a, b) => TROOPS[b].tier - TROOPS[a].tier)[0]; add(70, 'mil', `Train ${TROOPS[t].name}`, 'The War Hall is idle. A bigger, higher-tier army wins more and gathers more.', { tab: 'army', asub: 'train' }); }
   const low = TT.find(k => TROOPS[k].tier < 5 && G.troops[k] > 500 && TT.some(h => TROOPS[h].line === TROOPS[k].line && TROOPS[h].tier > TROOPS[k].tier && tierUnlocked(h)));
-  if (low && !G.q.train) add(55, 'mil', `Promote ${TROOPS[low].name}`, 'Promotion turns old troops into higher tiers for the difference in cost.', { tab: 'army', asub: 'train' });
+  if (low && !G.q.train && !(G.muster && G.muster.promote)) add(55, 'mil', `Promote ${TROOPS[low].name}`, 'Each promoted troop costs about half a new one and trains in 60% of the time. Or turn on auto-promote.', { tab: 'army', asub: 'train' });
   if (G.b.academy > 0 && !G.q.research) add(65, 'eco', 'Start a research project', 'The Academy is idle.', { tab: 'research' });
   if (realmSpent() < realmEarned()) add(80, 'hero', `Spend ${realmEarned() - realmSpent()} Realm Points`, 'Realm talents are permanent, account-wide power.', { tab: 'research', sub: 'realm' });
   const tp = G.cmds.filter(c => talentSpent(c) < talentPoints(c)); if (tp.length) add(60, 'hero', `Spend talent points on ${tp.length} commander${tp.length > 1 ? 's' : ''}`, 'Commanders earn talent points as they level: one full road by their top level.', { tab: 'cmd' });

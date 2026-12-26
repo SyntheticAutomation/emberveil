@@ -1390,3 +1390,5 @@ body:not(.mobile) #topbar>.chips>*{flex-shrink:0;white-space:nowrap}
 .sbph small{display:block;color:var(--ink2,#b9b0a0)}
 .sbph.won{background:rgba(120,200,120,.12);border-color:rgba(120,200,120,.4)}
 .sbtac .btn.on{border-color:#9ad0ff;color:#9ad0ff}
+.promrow{padding:6px 8px;border-radius:8px;background:rgba(154,208,255,.08);border:1px solid rgba(154,208,255,.25)}
+.promcmp{margin:8px 0;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}

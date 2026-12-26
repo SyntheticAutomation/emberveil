@@ -113,6 +113,7 @@ const Tut = (() => {
     { title: 'Auto-training', enter: () => { closeModal(); UI.asub = 'train'; setTab('army'); }, target: () => card('.cmuster'), text: 'With <b>auto-training</b> on, the War Hall trains your best tier whenever it is free.' },
     { title: '1 · The army you want', enter: () => { UI.cOpen ||= {}; UI.cOpen.muster = true; renderPanel(true); }, target: () => card('.cmuster'), text: 'Pick a <b>preset</b> or drag the sliders to set your army\'s mix. Each batch goes to the line furthest below its mark.' },
     { title: '2 · How much to spend', target: () => card('.cmuster'), text: '<b>Troops per batch</b>, a reserve it never spends (<b>Always keep</b>), and <b>Answer threats</b> to train counters to incoming armies.' },
+    { title: 'Promotion', enter: () => { UI.asub = 'train'; setTab('army'); }, target: () => vis('#tabBody .promrow') || card('.cmuster'), text: 'When a new tier opens, <b>Promote</b> moves older troops up: about half the cost and 60% of the time of a new troop, but the army keeps its size. <b>Promote automatically</b> does it whenever the War Hall is free.' },
     { title: 'The garrison report', enter: () => { UI.asub = 'defend'; setTab('army'); }, target: () => card('.cgarrison'), text: 'Troops at home by line, what they beat and fear, who leads the defense, and free beds.' },
     { title: 'Ask the Oracle', target: () => card('.cgarrison'), text: 'Incoming armies appear here with their arrival time and the Oracle\'s odds.', final: true },
   ];
@@ -356,7 +357,7 @@ const Tut = (() => {
     atlas: { name: 'The Research Atlas', icon: '✦', desc: 'Technologies, research plans and scholars.', steps: ATLAS, when: () => !!el('#atlas') },
     realms: { name: 'The living Reach', icon: '⚑', desc: 'Lenses, the Court, dossiers, markets and the Chronicle.', steps: REALMS, when: () => UI.tab === 'realms' },
     studio: { name: 'The Commander Studio', icon: '⚔', desc: 'Talent roads, planning, simulation and gear.', steps: STUDIO, when: () => !!el('#cstudio') },
-    muster: { name: 'Auto-training and the garrison', icon: '⚒', desc: 'Auto-training and the garrison.', steps: MUSTER, when: () => UI.tab === 'army' && UI.asub === 'train' && !!el('.cmuster') },
+    muster: { name: 'Auto-training and the garrison', icon: '⚒', desc: 'Auto-training, promotion and the garrison.', steps: MUSTER, when: () => UI.tab === 'army' && UI.asub === 'train' && !!el('.cmuster') },
     districts: { name: 'Buildings by City Level', icon: '⚖', desc: 'Buildings that open as you grow.', steps: DISTRICTS_T, when: () => UI.tab === 'city' },
     speedups: { name: 'Speedups', icon: '⏩', desc: 'Cutting time off construction and research.', steps: SPEED_T, when: () => UI.tab === 'city' && !!el('.spdcard') },
     signature: { name: 'Signature abilities', icon: '✦', desc: 'Each commander\'s own move.', steps: SIG_TOUR, when: () => !!el('#modalCard .abil.sig') },
