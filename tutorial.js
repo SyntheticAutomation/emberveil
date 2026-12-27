@@ -201,6 +201,13 @@ const Tut = (() => {
     { title: 'Not yet recruited', enter: () => { closeModal(); UI.csub = 'roster'; UI.rfilt = 'all'; UI.rlock = true; setTab('cmd'); renderPanel(true); }, target: () => vis('.lkhead') || vis('#tabBody'), text: 'Every commander you don\'t have yet sits below your roster, greyed. <b>Hide</b> folds the list away.' },
     { title: 'Preview one', target: () => vis('.lktile') || vis('#tabBody'), text: 'Tap one to see their line, duty, signature and <b>how to recruit</b> them, with your progress.', final: true },
   ];
+  const ARMORY_T = [
+    { title: 'The Armory', enter: () => { closeBench(); closeModal(); openArmory('all'); }, target: () => vis('#armoryChip') || vis('#armory .ar-head'), text: '<b>⛨ Armory</b> in the top bar holds every piece you own.' },
+    { title: 'Find a piece', target: () => vis('#armory .ar-slots') || vis('#armory'), text: 'Filter by slot. The coloured bar counts each rarity; tap a colour to show only that one.' },
+    { title: 'Lock', target: () => vis('#armory .ar-lk') || vis('#armory .ar-grid') || vis('#armory'), text: '🔒 keeps a piece safe from bulk salvage, bulk uncraft and auto-salvage.' },
+    { title: 'Clear out', target: () => vis('#armory .ar-tools') || vis('#armory'), text: '<b>Salvage</b> and <b>⟲ Uncraft</b> act on every spare, unlocked piece shown.' },
+    { title: 'Auto-salvage', enter: () => { AR.openRules = true; openArmory(); }, target: () => vis('#armory .ar-auto') || vis('#armory'), text: 'Tick rarities, Legendary included, and new camp and Forge pieces of those rarities are salvaged as they arrive.', final: true, done: () => closeArmory() },
+  ];
   const UNCRAFT_T = [
     { title: 'Uncraft', enter: () => { closeBench(); closeModal(); studioPane('gear')(); }, target: () => vis('#cstudio [data-cs=uncraft]') || vis('#cstudio .cs-right') || vis('#cstudio'), text: 'A crafted piece nobody wears can go back into the <b>materials and gold</b> it cost, reforging included.' },
     { title: 'All at once', target: () => vis('#cstudio [data-cs=uncraftall]') || vis('#cstudio .cs-right') || vis('#cstudio'), text: '<b>⟲ Uncraft</b> beside the auto-equip buttons does every unworn crafted piece of the slot you are viewing.', final: true, done: () => closeStudio() },
@@ -390,6 +397,7 @@ const Tut = (() => {
     xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Who Auto-expeditions send.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
     phone: { name: 'Playing on a phone', icon: '📱', desc: 'The bottom bar, map tools and gestures.', steps: PHONE_T, when: () => !UI.inCity && !!(window.Mobile && Mobile.on) },
     widerealm: { name: 'The realm map', icon: '🗺', desc: 'Zooming out, rival cities, long roads and the Spire.', steps: WIDE_T, when: () => !UI.inCity },
+    armory: { name: 'The Armory', icon: '⛨', desc: 'All your gear, and auto-salvage.', steps: ARMORY_T, when: () => gearState().items.length >= 3 },
     uncraft: { name: 'Uncrafting', icon: '⟲', desc: 'Crafted gear back into materials.', steps: UNCRAFT_T, when: () => gearState().items.some(i => i.crafted) },
     rlocked: { name: 'Commanders to find', icon: '🔒', desc: 'Previewing commanders you don\'t have yet.', steps: LOCK_T, when: () => UI.tab === 'cmd' && G.cmds.length < COMMANDERS.length },
     rostersort: { name: 'Sorting the roster', icon: '⇅', desc: 'Sorting your commanders.', steps: RSORT_T, when: () => G.cmds.length >= 2 && UI.tab === 'cmd' },

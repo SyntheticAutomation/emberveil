@@ -89,7 +89,7 @@ function uncraft(itemId) {
 }
 // every unworn crafted piece (of one slot, or all): returns the totals
 function uncraftAll(slot) {
-  const list = gearState().items.filter(i => canUncraft(i) && (!slot || i.slot === slot)), mats = {}, res = {}; let est = 0;
+  const list = gearState().items.filter(i => canUncraft(i) && !i.lock && (!slot || i.slot === slot)), mats = {}, res = {}; let est = 0;
   for (const it of list) { const v = uncraftValue(it); for (const k in v.mats) mats[k] = (mats[k] || 0) + v.mats[k]; for (const k in v.res) res[k] = (res[k] || 0) + v.res[k]; if (v.est) est++; }
   const keep = new Set(list); for (const k in mats) giveMat(k, mats[k]); for (const k in res) G.res[k] = (G.res[k] || 0) + res[k];
   const S = gearState(); S.items = S.items.filter(i => !keep.has(i)); G.prog.stats.uncrafted = (G.prog.stats.uncrafted || 0) + list.length;

@@ -389,9 +389,10 @@ function csAct(a, id, el) {
     case 'sagacopy': try { navigator.clipboard.writeText(sagaText(CS.id).join('\n\n')); notify('Saga copied.', 'good'); } catch (e) { } return;
     case 'slot': CS.pane = 'gear'; CS.gslot = id; break;
     case 'armory': CS.pane = 'gear'; CS.gslot = id || null; CS.gshow = 40; break;
+    case 'fullarmory': closeStudio(); openArmory(CS.gslot || 'all'); return;
     case 'gmore': CS.gshow = (CS.gshow || 40) + 40; break;
     case 'uncraft': { const it = itemById(+id), v = it && uncraftValue(it); err = uncraft(+id); if (!err) { notify(`Uncrafted into ${uncraftText(v.mats, v.res)}.`, 'good'); if (window.Sound) Sound.play('build'); } break; }
-    case 'uncraftall': { const slot = id || null, list = gearState().items.filter(i => canUncraft(i) && (!slot || i.slot === slot)); if (!list.length) break;
+    case 'uncraftall': { const slot = id || null, list = gearState().items.filter(i => canUncraft(i) && !i.lock && (!slot || i.slot === slot)); if (!list.length) break;
       if (!confirm(`Uncraft ${fmt(list.length)} crafted ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'}${list.length === 1 ? '' : 's'} that nobody is wearing? Each goes back into the materials and gold it cost.`)) break;
       const r = uncraftAll(slot); notify(`${fmt(r.n)} uncrafted: ${uncraftText(r.mats, r.res)}.`, 'good'); if (window.Sound) Sound.play('build'); break; }
     case 'equip': err = equip(CS.id, +id); if (!err && window.Sound) Sound.play('good'); break;
@@ -402,7 +403,7 @@ function csAct(a, id, el) {
     case 'gallnone': if (confirm('Take the gear off every commander at home?')) notify(`${unequipEveryone()} pieces back in the armory.`); break;
     case 'salvage': { const it = itemById(+id); if (it && (it.rar < 3 || confirm(`Salvage ${it.name}? It cannot be undone.`))) { const v = salvageValue(it); err = salvage(+id); if (!err) notify(`Salvaged for ${Object.entries(v).map(([k, n]) => fmt(Math.round(n)) + ' ' + k).join(', ')}.`, 'good'); } break; }
     case 'reforge': err = reforge(+id); if (!err && window.Sound) Sound.play('build'); break;
-    case 'forge': { const r = forge(id, cmdDef(CS.id).spec); if (r.err) err = r.err; else { notify(`The Forge made ${r.it.name} (${GRAR[r.it.rar].name}).`, 'good'); CS.newItem = r.it.id; } break; }
+    case 'forge': { const r = forge(id, cmdDef(CS.id).spec); if (r.err) err = r.err; else if (!r.salvaged) { notify(`The Forge made ${r.it.name} (${GRAR[r.it.rar].name}).`, 'good'); CS.newItem = r.it.id; } break; }
     case 'trainpane': CS.pane = 'train'; break;
     case 'drillkind': CS.drillOpt = { ...(CS.drillOpt || {}), kind: id, hours: DRILLS[id].hours[0] }; break;
     case 'drillhours': CS.drillOpt.hours = +id; break;
@@ -676,10 +677,10 @@ function trainPanel(id) {
 }
 function armoryPane() {
   const c = cmdState(CS.id), slot = CS.gslot, items = gearState().items.filter(i => !slot || i.slot === slot).sort((a, b) => (b.by === CS.id) - (a.by === CS.id) || b.rar - a.rar || b.plus - a.plus);
-  const cost = forgeCost(), shown = items.slice(0, CS.gshow || 40), nUn = items.filter(canUncraft).length;
+  const cost = forgeCost(), shown = items.slice(0, CS.gshow || 40), nUn = items.filter(i => canUncraft(i) && !i.lock).length;
   return `<div class="cs-insp"><div class="h" style="font-size:17px">Armory${slot ? ' · ' + GSLOT[slot].name : ''} <span class="dim small">${fmt(items.length)} piece${items.length === 1 ? '' : 's'}</span></div>
     <div class="subnav" style="margin:6px 0"><button class="${!slot ? 'on' : ''}" data-cs="armory">All</button>${Object.entries(GSLOT).map(([s, S]) => `<button class="${slot === s ? 'on' : ''}" data-cs="armory" data-id="${s}">${S.icon} ${S.name}</button>`).join('')}</div>
-    <div class="row" style="gap:4px;margin:4px 0 6px"><button class="btn sm grn" data-cs="gauto">Auto-equip ${cmdDef(CS.id).name.split(' ')[0]}</button><button class="btn ghost sm" data-cs="gall" title="Every commander at home picks from the whole armory, Legendary first">Auto-equip all heroes</button><button class="btn ghost sm" data-cs="gallnone">Unequip all heroes</button>${nUn ? `<button class="btn ghost sm" data-cs="uncraftall" data-id="${slot || ''}" title="Every crafted ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'} nobody is wearing goes back into its materials and gold">⟲ Uncraft ${fmt(nUn)} crafted</button>` : ''}</div>
+    <div class="row" style="gap:4px;margin:4px 0 6px"><button class="btn sm grn" data-cs="gauto">Auto-equip ${cmdDef(CS.id).name.split(' ')[0]}</button><button class="btn ghost sm" data-cs="gall" title="Every commander at home picks from the whole armory, Legendary first">Auto-equip all heroes</button><button class="btn ghost sm" data-cs="gallnone">Unequip all heroes</button><button class="btn ghost sm" data-cs="fullarmory">⛨ Full Armory</button>${nUn ? `<button class="btn ghost sm" data-cs="uncraftall" data-id="${slot || ''}" title="Every crafted ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'} nobody is wearing goes back into its materials and gold">⟲ Uncraft ${fmt(nUn)} crafted</button>` : ''}</div>
     <div class="gforge"><div class="small"><b>The Forge</b> · makes a random ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'}${slot === 'weapon' ? ` for ${LINE_NAME[cmdDef(CS.id).spec]}` : ''}. Better odds at higher City Levels; every 10th piece is blessed. Or craft exactly what you want: <button class="btn ghost xs" data-cb2="open" data-v="${slot || 'armor'}">⚒ Crafting bench</button></div>${costHTML(cost)}
       <div class="row" style="gap:4px;flex-wrap:wrap">${(slot ? [slot] : Object.keys(GSLOT)).map(s => `<button class="btn sm" data-cs="forge" data-id="${s}" ${afford(cost) ? '' : 'disabled'}>Forge ${GSLOT[s].name.toLowerCase()}</button>`).join('')}</div></div>
     ${items.length ? shown.map(it => itemCard(it, it.by === CS.id ? undefined : itemById((c.eq || {})[it.slot]) || null)).join('') + (items.length > shown.length ? `<button class="btn ghost sm" style="width:100%;margin-top:6px" data-cs="gmore">Show ${Math.min(40, items.length - shown.length)} more (${fmt(items.length - shown.length)} left)</button>` : '') : '<div class="dim small" style="margin-top:8px">No equipment yet. Marauder camps drop pieces, and the Forge makes them.</div>'}

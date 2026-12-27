@@ -925,6 +925,7 @@ async function boot() {
   addEventListener('beforeunload', () => saveGame('auto'));
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame('auto'); });
   $('#saveChip').onclick = () => openSaves();
+  $('#armoryChip').onclick = () => openArmory();
   window.G_ = () => G;
   $('#tutBtn').onclick = () => Tut.menu();
   setTimeout(() => Tut.boot(), 1600);

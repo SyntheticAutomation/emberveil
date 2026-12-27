@@ -142,6 +142,7 @@ function reforge(itemId) { const it = itemById(itemId); if (!it) return 'No such
 on('campWin', ({ lvl }) => {
   if (Math.random() > .18 + .025 * lvl) return;
   const it = makeItem(pick(Object.keys(GSLOT)), gearRarity(lvl * .06 - .1));
+  if (typeof autoSalvageDrop === 'function' && autoSalvageDrop(it, 'camp')) return;
   notify(`Spoils of war: ${it.name} (${GRAR[it.rar].name}). Equip it in a commander's Studio.`, 'good');
 });
 

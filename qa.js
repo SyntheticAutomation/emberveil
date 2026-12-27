@@ -554,6 +554,23 @@ const QA = (() => {
       const old = craft('helm', { glass: 0, iron: 0, pelt: 0, scrap: 0, silk: 0, leather: 1 }).it; delete old.recipe; const v = uncraftValue(old); if (Object.values(v.mats).reduce((x, y) => x + y, 0) !== CRAFT_MAX) throw 'a piece without a recipe should give a full load back';
     } finally { const o = JSON.parse(snap); G.mats = o.m; G.gear = o.g; G.res = o.res; G.prog.stats = o.st; G.cmds.forEach((c, i) => c.eq = o.eq[i]); }
   });
+  test('Fixes', 'Armory: top-bar link opens it; auto-salvage takes new Legendary camp and Forge pieces, honours locks, sets and the off switch', () => {
+    const snap = JSON.stringify({ g: G.gear, res: G.res, m: G.mats, st: G.prog.stats, eq: G.cmds.map(c => c.eq), AR }), _gr = gearRarity, _rnd = Math.random;
+    try {
+      document.getElementById('armoryChip').click(); if (!armoryOpen() || !document.querySelector('#armory .ar-slots')) throw 'the Armory did not open from the top bar';
+      G.res.wood = G.res.stone = G.res.gold = 1e9; const R = arRules(); R.rar = [false, false, false, false, false]; R.sets = false; R.ups = false;
+      gearRarity = () => 4; Math.random = () => .01;
+      let n0 = gearState().items.length; emit('campWin', { lvl: 10 }); if (gearState().items.length !== n0 + 1) throw 'with the rules off a drop should be kept';
+      R.rar[4] = true; n0 = gearState().items.length; const g0 = G.res.gold; emit('campWin', { lvl: 10 }); if (gearState().items.length !== n0) throw 'a Legendary drop was not auto-salvaged'; if (G.res.gold <= g0) throw 'nothing came back';
+      const f = forge('weapon', 'spear'); if (!f.salvaged || itemById(f.it.id)) throw 'a Legendary Forge piece was not auto-salvaged';
+      Math.random = _rnd; gearRarity = _gr;
+      const a = makeItem('helm', 4), b = makeItem('helm', 4), c = makeItem('helm', 3); a.lock = true; b.set = Object.keys(GSETS)[0];
+      if (arMatches(a)) throw 'a locked piece matched'; if (!arMatches(b)) throw 'a Legendary set piece should match unless sets are kept'; if (arMatches(c)) throw 'an Epic matched a Legendary-only rule';
+      R.sets = true; if (arMatches(b)) throw 'Keep set pieces ignored';
+      const k = makeItem('armor', 4); k.crafted = true; if (arMatches(k)) throw 'a crafted piece matched';
+      openArmory(); if (!document.querySelector('#armory .ar-it.doomed') && gearState().items.some(arMatches)) throw 'matching pieces are not marked';
+    } finally { Math.random = _rnd; gearRarity = _gr; closeArmory(); const o = JSON.parse(snap); G.gear = o.g; G.res = o.res; G.mats = o.m; G.prog.stats = o.st; G.cmds.forEach((c, i) => c.eq = o.eq[i]); Object.assign(AR, o.AR); }
+  });
   test('Fixes', 'Equip all stays fast with a big armory (600 pieces, every commander)', () => {
     const snap = JSON.stringify({ g: G.gear, eq: G.cmds.map(c => c.eq) });
     try { const S = gearState(); for (let i = 0; i < 600; i++) { makeItem(pick(Object.keys(GSLOT)), i % 5, null); }
