@@ -43,7 +43,7 @@ function craft(slot, load, line) {
   if (st && rar >= 1 && Math.random() < st.chance) { it.set = st.set; it.name = `${GSETS[st.set].name} ${it.name.split(' ').slice(-1)[0]}`; }
   else if (it.set && !st) { /* a random set from makeItem stays */ }
   if (master) { it.master = true; it.name = 'Masterwork ' + it.name; }
-  it.crafted = true; G.prog.stats.crafted = (G.prog.stats.crafted || 0) + 1;
+  it.crafted = true; it.recipe = { mats: { ...load }, gold: c.gold }; G.prog.stats.crafted = (G.prog.stats.crafted || 0) + 1;
   return { it, master };
 }
 
@@ -69,6 +69,33 @@ on('campWin', ({ lvl, camp }) => {
     return null;
   };
 }
+
+/* ---------- uncrafting: a crafted piece goes back into exactly what it cost ---------- */
+// pieces crafted before recipes were kept get a full load back: ten of their set's material, or two of each common one
+function craftRecipe(it) {
+  if (it.recipe) return it.recipe;
+  const setMat = it.set && Object.keys(MATS).find(k => MATS[k].set === it.set), mats = {};
+  if (setMat) mats[setMat] = CRAFT_MAX; else for (const k of ['pelt', 'scrap', 'iron', 'leather', 'silk']) mats[k] = CRAFT_MAX / 5;
+  return { mats, gold: craftCost().gold, est: true };
+}
+// what reforging it cost, step by step (+0→+1 … )
+function reforgeSpent(it) { const out = {}; for (let p = 0; p < (it.plus || 0); p++) for (const [k, v] of Object.entries(reforgeCost({ ...it, plus: p }))) out[k] = (out[k] || 0) + v; return out; }
+function uncraftValue(it) { const R = craftRecipe(it), res = { ...reforgeSpent(it) }; res.gold = (res.gold || 0) + R.gold; return { mats: R.mats, res, est: !!R.est }; }
+const canUncraft = it => it && it.crafted && !it.by;
+function uncraft(itemId) {
+  const it = itemById(itemId); if (!it) return 'No such item.'; if (!it.crafted) return 'Only crafted pieces can be uncrafted.'; if (it.by) return 'Unequip it first.';
+  const v = uncraftValue(it); for (const k in v.mats) giveMat(k, v.mats[k]); for (const k in v.res) G.res[k] = (G.res[k] || 0) + v.res[k];
+  gearState().items.splice(gearState().items.indexOf(it), 1); G.prog.stats.uncrafted = (G.prog.stats.uncrafted || 0) + 1; return null;
+}
+// every unworn crafted piece (of one slot, or all): returns the totals
+function uncraftAll(slot) {
+  const list = gearState().items.filter(i => canUncraft(i) && (!slot || i.slot === slot)), mats = {}, res = {}; let est = 0;
+  for (const it of list) { const v = uncraftValue(it); for (const k in v.mats) mats[k] = (mats[k] || 0) + v.mats[k]; for (const k in v.res) res[k] = (res[k] || 0) + v.res[k]; if (v.est) est++; }
+  const keep = new Set(list); for (const k in mats) giveMat(k, mats[k]); for (const k in res) G.res[k] = (G.res[k] || 0) + res[k];
+  const S = gearState(); S.items = S.items.filter(i => !keep.has(i)); G.prog.stats.uncrafted = (G.prog.stats.uncrafted || 0) + list.length;
+  return { n: list.length, mats, res, est };
+}
+const uncraftText = (mats, res) => [...Object.entries(mats).filter(([, n]) => n > 0).map(([k, n]) => `${MATS[k].icon} ${fmt(n)} ${MATS[k].name}`), ...Object.entries(res).filter(([, n]) => n > 0).map(([k, n]) => `${fmt(Math.round(n))} ${k}`)].join(', ');
 
 /* ---------- the bench ---------- */
 const CB2 = { slot: 'armor', load: {}, last: null };
@@ -106,7 +133,7 @@ function benchHTML() {
     <div class="cb2-oddl">${GRAR.map((R, i) => `<span class="r${i}t">${R.name} <b>${pc(odds[i])}</b></span>`).join('')}</div>
     <div class="dim small cb2-note">${n}/${CRAFT_MAX} materials${st ? ` · <b>${Math.round(st.chance * 100)}%</b> ${GSETS[st.set].name} set` : ' · 3+ of one kind steers its set'} · ${Math.round(MASTERWORK * 100)}% Masterwork</div>
     ${last}
-    <div class="cb2-foot"><button class="btn ghost sm" data-cb2="best">Best load</button><button class="btn sm" data-cb2="craft" ${n && afford(c) ? '' : 'disabled'}>⚒ Craft ${slot === 'any' ? GSLOT[one].name.toLowerCase() : 'one'}</button><button class="btn grn sm" data-cb2="all" ${all ? '' : 'disabled'} title="Crafts with the best materials first, ten at a time, until the materials or gold run out">⚡ Craft all${all ? ' · ' + all : ''}</button></div></div>`;
+    <div class="cb2-foot"><button class="btn ghost sm" data-cb2="best">Best load</button><button class="btn sm" data-cb2="craft" ${n && afford(c) ? '' : 'disabled'}>⚒ Craft ${slot === 'any' ? GSLOT[one].name.toLowerCase() : 'one'}</button><button class="btn grn sm" data-cb2="all" ${all ? '' : 'disabled'} title="Crafts with the best materials first, ten at a time, until the materials or gold run out">⚡ Craft all${all ? ` · ${fmt(all)} ${slot === 'any' ? 'mixed' : GSLOT[slot].name.toLowerCase()}` : ''}</button></div></div>`;
 }
 function openBench(slot) {
   if (slot) CB2.slot = slot; let el = document.getElementById('craftBench');

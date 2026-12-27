@@ -89,15 +89,23 @@ function setValue(cid, set, n) { const S = GSETS[set]; return SET_PREF * ((n >= 
 // the best loadout for a commander from a pool: the best piece per slot, or the best set loadout (each set tried
 // with as many of its pieces as the pool has, the other slots filled with the best piece left), whichever scores higher
 function bestLoadout(cid, pool) {
-  const by = {}; for (const s in GSLOT) by[s] = pool.filter(i => i.slot === s).sort((a, b) => itemValue(cid, b) - itemValue(cid, a));
-  const score = L => { let v = 0; const sets = {}; for (const s in L) { v += itemValue(cid, L[s]); if (L[s].set) sets[L[s].set] = (sets[L[s].set] || 0) + 1; } for (const k in sets) v += setValue(cid, k, sets[k]); return v; };
-  const plain = {}; for (const s in by) if (by[s][0]) plain[s] = by[s][0];
-  let best = plain, bv = score(plain);
+  // one pass per slot: the best piece, and the best piece of each set (values computed once per piece)
+  const W = {}, w = k => (k in W ? W[k] : (W[k] = gearWeight(cid, k) / gearBase(k)));
+  const val = it => { const k = 1 + .1 * (it.plus || 0); let v = 0; for (const st in it.stats) v += w(st) * it.stats[st] * k; return v; };
+  const top = {}, topSet = {};
+  for (const it of pool) { const v = val(it), s = it.slot;
+    if (!top[s] || v > top[s].v) top[s] = { it, v };
+    if (it.set) { const T = (topSet[it.set] ||= {}); if (!T[s] || v > T[s].v) T[s] = { it, v }; } }
+  const SV = {}, sv = (set, n) => { const key = set + n; return key in SV ? SV[key] : (SV[key] = setValue(cid, set, n)); };
+  const score = L => { let v = 0; const sets = {}; for (const s in L) { v += L[s].v; if (L[s].it.set) sets[L[s].it.set] = (sets[L[s].it.set] || 0) + 1; } for (const k in sets) v += sv(k, sets[k]); return v; };
+  const out = L => { const o = {}; for (const s in L) o[s] = L[s].it; return o; };
+  let best = top, bv = score(top);
   for (const set in GSETS) {
-    const L = {}; for (const s in by) { const p = by[s].find(i => i.set === set) || by[s][0]; if (p) L[s] = p; }
+    const T = topSet[set]; if (!T) continue;
+    const L = {}; for (const s in top) L[s] = T[s] || top[s];
     const v = score(L); if (v > bv + 1e-9) { best = L; bv = v; }
   }
-  return best;
+  return out(best);
 }
 const canGear = c => c && !c.busy;
 function unequipAll(cid) { const c = cmdState(cid); if (!c) return 'Not recruited.'; if (!canGear(c)) return `${cmdDef(cid).name.split(' ')[0]} is away. Change equipment when they return.`; for (const s in (c.eq || {})) unequip(cid, s); return null; }

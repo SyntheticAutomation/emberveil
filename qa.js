@@ -536,6 +536,30 @@ const QA = (() => {
     Cloud._renew.reset(); const st = Cloud._renew.state(); if (st.autoFail || st.asking) throw 'starts failed';
     if (document.getElementById('cloudChip') && !Cloud._renew.state().autoFail) throw 'Reconnect shown before any try';
   });
+  test('Fixes', 'Uncraft: a crafted piece goes back into exactly the materials and gold it cost, reforging included; Uncraft all skips worn pieces', () => {
+    const snap = JSON.stringify({ m: G.mats, g: G.gear, res: G.res, st: G.prog.stats, eq: G.cmds.map(c => c.eq) });
+    try {
+      G.mats = { pelt: 0, scrap: 0, iron: 7, leather: 3, silk: 0, glass: 2 }; G.res.gold = 1e9; G.res.stone = 1e9;
+      const m0 = { ...G.mats }, g0 = G.res.gold, s0 = G.res.stone;
+      const r = craft('armor', { iron: 5, glass: 2 }); if (r.err) throw r.err; if (!r.it.recipe || r.it.recipe.mats.iron !== 5) throw 'no recipe kept';
+      reforge(r.it.id); reforge(r.it.id); if (r.it.plus !== 2) throw 'reforge failed';
+      if (uncraft(r.it.id)) throw 'uncraft refused'; if (itemById(r.it.id)) throw 'piece still in the armory';
+      for (const k in m0) if (G.mats[k] !== m0[k]) throw `${k}: ${G.mats[k]} back, had ${m0[k]}`;
+      if (Math.abs(G.res.gold - g0) > 1e-6 || Math.abs(G.res.stone - s0) > 1e-6) throw 'gold or stone not returned in full';
+      const f = forge('weapon', 'spear'); if (!f.err && !uncraft(f.it.id)) throw 'a forged piece was uncrafted';
+      const a = craft('armor', { iron: 2 }).it, b = craft('armor', { leather: 3 }).it, c = G.cmds.find(x => !x.busy);
+      if (c) equip(c.id, a.id); const n0 = gearState().items.length, R = uncraftAll('armor');
+      if (c && !itemById(a.id)) throw 'a worn piece was uncrafted'; if (itemById(b.id)) throw 'Uncraft all missed a piece';
+      if (gearState().items.length !== n0 - R.n) throw 'count mismatch';
+      const old = craft('helm', { glass: 0, iron: 0, pelt: 0, scrap: 0, silk: 0, leather: 1 }).it; delete old.recipe; const v = uncraftValue(old); if (Object.values(v.mats).reduce((x, y) => x + y, 0) !== CRAFT_MAX) throw 'a piece without a recipe should give a full load back';
+    } finally { const o = JSON.parse(snap); G.mats = o.m; G.gear = o.g; G.res = o.res; G.prog.stats = o.st; G.cmds.forEach((c, i) => c.eq = o.eq[i]); }
+  });
+  test('Fixes', 'Equip all stays fast with a big armory (600 pieces, every commander)', () => {
+    const snap = JSON.stringify({ g: G.gear, eq: G.cmds.map(c => c.eq) });
+    try { const S = gearState(); for (let i = 0; i < 600; i++) { makeItem(pick(Object.keys(GSLOT)), i % 5, null); }
+      const t = performance.now(); autoEquipAll(); const ms = performance.now() - t; if (ms > 250) throw `took ${Math.round(ms)} ms`; }
+    finally { const o = JSON.parse(snap); G.gear = o.g; G.cmds.forEach((c, i) => c.eq = o.eq[i]); }
+  });
   test('Fixes', 'Craft all: best materials first, ten at a time, until materials or gold run out', () => {
     const snap = JSON.stringify({ m: G.mats, g: G.gear, gold: G.res.gold, cr: G.prog.stats.crafted, last: CB2.last, slot: CB2.slot });
     try {

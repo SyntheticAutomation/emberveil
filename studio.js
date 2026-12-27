@@ -363,7 +363,7 @@ function csAct(a, id, el) {
       if (!superset) { if (c.respec === todayKey()) { err = 'This plan removes points, which needs the free daily respec, and it is used today.'; break; } c.respec = todayKey(); }
       c.tal = JSON.parse(JSON.stringify(P)); CS.plan = null; CS.undo = []; CS.redo = []; notify('Plan applied.', 'good'); break;
     }
-    case 'respec': err = talentRespec(CS.id); break;
+    case 'respec': err = talentRespec(CS.id); if (!err) { CS.plan = null; CS.undo = []; CS.redo = []; CS.mview = 'road'; CS.pane = 'node'; CS.resetFx = true; } break;
     case 'bsave': { const name = prompt('Name this build:', `${JOURNEY[CS.tree].title.replace(/^The /, '')} ${((c.builds || []).length + 1)}`); if (!name) return; c.builds ||= []; c.builds.push({ name: name.slice(0, 40), tal: JSON.parse(JSON.stringify(csTal())), v: TALENT_V, at: Date.now() }); notify(`Saved “${name}”.`, 'good'); break; }
     case 'bdup': { const i = +document.querySelector('[data-cs-in="build"]').value; const b = (c.builds || [])[isNaN(i) ? 0 : i]; if (b) c.builds.push({ ...JSON.parse(JSON.stringify(b)), name: b.name + ' (copy)', at: Date.now() }); break; }
     case 'bdel': { const v = document.querySelector('[data-cs-in="build"]').value; if (v === '') { err = 'Pick a saved build first.'; break; } const b = c.builds[+v]; if (b && confirm(`Delete the build “${b.name}”?`)) c.builds.splice(+v, 1); break; }
@@ -388,7 +388,12 @@ function csAct(a, id, el) {
     case 'balrun': el.disabled = true; el.textContent = 'Simulating every commander…'; setTimeout(() => { CS.bal = balanceReport(40); renderStudio(); }, 30); return;
     case 'sagacopy': try { navigator.clipboard.writeText(sagaText(CS.id).join('\n\n')); notify('Saga copied.', 'good'); } catch (e) { } return;
     case 'slot': CS.pane = 'gear'; CS.gslot = id; break;
-    case 'armory': CS.pane = 'gear'; CS.gslot = id || null; break;
+    case 'armory': CS.pane = 'gear'; CS.gslot = id || null; CS.gshow = 40; break;
+    case 'gmore': CS.gshow = (CS.gshow || 40) + 40; break;
+    case 'uncraft': { const it = itemById(+id), v = it && uncraftValue(it); err = uncraft(+id); if (!err) { notify(`Uncrafted into ${uncraftText(v.mats, v.res)}.`, 'good'); if (window.Sound) Sound.play('build'); } break; }
+    case 'uncraftall': { const slot = id || null, list = gearState().items.filter(i => canUncraft(i) && (!slot || i.slot === slot)); if (!list.length) break;
+      if (!confirm(`Uncraft ${fmt(list.length)} crafted ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'}${list.length === 1 ? '' : 's'} that nobody is wearing? Each goes back into the materials and gold it cost.`)) break;
+      const r = uncraftAll(slot); notify(`${fmt(r.n)} uncrafted: ${uncraftText(r.mats, r.res)}.`, 'good'); if (window.Sound) Sound.play('build'); break; }
     case 'equip': err = equip(CS.id, +id); if (!err && window.Sound) Sound.play('good'); break;
     case 'unequip': err = unequip(CS.id, id); break;
     case 'gauto': { const r = autoEquip(CS.id); if (r.err || typeof r === 'string') err = r; else { notify(r.n ? `${r.n} piece${r.n > 1 ? 's' : ''} changed.` : 'Already wearing the best free gear.', 'good'); if (r.n && window.Sound) Sound.play('good'); } break; }
@@ -407,9 +412,17 @@ function csAct(a, id, el) {
   if (err) notify(err, 'bad');
   renderStudio();
   if (a === 'learn' || a === 'sel') csReveal(treeOf(CS.id, CS.tree).find(n => n.id === CS.sel));
+  if (CS.resetFx) { CS.resetFx = false; csRewind(); }
+}
+// after a respec: the view glides back to the first stop while the road dims and relights from the start
+function csRewind() {
+  const nodes = treeOf(CS.id, CS.tree), first = nodes.slice().sort((a, b) => a.step - b.step)[0]; if (!first) return;
+  CS.sel = first.id; renderStudio();
+  const w = document.querySelector('#cstudio .cs-world'); if (w && !CS.rm) { w.classList.remove('cs-rewind'); void w.offsetWidth; w.classList.add('cs-rewind'); setTimeout(() => w.classList.remove('cs-rewind'), 1300); }
+  csReveal(first, true, CS.rm ? 0 : 1100);
 }
 // keep the selected stop on screen: pan to it (smoothly) when it is near or past the edge of the view
-function csReveal(n, force) {
+function csReveal(n, force, ms = 280) {
   const v = document.querySelector('#cstudio .cs-view'); if (!v || !n || CS.mview !== 'road') return;
   const [x, y] = csNodePos(n), sx = CS.px + x * CS.zoom, sy = CS.py + y * CS.zoom, m = 70;
   if (!force && sx > m && sx < v.clientWidth - m && sy > m && sy < v.clientHeight - m) return;
@@ -417,7 +430,7 @@ function csReveal(n, force) {
   cancelAnimationFrame(CS._anim);
   if (CS.rm) { CS.px = tx; CS.py = ty; return csApplyView(); }
   const x0 = CS.px, y0 = CS.py, t0 = performance.now();
-  const f = now => { const k = Math.min(1, (now - t0) / 280), e = 1 - Math.pow(1 - k, 3); CS.px = x0 + (tx - x0) * e; CS.py = y0 + (ty - y0) * e; csApplyView(); if (k < 1) CS._anim = requestAnimationFrame(f); };
+  const f = now => { const k = Math.min(1, (now - t0) / ms), e = ms > 400 ? (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2) : 1 - Math.pow(1 - k, 3); CS.px = x0 + (tx - x0) * e; CS.py = y0 + (ty - y0) * e; csApplyView(); if (k < 1) CS._anim = requestAnimationFrame(f); };
   CS._anim = requestAnimationFrame(f);
 }
 
@@ -647,7 +660,7 @@ function itemCard(it, cmp) {
     ${delta && !(it.by && it.by !== CS.id) ? `<div class="small gdelta">vs equipped: ${delta}</div>` : ''}${it.by && it.by !== CS.id ? `<div class="dim small">Worn by ${cmdDef(it.by) ? cmdDef(it.by).name : it.by}</div>` : ''}
     <div class="row" style="gap:4px;margin-top:4px">${it.by === CS.id ? `<button class="btn ghost sm" data-cs="unequip" data-id="${it.slot}">Unequip</button>` : it.by ? '' : `<button class="btn sm" data-cs="equip" data-id="${it.id}">Equip</button>`}
       ${it.plus < 5 ? `<button class="btn ghost sm" data-cs="reforge" data-id="${it.id}" title="${Object.entries(reforgeCost(it)).map(([k, v]) => fmt(v) + ' ' + k).join(', ')}">Reforge +${it.plus + 1}</button>` : ''}
-      ${!it.by ? `<button class="btn ghost sm" data-cs="salvage" data-id="${it.id}">Salvage</button>` : ''}</div></div>`;
+      ${!it.by ? `<button class="btn ghost sm" data-cs="salvage" data-id="${it.id}">Salvage</button>` : ''}${canUncraft(it) ? `<button class="btn ghost sm" data-cs="uncraft" data-id="${it.id}" title="Back into ${uncraftText(uncraftValue(it).mats, uncraftValue(it).res)}">⟲ Uncraft</button>` : ''}</div></div>`;
 }
 function gearPanel(id) {
   const c = cmdState(id), sets = setCounts(id);
@@ -663,13 +676,13 @@ function trainPanel(id) {
 }
 function armoryPane() {
   const c = cmdState(CS.id), slot = CS.gslot, items = gearState().items.filter(i => !slot || i.slot === slot).sort((a, b) => (b.by === CS.id) - (a.by === CS.id) || b.rar - a.rar || b.plus - a.plus);
-  const cost = forgeCost();
-  return `<div class="cs-insp"><div class="h" style="font-size:17px">Armory${slot ? ' · ' + GSLOT[slot].name : ''}</div>
+  const cost = forgeCost(), shown = items.slice(0, CS.gshow || 40), nUn = items.filter(canUncraft).length;
+  return `<div class="cs-insp"><div class="h" style="font-size:17px">Armory${slot ? ' · ' + GSLOT[slot].name : ''} <span class="dim small">${fmt(items.length)} piece${items.length === 1 ? '' : 's'}</span></div>
     <div class="subnav" style="margin:6px 0"><button class="${!slot ? 'on' : ''}" data-cs="armory">All</button>${Object.entries(GSLOT).map(([s, S]) => `<button class="${slot === s ? 'on' : ''}" data-cs="armory" data-id="${s}">${S.icon} ${S.name}</button>`).join('')}</div>
-    <div class="row" style="gap:4px;margin:4px 0 6px"><button class="btn sm grn" data-cs="gauto">Auto-equip ${cmdDef(CS.id).name.split(' ')[0]}</button><button class="btn ghost sm" data-cs="gall" title="Every commander at home picks from the whole armory, Legendary first">Auto-equip all heroes</button><button class="btn ghost sm" data-cs="gallnone">Unequip all heroes</button></div>
+    <div class="row" style="gap:4px;margin:4px 0 6px"><button class="btn sm grn" data-cs="gauto">Auto-equip ${cmdDef(CS.id).name.split(' ')[0]}</button><button class="btn ghost sm" data-cs="gall" title="Every commander at home picks from the whole armory, Legendary first">Auto-equip all heroes</button><button class="btn ghost sm" data-cs="gallnone">Unequip all heroes</button>${nUn ? `<button class="btn ghost sm" data-cs="uncraftall" data-id="${slot || ''}" title="Every crafted ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'} nobody is wearing goes back into its materials and gold">⟲ Uncraft ${fmt(nUn)} crafted</button>` : ''}</div>
     <div class="gforge"><div class="small"><b>The Forge</b> · makes a random ${slot ? GSLOT[slot].name.toLowerCase() : 'piece'}${slot === 'weapon' ? ` for ${LINE_NAME[cmdDef(CS.id).spec]}` : ''}. Better odds at higher City Levels; every 10th piece is blessed. Or craft exactly what you want: <button class="btn ghost xs" data-cb2="open" data-v="${slot || 'armor'}">⚒ Crafting bench</button></div>${costHTML(cost)}
       <div class="row" style="gap:4px;flex-wrap:wrap">${(slot ? [slot] : Object.keys(GSLOT)).map(s => `<button class="btn sm" data-cs="forge" data-id="${s}" ${afford(cost) ? '' : 'disabled'}>Forge ${GSLOT[s].name.toLowerCase()}</button>`).join('')}</div></div>
-    ${items.length ? items.map(it => itemCard(it, it.by === CS.id ? undefined : itemById((c.eq || {})[it.slot]) || null)).join('') : '<div class="dim small" style="margin-top:8px">No equipment yet. Marauder camps drop pieces, and the Forge makes them.</div>'}
+    ${items.length ? shown.map(it => itemCard(it, it.by === CS.id ? undefined : itemById((c.eq || {})[it.slot]) || null)).join('') + (items.length > shown.length ? `<button class="btn ghost sm" style="width:100%;margin-top:6px" data-cs="gmore">Show ${Math.min(40, items.length - shown.length)} more (${fmt(items.length - shown.length)} left)</button>` : '') : '<div class="dim small" style="margin-top:8px">No equipment yet. Marauder camps drop pieces, and the Forge makes them.</div>'}
     <div class="sect">Sets</div>${Object.values(GSETS).map(S => `<div class="small"><b>${S.name}</b>: 2 · ${S.text2}; 4 · ${S.text4}</div>`).join('')}</div>`;
 }
 function trainPane() {

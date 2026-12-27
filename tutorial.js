@@ -201,6 +201,10 @@ const Tut = (() => {
     { title: 'Not yet recruited', enter: () => { closeModal(); UI.csub = 'roster'; UI.rfilt = 'all'; UI.rlock = true; setTab('cmd'); renderPanel(true); }, target: () => vis('.lkhead') || vis('#tabBody'), text: 'Every commander you don\'t have yet sits below your roster, greyed. <b>Hide</b> folds the list away.' },
     { title: 'Preview one', target: () => vis('.lktile') || vis('#tabBody'), text: 'Tap one to see their line, duty, signature and <b>how to recruit</b> them, with your progress.', final: true },
   ];
+  const UNCRAFT_T = [
+    { title: 'Uncraft', enter: () => { closeBench(); closeModal(); studioPane('gear')(); }, target: () => vis('#cstudio [data-cs=uncraft]') || vis('#cstudio .cs-right') || vis('#cstudio'), text: 'A crafted piece nobody wears can go back into the <b>materials and gold</b> it cost, reforging included.' },
+    { title: 'All at once', target: () => vis('#cstudio [data-cs=uncraftall]') || vis('#cstudio .cs-right') || vis('#cstudio'), text: '<b>⟲ Uncraft</b> beside the auto-equip buttons does every unworn crafted piece of the slot you are viewing.', final: true, done: () => closeStudio() },
+  ];
   const PAIRBEST_T = [
     { title: 'The best pair, by battle', enter: () => { closeModal(); UI.asub = 'field'; setTab('army'); }, target: () => card('.cexped') || vis('#tabBody'), text: '<b>★ Best</b> picks the pair that wins the most simulated battles against the camp.' },
     { title: 'Strongest first', target: () => card('.cexped') || vis('#tabBody'), text: '<b>Strongest first</b> does the same. <b>Raise my best</b> and <b>Lowest level first</b> pair the commanders being raised.', final: true },
@@ -386,6 +390,7 @@ const Tut = (() => {
     xpcmds: { name: 'Commanders on expeditions', icon: '⚙', desc: 'Who Auto-expeditions send.', steps: XPC_T, when: () => !!el('#modalCard .xpcmds') },
     phone: { name: 'Playing on a phone', icon: '📱', desc: 'The bottom bar, map tools and gestures.', steps: PHONE_T, when: () => !UI.inCity && !!(window.Mobile && Mobile.on) },
     widerealm: { name: 'The realm map', icon: '🗺', desc: 'Zooming out, rival cities, long roads and the Spire.', steps: WIDE_T, when: () => !UI.inCity },
+    uncraft: { name: 'Uncrafting', icon: '⟲', desc: 'Crafted gear back into materials.', steps: UNCRAFT_T, when: () => gearState().items.some(i => i.crafted) },
     rlocked: { name: 'Commanders to find', icon: '🔒', desc: 'Previewing commanders you don\'t have yet.', steps: LOCK_T, when: () => UI.tab === 'cmd' && G.cmds.length < COMMANDERS.length },
     rostersort: { name: 'Sorting the roster', icon: '⇅', desc: 'Sorting your commanders.', steps: RSORT_T, when: () => G.cmds.length >= 2 && UI.tab === 'cmd' },
     pairbest: { name: 'The best pair, by battle', icon: '★', desc: 'How ★ Best picks a pair.', steps: PAIRBEST_T, when: () => G.cmds.length >= 3 && UI.tab === 'army' },
