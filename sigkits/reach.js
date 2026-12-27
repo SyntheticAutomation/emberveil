@@ -12,12 +12,12 @@ const pct = v => Math.round(v * 100) + '%';
 /* ---------------- Eadric: the ford ---------------- */
 defSig('eadric', {
   name: 'Hold the Ford', icon: '⛨', tag: 'Chokepoint', tags: ['outnumbered', 'counter', 'sacrifice'],
-  short: 'While the ford holds, a bigger enemy fights as if it were his size. A round costing him {.12} breaks it, and every round it held comes back as a counter-blow.',
+  short: 'While the ford holds, a larger enemy fights at his host\'s size. Losing {.12} in a round breaks the ford, releasing a counter-strike for every round it held.',
   tiers: {
-    1: 'The Ford: incoming losses shrink by how far the enemy outnumbers him. A {.12}+ round breaks it; each round it held returns as a counter-blow.',
-    3: 'Retake the crossing: once, if the round after the break goes his way, the ford holds again.',
-    5: 'Bodies in the water: when the ford would break, he can give {.03} of his host to hold it instead (twice a battle).',
-    6: 'Forty raiders: if the ford holds 4 rounds, it cannot break for the rest of the battle.',
+    1: 'The ford reduces losses based on how much the enemy outnumbers him. Losing {.12}+ in a round breaks it, triggering a counter-strike per round held.',
+    3: 'Once per battle, winning the round after the ford breaks restores it.',
+    5: 'Twice per battle, he can sacrifice {.03} of his host to prevent the ford from breaking.',
+    6: 'After holding for 4 rounds, the ford becomes unbreakable.',
   },
   start(K) { K.m.held = 0; K.m.open = true; K.m.spent = 0; K.log('⛨', 'The Ford', 'takes the crossing'); },
   round(K) { if (K.m.open) K.gauge('Rounds held', K.m.held); },
@@ -53,11 +53,11 @@ const wynnLoose = (K, why) => {
 };
 defSig('wynn', {
   name: 'The Last Arrow', icon: '➶', tag: 'One Shot', tags: ['finisher', 'morale', 'marks'],
-  short: 'Wynn holds a single arrow all battle and it grows each round she waits. She looses it the moment either host starts to break: to finish theirs, or to save her own.',
+  short: 'Wynn saves a single arrow that grows stronger each round. She fires when the enemy begins to break or her own host would rout.',
   tiers: {
-    1: 'One arrow, growing every round held. Loosed when the enemy falls below 60% or wavers, or to stop her own host from routing.',
-    3: 'Every round she holds it, she marks the enemy for others to finish.',
-    5: 'The arrow finds whoever calls their next move: it is smothered.',
+    1: 'The arrow grows stronger each round. It fires when the enemy falls below 60% or wavers, or when her own host would rout.',
+    3: 'She marks the enemy each round she holds the arrow.',
+    5: 'Firing the arrow also smothers the enemy\'s next move.',
     6: 'A second arrow is nocked once the first is gone.',
   },
   start(K) { K.m.held = 0; K.m.loosed = 0; K.m.nocked = true; },
@@ -76,12 +76,12 @@ defSig('wynn', {
 /* ---------------- Godric: the reeve's torch ---------------- */
 defSig('godric', {
   name: 'Reeve\'s Torch', icon: '🔥', tag: 'Boon-burner', tags: ['anti-buff', 'city', 'hexes'],
-  short: 'Godric burns what the enemy builds: their newest boon is answered by fire that cancels it and hits back. Against walls, he sets the walls themselves alight.',
+  short: 'Godric burns the enemy\'s newest boon, counters its effect and strikes with his engines. Against cities, he burns their walls throughout the battle.',
   tiers: {
-    1: 'Every 2 rounds, the enemy\'s newest boon is burned: a guard is matched by exposure, a rally by weakness, and his engines strike. Walls burn all battle.',
-    3: 'Rebuilt twice: the first two rounds that cost him {.08}+, his engines are back up and strike at once.',
-    5: 'A burned boon leaves ash: the enemy is exposed for 2 more rounds.',
-    6: 'He burns every live boon at once, not just the newest.',
+    1: 'Every 2 rounds, cancel the newest enemy boon. Counter guard with expose or rally with weaken, then strike. City walls burn throughout.',
+    3: 'The first two rounds costing him {.08}+ each trigger an engine strike the next round.',
+    5: 'Burning a boon exposes the enemy for 2 more rounds.',
+    6: 'Burns every active enemy boon at once.',
   },
   start(K) { K.m.cd = 0; K.m.burnt = 0; K.m.rebuilt = 0; K.m.seen = new WeakSet(); },
   round(K) {
@@ -108,12 +108,12 @@ defSig('godric', {
 /* ---------------- Hild: the ember road ---------------- */
 defSig('hild', {
   name: 'Ember Road', icon: '🕯', tag: 'Relighter', tags: ['copy', 'moves', 'thresholds'],
-  short: 'Hild carries an ember to every new line. Each time her host falls past another quarter of its strength, she lights a hearth there: her riders charge from it, and the last move her side made burns again.',
+  short: 'At each quarter of her host\'s lost strength, Hild lights a hearth, charges the enemy and repeats her side\'s latest move.',
   tiers: {
-    1: 'At 75%, 50% and 25% of her host she lights a hearth: a charge, and the latest move on her side fires again.',
-    3: 'She also lights one when the enemy falls past each quarter.',
-    5: 'Each hearth warms the host: morale rises with every lighting.',
-    6: 'She carries two embers: the last two moves fire again.',
+    1: 'At 75%, 50% and 25% strength, she lights a hearth, charges and repeats her side\'s latest move.',
+    3: 'She also lights a hearth whenever the enemy crosses one of these thresholds.',
+    5: 'Each hearth raises her host\'s morale.',
+    6: 'Each hearth repeats her side\'s last two moves.',
   },
   start(K) { K.m.mine = [.75, .5, .25]; K.m.theirs = [.75, .5, .25]; K.m.q = []; K.m.lit = 0; },
   move(K, e) {
@@ -139,12 +139,12 @@ defSig('hild', {
 /* ---------------- Ysolde: out of the burning ---------------- */
 defSig('ysolde', {
   name: 'Out of the Burning', icon: '🜂', tag: 'Rekindling', tags: ['below-30', 'raise', 'last-stand'],
-  short: 'When her host is all but ash, Ysolde walks out of the fire carrying it: the freshly fallen rise, and what is left of the host becomes Ember-Born, which cannot be ended for 3 rounds.',
+  short: 'Near defeat, Ysolde raises the recently fallen and transforms her host into the Ember-Born, which cannot be wiped out for 3 rounds.',
   tiers: {
-    1: 'Once, below 30% of her host: the fallen of the last 2 rounds rise, and the host cannot be ended for 3 rounds. Hexes on it burn off each round.',
-    3: 'The Ember-Born burn: they strike every round they stand.',
-    5: 'The fire she walked out of follows her: the enemy\'s delayed effects are pushed back and their host is exposed.',
-    6: 'She walks out twice: again below 12%.',
+    1: 'Once below 30% strength, raise the fallen of the last 2 rounds. The host cannot be wiped out for 3 rounds and sheds hexes each round.',
+    3: 'The Ember-Born strike the enemy every round.',
+    5: 'The transformation delays enemy effects and exposes their host.',
+    6: 'The transformation occurs again below 12% strength.',
   },
   start(K) { K.m.rec = [0, 0]; K.m.walks = 0; K.m.until = -1; },
   losses(K) { K.m.rec.push(K.lost); K.m.rec.shift(); },
@@ -168,12 +168,12 @@ defSig('ysolde', {
 /* ---------------- Corvin: hit and gone ---------------- */
 defSig('corvin', {
   name: 'Never Caught', icon: '⚡', tag: 'Hit-and-run', tags: ['riders', 'cadence', 'back-line'],
-  short: 'Corvin\'s riders raid every other round: they cut into the enemy\'s archers and engines and are gone before anything can catch them. Between raids they regroup, exposed.',
+  short: 'Corvin\'s riders raid every other round, striking enemy archers and siege while taking zero losses. They take extra losses during regrouping rounds.',
   tiers: {
-    1: 'Raid rounds: riders take no losses and cut into enemy archers and siege. Regroup rounds: riders take a little more.',
-    3: 'Every raid that bleeds the enemy more than him adds a storm cloud; at 3 clouds, lightning shakes their nerve.',
-    5: 'A raid right after the enemy makes a move rides the thunderhead and cuts twice as deep.',
-    6: 'Outriding the rain: on raid rounds his whole host is hard to catch, not just the riders.',
+    1: 'During raids, riders take zero losses and strike enemy archers and siege. During regrouping rounds, riders take extra losses.',
+    3: 'Each raid where the enemy loses more adds a storm cloud. At 3 clouds, lightning shakes enemy morale.',
+    5: 'A raid immediately following an enemy move deals double damage.',
+    6: 'During raids, his entire host becomes harder to hit.',
   },
   start(K) { K.m.clouds = 0; K.m.raids = 0; K.m.foeMoved = -9; },
   move(K, e) { if (e.ally === false) K.m.foeMoved = K.r; },
@@ -204,12 +204,12 @@ defSig('corvin', {
 /* ---------------- Maren: green shade ---------------- */
 defSig('maren', {
   name: 'The Green Canopy', icon: '🌳', tag: 'Canopy', tags: ['terrain', 'anti-archer', 'melee', 'duration'],
-  short: 'Maren brings the old wood down over the field. Under the canopy arrows lose their way and blades find each other; each round she opens one gap in the leaves, and only her archers know where it is.',
+  short: 'Maren\'s canopy reduces archer damage and increases melee damage on both sides. Her own archers shoot through a gap each round, bypassing the penalty.',
   tiers: {
     1: 'Under the canopy, archers on both sides deal less and melee deals more. Each round a gap opens for her own archers, who shoot through it unhindered.',
-    3: 'The wood thickens each round it stands: its pull on arrows grows.',
-    5: 'Through the gap: a round in which their archers outnumber hers, her archers loose a volley at theirs.',
-    6: 'The forest keeps her secrets: once, when her front line falls below a quarter, the canopy closes over her host for a round.',
+    3: 'The canopy reduces archer damage further each round.',
+    5: 'Whenever enemy archers outnumber hers, her archers fire a volley at them.',
+    6: 'Once, when her front line falls below a quarter, the canopy shelters her host for a round.',
   },
   start(K) { K.m.thick = 0; K.m.volleys = 0; },
   round(K) {
@@ -244,12 +244,12 @@ const oskarStance = (K, st, why) => {
 };
 defSig('oskar', {
   name: 'Wall and Engine', icon: '🧱', tag: 'Stance', tags: ['answer', 'stance', 'city'],
-  short: 'Oskar answers the enemy in stone. When they gather to strike, he walls the line; when they dig in, he turns the engines on them. Every enemy move flips him.',
+  short: 'Oskar switches between defensive and offensive stances in response to enemy moves. Attack moves raise his wall; defensive moves bring out his engines.',
   tiers: {
     1: 'Enemy attack moves raise the Mason\'s Wall (losses shrink); enemy defensive moves bring the Engine Line (his attack rises and they are exposed).',
-    3: 'Each switch knocks down what he built before: the rubble is thrown at the enemy.',
-    5: 'He built these walls: against a city, the Engine Line cuts much deeper.',
-    6: 'Every switch holds both stances for a round, and the same move can flip him again.',
+    3: 'Each stance switch strikes the enemy with rubble.',
+    5: 'The Engine Line deals increased damage against cities.',
+    6: 'Both stances remain active for a round after switching. The same move can trigger another switch.',
   },
   start(K) { K.m.st = null; K.m.sw = 0; K.m.until = -1; K.m.both = -1; },
   round(K) { if (K.r === 0) oskarStance(K, K.foeS.isCity ? 'breach' : 'bulwark', 'first stones'); },
@@ -265,12 +265,12 @@ defSig('oskar', {
 /* ---------------- Leofric: the king under the ember ---------------- */
 defSig('leofric', {
   name: 'The King Under the Ember', icon: '♔', tag: 'Return', tags: ['arrival', 'moves', 'delays', 'legend'],
-  short: 'Leofric is a legend until the embers call him. Every move on his side, every round and every fallen kinsman stokes them; when they blaze, the first king returns and his host fights under a living crown.',
+  short: 'Rounds, allied moves and fallen troops build embers. When enough embers gather or his host falls below half strength, Leofric returns as the king.',
   tiers: {
-    1: 'Embers fill from ally moves, rounds and fallen. At 10 or below half he returns: delays land at once, stronger; ally moves then earn royal commands.',
-    3: 'His return breaks the enemy\'s nerve, and every line of theirs is marked for the king.',
-    5: 'The fallen of his side rise to greet the returning king.',
-    6: 'Undimmed: through his reign, every delayed effect on his side comes a round sooner, and royal commands strike harder.',
+    1: 'Allied moves, rounds and fallen build embers. At 10 embers or below half strength, he returns. Delays land stronger; allied moves earn royal commands.',
+    3: 'His return shakes enemy morale and marks each enemy line.',
+    5: 'His return raises fallen troops.',
+    6: 'During his reign, allied delayed effects arrive a round sooner and royal commands strike harder.',
   },
   start(K) { K.m.emb = 0; K.m.back = false; K.m.cmd = 0; K.m.pact = null; },
   move(K, e) {
@@ -299,12 +299,12 @@ defSig('leofric', {
 /* ---------------- Aldwyn: the ferry ---------------- */
 defSig('aldwyn', {
   name: 'Ferry Run', icon: '⛴', tag: 'Ferryman', tags: ['temporary', 'protect', 'cadence'],
-  short: 'Every few rounds Aldwyn poles a boatload of fresh hands across. Temporary troops on his side ride the ferry: blows that would fall on them fall on the water instead.',
+  short: 'Every few rounds, Aldwyn ferries temporary troops into battle. All temporary troops on his side take reduced losses.',
   tiers: {
-    1: 'Every 4 rounds a boatload of {.05} of his host lands for 3 rounds. Temporary troops on his side, anyone\'s, are mostly spared their share of losses.',
-    3: 'Each boat carries the wounded back too: some of the fallen return.',
-    5: 'Never lost a passenger: when his host falls below a fifth, the ferry steadies them and holds them a round out of reach.',
-    6: 'Twenty years on the river: when the enemy makes a move, the ferry takes part of his host off the field for that round.',
+    1: 'Every 4 rounds, temporary troops worth {.05} of his host join for 3 rounds. All allied temporary troops avoid most of their share of losses.',
+    3: 'Each ferry arrival raises some of the fallen.',
+    5: 'Below a fifth of his host, the ferry raises morale and shelters his host for a round.',
+    6: 'Each enemy move removes part of his host from the field for that round.',
   },
   start(K) { K.m.runs = 0; K.m.wn = 0; },
   round(K) {
@@ -333,12 +333,12 @@ defSig('aldwyn', {
 /* ---------------- Hrefna: the net ---------------- */
 defSig('hrefna', {
   name: 'Net and Gaff', icon: '🕸', tag: 'Netter', tags: ['anti-summon', 'temporary', 'raise'],
-  short: 'Hrefna\'s net lies across the shallows. Whatever the enemy brings onto the field is caught before it can fight, the dying are gathered in, and a full net is hauled in to fight for her.',
+  short: 'Hrefna captures incoming enemy troops and some of the fallen from heavy rounds. When her net fills, the captured troops fight for her.',
   tiers: {
-    1: 'Arrivals (summoned, turned, raised) are netted off the field, and the dying of heavy rounds are caught. A full net fights for her 3 rounds.',
-    3: 'Hauling in ends with the gaff: a hard blow on the enemy.',
-    5: 'The catch is sold at Embermouth: each haul heartens her host and drags at the enemy\'s nerve.',
-    6: 'Embermouth keeps what it catches: hauled troops stay until the battle ends.',
+    1: 'Captures enemy summons, turncoats, raised troops and fallen from heavy rounds. A full net joins her host for 3 rounds.',
+    3: 'Each haul also strikes the enemy.',
+    5: 'Each haul raises her host\'s morale and lowers enemy morale.',
+    6: 'Captured troops remain until the battle ends.',
   },
   start(K) { K.m.catch = 0; K.m.hauls = 0; K.m.netted = 0; },
   catchIt(K, n, what) {
@@ -364,12 +364,12 @@ defSig('hrefna', {
 /* ---------------- Osric: the Ashfen ---------------- */
 defSig('osric', {
   name: 'The Ashfen', icon: '🌫', tag: 'Bog', tags: ['anti-cavalry', 'anti-siege', 'terrain', 'temporary'],
-  short: 'Osric fights where only he knows the firm ground. Every round the bog pulls down enemy riders and engines, twice as many the round after they charge. Where there is nothing to drown, he simply stands firm.',
+  short: 'The bog inflicts losses on enemy riders and siege each round, doubling after an enemy charge. Against foot troops alone, his host takes reduced losses.',
   tiers: {
     1: 'Each round the bog swallows a little of the enemy\'s riders and siege, twice as much after an enemy charge. Against foot alone, his host takes less.',
-    3: 'The bog marks where they went down: each swallowing marks the enemy.',
-    5: 'Every swallowing shakes the enemy\'s nerve.',
-    6: 'What the bog takes it gives back: the drowned rise as bog-bodies for him for 2 rounds.',
+    3: 'Each instance of bog damage marks the enemy.',
+    5: 'Each instance of bog damage lowers enemy morale.',
+    6: 'Troops lost to the bog join his host as bog-bodies for 2 rounds.',
   },
   start(K) { K.m.charged = -9; K.m.took = 0; },
   move(K, e) { if (e.ally === false && (e.fx === 'burst' || e.fx === 'rally' || e.sig)) K.m.charged = K.r; },
@@ -402,12 +402,12 @@ const wulfPit = (K, why) => {
 };
 defSig('wulfgar', {
   name: 'Smoulder Pits', icon: '🔥', tag: 'Slow Burn', tags: ['delays', 'traps', 'city'],
-  short: 'Wulfgar digs charcoal pits under the enemy\'s feet for the first three rounds. Each one smoulders unseen and erupts three rounds after it was dug. Hasten them, or feed them, and the whole field goes up.',
+  short: 'Wulfgar digs a charcoal pit in each of the first three rounds. Each erupts three rounds later. Allied effects can hasten or strengthen the eruptions.',
   tiers: {
     1: 'Rounds 1–3: a pit is dug each round; each erupts 3 rounds later. Pits are delayed effects: others can hasten or amplify them.',
-    3: 'A pit that erupts right after the enemy makes a move flares much hotter.',
-    5: 'He knows how hot a gate gets: against a city, pits burn hotter and strip the walls.',
-    6: 'The pits never go out: each eruption lights a new pit.',
+    3: 'A pit deals increased damage if it erupts immediately after an enemy move.',
+    5: 'Against cities, pits deal increased damage and strip walls.',
+    6: 'Each eruption creates another pit.',
   },
   start(K) { K.m.laid = 0; K.m.burnt = 0; K.m.foeMoved = -9; },
   move(K, e) { if (e.ally === false) K.m.foeMoved = K.r; },
@@ -418,12 +418,12 @@ defSig('wulfgar', {
 /* ---------------- Edda: stone for the bear ---------------- */
 defSig('edda', {
   name: 'Stone for the Bear', icon: '🪨', tag: 'Sling Duel', tags: ['duel', 'smother', 'anti-warlord'],
-  short: 'Every third round Edda whirls her sling at whoever leads the enemy. A hit stuns them: their next move is smothered and their nerve shakes. A miss only steadies her aim.',
+  short: 'Every third round, Edda challenges the enemy leader with her sling. Winning smothers their next move and lowers their morale. Losing improves her next attempt.',
   tiers: {
-    1: 'Every 3 rounds she duels the enemy\'s leader. Win: their next move is smothered and morale shaken. Lose: her aim improves for the next stone.',
-    3: 'A stunned leader fumbles: the enemy fights weaker for a round.',
-    5: 'Two hits in a row confuse the bear: their strongest move is caught for 2 rounds.',
-    6: 'A stone to the hand: the first hit on their leader takes his opening move, and it fires for her side.',
+    1: 'Every 3 rounds, she duels the enemy leader. A win smothers their next move and shakes morale. A loss improves her next attempt.',
+    3: 'Winning a duel also weakens the enemy for a round.',
+    5: 'Two consecutive wins hold their strongest move for 2 rounds.',
+    6: 'Her first win captures the enemy leader\'s opening move and fires it for her side.',
   },
   start(K) { K.m.edge = 1; K.m.hits = 0; K.m.miss = 0; K.m.streak = 0; },
   round(K) {
@@ -441,12 +441,12 @@ defSig('edda', {
 /* ---------------- Cyneric: the toll ---------------- */
 defSig('cyneric', {
   name: 'Bridge Toll', icon: '🪙', tag: 'Toll', tags: ['anti-ability', 'moves', 'punish'],
-  short: 'Nothing crosses Cyneric\'s bridge for free. Every move the enemy makes costs them troops at the toll, and the coffers fill.',
+  short: 'Every move the enemy makes costs them troops.',
   tiers: {
     1: 'Each enemy move, ordinary or signature, pays a toll: they lose {.015} of their host.',
-    3: 'Every 3 tolls the coffers pay out: his host is heartened and fights harder for 2 rounds.',
-    5: 'Troops that appear from nowhere pay double: enemy summons and turncoats are tolled hard.',
-    6: 'The bridge closes on those who will not pay: any round the enemy has not moved for 3 rounds, they are held back and weakened.',
+    3: 'Every 3 tolls raise morale and rally his host for 2 rounds.',
+    5: 'Enemy summons and turncoats pay a double toll.',
+    6: 'After 3 rounds without an enemy move, the enemy is weakened each round until they move.',
   },
   start(K) { K.m.toll = 0; K.m.coins = 0; K.m.last = 0; K.m.took = 0; },
   move(K, e) {
@@ -464,12 +464,12 @@ defSig('cyneric', {
 /* ---------------- Saewynn: beacon chain ---------------- */
 defSig('saewynn', {
   name: 'Beacon Chain', icon: '🗼', tag: 'Relay', tags: ['partner', 'delays', 'moves'],
-  short: 'Every move her partner makes lights the next beacon on the coast, and each beacon sends a volley two rounds later. When the fifth beacon burns, every volley still on the way lands at once.',
+  short: 'Each allied move lights a beacon and sends a volley that lands two rounds later. The fifth beacon triggers all waiting volleys at once.',
   tiers: {
-    1: 'Each ally move lights a beacon: a delayed volley 2 rounds later. The fifth beacon brings every waiting volley down together and shakes the enemy.',
-    3: 'She watches the enemy too: their moves light beacons as well.',
+    1: 'Each allied move lights a beacon and sends a volley due 2 rounds later. The fifth beacon lands every waiting volley at once and shakes the enemy.',
+    3: 'Enemy moves also light beacons.',
     5: 'After the fifth beacon, the chain starts again.',
-    6: 'Every blow struck on her side is a spark: each 4 strikes light a beacon of their own.',
+    6: 'Every 4 allied strikes light another beacon.',
   },
   start(K) { K.m.lit = 0; K.m.chains = 0; K.m.mine = []; K.m.pact = null; },
   move(K, e) {
@@ -498,12 +498,12 @@ defSig('saewynn', {
 /* ---------------- Thurstan: ride them down ---------------- */
 defSig('thurstan', {
   name: 'Ride Them Down', icon: '🐎', tag: 'Pursuit', tags: ['snowball', 'finisher', 'riders', 'marks'],
-  short: 'Thurstan hunts what gives way. Any round the enemy bleeds about as much as his host or more, he rides into the gap and cuts down the ones falling back. Every chase in a row runs deeper.',
+  short: 'Thurstan pursues the enemy after any round in which it loses nearly as many troops as his host or more. Consecutive pursuits grow stronger.',
   tiers: {
     1: 'After a round in which the enemy lost nearly as much as he did or more, he gives chase: a share of their losses again. Chases in a row grow.',
-    3: 'The thicket hides the chase: each chase marks the enemy for every chase in a row.',
-    5: 'He knows paths through their rear: chases fall on their archers and engines first.',
-    6: 'Hunted down: if a chase leaves them below 18%, the battle ends.',
+    3: 'Each pursuit places one mark per consecutive pursuit.',
+    5: 'Pursuits target enemy archers and siege first.',
+    6: 'A pursuit that leaves the enemy below 18% ends the battle.',
   },
   start(K) { K.m.chases = 0; K.m.took = 0; K.m.run = 0; },
   losses(K) {
@@ -532,12 +532,12 @@ const stitch = (K, n0, why) => {
 };
 defSig('aelfgifu', {
   name: 'Every Wound Remembered', icon: '🩹', tag: 'Delayed Mending', tags: ['delays', 'raise', 'sacrifice'],
-  short: 'Ælfgifu stitches the wounded of every round and sends them back two rounds later. Each stitch is a delayed effect: hurry it, strengthen it, or watch the battle end before it lands.',
+  short: 'A fifth of each round\'s fallen return two rounds later. Allied effects can hasten or strengthen these returns.',
   tiers: {
     1: 'A fifth of each round\'s losses come back 2 rounds later. Each return is a delayed effect others can hasten or amplify.',
-    3: 'The stitched come back angry: each return lands a blow.',
-    5: 'Triage: after a round her host lost worse than the enemy, the stitched return a round sooner.',
-    6: 'She stitches those given up on purpose too: half of every sacrifice on her side comes back.',
+    3: 'Each return of fallen troops also strikes the enemy.',
+    5: 'When her host loses more than the enemy in a round, its fallen return a round sooner.',
+    6: 'Half of every allied sacrifice also returns.',
   },
   start(K) { K.m.back = 0; },
   losses(K) { const n = (K.B.lostR || 0) * .22; if (n > K.B.start * .01) stitch(K, n); },
@@ -549,13 +549,13 @@ defSig('aelfgifu', {
 const LW = { spear: 'spearmen', archer: 'archers', rider: 'riders', siege: 'engines' };
 const RAM = ['strikes', 'and opens a gap (exposed)', 'and splinters their engines', 'and stuns their captains (next move smothered)', 'and splits the line in two'];
 defSig('beornwulf', {
-  name: 'The Ram Improves', icon: '🐏', tag: 'Escalation', tags: ['strikes', 'siege', 'escalate'],
-  short: 'Every second round Beornwulf swings his ram, and after every blow he improves it. Each blow keeps every trick of the last and gains a new one, until his engines are smashed and it is back to the forge.',
+  name: 'The Master\'s Ram', icon: '🐏', tag: 'Escalation', tags: ['strikes', 'siege', 'escalate'],
+  short: 'Every second round, Beornwulf\'s ram strikes and gains a new effect. Each strike retains its previous improvements until his siege line suffers heavy losses.',
   tiers: {
-    1: 'Every 2 rounds the ram strikes and learns a trick: a gap, splintered engines, stunned captains, a split line. Losing a third of his siege breaks it.',
+    1: 'Every 2 rounds, the ram strikes and gains another effect: breach, siege damage, stun or a split line. Losing a third of his siege breaks it.',
     3: 'Against a city, every blow counts as two improvements.',
-    5: 'A broken ram comes back from the forge better: it keeps half its improvements.',
-    6: 'The smith shares his work: every strike his partner lands carries the ram\'s newest trick.',
+    5: 'A rebuilt ram retains half its improvements.',
+    6: 'Each partner strike applies the ram\'s latest effect.',
   },
   start(K) { K.m.lv = 0; K.m.blows = 0; K.m.breaks = 0; K.m.sg = lineN(K.mine, 'siege'); },
   round(K) {
@@ -593,12 +593,12 @@ const swear = (K, i) => {
 };
 defSig('godwine', {
   name: 'The Long Hall Oath', icon: '🍺', tag: 'Vows', tags: ['oath', 'morale', 'risk', 'sacrifice'],
-  short: 'Godwine\'s host swears an oath on the field and stands harder while it is sworn. Keep it and the hall pays: the host is heartened and strikes. Break it and the shame is felt in every rank.',
+  short: 'Godwine\'s host takes reduced losses while pursuing an oath. Completing it grants a strike, rally and morale; breaking it costs morale.',
   tiers: {
-    1: 'Oath: within 4 rounds, the enemy loses a larger share than his host. Sworn: losses shrink. Kept: a blow, rally and morale. Broken: morale falls.',
-    3: 'A kept oath is followed by another: no one wavers (morale stays above 30) for 4 rounds.',
-    5: 'Oath-breakers atone: a broken oath drives the host into a reckless fury that hits hard and guards nothing.',
-    6: 'Two oaths kept, a third is sworn in blood: the host gives {.04} of itself; win 2 of the next 3 rounds and twice as many stand again.',
+    1: 'Within 4 rounds, the enemy must lose a larger share. While sworn, losses shrink. Success grants a strike, rally and morale; failure costs morale.',
+    3: 'After keeping an oath, maintain morale above 30 for 4 rounds to complete another.',
+    5: 'A broken oath sends his host into a fury with high attack and reduced protection.',
+    6: 'After two kept oaths, sacrifice {.04} of his host. Winning 2 of the next 3 rounds raises twice as many.',
   },
   start(K) { K.m.kept = 0; K.m.broke = 0; K.m.oath = -1; },
   losses(K) { if (K.m.oath === 2 && K.foeLost > K.lost) K.m.won3++; },
@@ -622,12 +622,12 @@ defSig('godwine', {
 /* ---------------- Leofwen: the king's word ---------------- */
 defSig('leofwen', {
   name: 'The King\'s Word', icon: '📜', tag: 'Courier', tags: ['partner', 'copy', 'delays'],
-  short: 'Leofwen carries her partner\'s orders down the line. When her partner makes a signature move, she rides with it and it fires again the next round, weaker. Then the horse needs rest.',
+  short: 'Leofwen repeats her partner\'s signature move the following round at reduced strength. She rests between deliveries.',
   tiers: {
     1: 'Her partner\'s signature move fires again the next round at 60%. She can carry one order every 3 rounds.',
-    3: 'With no signature to carry, she carries her side\'s strongest ordinary move instead.',
-    5: 'She rides past the enemy\'s couriers too: each delivery smothers their next move.',
-    6: 'Ride through the night: while the horse rests, she can spend {.02} of her host to carry an order anyway (twice a battle).',
+    3: 'With zero signature moves available, she repeats her side\'s strongest ordinary move.',
+    5: 'Each delivery smothers the enemy\'s next move.',
+    6: 'Twice per battle, she can sacrifice {.02} of her host to deliver an order while resting.',
   },
   start(K) { K.m.ready = 0; K.m.sent = 0; K.m.paid = 0; },
   move(K, e) {
@@ -652,9 +652,9 @@ defSig('eadmund', {
   short: 'Each round Eadmund calls another band of farmers to the line; they stay three rounds and go home. Whenever three bands stand together, they lock into a shield wall.',
   tiers: {
     1: 'Rounds 1–6: a levy of {.025} of his host joins for 3 rounds. With 3 levies standing, the shield wall forms and losses shrink.',
-    3: 'Going home, a levy throws everything it carries: the enemy takes a parting volley.',
-    5: 'Below half strength, the whole shire answers once: a great muster, four times a levy.',
-    6: 'The shire sends what is needed: levies come as the troop type that beats the enemy\'s largest line.',
+    3: 'Each departing levy fires a parting volley.',
+    5: 'Once below half strength, summon a muster four times the size of a levy.',
+    6: 'Levies join as the troop type that counters the enemy\'s largest line.',
   },
   start(K) { K.m.levies = []; K.m.called = 0; K.m.wall = 0; },
   round(K) {
@@ -677,12 +677,12 @@ defSig('eadmund', {
 /* ---------------- Sunniva: ebb and flow ---------------- */
 defSig('sunniva', {
   name: 'Ebb and Flow', icon: '🌊', tag: 'Tide', tags: ['rhythm', 'moves', 'hexes'],
-  short: 'The river rises and falls with Sunniva, two rounds of each. At high tide it shields her host and lifts every move her side makes; at low tide the drowned fords open and the enemy is caught in them.',
+  short: 'Sunniva alternates between two rounds of high tide and two rounds of low tide. High tide reduces allied losses and strengthens allied moves; low tide inflicts enemy losses.',
   tiers: {
-    1: 'High tide (rounds 1–2, 5–6 …): losses shrink and every ally move strikes harder. Low tide (3–4, 7–8 …): the fords drown some of the enemy each round.',
+    1: 'High tide (rounds 1–2, 5–6 …) reduces allied losses and strengthens allied moves. Low tide (3–4, 7–8 …) inflicts enemy losses each round.',
     3: 'Once, when her host falls below half, she holds the tide high for 3 rounds.',
-    5: 'Each turn of the tide leaves the enemy stranded: exposed for 2 rounds, and their nerve drags.',
-    6: 'The river answers her: high tide comes whenever the enemy has just moved, low tide otherwise.',
+    5: 'Each tide change exposes the enemy for 2 rounds and lowers their morale.',
+    6: 'High tide follows an enemy move. All other rounds have low tide.',
   },
   start(K) { K.m.high = true; K.m.hold = -1; K.m.turns = 0; K.m.foeMoved = -9; },
   move(K, e) {
@@ -707,12 +707,12 @@ defSig('sunniva', {
 /* ---------------- Hrothgar: cull the pack ---------------- */
 defSig('hrothgar', {
   name: 'Break the Pack', icon: '🐺', tag: 'Pack Breaker', tags: ['composition', 'counter', 'morale', 'marks'],
-  short: 'Hrothgar waits for blood. When any enemy line falls below half, the pack springs on it: the wounded line breaks formation, and the lines beside it lose their edge over his troops while they close the hole.',
+  short: 'When an enemy line falls below half strength, Hrothgar strikes it, shakes its morale and temporarily disables the enemy\'s troop-type advantages.',
   tiers: {
     1: 'When an enemy line drops below half, he springs: it is hit and shaken, and for 3 rounds the enemy loses its troop-type edge over his host.',
-    3: 'Wolf traps: at the start he sets a trap on their largest line, sprung 2 rounds later.',
-    5: 'When a line is wiped out, the hole is wide: the enemy loses its edge for the rest of the battle.',
-    6: 'The pack remembers blood: every round, each wounded enemy line is marked.',
+    3: 'At the start, he sets a trap on the enemy\'s largest line. It strikes 2 rounds later.',
+    5: 'Destroying an enemy line removes the enemy\'s troop-type advantages for the battle.',
+    6: 'Each wounded enemy line adds a mark every round.',
   },
   start(K) { K.m.sprung = new Set(); K.m.until = -1; K.m.springs = 0; K.m.forever = false; },
   round(K) {
@@ -736,12 +736,12 @@ defSig('hrothgar', {
 /* ---------------- Ricola: the sluices ---------------- */
 defSig('ricola', {
   name: 'Open the Sluices', icon: '🌊', tag: 'Reservoir', tags: ['answer', 'charge-up', 'anti-burst'],
-  short: 'Ricola\'s moat fills a little every round. When the enemy makes a move, she opens the sluices: the flood blunts that round\'s blows and drags their front line under, and the moat starts filling again.',
+  short: 'Ricola\'s moat fills each round. An enemy move releases the water, reducing her host\'s losses that round and striking the enemy front line.',
   tiers: {
-    1: 'The moat fills each round. On an enemy move (2+ water) the sluices open: that round\'s losses shrink and the enemy drowns, by how full it was.',
-    3: 'The flood leaves the field mired: the enemy fights weaker for 2 rounds.',
-    5: 'Three moats, still standing: a flood drains only two thirds of the water.',
-    6: 'Below 40% of her host she breaks the dam: every drop at once, and her host is untouchable that round.',
+    1: 'Water accumulates each round. When the enemy moves with 2+ water stored, the flood reduces allied losses and strikes harder per water stored.',
+    3: 'Each flood weakens the enemy for 2 rounds.',
+    5: 'Each flood spends only two thirds of the stored water.',
+    6: 'Below 40% strength, release all stored water. Her host is untouchable that round.',
   },
   start(K) { K.m.w = 0; K.m.floods = 0; K.m.fR = -1; K.m.fW = 0; },
   round(K) {
@@ -760,12 +760,12 @@ defSig('ricola', {
 /* ---------------- Cuthred: last rites ---------------- */
 defSig('cuthred', {
   name: 'Last Rites', icon: '⚰', tag: 'Executioner', tags: ['marks', 'fallen', 'finisher'],
-  short: 'Cuthred digs a grave for every round his kin fall, and marks someone on the other side to fill it. When three graves are waiting, he gives the last rites: every mark on the enemy is spent in one killing blow.',
+  short: 'Heavy losses place marks on the enemy. At three available marks, Cuthred spends every mark in a single strike.',
   tiers: {
-    1: 'A round costing his host {.03}+ marks the enemy. At 3+ marks (anyone\'s), he spends them all: each mark kills.',
-    3: 'Rites that kill enough fill the graves: his host takes heart.',
-    5: 'He digs his own: below a quarter of his host, every loss marks twice and the rites need only 1 mark.',
-    6: 'Each rite leaves an open grave behind: the enemy is exposed for 2 rounds.',
+    1: 'A round costing his host {.03}+ marks the enemy. At 3+ marks from any source, spend them all on a strike.',
+    3: 'A sufficiently damaging strike raises allied morale.',
+    5: 'Below a quarter of his host, losses place twice as many marks and the strike requires only 1 mark.',
+    6: 'Each strike exposes the enemy for 2 rounds.',
   },
   start(K) { K.m.rites = 0; K.m.took = 0; },
   losses(K) { if (K.lost >= .03 * Math.max(.6, K.pw)) K.mark(K.at(5) && K.frac < .25 ? 2 : 1); },
@@ -784,12 +784,12 @@ defSig('cuthred', {
 /* ---------------- Aethelwyn: the burhs ---------------- */
 defSig('aethelwyn', {
   name: 'Ring of Burhs', icon: '🏰', tag: 'Shelter', tags: ['anti-focus', 'counter', 'temporary'],
-  short: 'Each of Æthelwyn\'s three largest lines has its own burh. While a line\'s burh stands, the enemy cannot single it out: no round costs it its full share, and the burh soaks the rest until it falls.',
+  short: 'Her three largest lines each receive a burh. Each burh absorbs part of its line\'s losses until its protection is exhausted.',
   tiers: {
     1: 'Her three largest lines each get a burh. A sheltered line takes less than its share of a round; the burh soaks the rest until it falls.',
-    3: 'A falling burh sends out its garrison: fresh troops for 3 rounds.',
-    5: 'A ring that is not pressed mends: after 4 quiet rounds, a fallen burh rises again.',
-    6: 'The burh that took the most never falls, and while it stands the enemy line that hit it hardest is exposed.',
+    3: 'A destroyed burh releases its garrison as temporary troops for 3 rounds.',
+    5: 'After 4 quiet rounds, restore a destroyed burh.',
+    6: 'The burh that absorbed the most damage becomes permanent and exposes the enemy line that struck it hardest.',
   },
   start(K) { const ls = LINES.filter(l => lineN(K.mine, l) > 0).sort((a, b) => lineN(K.mine, b) - lineN(K.mine, a)).slice(0, 3); K.m.burh = {}; for (const l of ls) K.m.burh[l] = .06; K.m.took = {}; K.m.quiet = 0; K.m.soaked = 0; K.m.fell = 0; K.m.dead = []; },
   hit(K, e) {
@@ -816,12 +816,12 @@ defSig('aethelwyn', {
 /* ---------------- Wystan: empty larders ---------------- */
 defSig('wystan', {
   name: 'The Poacher\'s Map', icon: '🦌', tag: 'Stores', tags: ['opening', 'thresholds', 'theft', 'raise'],
-  short: 'Wystan found their stores before the battle. Their opening move never happens, and each time their host falls past another quarter he raids another store: a boon if they have one, food for his wounded if not.',
+  short: 'Wystan captures the enemy\'s opening move. At each quarter of enemy strength lost, he steals their strongest boon or raises fallen troops.',
   tiers: {
-    1: 'Their opening move is held before battle. At 75%, 50% and 25% of their host he raids a store: their best boon, or food for his fallen.',
-    3: 'Stolen stores keep his host fresh: it ignores fatigue.',
-    5: 'Raided camps go hungry: after each raid the enemy fights weaker for 2 rounds.',
-    6: 'He knows the last store too: when they fall below 10%, every one of them still standing starts to desert.',
+    1: 'Capture the enemy\'s opening move before battle. At 75%, 50% and 25% enemy strength, steal their best boon or raise fallen troops.',
+    3: 'His host ignores fatigue.',
+    5: 'Each raid weakens the enemy for 2 rounds.',
+    6: 'Below 10% enemy strength, surviving enemies begin to desert.',
   },
   start(K) {
     K.m.q = [.75, .5, .25]; K.m.raids = 0; K.m.boons = 0; if (K.at(3)) K.rest();
@@ -863,9 +863,9 @@ defSig('brihtric', {
   short: 'Brihtric\'s nine halls charge one each round, always in the same order: spears, horns, hounds, shields, axes, mead, smoke, wolves, and last the Hall of Kings. Against the Vharr, every charge doubles.',
   tiers: {
     1: 'One hall a round, in order, each with its own trick. The ninth ends the battle if the enemy is below 40%. Against the Vharr, every hall charges twice.',
-    3: 'When the enemy makes a move, the next hall rides out at once to answer it.',
-    5: 'His partner\'s signature moves send a hall out too. Against the Vharr, the Hall of Kings needs only 60%.',
-    6: 'After the ninth hall the procession begins again.',
+    3: 'Each enemy move immediately summons the next hall.',
+    5: 'Each partner signature move summons a hall. Against the Vharr, the Hall of Kings triggers at 60% enemy strength.',
+    6: 'The procession repeats after the ninth hall.',
   },
   start(K) { K.m.h = 0; K.m.cycles = 0; K.m.extra = -1; K.m.vharr = K.foeKits.some(x => x.def && x.def.faction === 'vharr'); },
   round(K) { if (K.r === 0 && K.m.vharr) K.log('⚔', 'The Long Grudge', 'Brihtric knows these banners'); hallCharge(K); },
@@ -881,12 +881,12 @@ defSig('brihtric', {
 /* ---------------- Eormen: the hearth ---------------- */
 defSig('eormen', {
   name: 'The Hearth Undying', icon: '🔥', tag: 'Fuel', tags: ['moves', 'guard', 'fallen', 'raise'],
-  short: 'Eormen keeps the hearth of the Reach burning on the field. Every move her side makes is fuel, and the fire shields the host in proportion. It burns down each round; if it ever goes out, the host feels the cold.',
+  short: 'Allied moves add fuel to Eormen\'s hearth. Fuel reduces allied losses and burns away each round. An empty hearth lowers morale.',
   tiers: {
     1: 'Each ally move adds fuel; the more fuel, the smaller her host\'s losses. One fuel burns each round. If the fire goes out, morale falls.',
-    3: 'The fallen are laid on the hearth: heavy losses add fuel too.',
-    5: 'At full fuel she banks the fire: some of the fallen come home, and the fire burns lower.',
-    6: 'It has never gone out: the fire never falls below 3, and every move at full blaze strikes.',
+    3: 'Heavy allied losses also add fuel.',
+    5: 'At full fuel, raise fallen troops and reduce the stored fuel.',
+    6: 'Fuel stays at 3 or higher. Each move at full fuel also strikes the enemy.',
   },
   start(K) { K.m.f = 3; K.m.out = 0; K.m.banked = 0; },
   move(K, e) {
@@ -907,13 +907,13 @@ defSig('eormen', {
 
 /* ---------------- Ragnvald: raider and defender ---------------- */
 defSig('ragnvald', {
-  name: 'Two Coasts', icon: '⛵', tag: 'Raider/Defender', tags: ['side', 'turncoats', 'morale', 'opening'],
-  short: 'Ragnvald fights two ways. Attacking, he takes thralls: broken enemies fight for him, then run. Defending, he knows every raider\'s trick: their first moves are smothered.',
+  name: 'Two Coasts', icon: '⛵', tag: 'Raider', tags: ['side', 'turncoats', 'morale', 'opening'],
+  short: 'When attacking, Ragnvald recruits defeated enemies as temporary thralls. When defending, he smothers the enemy\'s opening moves.',
   tiers: {
-    1: 'Attacking: after a {.05}+ round for the enemy, some become thralls who fight for him, then desert. Defending: their first 2 moves are smothered.',
-    3: 'Thralls are sold off: each band that leaves him lifts his host\'s nerve and drags at theirs.',
-    5: 'He burns the longships: below 40%, one last great haul of thralls, and his host fights 3 rounds like men with no way home.',
-    6: 'Every coast: attacking, his first round costs less too; defending, he takes thralls as well.',
+    1: 'Attacking: after an enemy round costing {.05}+, some of them fight for him, then desert. Defending: smother their first 2 moves.',
+    3: 'Each departing band of thralls raises allied morale and lowers enemy morale.',
+    5: 'Below 40% strength, recruit a large band of thralls and rally his host for 3 rounds.',
+    6: 'When attacking, his first round costs fewer losses. When defending, he also recruits thralls.',
   },
   start(K) { K.m.raid = K.side === 'A' || K.at(6); K.m.home = K.side === 'D'; K.m.edge = K.side === 'D' || K.at(6); K.m.thralls = 0; K.m.sold = 0; K.m.bands = []; if (K.m.home) K.silence(2); },
   round(K) {
@@ -941,12 +941,12 @@ const sabotage = (K, ab) => {
 };
 defSig('wynflaed', {
   name: 'Agents in Every Hall', icon: '🕵', tag: 'Sabotage', tags: ['anti-ability', 'marks', 'composition'],
-  short: 'Wynflæd\'s agents sit in every enemy hall. When one of their timed moves comes due, an agent turns it around: it lands on their own weakest line. The third sabotage lays their whole plan bare.',
+  short: 'Wynflæd redirects enemy timed moves onto their own weakest line. The third sabotage marks and exposes their host.',
   tiers: {
-    1: 'Each enemy timed move that comes due is sabotaged: it lands on their own weakest line. On the third, the plan is bare: marked and exposed.',
-    3: 'Sabotage spreads panic: each one shakes their nerve.',
-    5: 'Planted orders: each sabotage leaves them confused, fighting weaker for 2 rounds.',
-    6: 'A move turned around also strikes their strongest line on its way.',
+    1: 'Each enemy timed move lands on their own weakest line when due. The third sabotage marks and exposes their host.',
+    3: 'Each sabotage lowers enemy morale.',
+    5: 'Each sabotage weakens the enemy for 2 rounds.',
+    6: 'Sabotaged moves also strike the enemy\'s strongest line.',
   },
   start(K) { K.m.sab = 0; K.m.bare = false; },
   round(K) {
@@ -962,12 +962,12 @@ defSig('wynflaed', {
 /* ---------------- Sigrun: chosen of the slain ---------------- */
 defSig('sigrun', {
   name: 'Chosen of the Slain', icon: '🪽', tag: 'Chooser', tags: ['fallen', 'temporary', 'raise', 'morale'],
-  short: 'After every bloody round Sigrun chooses: if the enemy bled, their slain ride for her a while; if her kin bled worse, her chosen rise. Four choices make the victory song.',
+  short: 'After heavy losses, Sigrun raises her own fallen or recruits enemy fallen as temporary troops, depending on which host lost more. Four choices trigger her victory song.',
   tiers: {
-    1: 'After a {.05}+ round: if the enemy lost more, some of their slain ride for her 3 rounds; else some of her fallen rise. Four choices: the victory song.',
-    3: 'Each verse names a foe: the enemy is marked.',
-    5: 'The chosen bring their banner: the first time she chooses from them, the enemy\'s last move fires once for her side.',
-    6: 'She names a line: for 3 rounds, every round that line bleeds, its slain ride for her.',
+    1: 'After a {.05}+ round, recruit enemy fallen for 3 rounds if they lost more. Otherwise, raise her own fallen. Four choices trigger the victory song.',
+    3: 'Each verse marks the enemy.',
+    5: 'The first time she recruits enemy fallen, their last move fires for her side.',
+    6: 'She chooses a line for 3 rounds. Whenever it loses troops, its fallen fight for her.',
   },
   start(K) { K.m.verses = 0; K.m.songs = 0; K.m.rode = 0; K.m.rose = 0; K.m.named = null; K.m.until = -1; },
   round(K) {
@@ -997,13 +997,13 @@ defSig('sigrun', {
 
 /* ---------------- Oswin: not one step ---------------- */
 defSig('oswin', {
-  name: 'Not One Step Back', icon: '🪨', tag: 'Unbowed', tags: ['no-rout', 'duration', 'attrition', 'marks'],
-  short: 'Oswin\'s host never runs. When its nerve is gone it simply stands and bleeds, round after round, instead of fleeing. And the longer the old guard stands, the more they remember how it is done.',
+  name: 'The Unbowed Guard', icon: '🪨', tag: 'Unbowed', tags: ['no-rout', 'duration', 'attrition', 'marks'],
+  short: 'Oswin\'s host is immune to routing. At broken morale, it suffers additional losses each round. Its attack grows as the battle continues.',
   tiers: {
-    1: 'His host cannot rout: at broken morale it loses {.03} more each round instead. From round 4, every round adds to its attack.',
+    1: 'His host cannot rout. At broken morale, it loses an additional {.03} each round. Its attack increases each round from round 4.',
     3: 'Every round he holds while outnumbered, he marks the enemy.',
-    5: 'Unbowed: a host that should have fled hits hardest: every bleeding round is a heavy blow.',
-    6: 'The last of the old guard: below 15%, his host cannot be ended and every round it takes some of them with it.',
+    5: 'Each round spent fighting at broken morale also triggers a heavy strike.',
+    6: 'Below 15% strength, his host cannot be wiped out and strikes the enemy every round.',
   },
   start(K) { K.m.bled = 0; K.m.last = false; },
   rout(K) {
@@ -1025,12 +1025,12 @@ defSig('oswin', {
 /* ---------------- Hildegyth: the ravens ---------------- */
 defSig('hildegyth', {
   name: 'The Raven\'s Due', icon: '🐦', tag: 'Carrion', tags: ['fallen', 'morale', 'smother', 'avenger'],
-  short: 'Ravens gather over Hildegyth\'s battles, more with every death on either side. When enough circle they descend: a wavering enemy is harried and marked; if her host is worse off, she avenges it.',
+  short: 'Losses on either side gather ravens. At sufficient numbers, the ravens harry and mark a more shaken enemy, or prepare a retaliatory strike.',
   tiers: {
-    1: 'Every death on either side draws ravens. At 6 they descend: a more wavering enemy is harried and marked; otherwise she strikes back next round.',
-    3: 'The ravens see ahead: each descent smothers the enemy\'s next move.',
-    5: 'Shieldmaiden of the fells: below half her host, the ravens gather twice as fast.',
-    6: 'Raven-storm: at 12 ravens they all fall on the enemy at once.',
+    1: 'Losses on either side gather ravens. At 6, harry and mark the enemy if their morale is lower; otherwise, strike next round.',
+    3: 'Each raven descent smothers the enemy\'s next move.',
+    5: 'Below half strength, ravens gather twice as fast.',
+    6: 'At 12 ravens, the entire flock strikes the enemy.',
   },
   start(K) { K.m.rav = 0; K.m.desc = 0; K.m.storms = 0; },
   losses(K) {
@@ -1050,12 +1050,12 @@ defSig('hildegyth', {
 /* ---------------- Ealdred: the chronicle ---------------- */
 defSig('ealdred', {
   name: 'The Chronicle Read Aloud', icon: '📖', tag: 'Replay', tags: ['moves', 'copy', 'refire'],
-  short: 'Ealdred writes down every move his side makes. When the page is full, he reads it aloud, and every ordinary move written there is made again, while the best two signature moves are retold at half strength.',
+  short: 'Ealdred records allied moves. When the chronicle is ready, every recorded ordinary move type fires again, along with the last two signature moves at half strength.',
   tiers: {
-    1: 'After 4 ally moves he reads the chronicle: every different ordinary move made so far fires again; the last 2 signatures fire at half strength.',
-    3: 'The chronicle names their dead: every deed retold marks the enemy.',
-    5: 'A second chapter: after 6 more moves he reads again.',
-    6: 'His commanders learn: after a reading, every ally move strikes a little harder.',
+    1: 'After 4 allied moves, every distinct ordinary move made so far fires again, and the last 2 signature moves fire at half strength.',
+    3: 'Each repeated move marks the enemy.',
+    5: 'Read the chronicle again after 6 additional moves.',
+    6: 'Each allied move gains strength after a reading.',
   },
   start(K) { K.m.abs = []; K.m.acts = []; K.m.n = 0; K.m.reads = 0; K.m.need = 4; },
   move(K, e) {
@@ -1077,12 +1077,12 @@ defSig('ealdred', {
 /* ---------------- Aelfric: the initiative ---------------- */
 defSig('aelfric', {
   name: 'The First Spear', icon: '🗡', tag: 'Initiative', tags: ['duel', 'momentum', 'moves', 'marks'],
-  short: 'The battle opens with Ælfric\'s spear. Win that duel and his side holds the initiative: its moves land harder and the enemy is marked each round. Lose a round and he must seize it back.',
+  short: 'Ælfric duels for the initiative. While he holds it, allied moves gain strength and the enemy is marked each round. Losing a round forfeits the initiative.',
   tiers: {
-    1: 'Round 1 duel for the initiative. Held: ally moves strike harder and the enemy is marked each round. A worse round loses it; he duels every 2 rounds.',
-    3: 'Seizing the initiative lands the spear: a hard blow, and their nerve shakes.',
-    5: 'Once seized, the initiative cannot be lost for 2 rounds.',
-    6: 'Twenty years of first spears: after 5 rounds holding it, the enemy\'s nerve breaks.',
+    1: 'Duel in round 1. Holding initiative strengthens allied moves and marks the enemy each round. Losing a round forfeits it; duel every 2 rounds.',
+    3: 'Winning initiative strikes the enemy and lowers their morale.',
+    5: 'Initiative is protected for 2 rounds after being won.',
+    6: 'Holding initiative for 5 rounds breaks enemy morale.',
   },
   start(K) { K.m.init = false; K.m.held = 0; K.m.tot = 0; K.m.seized = 0; K.m.safe = -1; K.m.next = 0; },
   move(K, e) { if (K.m.init && allyMove(K, e)) K.strike(.07); },
@@ -1105,12 +1105,12 @@ defSig('aelfric', {
 /* ---------------- Eadgyth: the burning isle ---------------- */
 defSig('eadgyth', {
   name: 'The Isle Still Burns', icon: '🔥', tag: 'Mirror Fire', tags: ['fallen', 'sacrifice', 'temporary', 'spectacle'],
-  short: 'Eadgyth carries the fire of the Burning Isle. Every soldier she loses burns the enemy in turn, and every temporary soldier leaving her side goes up as a torch. Lose enough, and she is the Queen of Cinders.',
+  short: 'Eadgyth reflects a share of her host\'s losses onto the enemy. Departing temporary troops also strike the enemy. At low strength, she becomes the Queen of Cinders.',
   tiers: {
     1: 'Each round, the enemy loses a share of what her host lost. Temporary troops leaving her side burn the enemy as they go.',
-    3: 'The pyre is fed: the turncoats and summoned of her side burn hotter when they leave, and their fire marks the enemy.',
-    5: 'Below 40% she becomes the Queen of Cinders: the mirror-fire doubles and leaves the enemy weakened.',
-    6: 'The Isle burns again: as Queen of Cinders, she gives a tenth of her host to the pyre, and the blaze takes many times as many.',
+    3: 'Departing allied summons and turncoats strike harder and mark the enemy.',
+    5: 'Below 40% strength, become the Queen of Cinders: reflected losses double and weaken the enemy.',
+    6: 'As Queen of Cinders, sacrifice a tenth of her host to inflict many times as many enemy losses.',
   },
   start(K) { K.m.burnt = 0; K.m.plist = []; },
   round(K) {
@@ -1133,12 +1133,12 @@ defSig('eadgyth', {
 /* ---------------- Sigeweard: the gate ---------------- */
 defSig('sigeweard', {
   name: 'Thirty Winters', icon: '🚪', tag: 'Siege Arc', tags: ['duration', 'stall', 'burst', 'delays'],
-  short: 'Sigeweard opens every battle with the gate shut: his host hardly bleeds and hardly strikes, while winter after winter wears the enemy down. When they are worn enough, the gate opens and every winter comes out at once.',
+  short: 'With the gate closed, Sigeweard\'s host deals and takes reduced damage while weakening the enemy each round. Opening the gate releases a sally.',
   tiers: {
-    1: 'Gate shut: losses shrink, blows soften, and each winter (round) weakens the enemy. When their nerve fails or 6 winters pass, the gate opens: a sally.',
-    3: 'The warden who stayed: while the gate is shut his host cannot be ended, and his host ignores fatigue.',
+    1: 'Closed gate: reduced losses and attack, plus enemy weaken each winter (round). When enemy morale breaks or 6 winters pass, release a sally.',
+    3: 'While the gate is closed, his host cannot be wiped out and ignores fatigue.',
     5: 'After the sally, the gate can be shut once more if his host falls below 40%.',
-    6: 'Every delayed effect on his side waits for the gate, and comes out with the sally.',
+    6: 'All allied delayed effects are held until the sally, then land together.',
   },
   start(K) { K.m.shut = true; K.m.w = 0; K.m.sallies = 0; K.m.reshut = false; if (K.at(3)) K.rest(); },
   round(K) {
@@ -1160,12 +1160,12 @@ defSig('sigeweard', {
 /* ---------------- Aethelric: the unmapped road ---------------- */
 defSig('aethelric', {
   name: 'The Unmapped Road', icon: '🗺', tag: 'Flank Arrival', tags: ['absence', 'arrival', 'riders', 'delays'],
-  short: 'Before the battle starts, Æthelric is already gone: his riders take a road nobody else knows. For three rounds they are out of reach and out of the fight; then they come out of the enemy\'s rear all at once.',
+  short: 'Æthelric withdraws his riders for three rounds, during which they deal and take zero damage. They return behind the enemy in a powerful charge.',
   tiers: {
-    1: 'Rounds 1–3 his riders are away, taking and dealing no losses. Round 4 they come out of the enemy\'s rear: a blow by how many ride, exposure and fear.',
-    3: 'Riders from nowhere: the arrival smothers the enemy\'s next 2 moves.',
-    5: 'He maps a road for his partner too: every delayed effect on his side arrives with him.',
-    6: 'He rides the road twice: 3 rounds after arriving, the riders vanish again and come back once more.',
+    1: 'Riders withdraw in rounds 1–3, dealing and taking zero losses. In round 4, their return strikes by rider count, exposes and shakes the enemy.',
+    3: 'The arrival smothers the enemy\'s next 2 moves.',
+    5: 'Every allied delayed effect lands with his arrival.',
+    6: 'His riders withdraw again 3 rounds after arriving, then return once more.',
   },
   start(K) { K.m.away = true; K.m.until = 3; K.m.arr = 0; K.m.trips = 1; K.m.rid = K.share('rider'); },
   round(K) {

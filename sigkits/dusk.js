@@ -26,12 +26,12 @@ const dkPl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 /* ================= Commons ================= */
 defSig('darius', {
   name: 'Darvazeh', icon: '🚪', tag: 'Gate', tags: ['cap', 'sacrifice', 'anti-burst'],
-  short: 'No round can cost his host more than {12}%. What the gate holds back is paid next round in gatekeepers, never all of it.',
+  short: 'Each round\'s losses are capped at {12}% of his host. Part of the excess is paid the following round by gatekeepers.',
   tiers: {
-    1: 'The Gate: losses above {12}% of his host in a round are held at the gate; next round gatekeepers die for part of them.',
-    3: 'When gatekeepers fall, the spears behind them strike back that round.',
-    5: 'Never lost a gate: once, when the host would rout, the gatekeepers die instead and the line holds.',
-    6: 'The Gate Opens: once the enemy\'s morale is below 40, everything the gate held back pours into a killing ground.',
+    1: 'Hold back losses exceeding {12}% of his host in a round. Next round, gatekeepers die to pay part of those losses.',
+    3: 'Each round gatekeepers fall, his spears counter-strike.',
+    5: 'Once, when his host would rout, sacrifice gatekeepers and prevent the rout.',
+    6: 'Once enemy morale falls below 40, release all withheld losses as a strike.',
   },
   hit(K, e) {
     const inc = K.incoming(e), tot = dkSum(inc), cap = K.n * .12; if (tot <= cap || tot <= 0) return;
@@ -58,12 +58,12 @@ defSig('darius', {
 
 defSig('eleni', {
   name: 'Lantern Alleys', icon: '🏮', tag: 'Spotter', tags: ['marks', 'enemy-moves', 'city'],
-  short: 'Every move the enemy makes shows them in her lamplight and marks them (more in city streets), and the night watch finds them too. At 3 marks her archers loose a lamp volley that spends them.',
+  short: 'Enemy moves and the night watch place marks on the enemy, with extra marks in cities. At 3 marks, Eleni spends them on a volley.',
   tiers: {
     1: 'Each enemy move marks them twice (3 times in a city); the watch marks them every 2nd round. At 3 marks: a lamp volley on their archers.',
-    3: 'The volley leaves them lit: they take {.10} more damage for 2 rounds.',
-    5: 'Narrow streets: the volley falls on their riders instead, who cannot wheel in an alley.',
-    6: 'No one slips in unseen: enemy troops that arrive mid-battle (summoned, raised, turned) walk into the light and mark them three times.',
+    3: 'Each volley exposes the enemy by {.10} for 2 rounds.',
+    5: 'The volley targets enemy riders in place of archers.',
+    6: 'Enemy summons, raised troops and turncoats entering battle place three marks on the enemy.',
   },
   move(K, e) { if (e.ally !== false) return; K.mark(K.foeS.isCity ? 3 : 2); },
   summon(K, e) { if (K.at(6) && e.ally === false && e.n > 0) { K.mark(3); K.log('🏮', 'In the Light', 'newcomers walk into the lamplight'); } },
@@ -78,12 +78,12 @@ defSig('eleni', {
 
 defSig('farrokh', {
   name: 'Tithe of the Field', icon: '🪙', tag: 'Tax', tags: ['boons', 'thief', 'hexes'],
-  short: 'Every boon the enemy raises pays a tithe: {.50} of it is turned against them and counted into his own side\'s coffers. A side that raises nothing pays in arrears.',
+  short: 'Farrokh takes {.50} of every enemy boon\'s strength for his own side. If the enemy goes several rounds without a boon, they pay in troops.',
   tiers: {
-    1: 'Each enemy boon is taxed: they lose {.50} of it and his side gains as much while it lasts. 3 rounds without a boon: arrears, paid in men.',
-    3: 'Found coins: every third tithe hires back some of the fallen.',
-    5: 'Signature moves are taxed too: each enemy signature act pays a coin and loses its edge for a round.',
-    6: 'Every tithe is written in the ledger: each one marks the enemy.',
+    1: 'Each enemy boon loses {.50} of its strength, which his side gains for its duration. 3 rounds without a boon inflict enemy losses.',
+    3: 'Every third tithe raises fallen troops.',
+    5: 'Each enemy signature move pays a coin and weakens its effect for a round.',
+    6: 'Each tithe marks the enemy.',
   },
   round(K) {
     const fresh = dkFresh(K, K.O, 'seen').filter(b => b.until - K.r > 0).slice(0, 3);
@@ -102,14 +102,14 @@ defSig('farrokh', {
 
 defSig('parisa', {
   name: 'Eight Hundred Lamps', icon: '🕯', tag: 'Lamplight', tags: ['opening', 'anti-opener', 'silence', 'refire'],
-  short: 'She lights every lamp on the wall before the battle: the enemy\'s first move is smothered. Each time her side\'s openers fire again, she lights them again.',
-  openName: 'Eight Hundred Lamps', openText: 'every lamp on the wall is lit: the enemy\'s next move is smothered',
+  short: 'Parisa\'s opening move smothers the enemy\'s first move. Whenever allied opening moves repeat, she smothers another enemy move.',
+  openName: 'Eight Hundred Lamps', openText: 'Light the lamps and smother the enemy\'s next move.',
   open(K, echo) { K.silence(1); K.m.lit = (K.m.lit || 0) + 1; if (echo && K.at(6)) dkLightWay(K); return 1; },
   tiers: {
-    1: 'Opening move: the enemy\'s first move is smothered. Fires again whenever her side\'s opening moves fire again.',
-    3: 'Every smothered enemy move, by anyone, is caught in the light and marked twice.',
-    5: 'The lamplighter\'s hour: in round 4 she relights every lamp.',
-    6: 'She lights the way: each time she relights the lamps, her partner\'s opening signature fires again.',
+    1: 'Opening move: smother the enemy\'s first move. It fires again whenever allied opening moves repeat.',
+    3: 'Each enemy move smothered by any ally places two marks.',
+    5: 'Relight the lamps in round 4.',
+    6: 'Each relighting repeats her partner\'s opening signature move.',
   },
   round(K) {
     if (K.at(5) && K.r === 3) K.act('The Lamplighter\'s Hour', K2 => { K2.silence(1); K2.m.lit++; if (K2.at(6)) dkLightWay(K2); return 1; }, 'she relights every lamp: the enemy\'s next move is smothered');
@@ -121,12 +121,12 @@ defSig('parisa', {
 function dkLightWay(K) { if (K.m.lw === K.r) return; K.m.lw = K.r; for (const X of K.ctl.kits) if (X.side === K.side && X !== K && X.kit.open && X.kit !== K.kit) { X.openAct(true); K.log('🕯', 'Lights the Way', `${X.by}\'s opening fires again by lamplight`); } }
 defSig('theon', {
   name: 'Hue and Cry', icon: '🔔', tag: 'Watch', tags: ['summon', 'temporary', 'morale'],
-  short: 'When a round costs his host {6}% or more, he rings the market bell and the watch comes running: fresh spears for 3 rounds. Each ring brings fewer.',
+  short: 'After a round costing his host {6}% or more, Theon summons watchmen for 3 rounds. Each summons recruits fewer watchmen.',
   tiers: {
     1: 'After a round costing {6}%+, the bell rings: watchmen worth {.11} of his host join for 3 rounds (fewer each ring; rests 2 rounds).',
-    3: '"Stop, thief!": every ring marks the enemy twice.',
-    5: 'While the watch is on the field, his host\'s morale does not waver.',
-    6: 'Below half strength the bell never rests: it rings after every heavy round.',
+    3: 'Each summons marks the enemy twice.',
+    5: 'While watchmen stand, allied morale cannot waver.',
+    6: 'Below half strength, summon watchmen after every heavy round.',
   },
   losses(K) {
     if (K.lost < .06 || (K.m.cd || 0) > K.r || K.n <= 0) return;
@@ -140,12 +140,12 @@ defSig('theon', {
 
 defSig('mahin', {
   name: 'Water Skins', icon: '🏺', tag: 'Thirst', tags: ['enemy-moves', 'attrition', 'fallen'],
-  short: 'She holds the wells, so the enemy carries what water they have: two skins. Every move they make drinks one, and the sun drinks too. Once the skins are dry, every further move costs them men.',
+  short: 'The enemy starts with two water skins. Enemy moves and passing rounds consume them. Once empty, the enemy is weakened and each move costs troops.',
   tiers: {
-    1: 'Two skins: each enemy move drinks one, the sun one every 4 rounds. Dry: their attack falls {.10}; each move costs them {.02} of their host.',
-    3: 'Thirst breaks them: once dry, their morale falls every round.',
-    5: 'The last skin was poisoned at her well: drinking it costs them {.04} of their host.',
-    6: 'Sweet water: while they are dry, each round her side moves, a few of her wounded drink and stand again.',
+    1: 'Two skins: each enemy move empties one, and one dries every 4 rounds. When both are empty, their attack falls {.10} and each move costs them {.02}.',
+    3: 'While the water skins are empty, enemy morale falls each round.',
+    5: 'Consuming the last skin costs the enemy {.04} of its host.',
+    6: 'While the skins are empty, each round with an allied move raises fallen troops.',
   },
   start(K) { K.m.skins = 2; K.gauge('Their skins', 2, 2); },
   move(K, e) {
@@ -161,13 +161,13 @@ defSig('mahin', {
 });
 
 defSig('kyros', {
-  name: 'Hammer, Rope and Complaints', icon: '🔧', tag: 'Mender', tags: ['moves', 'refire', 'anti-silence'],
-  short: 'Every third round he has his side\'s last ordinary move working again: it fires once more. A move the enemy smothers is mended first.',
+  name: 'The Wheelwright\'s Repairs', icon: '🔧', tag: 'Mender', tags: ['moves', 'refire', 'anti-silence'],
+  short: 'Every third round, Kyros repeats the latest allied ordinary move. Smothered allied moves are repaired first.',
   tiers: {
     1: 'Every 3rd round, the last ordinary move on his side fires again. A smothered move of his side is mended and fires next round.',
-    3: 'Moves held captive by the enemy are rebuilt: a copy fires for his side.',
-    5: 'Aimed: in a round he mends a move, {.40} of his side\'s blows on other lines fall on their largest line.',
-    6: 'Salvage: any enemy move held captive by his side is taken apart and rebuilt; it fires for his side, once each.',
+    3: 'Copy allied moves held captive by the enemy and fire them for his side.',
+    5: 'When repairing a move, redirect {.40} of allied damage from other enemy lines onto their largest line.',
+    6: 'Copy and fire each enemy move captured by his side once.',
   },
   move(K, e) { if (!e.ally || e.sig || e.echo) return; const ab = dkAb(K.S.abil, e.label); if (ab) K.m.last = ab; },
   hit(K, e) { if (K.m.aim !== K.r) return; const big = dkLinesBy(K.theirs)[0]; if (big) dkShift(K.outgoing(e), K.theirs, t => dkLn(t) !== big[0], t => dkLn(t) === big[0], .4); },
@@ -186,12 +186,12 @@ defSig('kyros', {
 /* ================= Uncommons ================= */
 defSig('roxana', {
   name: 'Silk Veil', icon: '🎏', tag: 'Misdirection', tags: ['redirect', 'riders', 'mixed-army'],
-  short: 'Behind her silk banners the enemy cannot see her riders: blows meant for them fall on her other lines, and every other round hidden lances fall on their archers.',
+  short: 'While her veil holds, part of the losses aimed at Roxana\'s riders is redirected to her other lines. Her concealed riders strike enemy archers every other round.',
   tiers: {
-    1: 'While her other lines hold above 45%, {.70} of losses aimed at her riders land on them. Every 2nd round, hidden lances strike their archers.',
-    3: 'When the silk falls, the revealed lances charge with everything (next round).',
-    5: 'The lances fall where they are thickest: on the enemy\'s largest line, marking it twice.',
-    6: 'The veil is rewoven once: it holds again until her other lines fall below 25%.',
+    1: 'While her other lines are above 45% strength, redirect {.70} of rider losses to them. Each 2nd round, strike enemy archers.',
+    3: 'The round after the veil breaks, launch a powerful charge.',
+    5: 'Hidden lances target the enemy\'s largest line and mark it twice.',
+    6: 'Restore the veil once. It holds until her other lines fall below 25%.',
   },
   start(K) { K.m.other0 = K.n - dkLine(K.mine, 'rider'); K.m.veil = K.m.other0 > 0 && dkLine(K.mine, 'rider') > 0; K.m.lim = .45; },
   hit(K, e) {
@@ -209,14 +209,14 @@ defSig('roxana', {
 });
 defSig('nikephoros', {
   name: 'The Burning Line', icon: '🔥', tag: 'Hazard', tags: ['opening', 'battlefield', 'melee', 'refire'],
-  short: 'He pours liquid fire between the hosts. For 3 rounds, spears and riders on both sides burn as they cross it; the enemy, who does not know where it runs, burns far worse.',
+  short: 'Liquid fire burns between the hosts for 3 rounds, increasing melee losses on both sides. Enemy melee troops suffer the greater penalty.',
   openName: 'The Burning Line', openText: 'liquid fire runs between the two hosts',
   open(K) { K.m.fire = K.r + 3 + (K.share('siege') > .04 ? 1 : 0); K.m.ext = 0; K.m.lit = (K.m.lit || 0) + 1; return 1; },
   tiers: {
-    1: 'Opening move: for 3 rounds (4 with siege), melee losses on his side rise by {8}% and on the enemy\'s by {.35}. Archers and engines are untouched.',
-    3: 'Only he can feed it: while his engines stand, each enemy move keeps it burning a round longer (twice at most).',
-    5: 'When the line burns out it leaves embers: two rounds later they flare under the enemy\'s largest melee line.',
-    6: 'The recipe dies with him: below 30% strength he sets the whole field alight, his own lines included.',
+    1: 'At the opening, for 3 rounds (4 with siege), allied melee losses rise {8}% and enemy melee losses rise {.35}. Archers and siege are unaffected.',
+    3: 'While his siege line stands, each enemy move extends the fire by a round, up to twice.',
+    5: 'Two rounds after the fire ends, embers strike the enemy\'s largest melee line.',
+    6: 'Below 30% strength, set the entire battlefield alight, including allied lines.',
   },
   hit(K, e) { if (!(K.r < K.m.fire)) return; const melee = t => dkLn(t) === 'spear' || dkLn(t) === 'rider'; dkScale(K.incoming(e), 1.08, melee); dkScale(K.outgoing(e), 1 + .35 * K.pw, melee); },
   move(K, e) { if (!K.at(3) || e.ally !== false || !(K.r < K.m.fire) || K.m.ext >= 2 || K.share('siege') <= 0) return; K.m.fire++; K.m.ext++; K.log('🔥', 'Fed the Fire', 'their move only feeds the flames'); },
@@ -230,12 +230,12 @@ defSig('nikephoros', {
 
 defSig('shirin', {
   name: 'Attar and Rosewater', icon: '🌹', tag: 'Scent', tags: ['boons', 'poison', 'heal', 'marks'],
-  short: 'Every boon the enemy raises is scented with her attar. They breathe it as long as it lasts, and when it fades it takes men with it. Her own boons are rosewater: when they fade, the wounded rise.',
+  short: 'Enemy boons and bursts receive a scent that inflicts losses when they expire. Expiring allied boons raise some of her fallen.',
   tiers: {
-    1: 'Each enemy boon or burst is scented: when it ends, they lose men in proportion to its strength. Her side\'s fading boons raise a few wounded.',
-    3: 'Heavy perfume: a scented guard that fades leaves them open for 2 rounds.',
-    5: 'Bought at the bazaar: the more boons they hold at once, the stronger each scent.',
-    6: 'The scent clings: every fading scent marks them twice.',
+    1: 'Each enemy boon or burst is scented. When it ends, the enemy loses troops based on its strength. Expiring allied boons raise a few fallen.',
+    3: 'An expired scented guard exposes the enemy for 2 rounds.',
+    5: 'Each scent grows stronger with the number of active enemy boons.',
+    6: 'Each expired scent marks the enemy twice.',
   },
   move(K, e) { if (e.ally === false && e.fx === 'burst' && !e.echo) { const ab = dkAb(K.foeS.abil, e.label), v = ab ? ab.p * (ab.pw || 1) : .3; K.later(1, K2 => dkScent(K2, v, 'atk'), 'Attar', 'the burst is spent; the attar lingers', '🌹'); } },
   round(K) {
@@ -253,12 +253,12 @@ function dkScent(K, v, k) {
 
 defSig('bardas', {
   name: 'The Purple Cloak', icon: '🟣', tag: 'Usurper', tags: ['usurper', 'morale', 'rout', 'capture', 'pairing'],
-  short: 'He claims their victories as his own: four times a battle, when the enemy wins a round, his host\'s lost courage returns and theirs drains. The first time his host would rout, the panic changes sides.',
+  short: 'Up to four times, an enemy victory restores allied morale and lowers enemy morale. The first allied rout is prevented and its panic transferred to the enemy.',
   tiers: {
-    1: 'Four rounds the enemy wins: his host gets back up to 9 morale, and theirs falls by most of it. First rout: his holds at 40; theirs loses half plus 20.',
-    3: 'Their court in disorder: the usurped rout also holds their strongest move for 2 rounds.',
-    5: 'The second seat: as the second commander, below half strength he takes command: his power rises to his leader\'s.',
-    6: 'The purple boots: after the usurped rout, his host\'s morale cannot sit below theirs for 3 rounds.',
+    1: 'Four enemy-won rounds restore up to 9 allied morale and drain most of it from theirs. First rout: hold at 40; enemy loses half its morale plus 20.',
+    3: 'Transferring a rout also captures the enemy\'s strongest move for 2 rounds.',
+    5: 'As second commander, below half strength his power rises to his leader\'s.',
+    6: 'After transferring a rout, allied morale stays at or above enemy morale for 3 rounds.',
   },
   round(K) {
     if (K.m.boots >= K.r && K.morale < K.foeMorale) K.cheer(K.foeMorale - K.morale);
@@ -279,12 +279,12 @@ defSig('bardas', {
 
 defSig('darya', {
   name: 'Dune Skip', icon: '🐪', tag: 'Vanish', tags: ['withdraw', 'tempo', 'delay', 'riders'],
-  short: 'After a round her host loses worse than the enemy, a third of it slips into the dunes for the next round: it takes nothing there, and the enemy wears itself out chasing. Three skips a battle.',
+  short: 'After losing a round, a third of Darya\'s host withdraws for the following round, dealing and taking zero damage. Each withdrawal permanently tires the enemy. Three per battle.',
   tiers: {
-    1: 'After a round lost on the exchange, a third of her host leaves the field for a round (no losses, no blows). Each skip tires the enemy for good.',
-    3: 'Out of the dunes: the round after a skip, her host strikes hard as it returns.',
-    5: 'Lost in the sand: each skip pushes the enemy\'s delayed effects a round later.',
-    6: 'Four skips a battle, and each tires the chasers a little more.',
+    1: 'After losing a round, a third of her host leaves for the next round, dealing and taking no losses. Each withdrawal permanently tires the enemy.',
+    3: 'The round after each withdrawal, the returning host delivers a powerful strike.',
+    5: 'Each withdrawal delays enemy pending effects by a round.',
+    6: 'Allow four withdrawals per battle, each inflicting additional enemy fatigue.',
   },
   losses(K) { if ((K.m.n || 0) < (K.at(6) ? 4 : 3) && K.lost > K.foeLost * 1.1 && K.lost > .03 && K.m.next == null) K.m.next = K.r + 1; },
   round(K) {
@@ -298,12 +298,12 @@ defSig('darya', {
 
 defSig('nikandros', {
   name: 'Unstable Flasks', icon: '⚗', tag: 'Gamble', tags: ['random', 'sacrifice', 'hexes'],
-  short: 'Every other round he hurls a flask of liquid fire. Most land; some land gloriously; now and then one bursts in his own lines.',
+  short: 'Every other round, Nikandros throws liquid fire. A successful flask strikes the enemy, with a chance of extra damage or a misfire into his own host.',
   tiers: {
-    1: 'Every 2nd round a flask: usually it burns {.03} of the enemy, one in four times {.055} and lays them open; about one in six bursts among his own men.',
-    3: 'Never the same mistake twice: after a flask bursts at home, the next is sure to land gloriously.',
+    1: 'Every 2nd round, a flask burns {.03} of the enemy; one in four burns {.055} and exposes them. About one in six hits his own host.',
+    3: 'After a misfire, the next flask deals its greater damage.',
     5: 'Below half strength he throws a flask every round.',
-    6: 'Even his mistakes burn them: a flask that bursts at home splashes the enemy too.',
+    6: 'A misfired flask also damages the enemy.',
   },
   round(K) {
     if (K.r < 1 || !(K.r % 2 === 1 || (K.at(5) && K.frac < .5))) return;
@@ -319,12 +319,12 @@ defSig('nikandros', {
 
 defSig('roxane', {
   name: 'Never Robbed Twice', icon: '🐫', tag: 'Toll', tags: ['toll', 'temporary', 'lines', 'marks'],
-  short: 'A line that robs her caravan pays. After a heavy round, their strongest line owes a toll to her line that lost most: every round it loses men and her line gains as many, until it is beaten to half.',
+  short: 'After heavy allied losses, the enemy\'s strongest line pays troops each round to reinforce Roxane\'s most damaged line. The toll ends when its payer falls to half strength.',
   tiers: {
-    1: 'After a round costing {5}%+: their strongest line pays a toll ({.012} of it) each round to her worst-hit line, until beaten to half. Once per line.',
-    3: 'The toll-keepers know their faces: each toll paid marks them.',
-    5: 'Paid in full: when a toll ends, the caravan collects arrears from that line in one blow.',
-    6: 'Robbed once, long ago: their strongest line owes her largest line a toll from the start.',
+    1: 'After a round costing {5}%+, transfer {.012} of their strongest line to her worst-hit line each round until the payer is halved. Once per line.',
+    3: 'Each toll payment marks the enemy.',
+    5: 'When a toll ends, strike the paying line.',
+    6: 'At battle start, the enemy\'s strongest line owes a toll to her largest line.',
   },
   start(K) { K.m.tolls = []; K.m.paid = new Set(); if (K.at(6)) { const a = dkStrong(K), b = dkLinesBy(K.mine)[0]; if (a && b) dkToll(K, a, b[0]); } },
   round(K) {
@@ -345,14 +345,14 @@ function dkToll(K, from, to) { K.m.paid.add(from); K.m.tolls.push({ from, to, n:
 
 defSig('babak', {
   name: 'Three Hundred Bouts', icon: '🦁', tag: 'Streak', tags: ['duel', 'opening', 'morale', 'refire', 'gamble'],
-  short: 'He opens with an arena challenge and keeps fighting bouts, one a round, until he loses one. Every win hits and shakes them; three in a row humbles their champion. The crowd hates a loser.',
-  openName: 'Arena Challenge', openText: 'roars the arena challenge',
+  short: 'Babak duels every round until he loses or retires undefeated. Each victory strikes and shakes the enemy. Three consecutive wins capture their strongest move.',
+  openName: 'Arena Challenge', openText: 'He challenges the enemy champion.',
   open(K) { K.m.live = true; K.m.streak = 0; const t = dkBout(K); K.log('🦁', 'The First Bout', t); return t; },
   tiers: {
-    1: 'A duel each round until he loses (five wins retire him). Each win: {.022} of them fall and they are shaken. Three in a row: their best move is held.',
-    3: 'The crowd roars: every win lifts his host\'s morale.',
-    5: 'The thumb goes up: the first lost bout is forgiven and the streak goes on.',
-    6: 'Champion of champions: after five straight wins (when he retires undefeated) their strongest move is held for the rest of the battle.',
+    1: 'Duel each round until losing or winning five. Each win kills {.022} of the enemy and shakes them. Three straight wins capture their best move.',
+    3: 'Each duel win raises allied morale.',
+    5: 'The first lost duel is forgiven, preserving the streak.',
+    6: 'After five straight wins, hold their strongest move for the rest of the battle.',
   },
   round(K) { if (K.m.live && K.r > 0) K.act('Another Bout', K2 => dkBout(K2), x => x || '', { quiet: true }); },
   sum: K => `Best streak: ${K.m.best || 0} bout${K.m.best === 1 ? '' : 's'}`,
@@ -370,13 +370,13 @@ function dkBout(K) {
 }
 /* ================= Rares ================= */
 defSig('theodora', {
-  name: 'Letters Before They Are Written', icon: '✉', tag: 'Intercept', tags: ['predict', 'silence', 'copy', 'marks'],
-  short: 'She reads the enemy\'s orders before they are sent. In the round their next timed move is due, it is smothered and her side fires it instead, in her own hand. Then she waits 3 rounds.',
+  name: 'Intercepted Orders', icon: '✉', tag: 'Intercept', tags: ['predict', 'silence', 'copy', 'marks'],
+  short: 'Theodora intercepts due enemy timed moves, smothering them and firing them for her side. She rests for 3 rounds between interceptions.',
   tiers: {
-    1: 'From round 2: the round an enemy timed move is due, it is smothered and fired for her side. Rests 3 rounds.',
-    3: 'The courier is known: every intercepted letter marks the enemy twice.',
-    5: 'Forgery: the letter after the intercepted one is smothered too.',
-    6: 'She reads them all: their opening orders are intercepted as well, and she rests only 2 rounds.',
+    1: 'From round 2, intercept a due enemy timed move: smother it and fire it for her side. Rest for 3 rounds.',
+    3: 'Each intercepted move marks the enemy twice.',
+    5: 'Each interception also smothers the enemy\'s next move.',
+    6: 'Intercept enemy opening moves as well. Rest for 2 rounds.',
   },
   round(K) {
     if (K.at(6) && K.r === 0) { const ab = (K.foeS.abil || []).filter(a => a.trig && a.trig.at === 0 && !K.O.captured.has(a)).sort((x, y) => y.p * (y.pw || 1) - x.p * (x.pw || 1))[0];
@@ -392,15 +392,15 @@ defSig('theodora', {
 });
 
 defSig('kaveh', {
-  name: 'Five Blows to a Blade', icon: '⚒', tag: 'Anvil', tags: ['strikes', 'guard-break', 'smother', 'opening'],
-  short: 'The forge rings every round, and every move or strike his side makes is another hammer stroke. Four strokes forge a blade, and each blade cuts through the enemy\'s strongest shield; with no shield to cut, it cuts men.',
+  name: 'The Forge of Embers', icon: '⚒', tag: 'Anvil', tags: ['strikes', 'guard-break', 'smother', 'opening'],
+  short: 'Each round, allied move and allied strike adds a hammer stroke. Four strokes forge a blade that cancels the enemy\'s strongest guard or strikes their largest line.',
   openName: 'Kindle the Forge', openText: 'the forge is lit behind the line',
   open(K) { K.m.heat = (K.m.heat || 0) + 1; return 1; },
   tiers: {
-    1: 'Each round and each move or strike of his side is a stroke. Four forge a blade: it cancels their strongest guard, or else hits their largest line.',
-    3: 'Nothing is wasted: a move of his side that is smothered is forged into a boon of its strength.',
-    5: 'A blade that cuts men is also kept (one at a time), and cuts the next guard they raise the moment it appears.',
-    6: 'Their blows ring on his anvil too: enemy moves and strikes count as strokes.',
+    1: 'Gain a stroke each round and per allied move or strike. Four strokes forge a blade, cancelling their strongest guard or striking their largest line.',
+    3: 'Convert each smothered allied move into a boon of equivalent strength.',
+    5: 'A blade used to strike is also stored, one at a time, to cancel the enemy\'s next guard.',
+    6: 'Enemy moves and strikes also add strokes.',
   },
   strike(K, e) { if ((e.ally || (K.at(6) && e.ally === false)) && e.by !== K.id) dkStroke(K); },
   move(K, e) { if (!e.echo && !(e.sig && e.by === K.id) && (e.ally || (K.at(6) && e.ally === false))) dkStroke(K); },
@@ -420,12 +420,12 @@ defSig('kaveh', {
 
 defSig('eirene', {
   name: 'Precedent', icon: '📜', tag: 'Archive', tags: ['enemy-moves', 'counter', 'strikes', 'silence'],
-  short: 'The archives already hold bursts and rallies; every other kind of move, either side\'s, is filed when first seen. A filed enemy move is answered: bursts blunted, boons cancelled.',
+  short: 'Eirene records move types used by either side. Bursts and rallies are recorded from the start. Recorded enemy moves trigger a counter.',
   tiers: {
-    1: 'Bursts and rallies start on file; other kinds are filed when first seen. A filed enemy move is answered: bursts lose {.60}, boons cancel; she strikes.',
-    3: 'Enemy signature moves are filed by name; their repeats are answered with marks and a strike.',
-    5: 'As it was written: after four answers, the enemy\'s next move is smothered.',
-    6: 'The chronicle of blows: every 6 strikes her side lands, the next unknown enemy move is answered anyway.',
+    1: 'Start with bursts and rallies recorded. Record each new move type. Recorded enemy bursts lose {.60}, recorded boons cancel, and she strikes.',
+    3: 'Record enemy signatures individually. Repeated signatures trigger marks and a strike.',
+    5: 'After four counters, smother the enemy\'s next move.',
+    6: 'Every 6 allied strikes allow a counter against the next unrecorded enemy move.',
   },
   move(K, e) {
     const rec = K.m.rec || (K.m.rec = new Map([['burst', 1], ['rally', 1]])), key = e.sig ? (e.ally === false ? 'sig:' + e.label : null) : e.fx || 'move';
@@ -455,12 +455,12 @@ defSig('eirene', {
 function dkStroke(K) { K.m.heat = (K.m.heat || 0) + 1; K.gauge('Strokes', K.m.heat % 4, 4); if (K.m.heat % 4 === 0) K.m.blades = (K.m.blades || 0) + 1; }
 defSig('kourosh', {
   name: 'The Line Never Shortens', icon: '🛡', tag: 'Immortals', tags: ['reserve', 'counter', 'sacrifice', 'temporary'],
-  short: 'Behind his line wait the Immortals, a reserve of {.16} of his host. Every gap is filled, and not like for like: the men who step in are the troop type that beats the enemy\'s strongest line.',
+  short: 'Kourosh holds a reserve of {.16} of his host. The Immortals replace fallen troops as the troop type that counters the enemy\'s strongest line.',
   tiers: {
     1: 'Each round the Immortals fill {60}% of the round\'s gaps, as the troop type that counters their strongest line, until the reserve is spent.',
-    3: 'The last Immortals: when the reserve is spent, his host takes no losses the next round.',
-    5: 'When a man is given up, another steps in: troops his side sacrifices refill half of it to the reserve.',
-    6: 'Temporary troops joining his side add half their number to the reserve.',
+    3: 'When the reserve runs out, his host takes zero losses next round.',
+    5: 'Allied sacrifices replenish the reserve by half the number sacrificed.',
+    6: 'Allied temporary arrivals replenish the reserve by half their number.',
   },
   start(K) { K.m.res = K.B.start * .16 * K.pw; },
   round(K) { if (K.m.unt === K.r && K.untouchable()) K.log('🛡', 'The Last Immortals', 'the last of the reserve stand in every gap: nothing gets through'); },
@@ -479,14 +479,14 @@ defSig('kourosh', {
 
 defSig('zoe', {
   name: 'A Single Night', icon: '⛵', tag: 'Fire Ships', tags: ['temporary', 'sacrifice', 'opening', 'short-battle'],
-  short: 'Nothing that is about to leave the field leaves quietly. Any temporary company on her side, hers or anyone\'s, is set alight and driven into the enemy as it goes. She opens with a few fire ships of her own.',
+  short: 'Whenever allied temporary troops would leave, Zoe turns them into a final strike against the enemy. She begins the battle with her own fire ships.',
   openName: 'Fire Ships', openText: 'fire ships are made ready',
   open(K) { return K.summon(.06, 2, 'Fire Ships', { line: 'siege' }); },
   tiers: {
-    1: 'Opening: fire ships worth {.06} of her host for 2 rounds. Whenever temporary troops on her side are about to leave, they burn into the enemy.',
-    3: 'The burning hulls leave them open: the enemy takes {.12} more damage for 2 rounds.',
-    5: 'Burning water: enemy temporary troops are set alight as they arrive.',
-    6: 'The whole fleet: when her host falls below 70%, every hull left is sent in.',
+    1: 'Summon fire ships worth {.06} of her host for 2 rounds. Departing allied temporary troops strike the enemy.',
+    3: 'Each departing company exposes the enemy by {.12} for 2 rounds.',
+    5: 'Enemy temporary troops burn as they arrive.',
+    6: 'Below 70% strength, send every remaining fire ship into the enemy.',
   },
   round(K) {
     const done = K.m.done || (K.m.done = new WeakSet()); let n = 0;
@@ -500,14 +500,14 @@ defSig('zoe', {
 
 defSig('arash', {
   name: 'The Border Arrow', icon: '🏹', tag: 'One Arrow', tags: ['delay', 'opening', 'amplify', 'border'],
-  short: 'He looses one arrow at the start and it flies for 4 rounds, gaining strength all the way. Where it lands is the border: for 3 rounds his host loses no more than the enemy does.',
+  short: 'Arash fires an arrow that lands after 4 rounds and grows stronger in flight. For the following 3 rounds, his host\'s losses are capped at the enemy\'s losses.',
   openName: 'Draws the Bow', openText: 'draws the great bow with all his strength',
   open(K) { K.m.arrow = K.later(4, dkArrow, 'The Border Arrow', 'the arrow comes down', '🏹'); K.m.flown = 0; return 1; },
   tiers: {
-    1: 'Opening: an arrow lands after 4 rounds, harder for each round in flight. Then 3 rounds of border: his losses each round are capped at theirs.',
-    3: 'Every move the enemy makes while it flies only makes it fly further and land harder.',
-    5: 'His life in the arrow: if his host is below half when it lands, it lands twice.',
-    6: 'When the border fades he draws again: a second arrow is loosed.',
+    1: 'Open with an arrow that lands after 4 rounds, stronger each round in flight. For the next 3 rounds, his losses each round are capped at theirs.',
+    3: 'Each enemy move while the arrow is in flight increases its damage.',
+    5: 'If his host is below half strength on arrival, the arrow strikes twice.',
+    6: 'When the border expires, fire another arrow.',
   },
   round(K) { const a = K.m.arrow; if (a && K.B.later.includes(a)) { a.amp += .3; K.m.flown++; } },
   move(K, e) { const a = K.m.arrow; if (K.at(3) && e.ally === false && a && K.B.later.includes(a)) a.amp += .15; },
@@ -522,12 +522,12 @@ function dkArrow(K, x) {
 
 defSig('theodosia', {
   name: 'Terms of Ransom', icon: '⚖', tag: "King's Ransom", tags: ['capture', 'turncoat', 'morale', 'win'],
-  short: 'In round 2 she takes their finest officer hostage: their strongest move is held for 4 rounds while their courage bleeds. Then the ransom is paid in men, who come over for good. Unless they rescue him first.',
+  short: 'In round 2, capture the enemy\'s strongest move for 4 rounds and drain their morale. When the capture ends, enemy troops permanently join her, unless her host falls too low first.',
   tiers: {
-    1: 'Round 2: their strongest move is held 4 rounds as their morale falls. Then {.06} of them are paid over, unless her host drops below 45% first.',
-    3: 'Terms they cannot refuse: if their morale falls below 40, they pay at once, twice as much.',
-    5: 'Two hostages: their two strongest moves are held.',
-    6: 'A war ended with words: if the ransom is paid while their morale is below 30, they yield the field.',
+    1: 'In round 2, hold their strongest move for 4 rounds while their morale falls. Then {.06} of them join her, unless her host falls below 45% first.',
+    3: 'Below 40 enemy morale, collect the ransom immediately at double size.',
+    5: 'Capture their two strongest moves.',
+    6: 'If the ransom is paid below 30 enemy morale, the enemy yields.',
   },
   round(K) {
     if (K.r === 1) K.act('Taken for Ransom', K2 => {
@@ -548,11 +548,11 @@ function dkRansom(K, mult) {
 
 defSig('mitra', {
   name: 'Ordeal by Fire', icon: '🔆', tag: 'Ordeal', tags: ['capture', 'smother', 'burn', 'morale'],
-  short: 'In round 2 she puts the enemy\'s strongest move to the ordeal: it is held for 3 rounds and burns them each round. Any enemy move smothered or held by anyone on her side burns its owners too.',
+  short: 'Mitra captures the enemy\'s strongest move in round 2, inflicting losses while it is held. Every enemy move smothered or captured by her side also inflicts losses.',
   tiers: {
-    1: 'Round 2: their strongest move is held 3 rounds, burning {.015} of them each round. Any enemy move her side smothers or holds burns {.025} of them.',
-    3: 'The ordeal ends in flame: when the move is released, it burns them once more, twice as hard.',
-    5: 'The morning fire: every burning lifts her host\'s heart.',
+    1: 'In round 2, hold their strongest move for 3 rounds, costing them {.015} each round. Each enemy move her side smothers or holds costs them {.025}.',
+    3: 'When the captured move is released, strike the enemy again at double strength.',
+    5: 'Each instance of burning raises allied morale.',
     6: 'A second ordeal in round 6.',
   },
   round(K) {
@@ -569,12 +569,12 @@ function dkBurn(K, what) { if (K.m.br === K.r) return; K.m.br = K.r; K.act('Burn
 
 defSig('leon', {
   name: 'Paid by the Round', icon: '🪓', tag: 'Mercenary', tags: ['morale', 'sacrifice', 'expose'],
-  short: 'He fights in any round his side\'s morale stands above the enemy\'s: both axes, into their largest and smallest lines. When it doesn\'t, the host must pay him in morale to swing.',
+  short: 'Each round his host has higher morale, Leon strikes the enemy\'s largest and smallest lines. Otherwise, he spends allied morale to attack.',
   tiers: {
-    1: 'Each round his morale leads: two axe blows ({.015} each, largest and smallest lines). Otherwise the host pays 6 morale for them (not below 20).',
-    3: 'The axes split shields: after a swing they take {.08} more damage for 2 rounds.',
-    5: 'Paid in blood: when the host cannot pay in morale, he takes a few of its men instead and still swings.',
-    6: 'A northerner\'s pride: when their morale is below half of his host\'s, the axes swing twice.',
+    1: 'With higher allied morale, strike their largest and smallest lines ({.015} each). Otherwise, spend 6 morale to strike, with a minimum of 20 morale.',
+    3: 'Each swing exposes the enemy by {.08} for 2 rounds.',
+    5: 'If morale is insufficient, sacrifice allied troops and swing anyway.',
+    6: 'When enemy morale is below half of allied morale, swing twice.',
   },
   round(K) {
     if (K.r === 0) return; let paid = '';
@@ -590,12 +590,12 @@ defSig('leon', {
 /* ================= Epics ================= */
 defSig('anahita', {
   name: 'Dew of Dawn', icon: '💧', tag: 'Condense', tags: ['delay', 'amplify', 'hasten', 'heal'],
-  short: 'Her volleys fall quietly: a third of what her side would kill is held back as dew. At dawn (round 4) it all falls at once, everywhere, heavier than it was. If the battle ends first, it never falls.',
+  short: 'Anahita delays a share of all allied kills until round 4, when they land together at increased strength. Pending kills are lost if the battle ends first.',
   tiers: {
-    1: '{35}% of her side\'s kills are held as dew until round 4, then land at once, nearly doubled. The dew is a delayed effect: hasten or amplify it.',
-    3: 'The same dew falls on her own wounded: some stand again.',
-    5: 'Dawn comes again: after the dew falls, a new night begins and gathers for 3 rounds more.',
-    6: 'Quietly: when the dew falls, the enemy\'s next two moves are smothered.',
+    1: 'Hold {35}% of allied kills until round 4, then release them at nearly double strength. Allied effects can hasten or amplify the dew.',
+    3: 'Releasing the dew also raises allied fallen.',
+    5: 'After the first release, gather dew for 3 more rounds.',
+    6: 'Each release smothers the enemy\'s next two moves.',
   },
   start(K) { dkNight(K, 3); },
   hit(K, e) { const x = K.m.dew; if (!x || !K.B.later.includes(x)) return; const out = K.outgoing(e); for (const t in out) { const h = out[t] * .35; out[t] -= h; x.dew += h; } K.gauge('Dew', x.dew); },
@@ -611,12 +611,12 @@ function dkDawn(K, x) {
 
 defSig('basil', {
   name: 'The Purple Wall', icon: '🟪', tag: 'Rebound', tags: ['anti-burst', 'copy', 'strikes'],
-  short: 'Every great blow the enemy throws is caught on the purple shields, and the wall keeps it. When the wall advances, it throws those same blows back at them.',
+  short: 'Enemy bursts reduce allied losses and are stored by Basil\'s shield wall. Once enough are stored, the wall returns those blows to the enemy.',
   tiers: {
-    1: 'An enemy burst is caught: his losses that round fall {.30} and it is stored; 3 quiet rounds store one too. At 2 stored, the wall throws them back.',
-    3: 'Enemy signature strikes are caught and stored as well.',
-    5: 'The advance leaves them open: {.12} more damage for 2 rounds.',
-    6: 'Above half strength, the wall throws a blow back the moment it is caught.',
+    1: 'Enemy bursts reduce allied losses by {.30} that round and are stored. 3 quiet rounds store another burst. At 2 stored, return them to the enemy.',
+    3: 'Enemy signature strikes are also absorbed and stored.',
+    5: 'Returning stored blows exposes the enemy by {.12} for 2 rounds.',
+    6: 'Above half strength, return each blow immediately when absorbed.',
   },
   move(K, e) { if (e.ally === false && e.fx === 'burst') { K.m.br = K.r; const ab = dkAb(K.foeS.abil, e.label); if (ab && K.m.last !== K.r) { K.m.last = K.r; (K.m.st = K.m.st || []).push(ab); } } },
   strike(K, e) { if (K.at(3) && e.ally === false && !e.direct) { K.m.br = K.r; if (K.m.sl !== K.r) { K.m.sl = K.r; (K.m.st = K.m.st || []).push(null); } } },
@@ -644,14 +644,14 @@ const DK_LABOURS = [
 ];
 defSig('rostam', {
   name: 'The Seven Labours', icon: '🐉', tag: 'Labours', tags: ['quest', 'duel', 'opening', 'spectacle'],
-  short: 'Six labours lie on his road: a duel, a bitter round, their great blow, their nerve shaken, a quarter of them down, a bloody round. Each brings a gift. After all six, the White Div falls.',
+  short: 'Rostam completes six labours during battle: a duel, a bitter round, an enemy burst, shaken enemy morale, a quarter of the enemy fallen and a bloody round. Each grants a reward.',
   openName: 'Rakhsh and the Lion', openText: 'he rides out on Rakhsh to meet their champion',
   open(K) { if (!K.m.lion && K.duel(1.2)) K.m.lion = true; return 1; },
   tiers: {
-    1: 'Six labours, each with a gift. After all six, the White Div: a great blow, their nerve shattered, their strongest move held for the battle.',
-    3: 'Rakhsh fights beside him: the lion is slain by the horse before the battle begins.',
-    5: 'Companions on the road: twice a battle, his partner\'s signature act completes the next labour.',
-    6: 'The legend rides on: after the seventh labour, every enemy move is answered with a blow.',
+    1: 'Complete six labours for individual rewards. Finishing all six triggers the White Div: a heavy strike, broken enemy morale and permanent move capture.',
+    3: 'Rakhsh completes the lion labour before battle begins.',
+    5: 'Twice per battle, a partner signature move completes the next labour.',
+    6: 'After the seventh labour, each enemy move triggers a counter-strike.',
   },
   start(K) { K.m.done = new Set(); if (K.at(3)) K.m.lion = true; },
   move(K, e) {
@@ -672,14 +672,14 @@ function dkGift(K, i) { [() => K.strike(.3), () => K.guard(.2, 2), () => { K.ref
 
 defSig('sophia', {
   name: 'The Great Dome', icon: '🕌', tag: 'Dome', tags: ['absorb', 'lines', 'opening', 'refire'],
-  short: 'She raises a dome over the host, as strong as the number of troop lines holding it up. It takes most of every round\'s losses until it cracks. The more kinds of troops, the bigger the dome.',
+  short: 'Sophia raises a protective dome that absorbs a share of allied losses until depleted. Each troop line increases the dome\'s strength.',
   openName: 'The Dome Rises', openText: 'a dome of shields rises over the host',
   open(K, echo) { const add = K.B.start * .02 * Math.max(1, K.lines()) * K.pw * (echo ? .5 : 1); K.m.pool = (K.m.pool || 0) + add; K.m.max = Math.max(K.m.max || 0, K.m.pool); K.m.up = true; return 1; },
   tiers: {
-    1: 'Opening: a dome worth {2}% of the host per troop line fielded. It takes {50}% of each round\'s losses until spent.',
-    3: 'Pendentives: in rounds when the enemy bursts, the dome flexes and wears half as fast.',
-    5: 'With engines in the host, a fallen dome is rebuilt once, at half its size.',
-    6: 'The keystone: the first time the dome falls, half of everything it held comes down on the enemy.',
+    1: 'Open with a dome worth {2}% of her host per troop line. It absorbs {50}% of each round\'s losses until spent.',
+    3: 'During enemy burst rounds, the dome loses half as much durability.',
+    5: 'With siege in her host, rebuild the first destroyed dome at half strength.',
+    6: 'When the dome first breaks, inflict half the losses it absorbed onto the enemy.',
   },
   move(K, e) { if (e.ally === false && e.fx === 'burst') K.m.br = K.r; },
   hit(K, e) {
@@ -696,14 +696,14 @@ defSig('sophia', {
 
 defSig('bahram', {
   name: 'The King\'s Hunt', icon: '🏇', tag: 'Chase', tags: ['pin', 'riders', 'marks', 'opening'],
-  short: 'He rides down their fastest line, the riders if they have any. While he chases them, the hunted line is too busy running to fight: most of its blows never land.',
+  short: 'Bahram pursues enemy riders or their hardest-hitting line. The hunted line deals reduced damage. Once it is nearly depleted, he takes it down and pursues another line.',
   openName: 'The King\'s Hunt', openText: 'the horns sound and the chase begins',
   open(K) { dkChase(K); return 1; },
   tiers: {
-    1: 'Opening: their riders (else hardest-hitting line) are chased, losing {.50} of that line\'s attack share. Below 15% it is run down; the hunt moves on.',
-    3: 'The hunter\'s eye: each round he spends a mark to strike the hunted line as it runs.',
-    5: 'The herd scatters: when a line is run down, a share of its survivors desert to him.',
-    6: 'One arrow, two quarries: blows on the hunted line spill a third over onto the next line in the chase.',
+    1: 'Open by hunting their riders (or hardest-hitting line), cutting that line\'s attack by {.50}. Below 15% it is destroyed and the hunt moves on.',
+    3: 'Each round, spend a mark to strike the hunted line.',
+    5: 'When a hunted line is run down, recruit a share of its survivors.',
+    6: 'A third of damage dealt to the hunted line also strikes the next quarry.',
   },
   hit(K, e) {
     const q = K.m.q; if (!q || dkLine(K.theirs, q) <= 0) return;
@@ -728,12 +728,12 @@ function dkChase(K) {
 
 defSig('irene', {
   name: 'A Lamp in Every Camp', icon: '🪔', tag: 'Sleepers', tags: ['turncoat', 'delay', 'random', 'silence', 'temporary'],
-  short: 'Before the battle she has two lamps burning in the enemy camp, and no one knows which round they will be lit. When one is, a share of their host turns on them for 3 rounds.',
+  short: 'Irene plants two sleeper cells in the enemy camp. Each activates on a hidden round, recruiting enemy troops for 3 rounds.',
   tiers: {
-    1: 'Two sleeper lamps, each lit at a hidden round (2 to 5): {.08} of their host turns for 3 rounds. They are delayed effects: hasten or amplify them.',
-    3: 'When a lamp is lit, the enemy\'s next move is smothered in the confusion.',
-    5: 'Sleepers desert: turned troops stay on her side for the rest of the battle.',
-    6: 'A third lamp, and every move the enemy makes brings the lamps a round closer.',
+    1: 'Two sleeper cells activate on hidden rounds (2 to 5), each recruiting {.08} of the enemy for 3 rounds. Allied effects can hasten or amplify them.',
+    3: 'Each activation smothers the enemy\'s next move.',
+    5: 'Recruited troops remain on her side until battle ends.',
+    6: 'Plant a third sleeper. Each enemy move hastens the activations by a round.',
   },
   start(K) { for (let i = 0; i < (K.at(6) ? 3 : 2); i++) K.later(2 + Math.floor(K.rand() * 4), dkLamp, 'A Lamp Is Lit', 'a lamp burns in their camp', '🪔'); },
   move(K, e) { if (K.at(6) && e.ally === false && K.m.h !== K.r) { K.m.h = K.r; K.hasten(1); } },
@@ -743,12 +743,12 @@ function dkLamp(K, x) { K.act('Sleepers Wake', K2 => { const n = K2.turn(.08 * x
 
 defSig('manuchehr', {
   name: 'The Scorched March', icon: '🏴', tag: 'Fall Back', tags: ['boon-denial', 'hexes', 'delay', 'hold'],
-  short: 'He gives ground and burns it. Each time his host falls another 15%, he falls back and the march burns behind him: every boon the enemy holds is matched by a hex of the same size.',
+  short: 'At each loss threshold, Manuchehr falls back and counters every active enemy boon with a hex of equal strength.',
   tiers: {
     1: 'At 85%, 70%, 55% and 40% strength: the enemy\'s live boons are cancelled by hexes of the same size for 2 rounds (a small hex if they have none).',
-    3: 'Each fallback leaves a march fort behind: two rounds later it strikes at their flank.',
-    5: 'Forty years of holding: after the third fallback the march holds: no rout, and no end at the last few men, for 4 rounds.',
-    6: 'Scorched for them alone: each fallback throws every hex on his host back at the enemy.',
+    3: 'Each fallback prepares a flank strike that lands two rounds later.',
+    5: 'After the third fallback, his host cannot rout or be wiped out for 4 rounds.',
+    6: 'Each fallback reflects all allied hexes onto the enemy.',
   },
   round(K) {
     const st = [.85, .7, .55, .4], i = K.m.i || 0; if (i >= st.length || K.frac >= st[i]) return; K.m.i = i + 1;
@@ -770,14 +770,14 @@ const DK_PROPH = {
 };
 defSig('kassandra', {
   name: 'Foretold', icon: '👁', tag: 'Prophecy', tags: ['prophecy', 'opening', 'refire', 'silence', 'win'],
-  short: 'She opens by naming what will happen, and by when. While she waits she nudges fate. If it comes true, doom falls on them and she speaks again. If not, no one believed her.',
+  short: 'Kassandra makes a prophecy and influences its outcome over several rounds. A fulfilled prophecy smothers, exposes and shakes the enemy, then begins another prophecy.',
   openName: 'The Prophecy', openText: 'she speaks of what is to come',
   open(K) { if (!K.m.p) dkProphesy(K); return 1; },
   tiers: {
-    1: 'A prophecy due in 4 rounds, nudged each round. Fulfilled: they are smothered, opened and shaken, and she speaks again.',
-    3: 'Late, not wrong: a failed prophecy comes true anyway two rounds later, as a blow.',
-    5: 'She arranges it: in the last round, if the prophecy is close, she makes it come true.',
-    6: 'Three cities: when her third prophecy is fulfilled, the enemy yields the field.',
+    1: 'Make a prophecy due in 4 rounds, influencing it each round. Fulfilment smothers, exposes and shakes the enemy, then starts another prophecy.',
+    3: 'A failed prophecy inflicts a strike two rounds later.',
+    5: 'On the final round, fulfil a prophecy if its conditions are nearly met.',
+    6: 'When her third prophecy is fulfilled, the enemy yields.',
   },
   round(K) {
     const p = K.m.p; if (!p) { if (K.m.again === K.r) dkProphesy(K); return; }
@@ -800,12 +800,12 @@ function dkProphesy(K) {
 
 defSig('simorgh', {
   name: 'Three Feathers', icon: '🪶', tag: 'Undo', tags: ['undo', 'raise', 'morale', 'rout-stop', 'spectacle'],
-  short: 'She carries three feathers of the great bird. When a round goes badly, one burns, and nearly half of that round\'s fallen stand up again as if it had not happened. When the last one burns, the bird itself comes.',
+  short: 'Three feathers allow Simurgh to restore much of a heavy round\'s losses. Burning the final feather can summon the great bird.',
   tiers: {
-    1: 'Three feathers. After a round costing {9}%+ of her host, a feather burns and {.45} of that round\'s fallen rise again (at most one every other round).',
-    3: 'The smoke of a burning feather is seen across the field: the enemy is shaken.',
-    5: 'The last feather calls the Simurgh: her host is untouchable for a round, and the great bird carries off a share of the enemy.',
-    6: 'Rebirth: if her host would rout, every feather left burns at once, and the host rises and stands.',
+    1: 'After a round costing {9}%+ of her host, burn a feather: {.45} of that round\'s fallen rise again. Three feathers; at most one every other round.',
+    3: 'Each burned feather lowers enemy morale.',
+    5: 'Burning the final feather makes her host untouchable for a round and inflicts enemy losses.',
+    6: 'If her host would rout, burn every remaining feather, raise fallen and prevent the rout.',
   },
   start(K) { K.m.f = 3; K.gauge('Feathers', 3, 3); },
   losses(K) {
@@ -834,14 +834,14 @@ const DK_PLANS = {
 };
 defSig('alexios', {
   name: 'Strategikon', icon: '🗺', tag: 'Battle Plan', tags: ['adaptive', 'opening', 'capture', 'delay', 'summon'],
-  short: 'He reads the enemy before the first blow and chooses one of five plans: through their archers, anvil and hammer against a horde, strike the head of a warlord, mine the walls of a city, or hold a reserve.',
+  short: 'Alexios selects one of five battle plans based on the enemy\'s composition and moves: counter archers, counter a horde, disrupt timed boons, breach a city or deploy reserves.',
   openName: 'The Plan', openText: 'the strategos studies the field',
   open(K) { if (!K.m.plan) dkPlan(K, dkChoose(K)); return 1; },
   tiers: {
-    1: 'Opening: a plan fitted to the enemy: archers, a horde, timed boons, a city, or else a reserve that lands where the first heavy blow falls.',
-    3: 'He chooses carefully: badly outnumbered at the start, he gives ground in the first round and its blows fall short.',
-    5: 'Plan B: if the plan has not worked by round 4 (he has lost more than they have), he switches to the reserve.',
-    6: 'Never lost a battle he chose: once, when the host would rout, the last reserve arrives and it holds.',
+    1: 'Open with a plan for the enemy: archers, a horde, timed boons, a city, or a reserve that lands where the first heavy round falls.',
+    3: 'If heavily outnumbered at the start, reduce the enemy\'s damage in the first round.',
+    5: 'If his host has lost more troops by round 4, switch to the reserve plan.',
+    6: 'Once, when his host would rout, summon the final reserve and prevent the rout.',
   },
   start(K) { if (K.at(3) && K.foeN > K.n * 1.5) K.m.wait = true; },
   round(K) {
@@ -869,14 +869,14 @@ function dkPlan(K, k, label) { K.m.plan = k; const P = DK_PLANS[k]; K.act(label 
 const DK_SUN = r => r < 2 ? 'dawn' : r < 5 ? 'noon' : r === 5 ? 'sunset' : 'night';
 defSig('roshanak', {
   name: 'The Sun Throne', icon: '☀', tag: 'Day and Night', tags: ['marks', 'phases', 'cleanse', 'steal', 'partner'],
-  short: 'The battle runs on her day. At dawn every enemy move is seen and marked and no hex clings to her host. At noon there is no shade: the marks are spent and they cannot hide. At sunset the throne takes its due.',
+  short: 'Roshanak\'s battle cycle marks the enemy and clears allied hexes at dawn, spends marks on stronger attacks at noon, then releases a strike at sunset.',
   openName: 'First Light', openText: 'the sun throne rises over her host',
   open(K) { K.cleanse(9); return 1; },
   tiers: {
-    1: 'Dawn (1-2): enemy moves mark them; her hexes burn off. Noon (3-5): she strikes harder, spending marks. Sunset (6): a great strike; plans wait.',
-    3: 'Her own side\'s moves at dawn mark them too.',
-    5: 'Chosen before her brothers: every blow her side strikes at noon is a sunspot; at sunset each one adds to the throne\'s strike.',
-    6: 'Brightstar: night never hides them: every 2 rounds after sunset, their next move is smothered and they are marked.',
+    1: 'Dawn (1-2): mark enemy moves and clear allied hexes. Noon (3-5): strengthen strikes and spend marks. Sunset (6): a heavy strike and enemy delays.',
+    3: 'Allied moves at dawn also mark the enemy.',
+    5: 'Each allied strike at noon strengthens the sunset strike.',
+    6: 'Every 2 rounds after sunset, mark the enemy and smother their next move.',
   },
   move(K, e) {
     const ph = DK_SUN(K.r);
@@ -899,10 +899,10 @@ defSig('anastasia', {
   name: 'Born in the Purple', icon: '♛', tag: 'Coronation', tags: ['opening', 'below-half', 'refire'],
   short: 'Begins as Empress in Waiting. The first time her host falls below half, she is crowned and every opening move on her side fires again.',
   tiers: {
-    1: 'Crowned below half strength: every battle-opening move on her side, her partner\'s included, fires again.',
-    3: 'The coronation sweeps the court clean: every hex on her host is thrown back at the enemy.',
-    5: 'Acclamation: each opening move that fires again raises her host\'s morale and lowers the enemy\'s.',
-    6: 'Porphyrogenita: if the battle opens with her host outnumbered, she is crowned at once.',
+    1: 'Below half strength, she is crowned: every allied opening move, partner\'s included, fires again.',
+    3: 'The coronation reflects all allied hexes onto the enemy.',
+    5: 'Each repeated opening move raises allied morale and lowers enemy morale.',
+    6: 'If outnumbered at the start, crown her immediately.',
   },
   start(K) { if (K.at(6) && K.foeN > K.n) K.m.early = true; },
   round(K) {

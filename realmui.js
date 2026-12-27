@@ -35,13 +35,13 @@ const RT_SYN = [
   ['The Age Rush', ['c_crunch', 'c_keepw', 'c_emergency', 'c_herald'], 'Push the Keep across an Age while the works run.'],
   ['The Bone Quarry', ['c_killing', 'c_fortress', 'c_salvage', 'c_unbroken'], 'Every assault you repel builds your walls.'],
   ['Death-Spiral Legion', ['m_glory', 'm_reaper', 'x_moon'], 'Glory\'s dead become echoes; under the moon they charge first.'],
-  ['Cheat the Reaper', ['a_destiny', 'm_glory'], 'Fate refights the battles Glory would lose.'],
+  ['Cheat the Reaper', ['a_destiny', 'm_glory'], 'Battles that Glory would lose are fought again.'],
   ['The Locust Road', ['m_horde', 'm_turncoats', 'm_harvest', 'm_endless'], 'Raids that feed themselves.'],
   ['The Last Hundred', ['m_few', 'm_legend', 'm_surgeons', 'm_banners'], 'A small, irreplaceable elite.'],
   ['Bait the Raiders', ['m_citadel', 'x_bastion', 'm_sally', 'x_entropy'], 'A city that profits from being attacked.'],
   ['Clockwork Empire', ['a_astromancer', 'a_secondsky', 'x_calendar', 'c_temporal'], 'Borrow time under a comet you called yourself.'],
   ['The Ore Barons', ['a_prospector', 'a_known', 'a_still', 'x_alchemy'], 'Starmetal becomes the land economy.'],
-  ['Sky-Forged Steel', ['a_prospector', 'x_starsteel'], 'Ships turn into spears.'],
+  ['Sky-Forged Steel', ['a_prospector', 'x_starsteel'], 'Starmetal from your ships tempers your troops.'],
   ['The Hammer from Orbit', ['a_mother', 'x_starfall'], 'One giant flagship behind every Starfall.'],
   ['The Grudge Hunt', ['m_grudge', 'm_dread', 'm_endless'], 'Hunt the same band, and break it early.'],
   ['Merchant Princes', ['e_prince', 'd_charter', 'd_republic'], 'Trade partners pay twice, then twice again.'],
@@ -148,7 +148,6 @@ function rtDetail() {
     h += `<div class="rtd-flav">“${n.hint ? n.hint[0] : n.f}”</div>${tier >= 1 ? `<div class="rtd-clue">${RT_CLUE[id] || ''}</div><div class="rtbar"><i style="width:${Math.round(p * 100)}%"></i></div><div class="dim small">${Math.round(p * 100)}% of the way${rtJournal()[id] ? ' · remembered from another realm' : ''}</div>` : `<div class="dim small">Something here waits to be found. Keep playing; the Journal will say more as you draw near.</div>`}`;
     return h;
   }
-  if (n.f) h += `<div class="rtd-flav">“${n.f}”</div>`;
   const now = r ? rtText(n, r) : null, next = r < n.ranks ? rtText(n, r + 1) : null;
   if (now) h += `<div class="rtd-sect">${r >= n.ranks ? 'Learned' : 'Now'}</div><ul class="rtd-fx">${now.map(x => `<li>${x}</li>`).join('')}</ul>`;
   if (next) h += `<div class="rtd-sect">${r ? 'Next rank' : 'Effect'}</div><ul class="rtd-fx next">${next.map(x => `<li>${x}</li>`).join('')}</ul>`;

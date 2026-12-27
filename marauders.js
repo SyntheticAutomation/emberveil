@@ -11,7 +11,7 @@
 const BANDS = {
   wolves: { name: 'Wolf Den', who: 'Grey wolves', icon: '🐺', col: '#a9bfd6', w: 18,
     mix: { rider: .7, spear: .15, archer: .15, siege: 0 }, units: { rider: 'Dire wolves', spear: 'Pack hounds', archer: 'Howlers' },
-    edge: { atk: 1.12, def: .9 }, weak: 'spear', desc: 'Fast and vicious: they hit hard, then break on a wall of spears.',
+    edge: { atk: 1.12, def: .9 }, weak: 'spear', desc: 'They hit hard but break against spears.',
     reward: { food: 1.6 }, rewardTxt: 'Pelts and game: extra grain' },
   goblins: { name: 'Goblin Warren', who: 'Goblins', icon: '👺', col: '#8fd16a', w: 18,
     mix: { archer: .55, spear: .35, rider: .1, siege: 0 }, units: { archer: 'Goblin slingers', spear: 'Goblin spearlings', rider: 'Wolf riders' },

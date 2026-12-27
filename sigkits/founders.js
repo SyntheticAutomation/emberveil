@@ -20,12 +20,12 @@ const yiTurn = (K, why) => {
 const yiTide = (K, n, why) => { const w = K.m.wave || 0; K.m.tide = K.later(n, K2 => { if (K2.m.wave === w && K2.m.tide) yiTurn(K2, why); }, 'The Current Builds', 'the strait runs hard against him', '🌊'); };
 defSig('yisunsin', {
   name: 'The Roaring Strait', icon: '🌊', tag: 'Tide', tags: ['outnumbered', 'delay', 'siege', 'timer'],
-  short: 'His iron-roofed ships take no losses while the tide runs against him. At round 4 the tide turns and the enemy host fouls itself; the more they outnumber him, the harder.',
+  short: 'Yi Sun-sin\'s siege line takes zero losses until the tide turns on round 4. The turn strikes harder the more the enemy outnumbers his host.',
   tiers: {
-    1: 'Iron Roofs: his siege line takes no losses until the tide turns (round 4). The turn strikes harder the more the enemy outnumbers him.',
-    3: 'Crane Wing: when the tide turns, each line he fields wraps a separate blow around the matching enemy line.',
-    5: 'The strait runs twice: the roofs close again and the tide turns a second time 4 rounds later.',
-    6: 'Never Beaten at Sea: if his host would rout while a turn is coming, the tide turns at once and the rout is stopped.',
+    1: 'His siege line takes zero losses until the tide turns in round 4. The turn strikes harder based on the enemy\'s numerical advantage.',
+    3: 'When the tide turns, each allied line strikes its matching enemy line.',
+    5: 'Restore the iron roofs and trigger another tide turn 4 rounds later.',
+    6: 'If his host would rout while a tide turn is pending, trigger it immediately and prevent the rout.',
   },
   start(K) { K.m.turns = 0; K.m.wave = 0; K.m.roof = true; yiTide(K, 3); K.log('🌊', 'Iron Roofs', 'the turtle ships close their roofs'); },
   round(K) { if (K.m.roofAt === K.r) K.m.roof = true; },
@@ -43,12 +43,12 @@ const subLineN = (K, line) => line ? TT.reduce((s, t) => s + (TROOPS[t].line ===
 const subCut = K => (K.m.cut || []).filter(b => !b.done && !b.home).reduce((s, b) => s + b.n, 0);
 defSig('subutai', {
   name: 'Lured Too Far', icon: '🐎', tag: 'Over-pursuit', tags: ['losing rounds', 'rider', 'marks', 'delay', 'counterplay'],
-  short: 'After every round he loses, the enemy\'s fastest troops chase too far and are cut off. They fight no more and are destroyed 3 rounds later, unless the enemy spends a move to call them back.',
+  short: 'Each round Subutai loses, a band of enemy riders or archers is separated from their host. They are destroyed 3 rounds later unless recalled by an enemy move.',
   tiers: {
     1: 'Each round he loses severs a band of their riders (archers if none): out of the fight, and destroyed in 3 rounds. Each enemy move recalls one band.',
-    3: 'Scouts shadow every severed band: each one marks the enemy twice.',
-    5: 'Kalka: when a band is destroyed, his host takes heart and the enemy loses it.',
-    6: 'Mohi: a band takes two enemy moves to recall.',
+    3: 'Each separated band marks the enemy twice.',
+    5: 'Each destroyed band raises allied morale and lowers enemy morale.',
+    6: 'Each separated band requires two enemy moves to recall.',
   },
   start(K) { K.m.cut = []; K.m.killed = 0; K.m.bands = 0; },
   losses(K) {
@@ -78,12 +78,12 @@ defSig('subutai', {
 /* ---- Belisarius: a small host that looks like a great one ---- */
 defSig('belisarius', {
   name: 'The Envoy\'s Hunt', icon: '🦌', tag: 'Bluff', tags: ['outnumbered', 'morale', 'hex', 'risk'],
-  short: 'Stages a show of strength: the bluff grows every round, faster when he is outnumbered, and drains the enemy\'s nerve. Once his host falls below 60% the bluff is called and his own men pay.',
+  short: 'Belisarius builds a bluff each round, faster when outnumbered, lowering enemy morale. Below 60% allied strength, the bluff collapses and costs allied morale.',
   tiers: {
-    1: 'The Bluff: grows each round (twice as fast when outnumbered) and shakes the enemy by its size. Called below 60% strength: his host loses morale.',
-    3: 'Cautious Foe: while the bluff stands, the enemy holds back (attack weakened by its size).',
-    5: 'The King Withdraws: if enemy morale falls below 25 while the bluff stands, the enemy yields the field.',
-    6: 'Last of the Romans: once his bluff is called, the enemy must bluff in turn; theirs grows each round and breaks on their first round losing 5%+.',
+    1: 'The bluff grows each round (twice as fast when outnumbered), lowering enemy morale. Below 60% strength it collapses, costing allied morale.',
+    3: 'While the bluff holds, weaken the enemy according to its strength.',
+    5: 'If enemy morale falls below 25 while the bluff holds, the enemy yields.',
+    6: 'When his bluff collapses, the enemy begins a growing bluff that breaks after their first round losing 5%+.',
   },
   start(K) { K.m.bluff = 0; K.m.up = true; K.m.hunts = 1; },
   round(K) {
@@ -120,12 +120,12 @@ const sunProclaim = K => {
 };
 defSig('sundiata', {
   name: 'The Charter of the Hunters', icon: '📜', tag: 'Charter', tags: ['enemy moves', 'hex', 'boons', 'counter'],
-  short: 'He watches how the enemy fights. After their second move (or round 4), he proclaims a law against their favourite tool: hexes, boons or sudden strikes. The law blunts it; every breach shakes them.',
+  short: 'After the enemy\'s second move or round 4, Sundiata issues a law against their most-used move type: hexes, boons or bursts. Violations are countered and lower enemy morale.',
   tiers: {
-    1: 'One law against what they used most: hexes thrown back, boons matched, or burst rounds blunted. Each time they break it, they lose heart.',
-    3: 'The charter has a second law, against their second habit.',
-    5: 'The Assembly: clansmen gather to keep the law (temporary troops for 3 rounds).',
-    6: 'The Whole Charter: all three laws hold.',
+    1: 'Outlaw their most-used move type: reflect hexes, match boons or reduce burst damage. Each violation lowers enemy morale.',
+    3: 'Issue a second law against their second-most-used move type.',
+    5: 'Summon clansmen for 3 rounds to enforce the law.',
+    6: 'Enforce all three laws together.',
   },
   start(K) { K.m.count = { boon: .1, hex: 0, burst: 0 }; K.m.seen = 0; K.m.laws = null; },
   move(K, e) {
@@ -161,12 +161,12 @@ const yueAxes = K => {
 };
 defSig('yuefei', {
   name: 'Harder Than the Mountain', icon: '⛰', tag: 'Resolve', tags: ['morale', 'anti-rider', 'spender', 'duration'],
-  short: 'His host feels only half the fear its losses bring; the other half is banked as Resolve. At 25 Resolve his foot soldiers cut at the legs of the enemy\'s horses.',
+  short: 'Half of the morale lost from allied casualties becomes Resolve. At 25 Resolve, Yue Fei strikes enemy riders, or their front line if they field none.',
   tiers: {
-    1: 'Losses shake his host half as much; the rest becomes Resolve. At 25, the axes strike the enemy riders (the front rank if none).',
-    3: 'Loyal to the End: when his host would rout, it spends 15+ Resolve to stand, with morale equal to the Resolve spent.',
-    5: 'The axes break more than legs: each strike shakes the enemy by a third of the Resolve spent.',
-    6: 'Return the Rivers and Mountains: after the third strike, losses no longer shake his host at all.',
+    1: 'Convert half of casualty-related morale loss into Resolve. At 25, strike enemy riders or their front rank.',
+    3: 'When his host would rout, spend 15+ Resolve to prevent it; morale is set to the Resolve spent.',
+    5: 'Each strike lowers enemy morale by a third of the Resolve spent.',
+    6: 'After the third strike, allied troop losses cease reducing morale.',
   },
   start(K) { K.m.resolve = 0; K.m.fired = 0; },
   losses(K) {
@@ -187,12 +187,12 @@ defSig('yuefei', {
 /* ---- Tomoe Gozen: a single rider worth a thousand ---- */
 defSig('tomoe', {
   name: 'Worth a Thousand', icon: '🏇', tag: 'Champion', tags: ['duel', 'moves', 'capture', 'marks'],
-  short: 'Every round she rides out to single combat. Each duel won takes a champion: a blow and shaken morale. A lost duel wounds her for 2 rounds. Three champions taken and the enemy\'s strongest move falls with them.',
+  short: 'From round 2, Tomoe duels enemy champions. Each victory strikes and shakes the enemy. A defeat sidelines her for 2 rounds. Three victories capture their strongest move.',
   tiers: {
-    1: 'A duel each round from round 2 (riders and archers help). Won: a blow and a shake. Lost: out 2 rounds. At 3 won, their best move is held 3 rounds.',
-    3: 'Mounted archer: a lost duel still leaves an arrow in the enemy (a mark).',
-    5: 'Awazu: once, when her host would rout, she holds the road and her host stands.',
-    6: 'The Challenge Answered: each duel won smothers the enemy\'s next move.',
+    1: 'Duel each round from round 2, aided by riders and archers. Win: strike and shake. Lose: out 2 rounds. At 3 wins, hold their best move 3 rounds.',
+    3: 'A lost duel still places a mark on the enemy.',
+    5: 'Once, prevent an allied rout.',
+    6: 'Each duel victory smothers the enemy\'s next move.',
   },
   start(K) { K.m.heads = 0; K.m.out = 0; K.m.duels = 0; },
   round(K) {
@@ -225,12 +225,12 @@ const scpClose = (K, why) => {
 };
 defSig('scipio', {
   name: 'Wings of Ilipa', icon: '🦅', tag: 'Double Envelopment', tags: ['tempo', 'line-target', 'enemy moves', 'risk'],
-  short: 'His weak centre gives ground for two rounds, at a cost. Then his best troops on the wings close around the enemy\'s two largest lines, which take far heavier losses for 3 rounds.',
+  short: 'For two rounds, Scipio\'s centre deals reduced damage and takes extra losses. His wings then enclose the enemy\'s two largest lines, increasing their losses for 3 rounds.',
   tiers: {
-    1: 'Rounds 1–2: his centre bends (he takes more losses and deals less). Round 3: the wings close on their two largest lines for 3 rounds.',
-    3: 'Read the Enemy: if the enemy commits a timed move during the bend, the wings close the round after.',
-    5: 'The Horse Returns: as the wings close, his riders strike the largest enveloped line.',
-    6: 'Every Line Taken: the wings close around all of their lines.',
+    1: 'Rounds 1–2: deal reduced damage and take extra losses. Round 3: enclose their two largest lines for 3 rounds.',
+    3: 'If the enemy fires a timed move while the centre withdraws, the wings close the following round.',
+    5: 'When the wings close, his riders strike the largest enclosed line.',
+    6: 'The wings enclose every enemy line.',
   },
   start(K) { K.m.bend = true; K.m.env = null; },
   round(K) {
@@ -250,12 +250,12 @@ defSig('scipio', {
 /* ---- Henry V: march into bowshot and make them come ---- */
 defSig('henryv', {
   name: 'Within Bowshot', icon: '🏹', tag: 'Provocation', tags: ['tempo', 'archers', 'risk', 'enemy moves'],
-  short: 'In round 2 he marches his line into bowshot and goads the enemy into attacking. While they are goaded, both sides bleed faster, they far more. Each round they lose more than he does, the goad holds another round.',
+  short: 'In round 2, Henry provokes the enemy into attacking. Both hosts take extra damage, with the enemy suffering the greater increase. Each enemy-lost round extends the effect.',
   tiers: {
-    1: 'Goaded (3 rounds): he takes a little more damage, they take much more (more again with more archers). Rounds they lose extend the goad.',
-    3: 'The Stakes: every move the goaded enemy makes runs onto sharpened stakes.',
-    5: 'Mallets: after 3 goaded rounds in a row, his archers drop their bows and wade into the press.',
-    6: 'Advance Again: two rounds after the goad lapses, he marches forward and goads them once more.',
+    1: 'Goad for 3 rounds: slightly increase allied damage taken and greatly increase enemy damage taken, more per archer. Enemy-lost rounds extend it.',
+    3: 'Each enemy move during the goad triggers a strike from the stakes.',
+    5: 'Once, after 3 goaded rounds, his archers join the melee for a strike that grows with his archer share.',
+    6: 'Two rounds after the goad expires, trigger it again.',
   },
   start(K) { K.m.until = -1; K.m.next = 1; K.m.runs = 0; K.m.streak = 0; K.m.staked = 0; },
   round(K) {
@@ -297,12 +297,12 @@ const joanStep = (K, d, why) => {
 };
 defSig('joan', {
   name: 'Where the Standard Goes', icon: '⚜', tag: 'Momentum', tags: ['momentum', 'morale', 'boons', 'partner'],
-  short: 'Her standard moves with the fight: forward each round her host wins, back each round it loses. At +3 it touches the wall; at −3 she rides ahead alone and the host charges after her.',
+  short: 'Joan\'s standard advances each round her host wins and retreats each round it loses. At +3, it reaches the wall. At −3, Joan leads a counter-charge.',
   tiers: {
-    1: 'Each step forward lifts her host and shakes the enemy. The wall: a blow, a shake, the enemy opened. At −3 (twice): morale up, then a charge.',
-    3: 'Every step forward takes one of the enemy\'s strongholds: their best boon, or a mark if they have none.',
-    5: 'Beneath Her Banner: each signature move of her partner carries the banner one step forward.',
-    6: 'Lifted in Nine Days: if the banner reaches the wall before round 10, the enemy\'s nerve keeps draining for the rest of the battle.',
+    1: 'Each advance raises allied morale and lowers enemy morale. At the wall: strike, shake and expose. At −3 (twice): restore morale, then charge.',
+    3: 'Each advance steals the enemy\'s strongest boon or places a mark if none is active.',
+    5: 'Each partner signature move advances the standard one step.',
+    6: 'Reaching the wall before round 10 causes enemy morale to fall throughout the remaining battle.',
   },
   start(K) { K.m.banner = 0; K.m.walls = 0; K.m.rallies = 0; },
   round(K) { if (K.m.lifted) K.shake(3); },
@@ -317,12 +317,12 @@ defSig('joan', {
 /* ---- Amda Seyon: whoever climbs his mountains turns back ---- */
 defSig('amdaseyon', {
   name: 'The Highland Climb', icon: '🏔', tag: 'Highlands', tags: ['turncoat', 'desert', 'attrition', 'anti-fallen', 'strikes'],
-  short: 'The enemy must climb to reach him. The longer and harder they push up the slopes, the more of them turn back: every other round some fight their own ranks on the way down, then leave the field for good.',
+  short: 'The enemy\'s climb grows each round, faster when it wins. Every other round, a share of the enemy turns against its own host for a round, then permanently deserts.',
   tiers: {
     1: 'The climb grows each round, faster when the enemy wins it. Every second round a share turns back: a round against their own side, then gone.',
-    3: 'Those who turn back spread fear in their own ranks as they leave.',
-    5: 'The King Charges Alone: the first time his morale falls below 40, he rides out in single combat; a win restores the host and doubles the climb.',
-    6: 'Stones from the Heights: every signature blow his side lands sends stones down the slope: +2 to the climb (twice a round at most).',
+    3: 'Each departing band lowers enemy morale.',
+    5: 'The first time allied morale falls below 40, duel the enemy champion. A victory restores the host and doubles the climb.',
+    6: 'Each allied signature strike adds +2 climb, up to twice per round.',
   },
   start(K) { K.m.climb = 0; K.m.bands = 0; K.m.gone = 0; },
   round(K) {
@@ -356,12 +356,12 @@ const mocOpen = K => {
 };
 defSig('moctezuma', {
   name: 'The Dike of the Lake', icon: '🌊', tag: 'Partition', tags: ['line-target', 'partner', 'delay', 'terrain'],
-  short: 'In round 2 he raises a dike across the field and strands half of the enemy\'s largest line on the far side for 3 rounds. They can neither strike nor be struck there, until the sluices open on them.',
+  short: 'In round 2, Moctezuma separates half of the enemy\'s largest line for 3 rounds. Separated troops deal and take zero damage until the sluices flood them.',
   tiers: {
-    1: 'Half their largest line is cut off for 3 rounds (its blows and the blows aimed at it both fall away), then the sluices flood it.',
-    3: 'Triple Alliance: each signature move of his partner keeps the dike up a round longer (2 at most).',
-    5: 'Second Causeway: when the sluices open, a second dike strands half of their next-largest line.',
-    6: 'City in the Lake: two rounds after a flood, a new dike rises, for the rest of the battle.',
+    1: 'Separate half of their largest line for 3 rounds. It deals and takes zero damage, then suffers a flood strike.',
+    3: 'Each partner signature move extends the separation by a round, up to 2 extra rounds.',
+    5: 'After the first flood, separate half of the enemy\'s next-largest line.',
+    6: 'Two rounds after a flood, raise another dike that remains for the battle.',
   },
   start(K) { K.m.dikes = 0; K.m.held = 0; K.m.again = 1; },
   round(K) {
@@ -394,12 +394,12 @@ const mehShot = K => {
 };
 defSig('mehmed', {
   name: 'The Unclosing Breach', icon: '💥', tag: 'Breach', tags: ['siege', 'hex', 'delay', 'anti-city'],
-  short: 'A great bombard fires in round 2 and every third round after. Each shot opens a breach that never closes: the enemy takes more damage for the rest of the battle. Against a city, each shot opens two.',
+  short: 'Mehmed fires his bombard in round 2 and every third round afterward. Each shot permanently increases enemy damage taken. Against cities, each shot creates two breaches.',
   tiers: {
-    1: 'The bombard fires in round 2, then reloads for 3 rounds (hastening reloads it sooner). Every breach is a lasting weakness on the enemy.',
-    3: 'Ships Over the Hills: the round after a shot, the enemy\'s shields count for nothing.',
-    5: 'The Final Assault: at 3 breaches, three waves storm through on the following rounds, each bigger than the last.',
-    6: 'Guns Cast for the Purpose: each pair of breaches shortens the reload by a round.',
+    1: 'Fire in round 2, then reload for 3 rounds. Allied hastening shortens reloads. Each breach permanently exposes the enemy.',
+    3: 'The round after a shot, bypass enemy guards.',
+    5: 'At 3 breaches, strike in each of the following three rounds, with increasing damage.',
+    6: 'Each pair of breaches shortens the reload by a round.',
   },
   start(K) { K.m.breach = 0; K.m.haul = -1; K.later(1, K2 => mehShot(K2), 'The Guns Are Laid', 'the bombard is dragged into place', '💥'); },
   hit(K, e) {
@@ -430,12 +430,12 @@ const harDie = (K, n) => {
 };
 defSig('hardrada', {
   name: 'The Feigned Funeral', icon: '⚰', tag: 'Deception', tags: ['deception', 'fallen', 'hex', 'sacrifice'],
-  short: 'When his host first falls below 75%, he plays dead and the enemy grows careless. Two rounds later the coffin opens and the king charges; the more his host suffered meanwhile, the harder.',
+  short: 'The first time his host falls below 75% strength, Harald feigns death. Two rounds later, he returns with a strike strengthened by allied losses during his absence.',
   tiers: {
-    1: 'His morale dips while he lies; the enemy is more exposed each round. After 2 rounds the coffin opens, striking by his losses meanwhile.',
-    3: 'Not all the dead were dead: as the coffin opens, a share of his fallen stand back up.',
-    5: 'Varangian Burial Guard: a twentieth of his host lies down around the bier (sacrificed). The coffin counts each of them three times over.',
-    6: 'Two Funerals: below 35% strength he plays dead once more; the second rising is half as fierce.',
+    1: 'While feigning death, lose allied morale and increase enemy exposure each round. After 2 rounds, strike according to allied losses during that time.',
+    3: 'His return also raises a share of his fallen.',
+    5: 'Sacrifice a twentieth of his host. Each sacrificed troop counts three times toward the returning strike.',
+    6: 'Below 35% strength, feign death again. The second return strikes at half strength.',
   },
   start(K) { K.m.funerals = 0; K.m.dead = false; },
   round(K) { if (K.m.dead) { K.m.lieR++; K.expose(.05 * K.m.lieR, 1); } },
@@ -451,12 +451,12 @@ defSig('hardrada', {
 const CYR_BEATS = { rider: 'spear', archer: 'rider', spear: 'archer' };
 defSig('cyrus', {
   name: 'The Hollow Square', icon: '🛡', tag: 'Formation', tags: ['formation', 'mixed army', 'counter', 'smother'],
-  short: 'His host forms a square with a face for each line: half of every loss is shared out by size, so no line of his can be singled out. The blows the square turns aside build up, until it opens and a face charges out.',
+  short: 'Cyrus distributes half of incoming losses proportionally across his lines. Redirected losses accumulate until the hardest-pressed line counter-charges.',
   tiers: {
     1: 'Half of every loss is spread by size. Each time the blows turned aside reach 1% of his host, the hardest-pressed face charges out.',
-    3: 'Camels Before the Horse: the battle opens with camels at the front; enemy riders shy and fight weaker for 3 rounds.',
-    5: 'Liberator: when one of his side\'s ordinary moves is smothered, it is freed and fires twice.',
-    6: 'Closing Ranks: once, when a line of his falls below a sixth of its start, the square closes round it: it takes no losses for 2 rounds.',
+    3: 'Open with camels in the front rank, weakening enemy riders for 3 rounds.',
+    5: 'Each smothered allied ordinary move is released and fires twice.',
+    6: 'Once, when an allied line falls below a sixth of its starting strength, protect it from all losses for 2 rounds.',
   },
   start(K) {
     K.m.held = 0; K.m.opens = 0; K.m.press = {};
@@ -497,12 +497,12 @@ const PACH_T = [
 ];
 defSig('pachacuti', {
   name: 'He Who Remakes the World', icon: '🏛', tag: 'Terraces', tags: ['progression', 'delay', 'duration', 'hex'],
-  short: 'Every eighth of the enemy host that falls builds a terrace, and every terrace adds a lasting law for his side: roads that hurry his delayed effects, storehouses, slopes that sap the enemy.',
+  short: 'Each eighth of the enemy host lost builds a terrace. The first hastens allied delayed effects, the second stops fatigue and raises morale each round, the third weakens the enemy.',
   tiers: {
     1: 'Three terraces (at 12%, 25% and 37% of the enemy fallen): the Royal Road, the Storehouses, Terraced Slopes.',
-    3: 'A fourth terrace at half the enemy fallen: Cusco Rebuilt, and his fallen return.',
-    5: 'From the Ruins: his own fallen count half toward the terraces.',
-    6: 'World Remade: each terrace also pushes the enemy\'s waiting effects back and shakes them.',
+    3: 'At half the enemy fallen, build a fourth terrace, Cusco Rebuilt, and raise allied fallen.',
+    5: 'Allied fallen count at half value toward terrace construction.',
+    6: 'Each completed terrace also delays pending enemy effects and lowers enemy morale.',
   },
   start(K) { K.m.t = 0; },
   round(K) {

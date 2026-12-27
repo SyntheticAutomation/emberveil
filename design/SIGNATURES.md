@@ -23,10 +23,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eadric Sunhelm · `eadric` · Common · Shield of the Hearth
 - Fantasy: A farmer's son at a ford: the small man who makes a big enemy fight at his size.
 - Old: Hearthward
-- **⛨ Hold the Ford** (Chokepoint): While the ford holds, a bigger enemy fights as if it were his size. A round costing him 12% breaks it, and every round it held comes back as a counter-blow.
-  - 3★ Retake the crossing: once, if the round after the break goes his way, the ford holds again.
-  - 5★ Bodies in the water: when the ford would break, he can give 3% of his host to hold it instead (twice a battle).
-  - 6★ Forty raiders: if the ford holds 4 rounds, it cannot break for the rest of the battle.
+- **⛨ Hold the Ford** (Chokepoint): While the ford holds, a larger enemy fights at his host's size. Losing 12% in a round breaks the ford, releasing a counter-strike for every round it held.
+  - 3★ Once per battle, winning the round after the ford breaks restores it.
+  - 5★ Twice per battle, he can sacrifice 3% of his host to prevent the ford from breaking.
+  - 6★ After holding for 4 rounds, the ford becomes unbreakable.
 - Trigger/payoff: a 12%+ loss round breaks it · Payoff: a counter-blow per round held (core)
 - Synergies and counterplay: Duration; outnumbered fights; a Common sacrifice producer (feeds aelfgifu 6★ and other sacrifice consumers) · Counterplay: even-size enemies; repeated burst rounds
 - Value: 1★ +2.3% · 3★ +10.9% · 6★ +11.9% · horde +10.9% · archers +7.5% · warlord +11.4% · city +9.9% · second +5.1% · fires 1/battle
@@ -35,9 +35,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Wynn Hallowmere · `wynn` · Common · Marsh Archer
 - Fantasy: The reed-splitting marsh archer; one perfect shot.
 - Old: Reedmarsh Volley
-- **➶ The Last Arrow** (One Shot): Wynn holds a single arrow all battle and it grows each round she waits. She looses it the moment either host starts to break: to finish theirs, or to save her own.
-  - 3★ Every round she holds it, she marks the enemy for others to finish.
-  - 5★ The arrow finds whoever calls their next move: it is smothered.
+- **➶ The Last Arrow** (One Shot): Wynn saves a single arrow that grows stronger each round. She fires when the enemy begins to break or her own host would rout.
+  - 3★ She marks the enemy each round she holds the arrow.
+  - 5★ Firing the arrow also smothers the enemy's next move.
   - 6★ A second arrow is nocked once the first is gone.
 - Trigger/payoff: enemy <40% or wavering; or her own host about to rout · Payoff: direct kill + morale shake scaled by rounds held, or a stopped rout
 - Synergies and counterplay: Morale shakers trigger it early (hildegyth, brihtric's horns); marks feed cuthred. The faction's single Last Arrow; kept modest as the standard test partner · Counterplay: an enemy that never wavers; the rout-save spends it defensively
@@ -47,10 +47,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Godric Ashford · `godric` · Uncommon · Siege Reeve
 - Fantasy: Siege reeve who rebuilds walls and burns the enemy's.
 - Old: Reeve\'s Barrage
-- **🔥 Reeve's Torch** (Boon-burner): Godric burns what the enemy builds: their newest boon is answered by fire that cancels it and hits back. Against walls, he sets the walls themselves alight.
-  - 3★ Rebuilt twice: the first two rounds that cost him 8%+, his engines are back up and strike at once.
-  - 5★ A burned boon leaves ash: the enemy is exposed for 2 more rounds.
-  - 6★ He burns every live boon at once, not just the newest.
+- **🔥 Reeve's Torch** (Boon-burner): Godric burns the enemy's newest boon, counters its effect and strikes with his engines. Against cities, he burns their walls throughout the battle.
+  - 3★ The first two rounds costing him 8%+ each trigger an engine strike the next round.
+  - 5★ Burning a boon exposes the enemy for 2 more rounds.
+  - 6★ Burns every active enemy boon at once.
 - Trigger/payoff: every 2 rounds with a live enemy boon · Payoff: cancelled guard/rally + strike; vs city a battle-long exposure
 - Synergies and counterplay: Hexes producer; counters rally/guard warlords, Iron Horde, Desperate Stand, cities · Counterplay: enemies with no boons
 - Value: 1★ +2.7% · 3★ +5.5% · 6★ +7.5% · horde +6.5% · archers +3.7% · warlord +7.9% · city +9.4% · second +4.1% · fires 3/battle
@@ -59,10 +59,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hild Emberlay · `hild` · Uncommon · Hearthrider
 - Fantasy: Carries the Keep's ember to every new village.
 - Old: Hearthfire Charge
-- **🕯 Ember Road** (Relighter): Hild carries an ember to every new line. Each time her host falls past another quarter of its strength, she lights a hearth there: her riders charge from it, and the last move her side made burns again.
-  - 3★ She also lights one when the enemy falls past each quarter.
-  - 5★ Each hearth warms the host: morale rises with every lighting.
-  - 6★ She carries two embers: the last two moves fire again.
+- **🕯 Ember Road** (Relighter): At each quarter of her host's lost strength, Hild lights a hearth, charges the enemy and repeats her side's latest move.
+  - 3★ She also lights a hearth whenever the enemy crosses one of these thresholds.
+  - 5★ Each hearth raises her host's morale.
+  - 6★ Each hearth repeats her side's last two moves.
 - Trigger/payoff: her host crossing 75/50/25% (3★ also the enemy's) · Payoff: a strike + re-fire of the latest ally move
 - Synergies and counterplay: Moves: partners with one huge move; self-sufficient without them · Counterplay: fast wins cross few thresholds
 - Value: 1★ +2.7% · 3★ +6.5% · 6★ +14.4% · horde +5.5% · archers +6.5% · warlord +5.5% · city +5.5% · second +3.2% · fires 3/battle
@@ -71,10 +71,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ysolde Ashveil · `ysolde` · Rare · The Ember Warden
 - Fantasy: Walked out of the burning capital carrying its last ember.
 - Old: Ember Vigil
-- **🜂 Out of the Burning** (Rekindling): When her host is all but ash, Ysolde walks out of the fire carrying it: the freshly fallen rise, and what is left of the host becomes Ember-Born, which cannot be ended for 3 rounds.
-  - 3★ The Ember-Born burn: they strike every round they stand.
-  - 5★ The fire she walked out of follows her: the enemy's delayed effects are pushed back and their host is exposed.
-  - 6★ She walks out twice: again below 12%.
+- **🜂 Out of the Burning** (Rekindling): Near defeat, Ysolde raises the recently fallen and transforms her host into the Ember-Born, which cannot be wiped out for 3 rounds.
+  - 3★ The Ember-Born strike the enemy every round.
+  - 5★ The transformation delays enemy effects and exposes their host.
+  - 6★ The transformation occurs again below 12% strength.
 - Trigger/payoff: host below 30% (6★ again below 12%) · Payoff: raise of the last 2 rounds' dead, 3 rounds holdOn, hexes burn off
 - Synergies and counterplay: Fallen; avengers (cuthred, hildegyth), oswin · Counterplay: situational: never fires in comfortable wins; raise cap shared
 - Value: 1★ +3.7% · 3★ +3.7% · 6★ +6.0% · horde +3.7% · archers +3.7% · warlord +2.3% · city +3.2% · second +5.1% · fires 1/battle
@@ -83,10 +83,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Corvin Hale · `corvin` · Rare · The Stormrider
 - Fantasy: A rider nobody has ever caught.
 - Old: Ride the Storm
-- **⚡ Never Caught** (Hit-and-run): Corvin's riders raid every other round: they cut into the enemy's archers and engines and are gone before anything can catch them. Between raids they regroup, exposed.
-  - 3★ Every raid that bleeds the enemy more than him adds a storm cloud; at 3 clouds, lightning shakes their nerve.
-  - 5★ A raid right after the enemy makes a move rides the thunderhead and cuts twice as deep.
-  - 6★ Outriding the rain: on raid rounds his whole host is hard to catch, not just the riders.
+- **⚡ Never Caught** (Hit-and-run): Corvin's riders raid every other round, striking enemy archers and siege while taking zero losses. They take extra losses during regrouping rounds.
+  - 3★ Each raid where the enemy loses more adds a storm cloud. At 3 clouds, lightning shakes enemy morale.
+  - 5★ A raid immediately following an enemy move deals double damage.
+  - 6★ During raids, his entire host becomes harder to hit.
 - Trigger/payoff: every other round · Payoff: back-line kills, rider immunity on raid rounds
 - Synergies and counterplay: Rider armies; anti-archer/anti-siege · Counterplay: foot armies get half; regroup rounds are a window
 - Value: 1★ +9.4% · 3★ +10.9% · 6★ +23.5% · horde +8.9% · archers +9.9% · warlord +11.9% · city +11.4% · second +8.9% · fires 10.68/battle
@@ -95,10 +95,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Maren Thistlewood · `maren` · Rare · The Greenbow
 - Fantasy: The old forests keep her secrets, and her archers.
 - Old: Greenwood Arrows
-- **🌳 The Green Canopy** (Canopy): Maren brings the old wood down over the field. Under the canopy arrows lose their way and blades find each other; each round she opens one gap in the leaves, and only her archers know where it is.
-  - 3★ The wood thickens each round it stands: its pull on arrows grows.
-  - 5★ Through the gap: a round in which their archers outnumber hers, her archers loose a volley at theirs.
-  - 6★ The forest keeps her secrets: once, when her front line falls below a quarter, the canopy closes over her host for a round.
+- **🌳 The Green Canopy** (Canopy): Maren's canopy reduces archer damage and increases melee damage on both sides. Her own archers shoot through a gap each round, bypassing the penalty.
+  - 3★ The canopy reduces archer damage further each round.
+  - 5★ Whenever enemy archers outnumber hers, her archers fire a volley at them.
+  - 6★ Once, when her front line falls below a quarter, the canopy shelters her host for a round.
 - Trigger/payoff: whole battle; thickens each round (3★) · Payoff: enemy archer fire blunted, her melee lifted
 - Synergies and counterplay: Melee-heavy armies; hard counter to archer foes (+23% vs archers) · Counterplay: weak vs pure-melee hordes; her own archer-heavy army gains least
 - Value: 1★ +7.0% · 3★ +11.4% · 6★ +14.4% · horde +2.3% · archers +23.5% · warlord +11.9% · city +11.9% · second +9.4% · fires 1/battle
@@ -107,10 +107,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Oskar Brann · `oskar` · Rare · The Iron Mason
 - Fantasy: Built the walls, then the engines to break them.
 - Old: Mason\'s Bastion
-- **🧱 Wall and Engine** (Stance): Oskar answers the enemy in stone. When they gather to strike, he walls the line; when they dig in, he turns the engines on them. Every enemy move flips him.
-  - 3★ Each switch knocks down what he built before: the rubble is thrown at the enemy.
-  - 5★ He built these walls: against a city, the Engine Line cuts much deeper.
-  - 6★ Every switch holds both stances for a round, and the same move can flip him again.
+- **🧱 Wall and Engine** (Stance): Oskar switches between defensive and offensive stances in response to enemy moves. Attack moves raise his wall; defensive moves bring out his engines.
+  - 3★ Each stance switch strikes the enemy with rubble.
+  - 5★ The Engine Line deals increased damage against cities.
+  - 6★ Both stances remain active for a round after switching. The same move can trigger another switch.
 - Trigger/payoff: each enemy move · Payoff: wall (losses shrink) or engines (rally + exposure)
 - Synergies and counterplay: Enemy moves; ability-heavy warlords/cities; with cyneric/ricola · Counterplay: an enemy that never moves
 - Value: 1★ +9.4% · 3★ +12.4% · 6★ +17.6% · horde +12.9% · archers +12.4% · warlord +10.4% · city +19.2% · second +7.0% · fires 1/battle
@@ -119,10 +119,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sigrun Flamecrest · `sigrun` · Epic · Valkyrie of the Reach
 - Fantasy: Valkyrie who chooses who falls and who rises.
 - Old: Valkyrie\'s Choice
-- **🪽 Chosen of the Slain** (Chooser): After every bloody round Sigrun chooses: if the enemy bled, their slain ride for her a while; if her kin bled worse, her chosen rise. Four choices make the victory song.
-  - 3★ Each verse names a foe: the enemy is marked.
-  - 5★ The chosen bring their banner: the first time she chooses from them, the enemy's last move fires once for her side.
-  - 6★ She names a line: for 3 rounds, every round that line bleeds, its slain ride for her.
+- **🪽 Chosen of the Slain** (Chooser): After heavy losses, Sigrun raises her own fallen or recruits enemy fallen as temporary troops, depending on which host lost more. Four choices trigger her victory song.
+  - 3★ Each verse marks the enemy.
+  - 5★ The first time she recruits enemy fallen, their last move fires for her side.
+  - 6★ She chooses a line for 3 rounds. Whenever it loses troops, its fallen fight for her.
 - Trigger/payoff: a round costing either side 5%+ · Payoff: temporary riders from their dead, or raise; 4 verses → victory song
 - Synergies and counterplay: Temps (eadgyth's torches, maren, aldwyn); marks; morale · Counterplay: quiet fights give nothing; raise cap shared
 - Value: 1★ +11.4% · 3★ +13.4% · 6★ +17.6% · horde +16.0% · archers +13.4% · warlord +15.0% · city +12.9% · second +11.4% · fires 10/battle
@@ -131,10 +131,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Leofric Dawnbringer · `leofric` · Legendary · The Undimmed Crown
 - Fantasy: The first king, back from legend when the embers call.
 - Old: The Undimmed Crown
-- **♔ The King Under the Ember** (Return): Leofric is a legend until the embers call him. Every move on his side, every round and every fallen kinsman stokes them; when they blaze, the first king returns and his host fights under a living crown.
-  - 3★ His return breaks the enemy's nerve, and every line of theirs is marked for the king.
-  - 5★ The fallen of his side rise to greet the returning king.
-  - 6★ Undimmed: through his reign, every delayed effect on his side comes a round sooner, and royal commands strike harder.
+- **♔ The King Under the Ember** (Return): Rounds, allied moves and fallen troops build embers. When enough embers gather or his host falls below half strength, Leofric returns as the king.
+  - 3★ His return shakes enemy morale and marks each enemy line.
+  - 5★ His return raises fallen troops.
+  - 6★ During his reign, allied delayed effects arrive a round sooner and royal commands strike harder.
 - Trigger/payoff: 10 embers or below half · Payoff: delays called in + amplified, rally, royal command strikes on later ally moves
 - Synergies and counterplay: Delays (wulfgar, aelfgifu, saewynn) and move-heavy partners · Counterplay: a fast rout ends it before he arrives
 - Value: 1★ +2.7% · 3★ +6.0% · 6★ +10.4% · horde +3.7% · archers +6.0% · warlord +4.6% · city +5.5% · second +3.2% · fires 1/battle
@@ -143,10 +143,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Aldwyn Reedholt · `aldwyn` · Common · Ferryman of the Ash
 - Fantasy: The ferryman who never lost a passenger.
 - Old: Ferry Run
-- **⛴ Ferry Run** (Ferryman): Every few rounds Aldwyn poles a boatload of fresh hands across. Temporary troops on his side ride the ferry: blows that would fall on them fall on the water instead.
-  - 3★ Each boat carries the wounded back too: some of the fallen return.
-  - 5★ Never lost a passenger: when his host falls below a fifth, the ferry steadies them and holds them a round out of reach.
-  - 6★ Twenty years on the river: when the enemy makes a move, the ferry takes part of his host off the field for that round.
+- **⛴ Ferry Run** (Ferryman): Every few rounds, Aldwyn ferries temporary troops into battle. All temporary troops on his side take reduced losses.
+  - 3★ Each ferry arrival raises some of the fallen.
+  - 5★ Below a fifth of his host, the ferry raises morale and shelters his host for a round.
+  - 6★ Each enemy move removes part of his host from the field for that round.
 - Trigger/payoff: every 4th round; passive protection · Payoff: temps, and protected temps (anyone's)
 - Synergies and counterplay: Temporary troops: eadmund's levies, sigrun's chosen, ragnvald's thralls, osric's bog-bodies · Counterplay: temps still leave on schedule; withdrawn troops don't fight
 - Value: 1★ +4.1% · 3★ +6.0% · 6★ +16.5% · horde +6.5% · archers +5.5% · warlord +6.0% · city +5.1% · second +2.7% · fires 2/battle
@@ -155,10 +155,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hrefna Saltbrow · `hrefna` · Common · Fishwife of Embermouth
 - Fantasy: A fishwife with a net and a temper.
 - Old: Net and Gaff
-- **🕸 Net and Gaff** (Netter): Hrefna's net lies across the shallows. Whatever the enemy brings onto the field is caught before it can fight, the dying are gathered in, and a full net is hauled in to fight for her.
-  - 3★ Hauling in ends with the gaff: a hard blow on the enemy.
-  - 5★ The catch is sold at Embermouth: each haul heartens her host and drags at the enemy's nerve.
-  - 6★ Embermouth keeps what it catches: hauled troops stay until the battle ends.
+- **🕸 Net and Gaff** (Netter): Hrefna captures incoming enemy troops and some of the fallen from heavy rounds. When her net fills, the captured troops fight for her.
+  - 3★ Each haul also strikes the enemy.
+  - 5★ Each haul raises her host's morale and lowers enemy morale.
+  - 6★ Captured troops remain until the battle ends.
 - Trigger/payoff: any enemy arrival; any 4%+ enemy round; haul at 3% of her host · Payoff: removal of enemy arrivals; temporary troops for her
 - Synergies and counterplay: Anti-summoner/anti-necromancer; temps for eadgyth and maren · Counterplay: no arrivals and no heavy rounds means a slow net
 - Value: 1★ +1.8% · 3★ +5.1% · 6★ +15.0% · horde +6.0% · archers +6.0% · warlord +5.5% · city +5.1% · second +3.2% · fires 3/battle
@@ -167,10 +167,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Osric Fenwalker · `osric` · Common · Bog Warden
 - Fantasy: Knows every firm step in the Ashfen.
 - Old: Firm Ground
-- **🌫 The Ashfen** (Bog): Osric fights where only he knows the firm ground. Every round the bog pulls down enemy riders and engines, twice as many the round after they charge. Where there is nothing to drown, he simply stands firm.
-  - 3★ The bog marks where they went down: each swallowing marks the enemy.
-  - 5★ Every swallowing shakes the enemy's nerve.
-  - 6★ What the bog takes it gives back: the drowned rise as bog-bodies for him for 2 rounds.
+- **🌫 The Ashfen** (Bog): The bog inflicts losses on enemy riders and siege each round, doubling after an enemy charge. Against foot troops alone, his host takes reduced losses.
+  - 3★ Each instance of bog damage marks the enemy.
+  - 5★ Each instance of bog damage lowers enemy morale.
+  - 6★ Troops lost to the bog join his host as bog-bodies for 2 rounds.
 - Trigger/payoff: every round; doubled after an enemy charge · Payoff: line kills, or a guard vs foot
 - Synergies and counterplay: Hard counter to cavalry/siege; marks for cuthred; 6★ temps · Counterplay: foot-and-archer armies only face the guard
 - Value: 1★ +6.0% · 3★ +7.9% · 6★ +24.1% · horde +4.1% · archers +6.5% · warlord +5.5% · city +7.5% · second +5.1% · fires 15.9/battle
@@ -179,10 +179,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Wulfgar Coalbiter · `wulfgar` · Common · Charcoal Burner
 - Fantasy: Charcoal burner who knows how hot a gate gets.
 - Old: Smoulder Pits
-- **🔥 Smoulder Pits** (Slow Burn): Wulfgar digs charcoal pits under the enemy's feet for the first three rounds. Each one smoulders unseen and erupts three rounds after it was dug. Hasten them, or feed them, and the whole field goes up.
-  - 3★ A pit that erupts right after the enemy makes a move flares much hotter.
-  - 5★ He knows how hot a gate gets: against a city, pits burn hotter and strip the walls.
-  - 6★ The pits never go out: each eruption lights a new pit.
+- **🔥 Smoulder Pits** (Slow Burn): Wulfgar digs a charcoal pit in each of the first three rounds. Each erupts three rounds later. Allied effects can hasten or strengthen the eruptions.
+  - 3★ A pit deals increased damage if it erupts immediately after an enemy move.
+  - 5★ Against cities, pits deal increased damage and strip walls.
+  - 6★ Each eruption creates another pit.
 - Trigger/payoff: rounds 1-3 · Payoff: delayed kills (amplifiable, hastenable)
 - Synergies and counterplay: Delays: leofric calls them in amplified; copiers re-dig · Counterplay: short battles end first
 - Value: 1★ +1.8% · 3★ +3.2% · 6★ +6.5% · horde +2.3% · archers +2.3% · warlord +1.8% · city +2.7% · second +1.8% · fires 3/battle
@@ -191,10 +191,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Edda Lambsfold · `edda` · Common · Shepherd of the Downs
 - Fantasy: A shepherd who has slung stones at wolves and a bear.
 - Old: Sling and Stone
-- **🪨 Stone for the Bear** (Sling Duel): Every third round Edda whirls her sling at whoever leads the enemy. A hit stuns them: their next move is smothered and their nerve shakes. A miss only steadies her aim.
-  - 3★ A stunned leader fumbles: the enemy fights weaker for a round.
-  - 5★ Two hits in a row confuse the bear: their strongest move is caught for 2 rounds.
-  - 6★ A stone to the hand: the first hit on their leader takes his opening move, and it fires for her side.
+- **🪨 Stone for the Bear** (Sling Duel): Every third round, Edda challenges the enemy leader with her sling. Winning smothers their next move and lowers their morale. Losing improves her next attempt.
+  - 3★ Winning a duel also weakens the enemy for a round.
+  - 5★ Two consecutive wins hold their strongest move for 2 rounds.
+  - 6★ Her first win captures the enemy leader's opening move and fires it for her side.
 - Trigger/payoff: every 3 rounds · Payoff: silence + shake; misses improve odds
 - Synergies and counterplay: Anti-warlord; smother stacking (hrefna, wynflaed) · Counterplay: strong leaders win duels
 - Value: 1★ +2.3% · 3★ +4.1% · 6★ +7.5% · horde +4.1% · archers +4.6% · warlord +4.1% · city +6.0% · second +1.8% · fires 2/battle
@@ -203,10 +203,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cyneric Tollgate · `cyneric` · Uncommon · Bridgekeeper
 - Fantasy: Bridgekeeper who held his bridge against floods and a tax collector.
 - Old: None Shall Pass
-- **🪙 Bridge Toll** (Toll): Nothing crosses Cyneric's bridge for free. Every move the enemy makes costs them troops at the toll, and the coffers fill.
-  - 3★ Every 3 tolls the coffers pay out: his host is heartened and fights harder for 2 rounds.
-  - 5★ Troops that appear from nowhere pay double: enemy summons and turncoats are tolled hard.
-  - 6★ The bridge closes on those who will not pay: any round the enemy has not moved for 3 rounds, they are held back and weakened.
+- **🪙 Bridge Toll** (Toll): Every move the enemy makes costs them troops.
+  - 3★ Every 3 tolls raise morale and rally his host for 2 rounds.
+  - 5★ Enemy summons and turncoats pay a double toll.
+  - 6★ After 3 rounds without an enemy move, the enemy is weakened each round until they move.
 - Trigger/payoff: each enemy move, ordinary or signature · Payoff: direct kills; coffers
 - Synergies and counterplay: Anti-ability, anti-summoner; with oskar/ricola · Counterplay: enemies that rarely move
 - Value: 1★ +1.8% · 3★ +3.2% · 6★ +5.5% · horde +4.1% · archers +1.4% · warlord +1.4% · city +5.1% · second +3.2% · fires 4/battle
@@ -215,10 +215,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Saewynn Gullcry · `saewynn` · Uncommon · Coast Watcher
 - Fantasy: Coast watcher whose beacon chain runs sixty leagues in an hour.
 - Old: Signal Fires
-- **🗼 Beacon Chain** (Relay): Every move her partner makes lights the next beacon on the coast, and each beacon sends a volley two rounds later. When the fifth beacon burns, every volley still on the way lands at once.
-  - 3★ She watches the enemy too: their moves light beacons as well.
+- **🗼 Beacon Chain** (Relay): Each allied move lights a beacon and sends a volley that lands two rounds later. The fifth beacon triggers all waiting volleys at once.
+  - 3★ Enemy moves also light beacons.
   - 5★ After the fifth beacon, the chain starts again.
-  - 6★ Every blow struck on her side is a spark: each 4 strikes light a beacon of their own.
+  - 6★ Every 4 allied strikes light another beacon.
 - Trigger/payoff: ally moves (3★ enemy moves too) · Payoff: delayed volleys; completion = all at once + shake
 - Synergies and counterplay: Moves + delays + strikes (one of the few strike consumers); leofric amplifies her volleys · Counterplay: quiet partners light few beacons
 - Value: 1★ +1.4% · 3★ +3.7% · 6★ +3.7% · horde +4.1% · archers +2.7% · warlord +2.3% · city +4.1% · second +1.8% · fires 1/battle
@@ -227,10 +227,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Thurstan Hollowoak · `thurstan` · Uncommon · Woodward of the Ash
 - Fantasy: Hunts marauders through forests they thought unrideable.
 - Old: Ride the Thicket
-- **🐎 Ride Them Down** (Pursuit): Thurstan hunts what gives way. Any round the enemy bleeds about as much as his host or more, he rides into the gap and cuts down the ones falling back. Every chase in a row runs deeper.
-  - 3★ The thicket hides the chase: each chase marks the enemy for every chase in a row.
-  - 5★ He knows paths through their rear: chases fall on their archers and engines first.
-  - 6★ Hunted down: if a chase leaves them below 18%, the battle ends.
+- **🐎 Ride Them Down** (Pursuit): Thurstan pursues the enemy after any round in which it loses nearly as many troops as his host or more. Consecutive pursuits grow stronger.
+  - 3★ Each pursuit places one mark per consecutive pursuit.
+  - 5★ Pursuits target enemy archers and siege first.
+  - 6★ A pursuit that leaves the enemy below 18% ends the battle.
 - Trigger/payoff: a round the enemy lost ≥85% of his loss · Payoff: kills scaled by their loss, growing with the streak
 - Synergies and counterplay: Snowball; marks for cuthred; anti-synergy with stall kits (sigeweard) · Counterplay: a bad round resets the streak
 - Value: 1★ +6.0% · 3★ +6.5% · 6★ +6.5% · horde +5.1% · archers +6.5% · warlord +5.5% · city +6.5% · second +4.6% · fires 0/battle
@@ -239,10 +239,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ælfgifu Wellspring · `aelfgifu` · Uncommon · Healer of the Hundreds
 - Fantasy: Healer who remembers every wound she has stitched.
 - Old: Wellspring
-- **🩹 Every Wound Remembered** (Delayed Mending): Ælfgifu stitches the wounded of every round and sends them back two rounds later. Each stitch is a delayed effect: hurry it, strengthen it, or watch the battle end before it lands.
-  - 3★ The stitched come back angry: each return lands a blow.
-  - 5★ Triage: after a round her host lost worse than the enemy, the stitched return a round sooner.
-  - 6★ She stitches those given up on purpose too: half of every sacrifice on her side comes back.
+- **🩹 Every Wound Remembered** (Delayed Mending): A fifth of each round's fallen return two rounds later. Allied effects can hasten or strengthen these returns.
+  - 3★ Each return of fallen troops also strikes the enemy.
+  - 5★ When her host loses more than the enemy in a round, its fallen return a round sooner.
+  - 6★ Half of every allied sacrifice also returns.
 - Trigger/payoff: each round with losses · Payoff: delayed raises (hastenable, amplifiable)
 - Synergies and counterplay: Delays (leofric), sacrificers (eadgyth 6★, oswin's bleeding) · Counterplay: raise cap; battle ends before stitches land
 - Value: 1★ +1.8% · 3★ +3.2% · 6★ +4.6% · horde +3.2% · archers +3.7% · warlord +3.7% · city +3.2% · second +3.2% · fires 7/battle
@@ -251,10 +251,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Beornwulf Ironhand · `beornwulf` · Uncommon · Smith of the Hundred
 - Fantasy: Smith improving the same ram since he was twelve.
 - Old: Ironhand Ram
-- **🐏 The Ram Improves** (Escalation): Every second round Beornwulf swings his ram, and after every blow he improves it. Each blow keeps every trick of the last and gains a new one, until his engines are smashed and it is back to the forge.
+- **🐏 The Master's Ram** (Escalation): Every second round, Beornwulf's ram strikes and gains a new effect. Each strike retains its previous improvements until his siege line suffers heavy losses.
   - 3★ Against a city, every blow counts as two improvements.
-  - 5★ A broken ram comes back from the forge better: it keeps half its improvements.
-  - 6★ The smith shares his work: every strike his partner lands carries the ram's newest trick.
+  - 5★ A rebuilt ram retains half its improvements.
+  - 6★ Each partner strike applies the ram's latest effect.
 - Trigger/payoff: every 2 rounds · Payoff: strike → exposure → engine kills → smother → split
 - Synergies and counterplay: Strikes (a strike consumer at 6★); protect his siege (aldwyn) · Counterplay: losing a third of his siege resets it
 - Value: 1★ +5.5% · 3★ +6.0% · 6★ +8.9% · horde +7.9% · archers +5.5% · warlord +4.6% · city +11.9% · second +3.2% · fires 3/battle
@@ -263,10 +263,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Godwine Ashgrove · `godwine` · Uncommon · Thane of the Long Hall
 - Fantasy: Thane whose hall has never broken an oath.
 - Old: Mead-Hall Oath
-- **🍺 The Long Hall Oath** (Vows): Godwine's host swears an oath on the field and stands harder while it is sworn. Keep it and the hall pays: the host is heartened and strikes. Break it and the shame is felt in every rank.
-  - 3★ A kept oath is followed by another: no one wavers (morale stays above 30) for 4 rounds.
-  - 5★ Oath-breakers atone: a broken oath drives the host into a reckless fury that hits hard and guards nothing.
-  - 6★ Two oaths kept, a third is sworn in blood: the host gives 4% of itself; win 2 of the next 3 rounds and twice as many stand again.
+- **🍺 The Long Hall Oath** (Vows): Godwine's host takes reduced losses while pursuing an oath. Completing it grants a strike, rally and morale; breaking it costs morale.
+  - 3★ After keeping an oath, maintain morale above 30 for 4 rounds to complete another.
+  - 5★ A broken oath sends his host into a fury with high attack and reduced protection.
+  - 6★ After two kept oaths, sacrifice 4% of his host. Winning 2 of the next 3 rounds raises twice as many.
 - Trigger/payoff: battle start; checked after 4 rounds · Payoff: rally + strike + morale, or morale loss
 - Synergies and counterplay: Morale; Uncommon sacrifice producer; cheerers keep oath 2 · Counterplay: a bad start breaks the oath
 - Value: 1★ +3.2% · 3★ +4.6% · 6★ +8.9% · horde +4.1% · archers +4.6% · warlord +3.7% · city +2.3% · second +2.3% · fires 2/battle
@@ -275,10 +275,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Leofwen Starling · `leofwen` · Rare · Messenger of the King's Road
 - Fantasy: The king's messenger: a day and a night across the Reach.
 - Old: Swift as Starlings
-- **📜 The King's Word** (Courier): Leofwen carries her partner's orders down the line. When her partner makes a signature move, she rides with it and it fires again the next round, weaker. Then the horse needs rest.
-  - 3★ With no signature to carry, she carries her side's strongest ordinary move instead.
-  - 5★ She rides past the enemy's couriers too: each delivery smothers their next move.
-  - 6★ Ride through the night: while the horse rests, she can spend 2% of her host to carry an order anyway (twice a battle).
+- **📜 The King's Word** (Courier): Leofwen repeats her partner's signature move the following round at reduced strength. She rests between deliveries.
+  - 3★ With zero signature moves available, she repeats her side's strongest ordinary move.
+  - 5★ Each delivery smothers the enemy's next move.
+  - 6★ Twice per battle, she can sacrifice 2% of her host to deliver an order while resting.
 - Trigger/payoff: partner signature move, every 3 rounds · Payoff: a delayed copy
 - Synergies and counterplay: Partners with big single acts; sacrifice producer at 6★ · Counterplay: smothering; partners without signatures
 - Value: 1★ +0.0% · 3★ +4.6% · 6★ +8.9% · horde +5.1% · archers +5.1% · warlord +5.5% · city +4.1% · second +3.7% · fires 2.65/battle
@@ -288,9 +288,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 - Fantasy: Turns farmers into a shield wall in an afternoon.
 - Old: Fyrd Muster
 - **🛡 Call the Fyrd** (Levy): Each round Eadmund calls another band of farmers to the line; they stay three rounds and go home. Whenever three bands stand together, they lock into a shield wall.
-  - 3★ Going home, a levy throws everything it carries: the enemy takes a parting volley.
-  - 5★ Below half strength, the whole shire answers once: a great muster, four times a levy.
-  - 6★ The shire sends what is needed: levies come as the troop type that beats the enemy's largest line.
+  - 3★ Each departing levy fires a parting volley.
+  - 5★ Once below half strength, summon a muster four times the size of a levy.
+  - 6★ Levies join as the troop type that counters the enemy's largest line.
 - Trigger/payoff: rounds 1-6 · Payoff: temporary troops + shield wall
 - Synergies and counterplay: Temps producer: eadgyth's torches, aldwyn's ferry, maren · Counterplay: levies leave on schedule
 - Value: 1★ +6.5% · 3★ +9.9% · 6★ +14.4% · horde +9.9% · archers +9.9% · warlord +10.4% · city +9.9% · second +6.0% · fires 1/battle
@@ -299,10 +299,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sunniva Brightwater · `sunniva` · Rare · River Priestess
 - Fantasy: River priestess; the river answers her.
 - Old: River Blessing
-- **🌊 Ebb and Flow** (Tide): The river rises and falls with Sunniva, two rounds of each. At high tide it shields her host and lifts every move her side makes; at low tide the drowned fords open and the enemy is caught in them.
+- **🌊 Ebb and Flow** (Tide): Sunniva alternates between two rounds of high tide and two rounds of low tide. High tide reduces allied losses and strengthens allied moves; low tide inflicts enemy losses.
   - 3★ Once, when her host falls below half, she holds the tide high for 3 rounds.
-  - 5★ Each turn of the tide leaves the enemy stranded: exposed for 2 rounds, and their nerve drags.
-  - 6★ The river answers her: high tide comes whenever the enemy has just moved, low tide otherwise.
+  - 5★ Each tide change exposes the enemy for 2 rounds and lowers their morale.
+  - 6★ High tide follows an enemy move. All other rounds have low tide.
 - Trigger/payoff: fixed rhythm (6★ follows enemy moves) · Payoff: guard + move strikes / direct kills
 - Synergies and counterplay: Timing with fixed-round partners; hexes · Counterplay: rhythm is known; low-tide moves gain nothing
 - Value: 1★ +5.1% · 3★ +7.9% · 6★ +12.9% · horde +7.5% · archers +7.5% · warlord +7.0% · city +7.5% · second +4.1% · fires 4.97/battle
@@ -311,10 +311,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hrothgar Wolfsbane · `hrothgar` · Rare · Hunter of the Grey Pack
 - Fantasy: Cleared the Grey Pack; hunts marauders the same way.
 - Old: Wolf Trap
-- **🐺 Break the Pack** (Pack Breaker): Hrothgar waits for blood. When any enemy line falls below half, the pack springs on it: the wounded line breaks formation, and the lines beside it lose their edge over his troops while they close the hole.
-  - 3★ Wolf traps: at the start he sets a trap on their largest line, sprung 2 rounds later.
-  - 5★ When a line is wiped out, the hole is wide: the enemy loses its edge for the rest of the battle.
-  - 6★ The pack remembers blood: every round, each wounded enemy line is marked.
+- **🐺 Break the Pack** (Pack Breaker): When an enemy line falls below half strength, Hrothgar strikes it, shakes its morale and temporarily disables the enemy's troop-type advantages.
+  - 3★ At the start, he sets a trap on the enemy's largest line. It strikes 2 rounds later.
+  - 5★ Destroying an enemy line removes the enemy's troop-type advantages for the battle.
+  - 6★ Each wounded enemy line adds a mark every round.
 - Trigger/payoff: an enemy line below half · Payoff: line hit + shake; counter-advantage removed
 - Synergies and counterplay: Composition; marks for cuthred; anti counter-picked armies · Counterplay: single-line enemies
 - Value: 1★ +4.6% · 3★ +7.9% · 6★ +10.4% · horde +4.6% · archers +5.1% · warlord +8.9% · city +7.9% · second +4.6% · fires 3.58/battle
@@ -323,10 +323,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ricola Thornmere · `ricola` · Rare · Lady of the Moat
 - Fantasy: Designed moats that still stand.
 - Old: Flood the Moat
-- **🌊 Open the Sluices** (Reservoir): Ricola's moat fills a little every round. When the enemy makes a move, she opens the sluices: the flood blunts that round's blows and drags their front line under, and the moat starts filling again.
-  - 3★ The flood leaves the field mired: the enemy fights weaker for 2 rounds.
-  - 5★ Three moats, still standing: a flood drains only two thirds of the water.
-  - 6★ Below 40% of her host she breaks the dam: every drop at once, and her host is untouchable that round.
+- **🌊 Open the Sluices** (Reservoir): Ricola's moat fills each round. An enemy move releases the water, reducing her host's losses that round and striking the enemy front line.
+  - 3★ Each flood weakens the enemy for 2 rounds.
+  - 5★ Each flood spends only two thirds of the stored water.
+  - 6★ Below 40% strength, release all stored water. Her host is untouchable that round.
 - Trigger/payoff: an enemy move with 2+ water · Payoff: round guard + kills
 - Synergies and counterplay: Enemy moves; anti-burst; with oskar · Counterplay: an enemy moving every round keeps it empty
 - Value: 1★ +2.3% · 3★ +4.1% · 6★ +8.4% · horde +5.5% · archers +2.3% · warlord +4.1% · city +6.5% · second +2.7% · fires 2/battle
@@ -335,10 +335,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cuthred Barrowborn · `cuthred` · Rare · Gravedigger Captain
 - Fantasy: Gravedigger who would rather do the killing.
 - Old: Barrow Oath
-- **⚰ Last Rites** (Executioner): Cuthred digs a grave for every round his kin fall, and marks someone on the other side to fill it. When three graves are waiting, he gives the last rites: every mark on the enemy is spent in one killing blow.
-  - 3★ Rites that kill enough fill the graves: his host takes heart.
-  - 5★ He digs his own: below a quarter of his host, every loss marks twice and the rites need only 1 mark.
-  - 6★ Each rite leaves an open grave behind: the enemy is exposed for 2 rounds.
+- **⚰ Last Rites** (Executioner): Heavy losses place marks on the enemy. At three available marks, Cuthred spends every mark in a single strike.
+  - 3★ A sufficiently damaging strike raises allied morale.
+  - 5★ Below a quarter of his host, losses place twice as many marks and the strike requires only 1 mark.
+  - 6★ Each strike exposes the enemy for 2 rounds.
 - Trigger/payoff: losses → marks; 3 marks · Payoff: mark-scaled kills
 - Synergies and counterplay: Marks: wynn, osric, hrothgar, hildegyth, aelfric feed him · Counterplay: no marks, no rites
 - Value: 1★ +1.8% · 3★ +3.7% · 6★ +5.5% · horde +3.7% · archers +3.7% · warlord +3.7% · city +4.1% · second +1.4% · fires 3/battle
@@ -347,10 +347,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Æthelwyn Burhwright · `aethelwyn` · Rare · Lady of the Burhs
 - Fantasy: Built a ring of burhs the raiders never broke.
 - Old: Raise the Burh
-- **🏰 Ring of Burhs** (Shelter): Each of Æthelwyn's three largest lines has its own burh. While a line's burh stands, the enemy cannot single it out: no round costs it its full share, and the burh soaks the rest until it falls.
-  - 3★ A falling burh sends out its garrison: fresh troops for 3 rounds.
-  - 5★ A ring that is not pressed mends: after 4 quiet rounds, a fallen burh rises again.
-  - 6★ The burh that took the most never falls, and while it stands the enemy line that hit it hardest is exposed.
+- **🏰 Ring of Burhs** (Shelter): Her three largest lines each receive a burh. Each burh absorbs part of its line's losses until its protection is exhausted.
+  - 3★ A destroyed burh releases its garrison as temporary troops for 3 rounds.
+  - 5★ After 4 quiet rounds, restore a destroyed burh.
+  - 6★ The burh that absorbed the most damage becomes permanent and exposes the enemy line that struck it hardest.
 - Trigger/payoff: any round the enemy focuses a line · Payoff: anti-focus: losses spread evenly; burhs absorb
 - Synergies and counterplay: Counters type-advantage armies and focus kits; garrisons feed temps · Counterplay: even attackers barely touch the burhs
 - Value: 1★ +4.1% · 3★ +4.6% · 6★ +7.9% · horde +6.0% · archers +5.1% · warlord +5.1% · city +4.1% · second +4.1% · fires 1/battle
@@ -359,10 +359,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Wystan Mosswood · `wystan` · Rare · Poacher Turned Ranger
 - Fantasy: Poacher who knows where every store is hidden.
 - Old: Poacher's Snare
-- **🦌 The Poacher's Map** (Stores): Wystan found their stores before the battle. Their opening move never happens, and each time their host falls past another quarter he raids another store: a boon if they have one, food for his wounded if not.
-  - 3★ Stolen stores keep his host fresh: it ignores fatigue.
-  - 5★ Raided camps go hungry: after each raid the enemy fights weaker for 2 rounds.
-  - 6★ He knows the last store too: when they fall below 10%, every one of them still standing starts to desert.
+- **🦌 The Poacher's Map** (Stores): Wystan captures the enemy's opening move. At each quarter of enemy strength lost, he steals their strongest boon or raises fallen troops.
+  - 3★ His host ignores fatigue.
+  - 5★ Each raid weakens the enemy for 2 rounds.
+  - 6★ Below 10% enemy strength, surviving enemies begin to desert.
 - Trigger/payoff: battle start; enemy crossing 75/50/25% · Payoff: a held opener; their best boon, or food that raises his fallen
 - Synergies and counterplay: Anti-opener; theft with a fallback; thresholds · Counterplay: no opener and no boons leaves only the food
 - Value: 1★ +7.9% · 3★ +8.9% · 6★ +11.4% · horde +11.9% · archers +6.0% · warlord +5.1% · city +5.5% · second +7.9% · fires 4/battle
@@ -372,9 +372,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 - Fantasy: Lord of nine halls with a long grudge against the Vharr.
 - Old: Ninefold Charge
 - **⚔ The Nine Halls** (Procession): Brihtric's nine halls charge one each round, always in the same order: spears, horns, hounds, shields, axes, mead, smoke, wolves, and last the Hall of Kings. Against the Vharr, every charge doubles.
-  - 3★ When the enemy makes a move, the next hall rides out at once to answer it.
-  - 5★ His partner's signature moves send a hall out too. Against the Vharr, the Hall of Kings needs only 60%.
-  - 6★ After the ninth hall the procession begins again.
+  - 3★ Each enemy move immediately summons the next hall.
+  - 5★ Each partner signature move summons a hall. Against the Vharr, the Hall of Kings triggers at 60% enemy strength.
+  - 6★ The procession repeats after the ninth hall.
 - Trigger/payoff: one per round; extra on enemy moves (3★) and partner signatures (5★) · Payoff: spears, horns, hounds, shields, axes, mead, smoke, wolves, kings
 - Synergies and counterplay: Timing builds around hall numbers; vs any Vharr commander every hall doubles · Counterplay: long battles outlast the procession before 6★
 - Value: 1★ +12.4% · 3★ +10.4% · 6★ +15.5% · horde +10.4% · archers +12.9% · warlord +12.9% · city +8.9% · second +6.5% · fires 9/battle
@@ -383,10 +383,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eormen Hearthfire · `eormen` · Epic · Keeper of the Ember Hearth
 - Fantasy: Keeper of the hearth that has never gone out.
 - Old: Hearth Undying
-- **🔥 The Hearth Undying** (Fuel): Eormen keeps the hearth of the Reach burning on the field. Every move her side makes is fuel, and the fire shields the host in proportion. It burns down each round; if it ever goes out, the host feels the cold.
-  - 3★ The fallen are laid on the hearth: heavy losses add fuel too.
-  - 5★ At full fuel she banks the fire: some of the fallen come home, and the fire burns lower.
-  - 6★ It has never gone out: the fire never falls below 3, and every move at full blaze strikes.
+- **🔥 The Hearth Undying** (Fuel): Allied moves add fuel to Eormen's hearth. Fuel reduces allied losses and burns away each round. An empty hearth lowers morale.
+  - 3★ Heavy allied losses also add fuel.
+  - 5★ At full fuel, raise fallen troops and reduce the stored fuel.
+  - 6★ Fuel stays at 3 or higher. Each move at full fuel also strikes the enemy.
 - Trigger/payoff: ally moves; burns 1 per round · Payoff: fuel-scaled guard
 - Synergies and counterplay: Move-spam partners (ealdred, saewynn, brihtric) · Counterplay: quiet partners let it go out
 - Value: 1★ -8.6% · 3★ +11.9% · 6★ +14.4% · horde +11.4% · archers +11.9% · warlord +10.4% · city +10.9% · second +6.0% · fires 1/battle
@@ -395,10 +395,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ragnvald Seaborne · `ragnvald` · Epic · Raider of the Grey Coast
 - Fantasy: Raided every coast, then came home to defend his own.
 - Old: Longship Landing
-- **⛵ Two Coasts** (Raider/Defender): Ragnvald fights two ways. Attacking, he takes thralls: broken enemies fight for him, then run. Defending, he knows every raider's trick: their first moves are smothered.
-  - 3★ Thralls are sold off: each band that leaves him lifts his host's nerve and drags at theirs.
-  - 5★ He burns the longships: below 40%, one last great haul of thralls, and his host fights 3 rounds like men with no way home.
-  - 6★ Every coast: attacking, his first round costs less too; defending, he takes thralls as well.
+- **⛵ Two Coasts** (Raider): When attacking, Ragnvald recruits defeated enemies as temporary thralls. When defending, he smothers the enemy's opening moves.
+  - 3★ Each departing band of thralls raises allied morale and lowers enemy morale.
+  - 5★ Below 40% strength, recruit a large band of thralls and rally his host for 3 rounds.
+  - 6★ When attacking, his first round costs fewer losses. When defending, he also recruits thralls.
 - Trigger/payoff: side of the battle · Payoff: turncoats / smother + guard
 - Synergies and counterplay: Turncoats (eadgyth's torches, aldwyn's ferry); attack vs defense changes his job · Counterplay: turn cap shared
 - Value: 1★ +11.9% · 3★ +18.6% · 6★ +31.6% · horde +12.9% · archers +19.7% · warlord +16.5% · city +18.1% · second +13.4% · fires 7/battle
@@ -407,10 +407,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Wynflæd Greycloak · `wynflaed` · Epic · Spymistress of the Crown
 - Fantasy: Spymistress who knew their plan before they did.
 - Old: Whispers at Court
-- **🕵 Agents in Every Hall** (Sabotage): Wynflæd's agents sit in every enemy hall. When one of their timed moves comes due, an agent turns it around: it lands on their own weakest line. The third sabotage lays their whole plan bare.
-  - 3★ Sabotage spreads panic: each one shakes their nerve.
-  - 5★ Planted orders: each sabotage leaves them confused, fighting weaker for 2 rounds.
-  - 6★ A move turned around also strikes their strongest line on its way.
+- **🕵 Agents in Every Hall** (Sabotage): Wynflæd redirects enemy timed moves onto their own weakest line. The third sabotage marks and exposes their host.
+  - 3★ Each sabotage lowers enemy morale.
+  - 5★ Each sabotage weakens the enemy for 2 rounds.
+  - 6★ Sabotaged moves also strike the enemy's strongest line.
 - Trigger/payoff: an enemy timed move due (up to 6) · Payoff: self-inflicted kills; the third: marks + exposure
 - Synergies and counterplay: Anti-ability; marks for cuthred; composition · Counterplay: enemies with only threshold moves
 - Value: 1★ +13.4% · 3★ +15.5% · 6★ +23.5% · horde +19.7% · archers +9.4% · warlord +4.6% · city +10.9% · second +11.4% · fires 2/battle
@@ -419,10 +419,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Oswin the Unbowed · `oswin` · Epic · Last of the Old Guard
 - Fantasy: Forty years without taking a step back.
 - Old: The Old Guard
-- **🪨 Not One Step Back** (Unbowed): Oswin's host never runs. When its nerve is gone it simply stands and bleeds, round after round, instead of fleeing. And the longer the old guard stands, the more they remember how it is done.
+- **🪨 The Unbowed Guard** (Unbowed): Oswin's host is immune to routing. At broken morale, it suffers additional losses each round. Its attack grows as the battle continues.
   - 3★ Every round he holds while outnumbered, he marks the enemy.
-  - 5★ Unbowed: a host that should have fled hits hardest: every bleeding round is a heavy blow.
-  - 6★ The last of the old guard: below 15%, his host cannot be ended and every round it takes some of them with it.
+  - 5★ Each round spent fighting at broken morale also triggers a heavy strike.
+  - 6★ Below 15% strength, his host cannot be wiped out and strikes the enemy every round.
 - Trigger/payoff: morale 0; round 4 onward · Payoff: no rout; veterancy strikes
 - Synergies and counterplay: Duration (wystan, sigeweard); anti-synergy with thurstan · Counterplay: bleeding kills him slowly
 - Value: 1★ +4.1% · 3★ +5.5% · 6★ +7.5% · horde +6.5% · archers +5.5% · warlord +5.1% · city +5.1% · second +3.2% · fires 1/battle
@@ -431,10 +431,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hildegyth Ravenhelm · `hildegyth` · Epic · Shieldmaiden of the Fells
 - Fantasy: The ravens follow her; it is worth it to them.
 - Old: Raven's Due
-- **🐦 The Raven's Due** (Carrion): Ravens gather over Hildegyth's battles, more with every death on either side. When enough circle they descend: a wavering enemy is harried and marked; if her host is worse off, she avenges it.
-  - 3★ The ravens see ahead: each descent smothers the enemy's next move.
-  - 5★ Shieldmaiden of the fells: below half her host, the ravens gather twice as fast.
-  - 6★ Raven-storm: at 12 ravens they all fall on the enemy at once.
+- **🐦 The Raven's Due** (Carrion): Losses on either side gather ravens. At sufficient numbers, the ravens harry and mark a more shaken enemy, or prepare a retaliatory strike.
+  - 3★ Each raven descent smothers the enemy's next move.
+  - 5★ Below half strength, ravens gather twice as fast.
+  - 6★ At 12 ravens, the entire flock strikes the enemy.
 - Trigger/payoff: 6 ravens (6★ storm at 12) · Payoff: shake + marks, or a delayed avenging blow
 - Synergies and counterplay: Fallen + morale; bloody pairs (oswin, eadgyth); marks for cuthred · Counterplay: bloodless fights
 - Value: 1★ +0.9% · 3★ +5.5% · 6★ +19.2% · horde +8.4% · archers +4.6% · warlord +7.5% · city +5.1% · second +4.6% · fires 4/battle
@@ -443,10 +443,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ealdred Bookhand · `ealdred` · Epic · Chronicler of the Reach
 - Fantasy: Chronicler whose commanders read his chronicle and learn.
 - Old: The Chronicle
-- **📖 The Chronicle Read Aloud** (Replay): Ealdred writes down every move his side makes. When the page is full, he reads it aloud, and every ordinary move written there is made again, while the best two signature moves are retold at half strength.
-  - 3★ The chronicle names their dead: every deed retold marks the enemy.
-  - 5★ A second chapter: after 6 more moves he reads again.
-  - 6★ His commanders learn: after a reading, every ally move strikes a little harder.
+- **📖 The Chronicle Read Aloud** (Replay): Ealdred records allied moves. When the chronicle is ready, every recorded ordinary move type fires again, along with the last two signature moves at half strength.
+  - 3★ Each repeated move marks the enemy.
+  - 5★ Read the chronicle again after 6 additional moves.
+  - 6★ Each allied move gains strength after a reading.
 - Trigger/payoff: 4 ally moves (5★ again after 6) · Payoff: mass re-fire + last 2 signatures at half
 - Synergies and counterplay: Talent-move-heavy partners; marks for cuthred · Counterplay: few-move partners never fill the page
 - Value: 1★ +4.1% · 3★ +4.6% · 6★ +3.7% · horde +4.6% · archers +3.7% · warlord +3.2% · city +3.7% · second +0.0% · fires 1/battle
@@ -455,10 +455,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ælfric Dawnspear · `aelfric` · Legendary · First Spear of the Reach
 - Fantasy: The first spear raised in every battle the Reach has won.
 - Old: First Light
-- **🗡 The First Spear** (Initiative): The battle opens with Ælfric's spear. Win that duel and his side holds the initiative: its moves land harder and the enemy is marked each round. Lose a round and he must seize it back.
-  - 3★ Seizing the initiative lands the spear: a hard blow, and their nerve shakes.
-  - 5★ Once seized, the initiative cannot be lost for 2 rounds.
-  - 6★ Twenty years of first spears: after 5 rounds holding it, the enemy's nerve breaks.
+- **🗡 The First Spear** (Initiative): Ælfric duels for the initiative. While he holds it, allied moves gain strength and the enemy is marked each round. Losing a round forfeits the initiative.
+  - 3★ Winning initiative strikes the enemy and lowers their morale.
+  - 5★ Initiative is protected for 2 rounds after being won.
+  - 6★ Holding initiative for 5 rounds breaks enemy morale.
 - Trigger/payoff: round 1 duel; lost on a worse round; re-duel every 2 rounds · Payoff: momentum strikes + marks
 - Synergies and counterplay: Moves + marks (cuthred) · Counterplay: strong leaders; one bad round loses it
 - Value: 1★ +0.5% · 3★ +5.5% · 6★ +7.9% · horde +3.7% · archers +7.9% · warlord +7.9% · city +7.9% · second +1.8% · fires 2.88/battle
@@ -467,10 +467,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eadgyth of the Burning Isle · `eadgyth` · Legendary · The Ember Queen
 - Fantasy: Queen of an isle that burned; she carries the fire.
 - Old: Queen's Pyre
-- **🔥 The Isle Still Burns** (Mirror Fire): Eadgyth carries the fire of the Burning Isle. Every soldier she loses burns the enemy in turn, and every temporary soldier leaving her side goes up as a torch. Lose enough, and she is the Queen of Cinders.
-  - 3★ The pyre is fed: the turncoats and summoned of her side burn hotter when they leave, and their fire marks the enemy.
-  - 5★ Below 40% she becomes the Queen of Cinders: the mirror-fire doubles and leaves the enemy weakened.
-  - 6★ The Isle burns again: as Queen of Cinders, she gives a tenth of her host to the pyre, and the blaze takes many times as many.
+- **🔥 The Isle Still Burns** (Mirror Fire): Eadgyth reflects a share of her host's losses onto the enemy. Departing temporary troops also strike the enemy. At low strength, she becomes the Queen of Cinders.
+  - 3★ Departing allied summons and turncoats strike harder and mark the enemy.
+  - 5★ Below 40% strength, become the Queen of Cinders: reflected losses double and weaken the enemy.
+  - 6★ As Queen of Cinders, sacrifice a tenth of her host to inflict many times as many enemy losses.
 - Trigger/payoff: each round's losses; departing pools · Payoff: mirror kills; Queen of Cinders below 40%
 - Synergies and counterplay: Temps (eadmund, sigrun, aldwyn, ragnvald); sacrifice (aelfgifu 6★ returns half) · Counterplay: clean wins give her little to burn
 - Value: 1★ +8.4% · 3★ +10.4% · 6★ +17.0% · horde +11.9% · archers +9.9% · warlord +9.9% · city +10.9% · second +7.0% · fires 1/battle
@@ -479,10 +479,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sigeweard Gatekeeper · `sigeweard` · Legendary · The Warden Who Stayed
 - Fantasy: Kept the great gate shut for thirty winters.
 - Old: The Gate That Stayed
-- **🚪 Thirty Winters** (Siege Arc): Sigeweard opens every battle with the gate shut: his host hardly bleeds and hardly strikes, while winter after winter wears the enemy down. When they are worn enough, the gate opens and every winter comes out at once.
-  - 3★ The warden who stayed: while the gate is shut his host cannot be ended, and his host ignores fatigue.
+- **🚪 Thirty Winters** (Siege Arc): With the gate closed, Sigeweard's host deals and takes reduced damage while weakening the enemy each round. Opening the gate releases a sally.
+  - 3★ While the gate is closed, his host cannot be wiped out and ignores fatigue.
   - 5★ After the sally, the gate can be shut once more if his host falls below 40%.
-  - 6★ Every delayed effect on his side waits for the gate, and comes out with the sally.
+  - 6★ All allied delayed effects are held until the sally, then land together.
 - Trigger/payoff: shut from round 1; opens when their morale fails or after 6 winters · Payoff: stored winters as one strike + shake
 - Synergies and counterplay: Duration (wystan, oswin), delays (6★); anti-synergy with thurstan · Counterplay: burst through the stall
 - Value: 1★ +2.7% · 3★ +7.0% · 6★ +11.4% · horde +9.4% · archers +6.5% · warlord +2.7% · city +7.0% · second +1.4% · fires 2/battle
@@ -491,10 +491,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Æthelric the Far-Rider · `aethelric` · Legendary · Lord of the Long Roads
 - Fantasy: Rode every road in the Reach, including the unmapped ones.
 - Old: Long Roads
-- **🗺 The Unmapped Road** (Flank Arrival): Before the battle starts, Æthelric is already gone: his riders take a road nobody else knows. For three rounds they are out of reach and out of the fight; then they come out of the enemy's rear all at once.
-  - 3★ Riders from nowhere: the arrival smothers the enemy's next 2 moves.
-  - 5★ He maps a road for his partner too: every delayed effect on his side arrives with him.
-  - 6★ He rides the road twice: 3 rounds after arriving, the riders vanish again and come back once more.
+- **🗺 The Unmapped Road** (Flank Arrival): Æthelric withdraws his riders for three rounds, during which they deal and take zero damage. They return behind the enemy in a powerful charge.
+  - 3★ The arrival smothers the enemy's next 2 moves.
+  - 5★ Every allied delayed effect lands with his arrival.
+  - 6★ His riders withdraw again 3 rounds after arriving, then return once more.
 - Trigger/payoff: rounds 1-3 away, arrival round 4 · Payoff: rider-scaled kill, exposure, shake
 - Synergies and counterplay: Delays (5★); rider armies; dodges burst openers · Counterplay: the front line carries rounds 1-3 alone
 - Value: 1★ +7.5% · 3★ +11.4% · 6★ +17.0% · horde +14.4% · archers +11.4% · warlord +9.4% · city +11.4% · second +7.5% · fires 2/battle
@@ -505,10 +505,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Batu Kara · `batu` · Common · Dust Rider
 - Fantasy: three summers on the salt flats without seeing a wall; he does not believe in them.
 - Old: Dust Devil
-- **🌪 Saltflat Run** (Wallbreaker): Every few rounds he rides straight through the enemy's strongest guard and it is gone. Each guard torn down brings his next run a round sooner. With no guard up, he rides through their pikes.
+- **🌪 Saltflat Run** (Wallbreaker): Batu charges every 3 rounds, cancelling the enemy's strongest guard. Each cancelled guard hastens his next charge. Without a guard, he exposes their spears.
   - 3★ Each wall ridden through leaves 2 marks on the enemy.
-  - 5★ Behind the wall: after each run his riders cut into their archers.
-  - 6★ Never seen a wall: a city's walls are torn down on his first run and stay down.
+  - 5★ Each charge also strikes enemy archers.
+  - 6★ His first charge permanently destroys city walls.
 - Trigger/payoff: runs on a shrinking timer · Payoff: guards erased; a run that accelerates against turtles.
 - Synergies and counterplay: anti-turtle, anti-guard partners; marks for arslan/ilkay · Counterplay: boonless enemies give him only the pike run.
 - Value: 1★ +3.2% · 3★ +4.6% · 6★ +7.5% · horde +6.0% · archers +4.6% · warlord +4.1% · city +4.6% · second +2.7% · fires 2/battle
@@ -517,10 +517,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ayla Demir · `ayla` · Common · Ironstring
 - Fantasy: bowstrings braided with iron wire, and the patience to match.
 - Old: Ironstring Draw
-- **🏹 Iron Patience** (Held Draw): She holds her draw. The first enemy move after she draws is answered by one arrow that grows with every round she held it. At 6 rounds the string sings on its own.
-  - 3★ The arrow pins: the enemy takes one mark for every round it was held.
+- **🏹 Iron Patience** (Held Draw): Ayla holds her arrow until the enemy makes a move. Its damage grows each round, and it fires automatically at 6 rounds.
+  - 3★ Place one mark for each round the arrow was held.
   - 5★ A draw held 4+ rounds also smothers the enemy's next move.
-  - 6★ Iron wire: after loosing, she keeps half the rounds of the draw.
+  - 6★ After firing, retain half the accumulated draw rounds.
 - Trigger/payoff: any enemy move · Payoff: direct losses ∝ rounds held.
 - Synergies and counterplay: enemies that act often (warlords, PvP); pairs with kits that delay enemy moves (longer draws) · Counterplay: act early and often to keep her arrows small.
 - Value: 1★ +3.2% · 3★ +3.7% · 6★ +6.0% · horde +5.1% · archers +3.7% · warlord +3.7% · city +3.7% · second +1.8% · fires 3/battle
@@ -529,9 +529,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Altan Khesig · `altan` · Uncommon · Guard of the Yurt
 - Fantasy: bodyguard to three warlords, and outlived them all.
 - Old: Yurt Guard
-- **⛺ Yurt Ring** (Bodyguard): His riders ring the archers and the engines: 60% of the blows aimed at them fall on the riders instead, who take them 40% lighter. When the riders are worn below 40%, the ring breaks.
-  - 3★ When the ring breaks, each round it held lands as a counter-charge.
-  - 5★ Outlived three warlords: while the ring holds, the first rout is refused.
+- **⛺ Yurt Ring** (Bodyguard): His riders take 60% of the losses aimed at allied archers and siege, reducing those losses by 40%. The ring breaks below 40% rider strength.
+  - 3★ When the ring breaks, counter-charge for each round it held.
+  - 5★ While the ring holds, prevent the first rout.
   - 6★ The ring re-forms once, 3 rounds after it breaks, from whoever is left.
 - Trigger/payoff: opening, lasts while riders hold · Payoff: kill redirection; counter-charge on breaking.
 - Synergies and counterplay: makes archer/siege-heavy builds viable (chaghan, sorkhan, saran) · Counterplay: kill the riders first; armies without riders get nothing.
@@ -541,10 +541,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Börte Ulaankhan · `borte` · Uncommon · Red Horizon
 - Fantasy: her red banner is the last thing they see on the horizon.
 - Old: Red Horizon
-- **🚩 Red Horizon** (Dread): Every round the enemy bleeds faster than she does, her red banner climbs and their morale sinks further. When their morale falls below 45, her archers volley into the backs that have turned.
-  - 3★ The volley shakes them again, by what it killed.
-  - 5★ An enemy shaken below 20 by her volley breaks outright.
-  - 6★ The banner is seen before the battle: the enemy opens shaken.
+- **🚩 Red Horizon** (Dread): Whenever the enemy loses more troops than Börte, their morale falls further. Below 45 morale, she fires a volley strengthened by each round of dread.
+  - 3★ The volley lowers enemy morale in proportion to its kills.
+  - 5★ A volley that reduces enemy morale below 20 causes an immediate rout.
+  - 6★ The enemy begins the battle with reduced morale.
 - Trigger/payoff: winning rounds; enemy morale < 45 · Payoff: morale cascade + volleys.
 - Synergies and counterplay: morale payoffs (sorkhan, ilkay); burst partners · Counterplay: morale-immune foes, losing rounds.
 - Value: 1★ +1.8% · 3★ +4.1% · 6★ +17.0% · horde +3.7% · archers +3.2% · warlord +4.6% · city +5.1% · second +1.8% · fires 0.05/battle
@@ -553,10 +553,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Arslan Tegin · `arslan` · Rare · Lion of the Steppe
 - Fantasy: named the day he faced a lion with a broken spear.
 - Old: Lion\'s Roar
-- **🦁 Lion Hunt** (Biggest Prey): He hunts the biggest beast: every 2 rounds he strikes their largest troop line, spending up to 3 marks for a heavier blow. When that line is halved, the lion roars and the herd scatters.
+- **🦁 Lion Hunt** (Big Game): Every 2 rounds, Arslan attacks the enemy's largest line, spending up to 3 marks for extra damage. Halving the line lowers enemy morale and attack.
   - 3★ After the roar he turns on the next-biggest line.
-  - 5★ Broken spear: after a round costing 7%+, his next hunt strikes twice.
-  - 6★ The roar carries: every roar leaves 2 marks for each line they still field.
+  - 5★ After a round costing his host 7%+, his next hunt strikes twice.
+  - 6★ Each roar places 2 marks per remaining enemy line.
 - Trigger/payoff: prey line halved · Payoff: line kills, roar.
 - Synergies and counterplay: the faction's mark spender (batu, sarnai, ilkay, tumen feed him); opposite of sarnai's smallest-line game · Counterplay: balanced armies; competes with ilkay for marks.
 - Value: 1★ +4.1% · 3★ +6.0% · 6★ +16.5% · horde +7.9% · archers +5.1% · warlord +6.5% · city +6.0% · second +4.6% · fires 6.65/battle
@@ -565,10 +565,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Saran Gerel · `saran` · Rare · Moonlight Volley
 - Fantasy: her archers loose only by moonlight, and rarely miss.
 - Old: Moonlight Volley
-- **🌙 Moonrise Volleys** (Night Arrows): Each round she looses an arrow into the dark. Nothing lands until moonrise (every 4th round): then every arrow loosed since lands at once. Hasteners bring the moon sooner.
-  - 3★ Moon-blind: the enemy is weakened for 2 rounds, more for every arrow.
-  - 5★ Moonlight gathers: at moonrise every other effect waiting on her side grows.
-  - 6★ Each arrow is aimed at their largest line as it flies; moonrise falls on the line with most arrows, half again as hard.
+- **🌙 Moonrise Volleys** (Night Arrows): Saran fires arrows each round that land together every 4th round. Allied hastening effects can bring the volley forward.
+  - 3★ Each volley weakens the enemy for 2 rounds, more per arrow.
+  - 5★ Each moonrise strengthens all other pending allied effects.
+  - 6★ Each arrow targets the largest line when fired. The volley hits the line with the most arrows, dealing 50% extra damage.
 - Trigger/payoff: moonrise / hasteners · Payoff: one delayed volley that grows per round.
 - Synergies and counterplay: oktay/tumen hasten the moon; delays partners get amplified · Counterplay: delayFoe pushes the moon away; short fights see one moonrise.
 - Value: 1★ +3.7% · 3★ +5.5% · 6★ +8.9% · horde +7.5% · archers +5.5% · warlord +7.0% · city +7.5% · second +3.7% · fires 2/battle
@@ -577,10 +577,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Khulan Tengerin · `khulan` · Epic · Sky Rider
 - Fantasy: the sky itself rides with her.
 - Old: Sky Rider\'s Descent
-- **🦅 Open Sky** (Withdraw & Stoop): Her riders climb out of the fight (half of them): two rounds where nothing touches them and they strike nothing. Then they stoop out of the open sky onto the enemy archers.
-  - 3★ Seen from above: the stoop falls on their largest line instead of their archers, and marks them 3.
-  - 5★ From above she watches her side: each ally move while aloft adds to the stoop.
-  - 6★ The sky rides with her: the stoop cannot be smothered, and her host's hexes fall away.
+- **🦅 Open Sky** (Sky Raid): Half her riders withdraw for two rounds, dealing and taking zero losses. They return with a strike against enemy archers.
+  - 3★ The return strikes the enemy's largest line in place of their archers and places 3 marks.
+  - 5★ Each allied move during withdrawal strengthens the return strike.
+  - 6★ The return strike is immune to smothering and clears allied hexes.
 - Trigger/payoff: opening · Payoff: dodge the opening exchange, then a big line-targeted hit + expose.
 - Synergies and counterplay: vs ambush/opening-heavy foes; partners that act a lot while she's away · Counterplay: archerless enemies lose less; her side is thin for 2 rounds.
 - Value: 1★ +1.4% · 3★ +4.1% · 6★ +9.4% · horde +4.1% · archers +3.2% · warlord +3.2% · city +4.1% · second +1.8% · fires 2/battle
@@ -589,10 +589,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Oktay Bozkurt · `oktay` · Epic · Grey Wolf Engineer
 - Fantasy: moves engines across the steppe faster than armies march.
 - Old: Grey Wolf Engines
-- **🐺 Grey Wolf Pace** (Hastener): Every 2 rounds an engine rolls out, due in 3. Whenever his side wins a round, every effect waiting on his side, the partner's too, comes a round sooner.
-  - 3★ Each engine that lands hurries the rest: every pending effect comes a round sooner.
+- **🐺 Grey Wolf Pace** (Hastener): Every 2 rounds, Oktay prepares an engine strike that lands 3 rounds later. Winning a round hastens every allied delayed effect.
+  - 3★ Each landed engine strike hastens all other pending allied effects by a round.
   - 5★ Each engine that lands holds the enemy's pending effects back a round.
-  - 6★ The pack: with 3 effects pending at once, all of them land next round, stronger.
+  - 6★ With 3 allied effects pending at once, all land next round at increased strength.
 - Trigger/payoff: won rounds · Payoff: delayed hits arriving early.
 - Synergies and counterplay: the faction's delay engine (saran, oyunaa, ulagchi, any faction's delay kits) · Counterplay: lose rounds and nothing speeds up.
 - Value: 1★ +3.7% · 3★ +4.6% · 6★ +6.5% · horde +5.1% · archers +5.1% · warlord +5.5% · city +4.6% · second +1.8% · fires 10.85/battle
@@ -601,10 +601,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Temürek Steppefire · `temurek` · Legendary · Khan of Ten Thousand
 - Fantasy: united the clans in a single summer of fire.
 - Old: Ten Thousand Riders
-- **⭕ The Closing Ring** (Encirclement): Each round the horns of his host reach further around the enemy, one step for every troop line he fields. At 10 steps the ring closes: every round inside it, they fall and shake.
-  - 3★ Steppefire: the closing ring sets the grass alight behind them, three times.
-  - 5★ Marks on the enemy show the riders the way: they close the ring faster and tighten it harder.
-  - 6★ Ten thousand: fielding all four lines, the ring closes at once and the clans ride in.
+- **⭕ The Closing Ring** (Encirclement): Each round, Temürek's encirclement advances by one step per troop line he fields. At 10 steps, the enemy is surrounded and suffers losses and morale damage each round.
+  - 3★ Closing the ring triggers three additional fires behind the enemy.
+  - 5★ Enemy marks accelerate the encirclement and strengthen the closed ring.
+  - 6★ With four troop lines, the ring closes immediately and summons the clans.
 - Trigger/payoff: lines fielded · Payoff: per-round encirclement damage.
 - Synergies and counterplay: rewards four-line armies; marks producers; erdene's remounts keep lines alive; sarnai is the enemy-side mirror · Counterplay: kill a whole line to slow the ring.
 - Value: 1★ +4.1% · 3★ +7.5% · 6★ +25.8% · horde +7.0% · archers +7.5% · warlord +9.9% · city +9.4% · second +4.6% · fires 9/battle
@@ -613,10 +613,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Orkhan Saltsteppe · `orkhan` · Common · Caravan Guard
 - Fantasy: has guarded the salt caravans since he could sit a horse; salt is his trade and his weapon.
 - Old: Caravan Ring
-- **🧂 Salt the Earth** (Salt): Each round he salts the enemy line that bled most: salted lines can never grow back (no healing, raising, reinforcing or returning turncoats), and the salt in their wounds takes a few more each round.
-  - 3★ A caravan pays its way: each newly salted line steadies his host.
-  - 5★ Salted dead weigh double: losses on salted lines count twice toward his side's fallen-counting kits.
-  - 6★ Salt the wells: from round 6 every enemy line is salted.
+- **🧂 Salt the Earth** (Salt): Each round, salt the enemy line that lost the most troops. Salted lines cannot regain troops through healing, raising, reinforcement or returning turncoats, and suffer extra losses.
+  - 3★ Each newly salted line raises allied morale.
+  - 5★ Losses on salted lines count twice toward allied effects that track fallen troops.
+  - 6★ From round 6, all enemy lines are salted.
 - Trigger/payoff: the enemy's worst-hit line · Payoff: anti-heal lock + attrition.
 - Synergies and counterplay: hard counter to healers, raisers and reinforcement camps; feeds fallen consumers · Counterplay: enemies that never heal only face the attrition.
 - Value: 1★ +1.8% · 3★ +3.2% · 6★ +4.1% · horde +4.1% · archers +3.7% · warlord +4.6% · city +3.7% · second +2.7% · fires 4/battle
@@ -625,10 +625,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tuyaa Brightfelt · `tuyaa` · Common · Felt Maker
 - Fantasy: her felt keeps out arrows, snow and the worst of the wind.
 - Old: Felt Shields
-- **🧶 Wet Felt** (Hex Soak): Every hex laid on her host is soaked into the felt and gone. Each felt is a screen: it takes the brunt of a heavy round (35% spared). She starts with more felt against archers.
-  - 3★ Every second soak is wrung out onto the enemy: the hexes go back to them.
-  - 5★ Felt yurts: below half strength, every felt left is raised as shelter and lifts morale.
-  - 6★ The felt never dries out: a new felt is woven every 3 rounds.
+- **🧶 Wet Felt** (Hex Soak): Each hex on Tuyaa's host becomes a felt screen that prevents 35% of the losses from a heavy round. She gains additional screens against archers.
+  - 3★ Reflect every second absorbed hex onto the enemy.
+  - 5★ Below half strength, spend all remaining screens on shelter and morale.
+  - 6★ Create a screen every 3 rounds.
 - Trigger/payoff: hexes landing / a heavy incoming round · Payoff: cleanse + per-round damage cut.
 - Synergies and counterplay: hard counter to hex-heavy foes (Duskmere); feeds on enemy hexers · Counterplay: hexless, archerless enemies leave her with one felt.
 - Value: 1★ +6.5% · 3★ +8.9% · 6★ +16.5% · horde +6.0% · archers +15.0% · warlord +7.9% · city +7.5% · second +5.1% · fires 2/battle
@@ -637,10 +637,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Bekir Dustwhistle · `bekir` · Common · Herd Boy Grown
 - Fantasy: commands a thousand horses with one whistle; soldiers are easier.
 - Old: Whistle Signal
-- **🎶 One Whistle** (Horse-Caller): Every horse on the steppe knows his whistle. Every 2 rounds the enemy's horses throw their riders and their morale shakes. With no enemy horses to call, his own herd turns as one and charges.
-  - 3★ The bolted horses run to his herd: half join his host for 3 rounds.
-  - 5★ Stampede: each whistle drives 2% of his own riders into their largest line; every rider lost takes two of theirs.
-  - 6★ The thousand-horse whistle: each whistle leaves the enemy weaker for 2 rounds, by their rider share.
+- **🎶 One Whistle** (Horse-Caller): Every 2 rounds, Bekir's whistle inflicts losses on enemy riders and shakes their morale. Against an enemy without riders, his own riders charge.
+  - 3★ Half the enemy riders lost join his host for 3 rounds.
+  - 5★ Each whistle sacrifices 2% of his riders against the enemy's largest line, inflicting double those losses.
+  - 6★ Each whistle weakens the enemy for 2 rounds, scaled by their rider share.
 - Trigger/payoff: every 2 rounds, reading the enemy's rider share · Payoff: line losses + morale, or a strike.
 - Synergies and counterplay: hard counter to cavalry; a Common sacrifice producer (altantsetseg 5★, sacrifice payoffs) · Counterplay: the stampede costs riders every whistle.
 - Value: 1★ +6.0% · 3★ +9.9% · 6★ +16.0% · horde +12.4% · archers +4.1% · warlord +11.4% · city +13.4% · second +6.0% · fires 4/battle
@@ -649,10 +649,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Nergui Stoneface · `nergui` · Common · Yurt Smith
 - Fantasy: "no one" — the spirits never notice him. The enemy does, too late.
 - Old: Hot Rivets
-- **🔩 Nobody's Rivets** (Unnoticed): Nobody watches him. After every round in which the enemy made no move, his cart of hot rivets fires. Nothing can smother it.
-  - 3★ Rivets heat up: each quiet round in a row adds to the next cart.
-  - 5★ Whenever his side smothers or captures an enemy move, a cart fires at once.
-  - 6★ Hot rivets weld their armour shut: each cart leaves the enemy taking more damage.
+- **🔩 The Rivet Cart** (Quiet Fire): After each round without an enemy move, Nergui fires a cart of hot rivets. The strike is immune to smothering.
+  - 3★ Each consecutive round without an enemy move strengthens the next cart.
+  - 5★ An allied smother or capture immediately fires a cart.
+  - 6★ Each cart exposes the enemy.
 - Trigger/payoff: quiet enemy rounds · Payoff: small direct hits that cannot be smothered.
 - Synergies and counterplay: the silencers and capturers of every faction (tengri 3★, odval, dorgon 6★); good vs hordes with few moves · Counterplay: an enemy that acts every round.
 - Value: 1★ +2.7% · 3★ +5.1% · 6★ +8.4% · horde +4.1% · archers +7.9% · warlord +6.0% · city +4.6% · second +2.7% · fires 5/battle
@@ -661,10 +661,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sarnai Rosewind · `sarnai` · Common · Steppe Archer
 - Fantasy: shoots roses off the bush at a gallop, for fun.
 - Old: Rose Volley
-- **🌹 Rose off the Bush** (Line Eraser): Every 2 rounds she shoots their smallest troop line from the saddle. When a line is nearly gone she picks it clean: it leaves the field entirely and the enemy shakes.
-  - 3★ Each rose picked leaves 2 marks on the enemy.
-  - 5★ For fun: each rose picked earns her a free shot next round.
-  - 6★ Down to one line, the enemy is a single target: her shots land twice as hard.
+- **🌹 The Last Rider** (Line Breaker): Every 2 rounds, Sarnai shoots the enemy's smallest line. When it is nearly depleted, she destroys the remaining troops and shakes enemy morale.
+  - 3★ Each destroyed line places 2 marks on the enemy.
+  - 5★ Destroying a line grants an additional shot next round.
+  - 6★ Her shots deal double damage when the enemy has only one line.
 - Trigger/payoff: smallest line under 15% of its start · Payoff: a line erased + morale shake.
 - Synergies and counterplay: strips enemy line diversity (breaks their counters, their own encirclements); marks for hunters · Counterplay: mono-line armies.
 - Value: 1★ +5.1% · 3★ +7.0% · 6★ +9.4% · horde +5.1% · archers +3.7% · warlord +7.5% · city +7.0% · second +3.2% · fires 5/battle
@@ -673,10 +673,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Alpaslan Ironmane · `alpaslan` · Uncommon · Horse Breaker
 - Fantasy: breaks horses nobody else can ride, then rides them to war.
 - Old: Breaking Charge
-- **🐎 Unbroken Stallion** (Taming): He rides a stallion no one has broken. Each round it either bolts at the enemy (a wild 30% charge) or bucks and fights him. Every buck tames it; after three it is broken and charges every round.
-  - 3★ A buck kicks dust in their faces: the enemy is weakened that round.
-  - 5★ Once broken, the stallion runs down their archers with every charge.
-  - 6★ Breaker of the unridden: the moment it is broken, the enemy's own horses panic.
+- **🐎 Unbroken Stallion** (Taming): Each round, his unbroken stallion either charges the enemy with a wild 30% charge or bucks. After three bucks, it charges every round.
+  - 3★ Each buck weakens the enemy that round.
+  - 5★ Once tamed, the stallion also strikes enemy archers with each charge.
+  - 6★ Taming the stallion panics enemy riders.
 - Trigger/payoff: random each round, tameness grows · Payoff: swingy early, reliable late.
 - Synergies and counterplay: move-counters (chaghan, yesun) love the per-round acts · Counterplay: none direct — variance is the cost.
 - Value: 1★ +4.1% · 3★ +6.0% · 6★ +7.9% · horde +6.5% · archers +6.5% · warlord +6.5% · city +6.0% · second +3.7% · fires 6.15/battle
@@ -685,10 +685,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gerel Lanternsong · `gerel` · Uncommon · Night Rider
 - Fantasy: hangs lanterns on riderless horses and attacks from the dark beside them.
 - Old: Lantern Feint
-- **🏮 Lantern Horses** (Decoys): Riderless horses carry lanterns into the enemy line (11% of her host) and soak the blows. As the lanterns burn low, on the third round, she strikes from the dark beside them.
-  - 3★ Fallen lanterns set the grass alight: the strike from the dark also kills for every lantern horse lost.
-  - 5★ She cuts the last lantern horses loose into their line: each one sacrificed takes one of theirs.
-  - 6★ In the dark beside them: while the lanterns burn, her host takes less damage.
+- **🏮 Lantern Horses** (Decoys): Lantern horses worth 11% of her host absorb incoming losses. On the third round, Gerel strikes from concealment.
+  - 3★ The strike deals extra damage based on the lantern horses lost.
+  - 5★ Sacrifice the remaining lantern horses, inflicting an equal number of enemy losses.
+  - 6★ Her host takes reduced damage while lantern horses remain.
 - Trigger/payoff: opening; round 3 · Payoff: decoys, then a strike.
 - Synergies and counterplay: Uncommon sacrifice producer; asena/temur want the decoys alive (anti-synergy with her 5★) · Counterplay: wide hits kill decoys early (but feed 3★).
 - Value: 1★ +6.0% · 3★ +7.9% · 6★ +18.1% · horde +8.9% · archers +7.5% · warlord +8.4% · city +8.4% · second +4.6% · fires 2/battle
@@ -697,10 +697,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kutlu Waterfinder · `kutlu` · Uncommon · Well Digger
 - Fantasy: found water in eleven deserts.
 - Old: Sweet Water
-- **💧 The Eleventh Well** (Wells): A share of everyone who falls is only thirsty. Every fourth round he finds water where there should be none, and the thirsty get back up.
-  - 3★ A round that costs 8%+ makes him dig at once.
-  - 5★ Sweet water: each well also lifts morale.
-  - 6★ Below a third of his host, a last well opens at once, twice as deep.
+- **💧 The Eleventh Well** (Wells): A fifth of Kutlu's fallen are saved as thirsty troops. Every fourth round, he finds a well and returns them to battle.
+  - 3★ A round costing 8%+ triggers an immediate well.
+  - 5★ Each well raises allied morale.
+  - 6★ Below a third of his host, trigger a final well at double strength.
 - Trigger/payoff: rounds 4, 8, … · Payoff: timed raise of stored losses.
 - Synergies and counterplay: sacrificers (temur) refill his thirst; long fights · Counterplay: short decisive battles end before the well.
 - Value: 1★ +2.3% · 3★ +3.7% · 6★ +19.2% · horde +3.2% · archers +3.7% · warlord +2.7% · city +3.7% · second +3.2% · fires 6.08/battle
@@ -709,10 +709,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Oyunaa Skyreader · `oyunaa` · Uncommon · Shaman of the Blue Sky
 - Fantasy: the sky mostly talks to her about the weather; sometimes about war.
 - Old: Sky Sign
-- **☁ Forecast** (Weather): She reads the sky and says what comes, and when: wind for her archers, hail on the enemy, fog in their eyes, or a clear sky that does nothing. Then she reads it again.
-  - 3★ The sky never stays clear for her.
-  - 5★ She times the weather to land on the round the enemy's next move is due.
-  - 6★ Every third forecast is a storm: wind, hail and fog together.
+- **☁ Forecast** (Weather): Oyunaa forecasts wind, hail, fog or clear skies several rounds ahead. Once the weather arrives, she makes another forecast.
+  - 3★ Clear skies are excluded from forecasts.
+  - 5★ Forecasts arrive when the enemy's next timed move is due.
+  - 6★ Every third forecast combines wind, hail and fog.
 - Trigger/payoff: chained delays · Payoff: varied effects; players read the forecast in the log.
 - Synergies and counterplay: hasteners (oktay, batbayar, tumen) bring the weather sooner; amplifiers (saran 5★) · Counterplay: delayFoe effects push her sky away.
 - Value: 1★ +2.7% · 3★ +2.7% · 6★ +7.5% · horde +5.5% · archers +3.7% · warlord +4.1% · city +4.1% · second +1.8% · fires 3.92/battle
@@ -721,10 +721,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Temür Anvilback · `temur` · Uncommon · Camp Engineer
 - Fantasy: builds siege engines out of the camp, including the camp.
 - Old: Steppe Trebuchet
-- **🪵 Yurt-Pole Trebuchet** (Engine Builder): Every third round he adds to a trebuchet built from whatever the camp has: borrowed temporary troops first, his own pikemen if he must. Each part makes the engine throw harder, every round.
-  - 3★ The first part needs no one: it is built from yurt poles.
-  - 5★ The spent parts are flung too: each build hits the enemy at once.
-  - 6★ Below half strength he breaks the engine down for one last shot with every part.
+- **🪵 Yurt-Pole Trebuchet** (Engine Builder): Every third round, Temür builds another trebuchet part by spending temporary troops or spears. Its attack grows with each part.
+  - 3★ The first part requires zero troops.
+  - 5★ Each completed part immediately strikes the enemy.
+  - 6★ Below half strength, dismantle the engine for a final strike using every part.
 - Trigger/payoff: build rounds · Payoff: growing per-round fire; sacrifice events.
 - Synergies and counterplay: eats summons/turncoats (gerel, bekir, jorgal, other factions' summoners); feeds sacrifice-payoff kits (altantsetseg 5★) · Counterplay: short battles.
 - Value: 1★ +2.7% · 3★ +4.6% · 6★ +5.5% · horde +6.0% · archers +5.5% · warlord +6.0% · city +5.5% · second +2.7% · fires 10.95/battle
@@ -733,10 +733,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Batbayar Ninehorse · `batbayar` · Uncommon · Courier of Nine Horses
 - Fantasy: rides with nine horses and changes mounts at the gallop; nobody delivers faster.
 - Old: Relay
-- **📜 Nine Horses** (Timer Swap): Every 2 rounds he rides a dispatch out (it lands in 4) and swaps two of his side's timers: whatever is due last arrives next round, and whatever was due first waits in its place. His host never tires.
-  - 3★ Fresh horses: an effect he brings forward arrives stronger.
-  - 5★ Wrong road: each swap also sends the enemy's soonest pending effect the long way round (2 rounds later).
-  - 6★ He rides ahead of their moves: an effect brought forward lands on the round the enemy's next timed move fires, and his host is braced for it.
+- **📜 Nine Horses** (Timer Swap): Every 2 rounds, Batbayar sends a dispatch that strikes 4 rounds later. His side's latest pending effect then lands next round, and the earliest takes its old round. His host ignores fatigue.
+  - 3★ An effect brought forward by a swap lands stronger.
+  - 5★ Each swap delays the enemy's earliest pending effect by 2 rounds.
+  - 6★ An accelerated effect lands when the enemy's next timed move fires, and his host braces that round.
 - Trigger/payoff: every 2 rounds, reads his side's delay queue · Payoff: big late effects (moonrise, engines, the Khan's Road) arrive early.
 - Synergies and counterplay: saran, oktay, ulagchi, oyunaa, any delay faction · Counterplay: none to swap if his side has no delays (dispatches only).
 - Value: 1★ +2.3% · 3★ +3.2% · 6★ +3.7% · horde +4.1% · archers +2.7% · warlord +3.2% · city +2.7% · second +1.8% · fires 5/battle
@@ -745,10 +745,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Chaghan Longbow · `chaghan` · Rare · Master of the Thousand
 - Fantasy: commands a thousand bows with a flag and a look.
 - Old: Thousand Arrows
-- **🎌 A Thousand Bows** (Flag Signals): Every move on the field raises a flag, his side's or theirs, and so does every round his host out-kills them. At the second flag a thousand archers loose on a single look, harder the more are archers.
-  - 3★ The volley pins them: the enemy is weakened for 2 rounds.
-  - 5★ He picks the target: the volley falls on the enemy line that beats his own largest line.
-  - 6★ Two thousand bows: each volley also falls on their smallest line.
+- **🎌 A Thousand Bows** (Flag Signals): Each move by either side and each round his host wins raises a flag. Every second flag triggers a volley strengthened by his archer share.
+  - 3★ Each volley weakens the enemy for 2 rounds.
+  - 5★ The volley targets the enemy line that counters his largest line.
+  - 6★ Each volley also strikes the enemy's smallest line.
 - Trigger/payoff: moves of both sides, won rounds · Payoff: volleys.
 - Synergies and counterplay: move-spammers on either side; archer armies; sarnai (smallest line) · Counterplay: quiet battles while losing rounds.
 - Value: 1★ +7.5% · 3★ +12.9% · 6★ +17.6% · horde +13.9% · archers +11.4% · warlord +11.4% · city +13.9% · second +6.5% · fires 6.28/battle
@@ -757,10 +757,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Erdene Goldsaddle · `erdene` · Rare · Princess of the Horse Fairs
 - Fantasy: owns more horses than kingdoms have people.
 - Old: Horse Fair
-- **🏇 Horse Fair** (Remount): Every other round she trades mounts: 30% of the line the enemy's main line beats is mounted or dismounted into the line that beats it, and arrives charging. The horses go back to the fair after the battle.
-  - 3★ She buys their horses: their main line loses one for every two she trades.
-  - 5★ Any trade, not only horses, and the traded troops are covered the round they change.
-  - 6★ More horses than people: each trade also brings fresh troops from the fair for 3 rounds.
+- **🏇 Horse Fair** (Remount): Every other round, Erdene converts 30% of a line into the troop type that counters the enemy's largest line, then charges. Converted troops revert after the battle.
+  - 3★ The enemy's largest line loses one troop for every two converted.
+  - 5★ Any troop type can be converted, not only to or from riders. Converted troops are protected that round.
+  - 6★ Each trade also summons fresh troops for 3 rounds.
 - Trigger/payoff: enemy's biggest line · Payoff: mid-battle composition change + strike.
 - Synergies and counterplay: line-count kits (temurek), counter-triangle play · Counterplay: balanced or siege-heavy foes.
 - Value: 1★ +1.4% · 3★ +5.1% · 6★ +11.9% · horde +3.7% · archers +9.4% · warlord +5.1% · city +6.5% · second +3.2% · fires 3/battle
@@ -769,10 +769,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kara Blackwind · `kara` · Rare · Raider of the Southern Pass
 - Fantasy: the caravans pay her tolls; the ones who don't pay more. Riders who flee only to come back.
 - Old: Black Wind
-- **🌬 The Wind Turns** (Feigned Flight): When her host wavers, or would rout, her riders break and flee down the pass. For a round no blow lands either way, and the chasers break ranks and are left open. Then the black wind turns.
-  - 3★ Into the pass: the chase leaves 3 marks on the pursuers.
-  - 5★ Outnumbered at the start, she feigns at once in round 2.
-  - 6★ They fall for it twice: a second feint is ready after the first turn.
+- **🌬 The Wind Turns** (Feigned Flight): When her host wavers or would rout, Kara feigns flight. Both sides deal zero damage for a round while the enemy is exposed, then her riders counter-charge.
+  - 3★ Each feint places 3 marks on the enemy.
+  - 5★ If outnumbered at the start, feign flight in round 2.
+  - 6★ After the first counter-charge, another feint becomes available.
 - Trigger/payoff: wavering morale or rout (needs 15%+ riders) · Payoff: rout refusal, untouchable round, big turn.
 - Synergies and counterplay: morale-breakers (borte), mark spenders; partners who want time · Counterplay: smother the flight (it becomes a real retreat), infantry armies can't feign.
 - Value: 1★ +6.0% · 3★ +6.0% · 6★ +17.6% · horde +8.4% · archers +5.5% · warlord +7.0% · city +6.0% · second +5.1% · fires 2/battle
@@ -781,10 +781,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Dorgon Shieldwall · `dorgon` · Rare · Nightguard Commander
 - Fantasy: nobody has reached the khan's tent on his watch. Several have tried.
 - Old: Nightguard
-- **🛡 Several Have Tried** (Nightguard): Every enemy move is someone trying for the khan's tent: the watch thickens (7% cover each time). After the first try, the Nightguard waits in ambush and cuts down whoever tries next.
-  - 3★ A smother or capture on his side sets the ambush at once.
-  - 5★ While the ambush waits, the first rout is refused.
-  - 6★ The one who tried is held at the tent: the ambush captures their strongest move for 2 rounds.
+- **🛡 Nightguard Ambush** (Nightguard): Each enemy move adds 7% protection to Dorgon's watch. After the first move, the Nightguard prepares an ambush for the next.
+  - 3★ An allied smother or capture immediately prepares the ambush.
+  - 5★ While the ambush is ready, prevent the first rout.
+  - 6★ The ambush also captures the enemy's strongest move for 2 rounds.
 - Trigger/payoff: enemy moves · Payoff: ambush.
 - Synergies and counterplay: vs move-heavy enemies (warlords, PvP commanders, Duskmere silencers) · Counterplay: quiet enemies.
 - Value: 1★ +5.1% · 3★ +6.5% · 6★ +7.9% · horde +7.5% · archers +2.3% · warlord +2.3% · city +6.5% · second +3.7% · fires 1/battle
@@ -793,10 +793,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ilkay Moonbow · `ilkay` · Rare · Hunter of the Snow Leopard
 - Fantasy: tracked a snow leopard forty days; the leopard gave up first.
 - Old: Leopard's Leap
-- **🐆 Forty Days** (Tracker): She marks her prey every round of the hunt. The first round the enemy tires (morale under 70), the leopard gives up: she spends every mark on one killing shot. Waiting longer means more marks.
-  - 3★ She picks up the trail again once their morale climbs back level with hers, for another shot.
-  - 5★ Forty days: by round 8 the leopard gives up anyway.
-  - 6★ Twin trail: every round leaves 2 marks, and each shot spends only half, keeping the rest on the trail.
+- **🐆 Forty Days** (Tracker): Ilkay marks the enemy every round. When enemy morale first falls below 70, she spends every mark on a single shot.
+  - 3★ When enemy morale recovers to match hers, begin marking for another shot.
+  - 5★ Fire by round 8 regardless of enemy morale.
+  - 6★ Place 2 marks each round. Each shot spends half the available marks.
 - Trigger/payoff: enemy morale < 70 · Payoff: a shot scaled by days on the trail (shakers trigger it early with fewer marks — a timing choice).
 - Synergies and counterplay: marks bank for arslan/temurek; borte/sorkhan bring the shot sooner · Counterplay: morale-steady enemies; spent marks deny other spenders.
 - Value: 1★ +3.2% · 3★ +9.4% · 6★ +13.9% · horde +9.9% · archers +9.4% · warlord +9.4% · city +7.9% · second +4.6% · fires 3.25/battle
@@ -805,10 +805,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Jorgal Ashwalker · `jorgal` · Rare · Outcast Prince
 - Fantasy: exiled by his father; built a horde from other exiles.
 - Old: Exile's Pride
-- **🐺 Horde of Exiles** (Turncoats): After any round the enemy loses 5%+ of its host, some of their beaten men cross over to ride with the exiles for 3 rounds. Then they desert: neither side gets them back.
-  - 3★ Departing exiles show the way in: 2 marks on the enemy.
-  - 5★ Outcast prince: below half strength, a band twice as large crosses at once.
-  - 6★ Nobody goes home: turncoats on his side, from any ally, desert instead of returning.
+- **🐺 Horde of Exiles** (Turncoats): After a round costing the enemy 5%+ of its host, some enemy troops join Jorgal for 3 rounds before permanently deserting.
+  - 3★ Departing exiles place 2 marks on the enemy.
+  - 5★ Below half strength, immediately recruit a band of double size.
+  - 6★ All allied turncoats permanently desert when their service ends.
 - Trigger/payoff: heavy enemy rounds · Payoff: turncoats that permanently leave.
 - Synergies and counterplay: burst partners trigger bands; temur spends exiles; 6★ upgrades every turncoat kit in the game · Counterplay: grinding even fights.
 - Value: 1★ +8.4% · 3★ +10.9% · 6★ +19.7% · horde +10.4% · archers +11.4% · warlord +10.9% · city +12.4% · second +6.5% · fires 3/battle
@@ -817,10 +817,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Altantsetseg Goldflower · `altantsetseg` · Rare · Keeper of the Grasslands
 - Fantasy: the grass blooms gold wherever she walks.
 - Old: Golden Grass
-- **🌾 Golden Grass** (Bloom): The grass drinks what falls, from both armies. Each time a fifth of everyone on the field has fallen, it blooms gold: her host is covered, steadied, and some of her fallen rise.
-  - 3★ Roots under the enemy: each bloom leaves them taking more damage.
-  - 5★ Her side's sacrifices feed the grass double.
-  - 6★ Golden steppe: the third bloom raises a field of her fallen.
+- **🌾 Golden Grass** (Bloom): Whenever another fifth of the combined hosts has fallen, the grass blooms, granting protection, morale and a return of fallen troops.
+  - 3★ Each bloom exposes the enemy.
+  - 5★ Allied sacrifices count twice toward the next bloom.
+  - 6★ The third bloom raises a large number of her fallen.
 - Trigger/payoff: combined casualties (both sides) · Payoff: periodic bloom.
 - Synergies and counterplay: bloody fights, sacrificers (temur); the only kit that counts the enemy's dead too · Counterplay: low-casualty fights.
 - Value: 1★ +5.5% · 3★ +8.9% · 6★ +13.9% · horde +8.4% · archers +8.9% · warlord +8.4% · city +9.9% · second +6.0% · fires 3/battle
@@ -829,10 +829,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Yesün Stormbanner · `yesun` · Epic · Banner Lord of the Hundred Clans
 - Fantasy: a hundred clans under his banner; he remembers all their quarrels.
 - Old: Hundred Banners
-- **🏳 Hundred Banners** (Banner Lord): Every different move his side makes raises a new clan banner. The same move twice in a row starts a quarrel, and a banner comes down. Every 2nd banner the clans rally; every 4th, they charge.
-  - 3★ Old grudges: when the enemy repeats a move in a row, he raises a banner from their quarrel.
-  - 5★ He settles quarrels: a repeat costs nothing and covers his host for a round.
-  - 6★ Six banners: every opening move on his side fires again.
+- **🏳 Hundred Banners** (Banner Lord): Each new type of allied move raises a clan banner. Consecutive repeats cost a banner. Every 2nd banner triggers a rally, and every 4th triggers a charge.
+  - 3★ Consecutive enemy moves of the same type raise a banner.
+  - 5★ Consecutive allied repeats retain the banner and grant protection for a round.
+  - 6★ At six banners, all allied opening moves fire again.
 - Trigger/payoff: move variety · Payoff: rally, charge.
 - Synergies and counterplay: rewards diverse partners and talent builds; anti-synergy with one-move spammers · Counterplay: silence breaks the variety.
 - Value: 1★ +1.8% · 3★ +2.3% · 6★ +2.3% · horde +2.3% · archers +2.3% · warlord +2.3% · city +3.2% · second +0.0% · fires 1/battle
@@ -841,10 +841,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Odval Ironwrist · `odval` · Epic · Undefeated Wrestler
 - Fantasy: no man has beaten her; many have bet their horses on it.
 - Old: Wrestler's Throw
-- **🤼 Undefeated** (Pin): She opens by calling out their champion. If she wins the bout, their strongest move stays pinned under her for as long as her grip holds; if she loses, her host is shaken.
-  - 3★ Horses were bet on it: winning the bout takes the enemy's best boon.
-  - 5★ Undefeated: thrown once, she gets up and calls them out again next round.
-  - 6★ When the pin ends, she throws them: losses on them for every round pinned.
+- **🤼 Undefeated** (Pin): Odval opens with a duel. Winning holds the enemy's strongest move for as long as her grip lasts. Losing lowers allied morale.
+  - 3★ Winning the opening duel steals the enemy's strongest boon.
+  - 5★ After losing once, duel again next round.
+  - 6★ When the grip ends, strike the enemy for each round the move was held.
 - Trigger/payoff: opening duel · Payoff: a long capture.
 - Synergies and counterplay: nergui 5★ (capture fires rivets), dorgon; vs warlords/cities with one key move · Counterplay: strong enemy champions; slip luck.
 - Value: 1★ +7.9% · 3★ +9.9% · 6★ +15.5% · horde +12.4% · archers +7.9% · warlord +3.7% · city +9.4% · second +0.5% · fires 1/battle
@@ -853,10 +853,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Arigh Frostmane · `arigh` · Epic · Winter Khan
 - Fantasy: only fights in winter, and has never lost one.
 - Old: Winter Campaign
-- **❄ Frozen Rivers** (Season): In autumn the old rules hold. From round 3 winter freezes the rivers and the steppe turns over: for both sides every troop type is hunted by the one it used to hunt. An army built for winter wins.
-  - 3★ Winter quarters: in winter his host's morale never falls below 30.
-  - 5★ Early frost: winter comes the round after his host first outfights the enemy.
-  - 6★ He chooses the season: in any round the reversed counters would hurt his host more than theirs, the rivers thaw.
+- **❄ Frozen Rivers** (Season): From round 3, winter reverses troop-type counters on both sides, leaving each troop type vulnerable to the line it normally counters.
+  - 3★ During winter, his host's morale cannot fall below 30.
+  - 5★ Winter begins the round after his host first defeats the enemy in a round.
+  - 6★ Thaw the rivers whenever reversed counters would disadvantage his host more than the enemy.
 - Trigger/payoff: round 3 · Payoff: a rule change that rewards a winter-built army (rider-heavy against pikes, etc.).
 - Synergies and counterplay: erdene (re-mount into the winter counter), composition-builders; anti-synergy with type-counter talents · Counterplay: mixed enemy armies blunt it; win before round 3.
 - Value: 1★ +2.3% · 3★ +3.7% · 6★ +5.5% · horde +2.3% · archers +3.7% · warlord +3.2% · city +3.2% · second +3.2% · fires 1/battle
@@ -865,10 +865,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sechen Silkhand · `sechen` · Epic · Regent of the Golden Tent
 - Fantasy: ran the Dominion for five years while the khans argued.
 - Old: Regent's Council
-- **🔏 Regent's Seal** (Continuance): While the khans argue, the regent keeps every order running: each boon on her side and each hex on the enemy that runs out is sealed for 2 more rounds, and an enemy boon that ends is sealed against them.
-  - 3★ The council sits: every order sealed steadies her host.
-  - 5★ Taxes in the khans' name: every order sealed takes a toll of the enemy host.
-  - 6★ The Regency: below half strength, every boon given this battle is given again at a third, at once.
+- **🔏 Regent's Seal** (Continuance): Sechen renews expired allied boons and enemy hexes for 2 rounds. Expired enemy attack boons return as weaken.
+  - 3★ Each renewed order raises allied morale.
+  - 5★ Each renewed order inflicts enemy losses.
+  - 6★ Below half strength, replay every boon granted this battle at one third strength.
 - Trigger/payoff: boons/hexes expiring · Payoff: duration.
 - Synergies and counterplay: boon- and hex-heavy partners of any faction; long fights · Counterplay: cleansers; burst-only sides give her little to seal.
 - Value: 1★ +4.6% · 3★ +7.5% · 6★ +12.4% · horde +7.9% · archers +7.0% · warlord +7.9% · city +6.0% · second +3.7% · fires 5/battle
@@ -877,10 +877,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tumen Swiftarrow · `tumen` · Epic · The Fourth Hound
 - Fantasy: one of the khan's four hounds; the fast one, with the best nose.
 - Old: Hound's Volley
-- **🐕 Scent-Carrier** (Strike Counter): Strikes by his side and bloody rounds for them lay scent on their most-hurt line. At 3 scent the fourth hound runs it down; when the line is finished, the scent carries to their freshest line, doubled.
-  - 3★ The fast one: each run-down marks the enemy once per scent spent.
-  - 5★ Hounds in relay: a run-down that finishes a line runs on at once into the next.
-  - 6★ The pack of four: his partner's strikes lay double scent.
+- **🐕 Scent-Carrier** (Strike Counter): Allied strikes and heavy enemy losses build scent on the enemy's most wounded line. At 3 scent, Tumen attacks it. Destroying the line transfers double scent to their freshest line.
+  - 3★ Each run-down places one mark per scent spent.
+  - 5★ A run-down that destroys a line immediately attacks the next target.
+  - 6★ Partner strikes generate double scent.
 - Trigger/payoff: ally strikes · Payoff: line run-downs that chain.
 - Synergies and counterplay: one of the roster's strike consumers (§5): burst partners of any faction · Counterplay: quiet, grinding fights.
 - Value: 1★ +7.5% · 3★ +8.9% · 6★ +11.4% · horde +4.1% · archers +4.6% · warlord +8.9% · city +10.4% · second +5.1% · fires 5/battle
@@ -889,10 +889,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sorkhan Ironforge · `sorkhan` · Epic · Siege Master of the Dominion
 - Fantasy: took thirty-one cities; thirty surrendered at the sight of his engines.
 - Old: Dominion Battery
-- **🏰 Thirty Surrendered** (Line Surrender): His engines are always on display. Any enemy line worn below 30% may lay down its arms, likelier the lower their morale; the men who yield are put to work rebuilding his wrecked engines.
-  - 3★ A city's line that yields opens a gate: the city lies open for 3 rounds.
-  - 5★ Engines rebuilt by the yielded are shown off at once: each one shakes the enemy.
-  - 6★ The thirty-first city: once two lines have yielded, a host down to a single line surrenders whole.
+- **🏰 Thirty Surrendered** (Line Surrender): Enemy lines below 30% of their starting strength may surrender each round. Lower enemy morale increases the chance. Surrendering troops rebuild lost siege.
+  - 3★ When a city line surrenders, expose the city for 3 rounds.
+  - 5★ Each engine rebuilt by surrendering troops lowers enemy morale.
+  - 6★ After two lines surrender, the enemy surrenders completely when reduced to a single line.
 - Trigger/payoff: broken enemy lines · Payoff: a line removed + his siege line restored.
 - Synergies and counterplay: sarnai and line-hunters bring lines under 30%; morale shakers raise the odds; siege armies · Counterplay: keep lines above 30% or keep morale high.
 - Value: 1★ +2.7% · 3★ +3.2% · 6★ +2.7% · horde +3.2% · archers +2.7% · warlord +2.7% · city +4.1% · second +2.3% · fires 1.8/battle
@@ -901,10 +901,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tengri Skyborn · `tengri` · Legendary · Voice of the Eternal Sky
 - Fantasy: when the sky speaks, he translates — and what he translates is yours now. (A person, not a deity.)
 - Old: The Sky Answers
-- **🌩 The Sky Translates** (Ability Theft): He hears every enemy move once and learns it. The next round he speaks it back: their own move fires for his side, in his voice.
-  - 3★ The sky answers: every third move he speaks back also smothers their next move.
-  - 5★ Eternal Sky: a learned move is spoken back every time they use it.
-  - 6★ Once, below half strength, he speaks every move he has ever learned, all at once, twice as loud.
+- **🌩 The Sky Translates** (Ability Theft): The first time Tengri hears an enemy move, he repeats it for his side the following round at reduced strength.
+  - 3★ Every third repeated move smothers the enemy's next move.
+  - 5★ Every use of a learned enemy move triggers another repetition.
+  - 6★ Once below half strength, repeat every learned move at once at double strength.
 - Trigger/payoff: enemy moves · Payoff: their own moves, turned around.
 - Synergies and counterplay: vs move-heavy enemies; feeds nergui 5★ and dorgon via smothers; move counters on his side · Counterplay: quiet enemies; his copies arrive a round late.
 - Value: 1★ +5.1% · 3★ +6.0% · 6★ +11.9% · horde +12.4% · archers +3.7% · warlord +2.7% · city +2.3% · second +4.1% · fires 3/battle
@@ -913,10 +913,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ulagchi Thousand-Road · `ulagchi` · Legendary · The Khan's Road
 - Fantasy: built the relay road that crosses the Dominion in nine days.
 - Old: Ten Thousand Hooves
-- **🛤 The Khan's Road** (Relay Road): A rider sets out on the relay road as the battle opens, four posts out. Each round his host holds its own, he passes a post. At the last, every move his side has made arrives again, louder.
-  - 3★ Each post passed cheers the host.
-  - 5★ The road runs both ways: the arrival sends the enemy's pending effects 3 rounds back.
-  - 6★ A thousand roads: the arrival sends a second message, 4 posts out.
+- **🛤 The Khan's Road** (Relay Road): A message begins four posts away. Winning or tying a round hastens it by one round. On arrival, it repeats all allied moves made during the battle.
+  - 3★ Each post passed raises allied morale.
+  - 5★ The message's arrival delays all pending enemy effects by 3 rounds.
+  - 6★ The first arrival sends a second message, 4 posts away.
 - Trigger/payoff: holding rounds · Payoff: a replay of the battle's moves.
 - Synergies and counterplay: move-rich partners; opening bursts; oktay · Counterplay: win the rounds and the rider stalls.
 - Value: 1★ +1.8% · 3★ +3.2% · 6★ +17.0% · horde +3.7% · archers +3.7% · warlord +4.6% · city +7.0% · second +3.7% · fires 2/battle
@@ -925,10 +925,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Asena Wolfmother · `asena` · Legendary · Mother of the Grey Wolf Clans
 - Fantasy: every grey wolf clan traces its line to her; she raised half of them.
 - Old: The Wolf Mother's Call
-- **🐺 The Wolf Mother** (Growing Clans): A grey wolf clan answers her at the start, and a bigger one every 2 rounds. Below half strength every clan howls: a strike that grows with all temporary troops on her side, and her fallen rise.
+- **🐺 The Wolf Mother** (Growing Clans): Grey wolf clans arrive at the start and every 2 rounds, growing in size. Below half strength, the Howl strikes based on all allied temporary troops and raises her fallen.
   - 3★ Each clan that arrives marks the enemy.
-  - 5★ The Howl comes again below a quarter.
-  - 6★ Mother of all clans: from the Howl on, a clan arrives every round.
+  - 5★ Repeat the Howl below a quarter strength.
+  - 6★ After the Howl, summon a clan each round.
 - Trigger/payoff: below half · Payoff: the Howl.
 - Synergies and counterplay: any summoner/turncoat kit fuels the Howl (gerel, bekir, jorgal); temur eats clans (anti-synergy) · Counterplay: wide damage on summons; winning before half.
 - Value: 1★ +6.0% · 3★ +6.0% · 6★ +5.1% · horde +5.5% · archers +6.0% · warlord +5.5% · city +6.5% · second +3.2% · fires 5.95/battle
@@ -939,10 +939,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Rhian Glas · `rhian` · Common · Hedgewarden
 - Fantasy: keeps the hedgerows, and everyone who hides behind them.
 - Old: Hedge Snare
-- **🌿 Behind the Hedgerow** (Shelter): Opens by laying a hedge before her bows. It swallows most kills aimed at her archers, spilling the rest onto her spears, until it is torn.
-  - 3★ A round after the hedge is torn, its snares spring: enemy losses and weakened attack.
+- **🌿 Behind the Hedgerow** (Shelter): Rhian raises a hedge that absorbs losses aimed at her archers. Remaining losses are redirected to her spears until the hedge breaks.
+  - 3★ A round after the hedge breaks, its snares strike and weaken the enemy.
   - 5★ The hedge grows back once, three rounds after it is torn.
-  - 6★ Every round the hedge takes blows, the scratched enemy is marked.
+  - 6★ Mark the enemy each round the hedge absorbs losses.
 - Trigger/payoff: opening; hedge has hit points (10% of host) · Payoff: archers survive; torn hedge springs snares
 - Synergies and counterplay: archer armies, opener re-firers (re-laying refills the hedge), mark spenders · Counterplay: archer-light armies gain little; heavy burst tears it fast
 - Value: 1★ +5.5% · 3★ +10.4% · 6★ +15.5% · horde +10.4% · archers +11.9% · warlord +10.4% · city +9.9% · second +6.5% · fires 2/battle
@@ -951,10 +951,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cian Mac Dara · `cian` · Common · Oakspear
 - Fantasy: carved his first spear from a lightning-split oak; stakes it on one round.
 - Old: Oakroot Stand
-- **⚡ Wager of Spears** (Wager): Stakes his side's best move against theirs on round 2. Whichever side kills more that round holds both moves for 3 rounds: it keeps its own and fires the loser's.
-  - 3★ Double or nothing: a lost wager is staked again the next round, for twice as long.
+- **⚡ Wager of Spears** (Wager): In round 2, Cian wagers his side's strongest move against the enemy's. The side that kills more that round captures the loser's move for 3 rounds and fires it.
+  - 3★ Retry a lost wager next round with double the capture duration.
   - 5★ Direct losses his side deals during a wager round count toward the race.
-  - 6★ The One Spear: a won wager keeps their move captive for the battle.
+  - 6★ A won wager keeps their move captive for the rest of the battle.
 - Trigger/payoff: a one-round kill race · Payoff: move theft both ways; losing hands his best move to them
 - Synergies and counterplay: burst and direct-hit partners on round 2 · Counterplay: a strong enemy opening wins the race; foes with no moves only falter
 - Value: 1★ +6.0% · 3★ +6.5% · 6★ +8.4% · horde +7.0% · archers +5.5% · warlord +7.9% · city +6.5% · second +5.5% · fires 2/battle
@@ -963,10 +963,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Caerwyn Dál · `caerwyn` · Uncommon · Spring Warden
 - Fantasy: speaks to the first buds of spring; they answer in harvests.
 - Old: Spring Rain
-- **🌱 Sown in Spring** (Harvest): Her fallen are sown, not lost. On round 6 the harvest comes up and a share of them rise. If the battle ends before then, the crop is never reaped.
-  - 3★ Frost-ripened: each hex on the enemy at harvest makes the crop larger.
-  - 5★ After the harvest, a second sowing ripens five rounds later.
-  - 6★ Cuttings: temporary troops on her side that leave the field are sown too.
+- **🌱 Sown in Spring** (Harvest): Caerwyn saves a share of her fallen each round. The harvest raises them on round 6, and allied delayed-effect bonuses can hasten or strengthen it.
+  - 3★ Each enemy hex active at harvest increases the number raised.
+  - 5★ After the harvest, another crop matures five rounds later.
+  - 6★ Departing allied temporary troops also contribute to the harvest.
 - Trigger/payoff: losses sow; round 6 reaps · Payoff: a big rising mid-battle; if the battle ends first, nothing
 - Synergies and counterplay: hasteners (Bryn brings harvest early), amplifiers, hexers (Eithne) · Counterplay: quick routs; delayFoe can't touch it but smothers on the reap can
 - Value: 1★ +3.2% · 3★ +3.2% · 6★ +3.2% · horde +4.1% · archers +3.2% · warlord +4.1% · city +4.6% · second +3.2% · fires 1/battle
@@ -975,10 +975,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Aoife Ní Cheallaigh · `aoife` · Uncommon · Harvest Keeper
 - Fantasy: counts the Concord's granaries the way others count blessings, and takes the tithe.
 - Old: Harvest Home
-- **🌾 The Tithe Barn** (Tally): Aoife tallies every strike her side lands and every round it wins. Each third tally is tithed: it falls again on the enemy's best-fed line. In a lean year she pays the barn from her own.
-  - 3★ A lean year: two rounds with no tally, and she gives a few of her own to the barn for two tallies.
-  - 5★ Each tithe empties their stores: enemy morale falls.
-  - 6★ The ninth tally fills the barn: a tithe on every enemy line at once.
+- **🌾 The Tithe Barn** (Tally): Aoife counts allied strikes and won rounds. Every third tally strikes the enemy's largest line. During quiet stretches, she sacrifices troops for additional tallies.
+  - 3★ After two rounds without a tally, sacrifice some troops to gain two tallies.
+  - 5★ Each tithe lowers enemy morale.
+  - 6★ The ninth tally strikes all enemy lines.
 - Trigger/payoff: strike events (a strike counter) · Payoff: rhythmic line hits that scale with how often her side strikes
 - Synergies and counterplay: strike-heavy partners (Gruffydd, Cernach, Fionn, any burst kit), sacrifice consumers · Counterplay: a partner who never strikes
 - Value: 1★ +2.3% · 3★ +3.7% · 6★ +4.6% · horde +3.2% · archers +3.7% · warlord +3.7% · city +2.3% · second +1.4% · fires 2/battle
@@ -987,10 +987,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Bryn Llewellyn · `bryn` · Uncommon · Hillrunner
 - Fantasy: outran a storm across the hills, then raced it back.
 - Old: Hillrunner\'s Flank
-- **⛈ Storm Over the Proud** (Storm): Calls a storm every fourth round that breaks on whichever host is in better heart. The round before, Bryn rides ahead of it: her host gives up morale so the storm finds them.
+- **⛈ Storm Over the Proud** (Storm): Every fourth round, Bryn's storm strikes the host with higher morale. The preceding round, she lowers her own morale below the enemy's if necessary.
   - 3★ Each round her morale sits below theirs, the coming storm grows.
-  - 5★ After the storm passes, the heart she gave up comes back.
-  - 6★ Storm-born: if it would fall on her, it passes over and lands on them at half.
+  - 5★ Restore the morale she gave up after the storm.
+  - 6★ If the storm targets her host, redirect it onto the enemy at half strength.
 - Trigger/payoff: the morale race before each storm · Payoff: losses and fear on the enemy, at a morale cost to her
 - Synergies and counterplay: tension with morale kits: her own cheerers (Iolo) make her pay more; enemy shakers (Brannoc, Cadoc) can turn the storm onto her · Counterplay: drop your own morale before the storm
 - Value: 1★ +3.7% · 3★ +6.5% · 6★ +7.0% · horde +8.9% · archers +6.5% · warlord +2.3% · city +8.4% · second +4.1% · fires 2/battle
@@ -999,10 +999,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Saoirse Mac Brannagh · `saoirse` · Rare · Free Arrow
 - Fantasy: refused three crowns; kept one bow.
 - Old: Free Arrow
-- **🏹 Three Crowns Refused** (Refusal): Takes no gifts. The first three boons laid on her host she refuses, and each becomes a free arrow worth what it would have given, loosed into their largest line.
+- **🏹 Three Crowns Refused** (Refusal): The first three allied boons become arrows aimed at the enemy's largest line. Each arrow deals damage proportional to the refused boon's strength.
   - 3★ Each arrow marks the enemy twice where it lands.
-  - 5★ Unbound after the third crown: each later boon on her host is kept, and still looses a small arrow.
-  - 6★ A refused crown is shared: her partner's blows grow by half the crown's worth for two rounds.
+  - 5★ After the third refused boon, retain subsequent boons and fire a small arrow for each.
+  - 6★ Each refused boon strengthens her partner's strikes by half its value for two rounds.
 - Trigger/payoff: any boon on her side, partner's included · Payoff: boons converted to direct losses; anti-synergy with buffers by design
 - Synergies and counterplay: partners whose boons are small but frequent; vs buff-heavy enemies · Counterplay: partners with one huge timed buff lose it
 - Value: 1★ +3.2% · 3★ +3.7% · 6★ +6.5% · horde +3.2% · archers +3.7% · warlord +5.1% · city +5.5% · second +2.7% · fires 5.83/battle
@@ -1011,10 +1011,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gwilym ap Rhys · `gwilym` · Rare · Thornwall
 - Fantasy: grew a wall of thorn around a village in a single night.
 - Old: Thornwall
-- **🌹 Thornwall Overnight** (Thorns): Opens with a thornwall that grows a layer every round. Whatever the enemy takes from his host, the thorns take back from them. Riders tear it down a layer at a time.
-  - 3★ Every thorn-torn round marks the enemy.
-  - 5★ At 5 layers the wall closes on their riders: losses and weakened attack.
-  - 6★ Briar crown: every enemy move fired against a full wall costs them blood.
+- **🌹 Thornwall Overnight** (Thorns): Gwilym raises a thornwall that gains a layer each round. The wall reflects a share of allied losses onto the enemy. Rider-heavy enemies remove layers.
+  - 3★ Each round of reflected losses marks the enemy.
+  - 5★ At 5 layers, strike enemy riders and weaken the enemy.
+  - 6★ Each enemy move against a full wall inflicts additional enemy losses.
 - Trigger/payoff: his losses × layers · Payoff: reflected damage; rider-heavy foes strip layers
 - Synergies and counterplay: tanks and duration (Cadwgan, Tadhg), marks spenders, opener re-firers · Counterplay: cavalry; burst-first-then-stop
 - Value: 1★ +8.4% · 3★ +10.9% · 6★ +16.5% · horde +11.4% · archers +10.4% · warlord +10.9% · city +11.9% · second +7.0% · fires 21.68/battle
@@ -1023,10 +1023,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Niamh of the Thousand Oaks · `niamh` · Epic · Forest Queen
 - Fantasy: every oak in the Concord answers to her.
 - Old: Thousand Oaks
-- **🌳 Every Oak Answers** (Grove): Opens by waking a grove of oak-guards. Every summoned company on her side, whoever called it, takes root when it should leave and stays two rounds longer.
-  - 3★ Rooted troops do not simply leave: they fall on the enemy like felled oaks.
-  - 5★ Below half strength, the Thousand Oaks answer: a great grove.
-  - 6★ Whenever her partner summons, the forest sends half as many again.
+- **🌳 Every Oak Answers** (Grove): Niamh begins with oak-guards. All allied temporary troops receive a one-time extension of two rounds when their service would end.
+  - 3★ Rooted troops strike the enemy when they leave.
+  - 5★ Below half strength, summon a large grove of oak-guards.
+  - 6★ Each partner summon adds half as many additional troops.
 - Trigger/payoff: pools about to leave · Payoff: extends every summoner's troops
 - Synergies and counterplay: summoners (Cernach, Brannoc, Ffion 6★, other factions) · Counterplay: Niall hates her; anti-summon (Cadoc) punishes
 - Value: 1★ +5.1% · 3★ +6.5% · 6★ +12.4% · horde +7.5% · archers +5.5% · warlord +6.0% · city +6.0% · second +4.1% · fires 3/battle
@@ -1035,10 +1035,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Emrys Tanglewood · `emrys` · Epic · Root Sage
 - Fantasy: his engines are grown, not built; he roots them in whatever the enemy raises.
 - Old: Root and Branch
-- **🌰 Seeds in Their Boons** (Rooting): Emrys roots every boon the enemy raises. When it runs out, the root sprouts into a strike for him, stronger the bigger the boon. A foe with no boons gets a seed of his own planted instead.
-  - 3★ Root and branch: while 2+ of their boons are rooted, their strongest move is captured.
-  - 5★ Boons on his own side root too, and sprout at half when they end.
-  - 6★ A sprout that lands on a twice-hexed enemy plants a new seed where it fell.
+- **🌰 Seeds in Their Boons** (Rooting): Each enemy boon receives a root. When the boon ends or is taken, the root strikes the enemy according to the boon's strength. Quiet rounds grow seeds of his own.
+  - 3★ While 2+ enemy boons are rooted, hold their strongest move captive.
+  - 5★ Allied boons also root and strike at half strength when they expire.
+  - 6★ A sprout striking an enemy with two hexes plants another seed.
 - Trigger/payoff: enemy boons expiring · Payoff: their buffs become his damage
 - Synergies and counterplay: thieves on his side end boons early (sprout sooner), hexers (6★) · Counterplay: boonless foes reduce him to slow seeds
 - Value: 1★ +2.3% · 3★ +3.2% · 6★ +5.1% · horde +5.5% · archers +2.3% · warlord +4.6% · city +2.7% · second +1.4% · fires 3/battle
@@ -1047,10 +1047,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Branwen Silverbough · `branwen` · Legendary · The White Bough
 - Fantasy: a silver tree grows wherever she stands for an hour.
 - Old: White Bough
-- **🌳 The Silver Tree** (Otherworld): A silver tree grows where she stands: each round her side clearly out-kills the enemy it grows, each worse round it withers. Sapling, then a bough that raises the fallen, then the tree.
-  - 3★ Each stage reached sheds silver leaves as arrows.
-  - 5★ The full tree shelters her partner: their last signature act fires again.
-  - 6★ The Otherworld gate: enemies drift under the silver boughs and fight for her to the end.
+- **🌳 The Silver Tree** (Otherworld): Winning rounds grows Branwen's silver tree, while losing rounds sets it back. Its stages unlock strikes and the return of fallen troops.
+  - 3★ Each new growth stage triggers an arrow strike.
+  - 5★ Reaching the full tree repeats her partner's last signature move.
+  - 6★ Enemy troops join her host permanently through the Otherworld gate.
 - Trigger/payoff: holding ground · Payoff: a three-stage spectacle
 - Synergies and counterplay: tanks and guards (Cadwgan, Tadhg, Rhiannon), any strong partner act · Counterplay: win the exchange early
 - Value: 1★ +7.0% · 3★ +9.9% · 6★ +8.9% · horde +7.0% · archers +18.1% · warlord +6.0% · city +16.0% · second +7.5% · fires 3/battle
@@ -1059,10 +1059,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Bedwyr Mossback · `bedwyr` · Common · Hedge Layer
 - Fantasy: hedges so thick that cattle, wolves and armies all go round.
 - Old: Living Hedge
-- **🌳 All Go Round** (Deferral): His hedge makes the enemy go round: a share of every blow lands two rounds late. If the battle ends first, those blows never land at all.
-  - 3★ The latecomers arrive tangled in thorn: the round they land, the enemy is weakened.
-  - 5★ Blows that come round while the enemy is below 40% are lost in the hedge.
-  - 6★ Cattle, wolves and armies all go round: each late arrival pushes the enemy's own delayed effects back a round.
+- **🌳 The Winding Hedge** (Deferral): The hedge delays about a third of incoming losses by two rounds. Losses still pending when the battle ends are avoided.
+  - 3★ When delayed losses arrive, weaken the enemy that round.
+  - 5★ Cancel delayed losses that arrive while the enemy is below 40% strength.
+  - 6★ Each arrival of delayed losses delays enemy pending effects by a round.
 - Trigger/payoff: every round · Payoff: short battles shed losses outright; morale damage is spread out
 - Synergies and counterplay: burst finishers that end fights early; delayFoe kits. Anti-synergy: hasteners (Bryn) and amplifiers on his side make the debt come sooner and bigger · Counterplay: long grinding fights collect the whole debt
 - Value: 1★ +0.5% · 3★ +2.3% · 6★ +6.0% · horde +2.7% · archers +2.3% · warlord +2.3% · city +2.3% · second +3.2% · fires 1/battle
@@ -1071,10 +1071,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Morwen Hazelcroft · `morwen` · Common · Hazel Gatherer
 - Fantasy: knows every mushroom ring for twenty miles, and what the fair folk will pay.
 - Old: Hazel Wands
-- **🍄 The Mushroom Ring** (Bargain): Every third round Morwen walks a few of her own into a mushroom ring. The fair folk keep them, and pay by leading four times as many of the enemy astray to fight for her.
-  - 3★ The led-astray never find the way home: when their time is up, they wander off into the wood.
-  - 5★ Any sacrifice made on her side, by anyone, is paid for by the ring as well.
-  - 6★ She offers the strays instead: turncoats on her side are given to the ring before her own.
+- **🍄 The Mushroom Ring** (Bargain): Every third round, Morwen sacrifices troops to the mushroom ring. Four times as many enemies join her temporarily in return.
+  - 3★ Recruited enemy troops permanently desert when their service ends.
+  - 5★ Every allied sacrifice also triggers the ring's recruitment.
+  - 6★ Sacrifice allied turncoats before her own troops.
 - Trigger/payoff: rounds 3, 6, 9 · Payoff: a sacrifice-for-turncoats bargain (a Common sacrifice producer)
 - Synergies and counterplay: sacrifice consumers (Emrhys 5★ refill, other factions' blood kits), Niamh roots the strays, Cernach 5★ counts them as herd. Anti-synergy: Niall · Counterplay: Cadoc-style turn-back counters
 - Value: 1★ +0.9% · 3★ +5.1% · 6★ +5.5% · horde +4.1% · archers +5.5% · warlord +6.0% · city +6.5% · second +5.1% · fires 2/battle
@@ -1083,10 +1083,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tegid Otterbank · `tegid` · Common · River Scout
 - Fantasy: swims the rivers behind the lines and finds the ones nobody has touched.
 - Old: Otter Path
-- **🦦 The Otter Finds the Quiet Ones** (Seeker): Tegid swims the river behind their lines and finds the enemy line that suffered least each round. Next round the blows fall harder there, so spreading the pain pays.
-  - 3★ Every new find marks the enemy.
-  - 5★ Two otters: the second-quietest line is found as well, for a smaller share.
-  - 6★ A line found three rounds running is flooded out of the bank: losses on that line.
+- **🦦 The Otter's Trail** (Seeker): Tegid identifies the enemy line that lost the smallest share each round. Allied troops inflict additional losses on that line the following round.
+  - 3★ Each identified line marks the enemy.
+  - 5★ Also identify the second-least damaged line, applying a smaller bonus.
+  - 6★ A line identified three consecutive rounds suffers a direct strike.
 - Trigger/payoff: uneven damage across enemy lines · Payoff: rewards spreading blows; evens out lopsided fights
 - Synergies and counterplay: Seren's spill, Cerys's focus (they pull opposite ways: a deliberate tension), mark spenders · Counterplay: one-line armies
 - Value: 1★ +4.1% · 3★ +3.2% · 6★ +4.6% · horde +5.1% · archers +4.1% · warlord +3.2% · city +3.2% · second +3.7% · fires 8/battle
@@ -1095,10 +1095,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eithne Bramblewick · `eithne` · Common · Thornwitch's Apprentice
 - Fantasy: only an apprentice; the brambles do not seem to know that.
 - Old: Bramble Curse
-- **🥀 Brambles Answer** (Echo-hex): Mutters a small curse every other round, and whenever her side lays a curse on the enemy, the brambles answer with one of their own.
+- **🥀 Brambles Answer** (Echo-hex): Eithne weakens the enemy every other round. Allied hexes also trigger longer hexes of the same kind.
   - 3★ Each bramble also marks the enemy.
-  - 5★ With 3 or more hexes on the enemy, the brambles tighten and draw blood.
-  - 6★ The brambles catch curses thrown at her side and throw them back.
+  - 5★ With 3 or more enemy hexes active, the brambles inflict losses.
+  - 6★ Reflect incoming allied hexes onto the enemy.
 - Trigger/payoff: allied hexes (kits and weaken abilities), once a round; own curse every other round · Payoff: hex counts double for hex-feeders
 - Synergies and counterplay: hexers and hex consumers (Caerwyn's frost harvest, Blodwen's 6★ sickness feeds her) · Counterplay: cleansers; alone she is a small curser
 - Value: 1★ +3.2% · 3★ +4.1% · 6★ +5.1% · horde +3.7% · archers +5.1% · warlord +5.1% · city +4.1% · second +2.7% · fires 4/battle
@@ -1107,10 +1107,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cadoc Barrowsong · `cadoc` · Common · Barrow Watcher
 - Fantasy: watches the barrows so the dead stay down and the living stay out.
 - Old: Barrow Ward
-- **⚱ The Dead Stay Down** (Warden): Whatever the enemy raises, summons or turns, he strikes back down. Once the enemy has lost a sixth of its host, the barrows weigh on them: every round and every move costs them morale.
-  - 3★ Enemy healing moves are answered too.
-  - 5★ Each rising he lays to rest shakes the enemy host.
-  - 6★ Grave-goods: each rising he lays down leaves its strength to his host, which strikes harder next round.
+- **⚱ The Dead Stay Down** (Warden): Cadoc strikes down enemy summons and raised troops and wins back turncoats. Once the enemy has lost 15% of its host, every round and every move costs them morale.
+  - 3★ Each enemy healing move is countered with losses.
+  - 5★ Each countered arrival lowers enemy morale.
+  - 6★ Each countered arrival increases allied attack next round.
 - Trigger/payoff: enemy raise/summon/turn events; enemy losses · Payoff: hard counter to necromancers, summoners and turncoat kits
 - Synergies and counterplay: morale breakers · Counterplay: plain armies only feel the barrow-fear
 - Value: 1★ +2.3% · 3★ +6.0% · 6★ +9.4% · horde +7.0% · archers +3.7% · warlord +3.7% · city +8.4% · second +0.9% · fires 1/battle
@@ -1119,10 +1119,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gwenllian Ferncloak · `gwenllian` · Uncommon · Fern Ranger
 - Fantasy: lies hidden in the ferns for days to catch a marauder band.
 - Old: Fern Cloak Ambush
-- **🌿 Days in the Ferns** (Ambush): Lies hidden in the ferns while the enemy shows its hand. The round after they commit a move, she rises behind them; the longer she waited, the harder she hits.
-  - 3★ The ambushed are marked, one for every round she waited.
-  - 5★ She melts back into the ferns once and waits for the next move.
-  - 6★ From the ferns she counts their moves: each enemy move seen while hidden marks them.
+- **🌿 Days in the Ferns** (Ambush): Gwenllian hides her archers until the round after an enemy move or until round 6. Her ambush grows stronger with each round spent hidden.
+  - 3★ The ambush places one mark per round spent hidden.
+  - 5★ Once after an ambush, hide again until the next enemy move.
+  - 6★ Each enemy move observed while hidden marks the enemy.
 - Trigger/payoff: the round after an enemy move (or round 6) · Payoff: losses + fear scaled by rounds waited
 - Synergies and counterplay: mark spenders; enemies that move early are punished · Counterplay: foes that move at once spring her early and small
 - Value: 1★ +4.1% · 3★ +4.6% · 6★ +8.9% · horde +6.0% · archers +4.6% · warlord +5.5% · city +4.6% · second +2.7% · fires 1/battle
@@ -1131,10 +1131,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Iolo Harpstring · `iolo` · Uncommon · War Bard
 - Fantasy: his harp has been heard over the noise of eleven battles.
 - Old: Song of the Long Fight
-- **🎶 Song of Eleven Battles** (Verses): Every round and every move his side makes adds a verse. Each refrain lifts his own host, or, when his side is in better heart, turns to satire that breaks theirs.
-  - 3★ Satire names their captain: their strongest move is captured for 2 rounds.
-  - 5★ His harp carries over the noise: enemy moves add verses too.
-  - 6★ Past the eleventh verse the song never stops: a refrain every three verses.
+- **🎶 Song of Eleven Battles** (Verses): Every round and allied move adds a verse. Refrains raise allied morale or weaken enemy morale, depending on which host has higher morale.
+  - 3★ Satire captures the enemy's strongest move for 2 rounds.
+  - 5★ Enemy moves also add verses.
+  - 6★ After the eleventh verse, trigger a refrain every three verses.
 - Trigger/payoff: 4 / 8 / 11 verses · Payoff: morale swings; at 11 the host cannot rout once
 - Synergies and counterplay: move-heavy partners (Eithne, Gwilym's thorns, Emrys' seeds), rout-pressure kits (Brannoc) · Counterplay: quiet sides sing slowly
 - Value: 1★ +2.3% · 3★ +2.7% · 6★ +10.4% · horde +2.3% · archers +2.7% · warlord +3.2% · city +3.2% · second +2.7% · fires 3/battle
@@ -1143,10 +1143,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Niall Stagrunner · `niall` · Uncommon · Stag Rider
 - Fantasy: rides a white stag that will not let anyone else near.
 - Old: Stag Leap
-- **🦌 Over Their Shields** (Shieldbreaker): The white stag leaps clean over raised shields: whenever the enemy braces, the next round their guard counts for nothing. The stag shies from crowds and will not leap while summoned troops stand with him.
-  - 3★ The stag leaps every third round on its own.
-  - 5★ Each leap tramples the marked: marks are spent for extra losses.
-  - 6★ The stag answers only him: while no temporary troops stand with him, curses slide off his host.
+- **🦌 Over Their Shields** (Shieldbreaker): After enemy guard moves, Niall strikes and bypasses their guard the following round. The stag requires the field to be free of allied temporary troops.
+  - 3★ Leap automatically every third round.
+  - 5★ Each leap spends enemy marks to inflict extra losses.
+  - 6★ While his side has zero temporary troops, allied hexes are removed.
 - Trigger/payoff: enemy guard moves; opening · Payoff: hard counter to shieldwall foes
 - Synergies and counterplay: mark producers. Anti-synergy: every summoner (Niamh, Cernach, Brannoc) · Counterplay: summon onto his side; foes without guards
 - Value: 1★ +2.7% · 3★ +6.5% · 6★ +7.5% · horde +7.0% · archers +6.0% · warlord +7.5% · city +7.0% · second +3.7% · fires 3.67/battle
@@ -1155,10 +1155,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ffion Honeycomb · `ffion` · Uncommon · Beekeeper of the Concord
 - Fantasy: her honey heals wounds; her bees cause them.
 - Old: Honey Salve
-- **🐝 Kick the Hive** (Swarm): The hive fills every round. Hit her hard and the hive is kicked: the whole swarm pours out on the enemy. Leave her be and the honey flows, healing her host.
-  - 3★ The swarm marks the ones who kicked it.
-  - 5★ Honey also soothes: hexes on her host are washed off and morale lifts.
-  - 6★ A kicked hive leaves a swarm on the field for three rounds.
+- **🐝 Kick the Hive** (Swarm): Ffion's hive grows each round. Heavy allied losses release a damaging swarm; a full hive raises fallen troops.
+  - 3★ Each released swarm marks the enemy.
+  - 5★ Honey also clears allied hexes and raises morale.
+  - 6★ Each released swarm remains on the field for three rounds.
 - Trigger/payoff: heavy round vs patience · Payoff: the enemy chooses between stinging and healing her
 - Synergies and counterplay: expose consumers, burst partners striking into exposure · Counterplay: steady small damage feeds honey, not bees
 - Value: 1★ +3.7% · 3★ +4.1% · 6★ +15.0% · horde +5.1% · archers +4.6% · warlord +4.6% · city +4.1% · second +3.2% · fires 4/battle
@@ -1168,9 +1168,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 - Fantasy: drops a tree exactly where he wants it; usually on a gate.
 - Old: Felled Oak
 - **🪓 Timber!** (Felling): Each tree takes three rounds to fell and comes down exactly where he wants it: on the enemy's largest line. Against walls, it lands on the gate.
-  - 3★ The trunk blocks the line it lands on: enemy attack falls for two rounds.
-  - 5★ A heavy round shakes his notch: the tree drops at once.
-  - 6★ Two trees together: each felling starts a second, a round behind.
+  - 3★ The struck line weakens enemy attack for two rounds.
+  - 5★ A heavy round brings the tree down immediately.
+  - 6★ Each felling also begins a second tree, one round behind.
 - Trigger/payoff: pending fellings · Payoff: line hits; anti-city
 - Synergies and counterplay: hasteners, amplifiers, city assaults · Counterplay: quick routs before trees land; delayFoe
 - Value: 1★ +3.7% · 3★ +7.0% · 6★ +18.6% · horde +5.1% · archers +7.5% · warlord +7.0% · city +10.4% · second +3.7% · fires 2/battle
@@ -1179,10 +1179,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Saorlaith Riverlark · `saoirlaith` · Uncommon · Ford Warden
 - Fantasy: held the ford at Afon Llwyd for a day and a night; no horse reaches her spears in the water. (The id is spelled `saoirlaith`; renaming ids would break saves.)
 - Old: Hold the Ford
-- **🌊 Ford Spears** (Anti-cavalry): Her spears stand in the ford where no horse can reach them. Riders cannot strike her spears at all; their charges find other targets, and with none left they break on the spearpoints.
-  - 3★ Riders who miss tire: their whole host hits softer for a round, the more so the more riders they field.
-  - 5★ Engines cannot reach the ford either: siege kills on her spears are turned too.
-  - 6★ A day and a night: if her host still holds 40% at round 12, the enemy gives up the crossing.
+- **🌊 Ford Spears** (Anti-cavalry): Enemy rider damage aimed at her spears is redirected to her other lines. Each redirected charge costs enemy riders, with double losses when she fields only spears.
+  - 3★ Redirected rider attacks weaken the enemy for a round, scaled by their rider share.
+  - 5★ Enemy siege damage aimed at her spears is also redirected.
+  - 6★ If her host retains 40% strength at round 12, the enemy yields.
 - Trigger/payoff: enemy rider share · Payoff: a rule change for spear armies vs cavalry
 - Synergies and counterplay: spear-heavy armies, long fights for the 6★ dawn · Counterplay: no riders, no effect (archer foes: 0%)
 - Value: 1★ +1.8% · 3★ +8.4% · 6★ +11.9% · horde +10.4% · archers +0.0% · warlord +7.5% · city +7.9% · second +5.5% · fires 25.35/battle
@@ -1191,10 +1191,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cadwgan Ironbark · `cadwgan` · Rare · Chief of the Oak Clans
 - Fantasy: tough as ironbark and about as easy to move; a slow oak that grows rings.
 - Old: Ironbark
-- **🪵 Growth Rings** (Slow Oak): Cadwgan moves only every other round. Between, his host stands as bark, giving and taking less. Each enemy move or curse he weathers adds a ring, and each move he makes strikes every enemy line.
-  - 3★ A hard year: a round costing him 8%+ grows two rings.
-  - 5★ Ironbark: bark rounds no longer slow his own blows.
-  - 6★ At 12 rings the oak is ancient: each strike round captures their best move for 2 rounds.
+- **🪵 Growth Rings** (Slow Oak): On odd rounds, Cadwgan's host deals and takes reduced damage. On even rounds, he strikes every enemy line. Enemy moves and hexes strengthen these strikes.
+  - 3★ A round costing 8%+ adds two rings.
+  - 5★ Odd rounds retain their protection without reducing allied damage.
+  - 6★ At 12 rings, each strike round captures the enemy's strongest move for 2 rounds.
 - Trigger/payoff: alternating rounds; rings from what he weathers · Payoff: an all-line blow that grows through the battle
 - Synergies and counterplay: long fights, move-heavy enemies (more rings) · Counterplay: quick routs; quiet foes
 - Value: 1★ +3.7% · 3★ +10.4% · 6★ +18.1% · horde +5.5% · archers +4.6% · warlord +10.4% · city +8.4% · second +5.5% · fires 7.58/battle
@@ -1203,10 +1203,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Blodwen Foxglove · `blodwen` · Rare · Herbalist of the Deep Wood
 - Fantasy: every remedy in the Deep Wood is hers; so is every poison.
 - Old: Foxglove Draught
-- **🌸 Foxglove** (Poison): Slips a slow dose into the enemy's water: it grows every round until it takes, then she brews the next. Curses laid on her own host she turns into remedies.
-  - 3★ Overdose: a dose that lands on an exposed enemy strikes double.
-  - 5★ Every curse she cures goes into the next dose.
-  - 6★ While a dose waits, the enemy sickens: their attack falls with its size.
+- **🌸 Foxglove** (Poison): Blodwen prepares poison that grows stronger for each of three rounds before striking. Allied hexes are removed and converted into healing.
+  - 3★ Poison deals double damage to an exposed enemy.
+  - 5★ Each removed allied hex strengthens the next dose.
+  - 6★ While poison is pending, enemy attack falls according to its strength.
 - Trigger/payoff: dose cycle (3 rounds); hexes on her side · Payoff: delayed growing damage; hex counter
 - Synergies and counterplay: exposers (Ffion, Cernach's boar, Maelona's autumn), amplifiers · Counterplay: short battles; enemy delayFoe
 - Value: 1★ +1.4% · 3★ +3.2% · 6★ +5.1% · horde +3.2% · archers +3.2% · warlord +2.7% · city +2.7% · second +2.3% · fires 4.08/battle
@@ -1215,10 +1215,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Fionn Swiftwater · `fionn` · Rare · Salmon Leap Skirmisher
 - Fantasy: leaps the waterfalls like the salmon he is named for.
 - Old: Salmon Leap
-- **🐟 Against the Current** (Comeback): Every round the fight goes against his side, he gathers himself like a salmon below the falls. The moment the current turns, he leaps, and the more he gathered, the harder he lands.
-  - 3★ He lands among their archers and engines: the leap falls on whichever rear line is larger.
-  - 5★ The first leap he tastes the enemy's best move, and fires it as his own.
-  - 6★ A leap of 4 or more lands twice.
+- **🐟 Against the Current** (Comeback): Each round his host loses more troops builds a leap. The first round the enemy loses more triggers a strike powered by the accumulated leaps.
+  - 3★ The strike targets the larger of the enemy's archer and siege lines.
+  - 5★ The first leap repeats the enemy's strongest move for his side.
+  - 6★ A leap powered by 4 or more stored leaps strikes twice.
 - Trigger/payoff: momentum turning · Payoff: losses scaled by bad rounds gathered
 - Synergies and counterplay: tanks that turn a fight; anti-synergy with stompers · Counterplay: never let the current turn
 - Value: 1★ +2.7% · 3★ +4.1% · 6★ +8.4% · horde +4.6% · archers +3.2% · warlord +1.8% · city +4.6% · second +1.4% · fires 0.33/battle
@@ -1227,10 +1227,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Deirdre Mistveil · `deirdre` · Rare · Mist Caller
 - Fantasy: calls the mist; it has never failed to come.
 - Old: Calling the Mist
-- **🌫 Grey Confusion** (Mist): Opens with four rounds of mist. Inside it, each enemy move has an even chance to lose its way: blows fall on empty fog, war-cries rally her side, curses settle on their own.
-  - 3★ Voices in the grey: each stray move also turns a few of them around for a round.
-  - 5★ Her side's delayed effects gather in the mist and grow when it lifts.
-  - 6★ The mist has never failed: if her host falls below 40%, it comes down again.
+- **🌫 Grey Confusion** (Mist): For the first four rounds, Deirdre's mist can misdirect enemy moves: bursts deal reduced damage, boons benefit her host and hexes return to the enemy.
+  - 3★ Each misdirected move recruits enemy troops for a round.
+  - 5★ Allied delayed effects grow stronger when the mist lifts.
+  - 6★ The mist returns below 40% allied strength.
 - Trigger/payoff: enemy moves inside the mist · Payoff: their moves misfire; the lifting brings a strike
 - Synergies and counterplay: opener re-firers (another mist), delay kits · Counterplay: hold moves until the mist lifts
 - Value: 1★ +7.5% · 3★ +8.9% · 6★ +9.9% · horde +9.4% · archers +6.0% · warlord +5.1% · city +5.1% · second +7.0% · fires 3/battle
@@ -1239,10 +1239,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gruffydd Hillhammer · `gruffydd` · Rare · Lord of the High Cantref
 - Fantasy: his riders come down the mountain faster than water.
 - Old: Down from the Hills
-- **🏔 Down Like Water** (Cascade): His riders come off the mountain before the enemy can move: their first move is smothered. Then the flood finds every line in turn, one each round.
-  - 3★ Every line the flood strikes is marked.
-  - 5★ When enemy morale falls below 50, the flood comes round again.
-  - 6★ Where his riders outnumber the line they strike, it is struck twice.
+- **🏔 Down Like Water** (Cascade): Gruffydd opens with a charge that smothers the enemy's next move. His riders then strike each enemy line in succession.
+  - 3★ Each struck line marks the enemy.
+  - 5★ Repeat the cascade when enemy morale falls below 50.
+  - 6★ Strike a line twice if his riders outnumber it.
 - Trigger/payoff: opening (needs 25% riders); rounds 2-5 · Payoff: anti-opener plus a four-round cascade
 - Synergies and counterplay: rider armies; counter to opener kits (Anastasia, camps' pits) · Counterplay: few lines on the foe shorten the cascade
 - Value: 1★ +10.4% · 3★ +10.9% · 6★ +14.4% · horde +12.9% · archers +7.9% · warlord +7.5% · city +8.4% · second +8.9% · fires 5/battle
@@ -1251,10 +1251,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Seren Starfall · `seren` · Rare · Night Archer
 - Fantasy: shoots by starlight; has never needed more.
 - Old: Falling Star
-- **🌠 Named by the Stars** (Stars): Pins a star on the enemy's largest unnamed line every round. Three stars name it, and from then every loss that line suffers spills onto the lines beside it.
-  - 3★ The naming star falls: losses on the named line at once.
-  - 5★ Every naming marks the enemy twice.
-  - 6★ With two lines named, the sky turns: named lines spill onto every enemy line.
+- **🌠 Named by the Stars** (Stars): Each round, Seren adds a star to the enemy's largest unnamed line. At three stars, the named line shares part of its losses with neighbouring lines as extra damage.
+  - 3★ Naming a line immediately strikes it.
+  - 5★ Each naming places two marks on the enemy.
+  - 6★ Once two lines are named, their losses spill onto every enemy line.
 - Trigger/payoff: stars pinned per line · Payoff: lasting splash damage from round 3
 - Synergies and counterplay: Cerys and Gruffydd line kits, mixed enemy armies · Counterplay: few-line armies (horde with two lines measures low)
 - Value: 1★ +6.0% · 3★ +8.9% · 6★ +10.4% · horde +2.3% · archers +13.4% · warlord +8.9% · city +8.9% · second +7.9% · fires 2.6/battle
@@ -1263,10 +1263,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Emrhys Wellkeeper · `emrhys` · Rare · Keeper of the Sacred Well
 - Fantasy: the sacred well has never run dry; he makes sure of it.
 - Old: Sacred Well
-- **⛲ The Well That Never Runs Dry** (Offering): Draws from the sacred well whenever his host is hurt badly, and the fallen rise. When the well runs dry, he pours an offering of his own into it. Curses on his host foul the water.
-  - 3★ Offerings go in with a curse on the enemy: their morale falls.
-  - 5★ Any sacrifice on his side, his partner's too, refills a draw.
-  - 6★ Each offering wakes the well-wardens: twice as many as were offered stand guard for 2 rounds.
+- **⛲ The Well That Never Runs Dry** (Offering): Heavy allied losses spend a draw from the sacred well to raise fallen troops. Sacrifices refill an empty well, and allied hexes spoil draws.
+  - 3★ Each offering lowers enemy morale.
+  - 5★ Every allied sacrifice restores a draw.
+  - 6★ Each offering summons twice as many well-wardens as troops sacrificed, for 2 rounds.
 - Trigger/payoff: heavy rounds; dry well · Payoff: steady healing; sacrifice events for blood-pact partners
 - Synergies and counterplay: sacrifice consumers (other factions), sacrificers on his side · Counterplay: hexers poison the well
 - Value: 1★ +8.4% · 3★ +10.4% · 6★ +14.4% · horde +10.9% · archers +9.4% · warlord +8.4% · city +8.9% · second +10.4% · fires 7/battle
@@ -1275,9 +1275,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Maelona Greenmantle · `maelona` · Epic · High Druid of the Concord
 - Fantasy: the oldest druid; the forest leans toward her.
 - Old: Green Mantle
-- **🍂 The Turning Year** (Seasons): The battle turns through the year, three rounds a season: spring raises the fallen, summer strikes, autumn strips them bare, winter slows the killing. Once, the forest leans her way.
-  - 3★ At every turning, curses on her host fall like leaves and land on the enemy.
-  - 5★ Hibernation: when winter comes, part of her host withdraws, safe from harm, and returns with spring.
+- **🍂 The Turning Year** (Seasons): Seasons last three rounds each. Spring raises fallen troops, summer strikes, autumn exposes the enemy and winter protects her host while tiring the enemy.
+  - 3★ Each season change reflects allied hexes onto the enemy.
+  - 5★ At winter's start, part of her host withdraws safely and returns in spring.
   - 6★ Each spring raises more than the one before.
 - Trigger/payoff: the calendar · Payoff: a battle with a rhythm both sides can read
 - Synergies and counterplay: long-battle kits, delay kits · Counterplay: finish before summer, or ride out winter
@@ -1287,10 +1287,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Brannoc Wildhunt · `brannoc` · Epic · Master of the Wild Hunt
 - Fantasy: leads the Wild Hunt on stormy nights; marauders hear the horns and run.
 - Old: The Wild Hunt
-- **📯 The Wild Hunt** (Hunt): Opens with the horns; marauders hear them and quail. When enemy morale sags, the Hunt rides, and while it rides, every round they lose troops it runs down the stragglers.
-  - 3★ The Hunt names a quarry: it marks the enemy, and spends marks when it runs them down.
-  - 5★ Those the Hunt runs down ride with it for two rounds.
-  - 6★ While the Hunt rides, enemy morale never rests.
+- **📯 The Wild Hunt** (Hunt): Brannoc's opening horns lower enemy morale. Whenever enemy morale falls sufficiently, the Hunt rides and inflicts additional losses each round the enemy loses troops.
+  - 3★ The Hunt marks the enemy and spends marks on its strikes.
+  - 5★ Troops taken by the Hunt join his host for two rounds.
+  - 6★ While the Hunt rides, enemy morale continues to fall.
 - Trigger/payoff: enemy morale · Payoff: pursuit damage while they waver
 - Synergies and counterplay: morale breakers (Iolo satire, Cadoc fear), Niamh roots the Hunt · Counterplay: morale-steady foes; Cadoc-like anti-summon
 - Value: 1★ +5.5% · 3★ +6.5% · 6★ +15.5% · horde +7.0% · archers +7.0% · warlord +7.9% · city +8.4% · second +4.6% · fires 8.07/battle
@@ -1299,10 +1299,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Aranrhod Silverwheel · `aranrhod` · Epic · Lady of the Silver Wheel
 - Fantasy: her silver wheel turns the fates of battles.
 - Old: Silver Wheel
-- **☸ The Silver Wheel Turns** (Reversal): When the battle turns against her (or on round 4), the silver wheel turns: the enemy's boons become hers and the curses on her host become theirs.
-  - 3★ The wheel turns hearts too: if her morale is lower, the two sides' morale swaps.
-  - 5★ The wheel keeps turning, four rounds later; if she leads then, she holds it still once, and it turns the round after.
-  - 6★ Each turning pins the enemy's strongest move under the wheel until it turns again.
+- **☸ The Silver Wheel Turns** (Reversal): When her host falls behind or round 4 arrives, Aranrhod steals enemy boons, reflects allied hexes and weakens the enemy.
+  - 3★ If her morale is lower, each turning also swaps the hosts' morale.
+  - 5★ Turn the wheel again four rounds later. Once, if ahead, postpone that turning by a round.
+  - 6★ Each turning captures the strongest enemy move until the next turning.
 - Trigger/payoff: falling behind · Payoff: a reversal moment
 - Synergies and counterplay: hex-heavy enemies, buff-heavy enemies; Iolo/Brannoc on the swapped morale · Counterplay: foes without boons; leading early so the wheel turns late
 - Value: 1★ +4.6% · 3★ +6.0% · 6★ +10.4% · horde +6.5% · archers +2.7% · warlord +5.1% · city +2.7% · second +7.0% · fires 1/battle
@@ -1311,10 +1311,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tadhg Stonecircle · `tadhg` · Epic · Builder of the Stone Rings
 - Fantasy: raised the stone rings; nobody knows how.
 - Old: Stone Ring
-- **🗿 Inside the Ring** (Timeless): Raises a standing stone each round. At three the ring closes and time stops inside: boons on his host do not run out, it does not tire, enemy delays wait. A crushing round topples a stone.
-  - 3★ A toppling stone takes part of the blow that toppled it.
-  - 5★ Inside the ring his side's delayed effects grow every round they wait.
-  - 6★ The round the ring closes, nothing can touch his host.
+- **🗿 Inside the Ring** (Timeless): Tadhg raises a standing stone each round. Three stones form a protective ring that preserves boons, prevents fatigue and delays enemy effects. Heavy losses topple a stone.
+  - 3★ A toppling stone absorbs part of the triggering damage.
+  - 5★ Allied delayed effects grow each round they wait inside the ring.
+  - 6★ His host is untouchable in the round the ring closes.
 - Trigger/payoff: rounds without crushing losses · Payoff: frozen boons and a sanctuary
 - Synergies and counterplay: boon makers, delay kits (5★), long fights (Aoife, Saorlaith dawn) · Counterplay: crush him early before the ring closes
 - Value: 1★ +1.8% · 3★ +6.0% · 6★ +16.5% · horde +10.9% · archers +6.5% · warlord +4.1% · city +4.1% · second +1.8% · fires 5/battle
@@ -1323,10 +1323,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cerys Hawkwing · `cerys` · Epic · Falconer of the High Woods
 - Fantasy: her falcons see the battlefield; she sees through them.
 - Old: Falcon's Eye
-- **🦅 The Falcon's Stoop** (Focus): Her falcons pick the enemy line closest to breaking, and her host's blows follow them there. Every line that breaks shakes the whole enemy host.
-  - 3★ The falcons stoop on the target line themselves every round.
-  - 5★ A broken line blinds their captain: the enemy's strongest move is lost for 3 rounds.
-  - 6★ When a line breaks, the falcons are already on the next one: an immediate stoop.
+- **🦅 The Falcon's Stoop** (Focus): Cerys directs a share of allied damage toward the enemy line nearest destruction. Each destroyed line lowers enemy morale.
+  - 3★ Her falcons also strike the targeted line each round.
+  - 5★ Each destroyed line captures the enemy's strongest move for 3 rounds.
+  - 6★ Destroying a line triggers an immediate falcon strike on the next target.
 - Trigger/payoff: every round (kill redirection) · Payoff: lines wiped out (flank, composition)
 - Synergies and counterplay: Gruffydd's line cascade, Dyfrig's line trees, line-count kits · Counterplay: one-line armies
 - Value: 1★ -0.9% · 3★ +2.3% · 6★ +6.0% · horde +1.8% · archers +2.7% · warlord +3.2% · city +3.2% · second +1.4% · fires 13.97/battle
@@ -1335,10 +1335,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Oisín Evergreen · `oisin` · Epic · Ageless Wanderer
 - Fantasy: three hundred years in the young land; must never touch the ground.
 - Old: Tales of the Young Land
-- **🐎 Never Touch the Ground** (Geas): Ever-young while the geas holds: his host never tires and grows stronger as the battle runs long. Lose too much in one round and he touches the ground: three hundred years land at once, on the enemy.
-  - 3★ Below 35% he steps down by choice, to land the years while they still matter.
-  - 5★ The years fall on their captain: their strongest move is captured until he is young again.
-  - 6★ Three rounds after the fall, the young land calls him back: ever-young again (once).
+- **🐎 Never Touch the Ground** (Geas): While his geas holds, Oisín's host ignores fatigue and gains attack over time. A heavy round breaks the geas, permanently weakening the enemy for each round of youth.
+  - 3★ Below 35% strength, break the geas voluntarily.
+  - 5★ Breaking the geas captures the enemy's strongest move until his youth returns.
+  - 6★ Once, regain his youthful form three rounds after losing it.
 - Trigger/payoff: geas break · Payoff: a transformation with a choice of timing
 - Synergies and counterplay: guards that keep him young longer; then burst on the weakened enemy · Counterplay: break him early before youth accumulates
 - Value: 1★ +2.7% · 3★ +3.2% · 6★ +8.9% · horde +4.1% · archers +2.3% · warlord +3.2% · city +3.2% · second +3.2% · fires 1/battle
@@ -1347,10 +1347,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gwenhwyfar Oakcrown · `gwenhwyfar` · Legendary · The Green Queen
 - Fantasy: the Concord crowns no kings; it made an exception for her, bound by geasa.
 - Old: Crown of Oak
-- **👑 Geasa of Sovereignty** (Geasa): Binds herself with three geasa. While kept, each gives her side a rule: no smothers, no rout, curses returned. Each broken costs her host its nerve. Hold two to round 3 and she is crowned.
-  - 3★ She lays a geas on the enemy: never move two rounds running. Each breach shakes them.
-  - 5★ A broken geas passes to the enemy and binds them in turn.
-  - 6★ Crowned, each geas still kept brings her partner's last act again.
+- **👑 Geasa of Sovereignty** (Geasa): Three geasa grant immunity to smothering, immunity to routing and reflected hexes while their conditions hold. Broken geasa cost morale. If two still hold in round 3, she is crowned.
+  - 3★ Consecutive enemy moves breach a geas and lower enemy morale.
+  - 5★ A broken geas transfers to the enemy and binds them.
+  - 6★ While crowned, each kept geas repeats her partner's last signature move.
 - Trigger/payoff: what her side and the enemy do · Payoff: a coronation; broken geasa cost nerve
 - Synergies and counterplay: move-heavy partners keep the challenge geas; opener re-firers re-lay all three · Counterplay: force heavy rounds; out-move her side
 - Value: 1★ +4.6% · 3★ +8.4% · 6★ +13.4% · horde +7.0% · archers +11.4% · warlord +6.5% · city +9.4% · second -4.4% · fires 4/battle
@@ -1359,10 +1359,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cernach Antlerborn · `cernach` · Legendary · The Horned One
 - Fantasy: born in the deep forest to a stag, some say.
 - Old: The Antlered Charge
-- **🦌 Lord of Beasts** (Beasts): Every other round the beast the moment calls for answers him: the bear when he bleeds, wolves when the enemy falters or is marked, else boar, ravens or stags. Four beasts: the antlered form.
-  - 3★ After four beasts he becomes the Horned One: for three rounds a beast answers every round.
-  - 5★ Troops summoned or turned on his side by others count as his herd: when they stand in numbers, an extra beast comes.
-  - 6★ Once, when his host would rout, every beast answers at once and the host stands.
+- **🦌 Lord of Beasts** (Beasts): Every other round, Cernach summons a beast suited to the battle: bear when wounded, wolves against marked or wavering enemies, otherwise boar, ravens or stags. Four beasts unlock his antlered form.
+  - 3★ After four beasts, become the Horned One and summon a beast every round for three rounds.
+  - 5★ Large numbers of allied summons or turncoats call an additional beast.
+  - 6★ Once, when his host would rout, summon every beast and prevent the rout.
 - Trigger/payoff: battle state picks the beast · Payoff: varied, readable moments
 - Synergies and counterplay: marks (wolves hunt them), summoners (5★), Niamh roots his wolves · Counterplay: Niall; anti-summon
 - Value: 1★ +7.5% · 3★ +8.9% · 6★ +25.2% · horde +8.9% · archers +7.5% · warlord +8.9% · city +9.4% · second +6.5% · fires 3.15/battle
@@ -1371,10 +1371,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Rhiannon Windmare · `rhiannon` · Legendary · Rider of the White Mare
 - Fantasy: her white mare never seems to hurry, and is never caught.
 - Old: The White Mare
-- **🐴 The Mare No One Catches** (Pursuit): Her host never falls behind: whenever a round would cost her side a larger share than the enemy, much of the difference never lands. The enemy chases what it cannot catch, and tires.
-  - 3★ With a wide gap, the mare turns: she spends it in one charge.
-  - 5★ Curses cannot keep up: hexes on her host fall away each round.
-  - 6★ While the gap is open her host cannot be routed or run down to the last.
+- **🐴 The Mare No One Catches** (Pursuit): Whenever her host would lose a larger share than the enemy, reduce the difference. Avoided losses build a gap that weakens the enemy while maintained.
+  - 3★ When the gap is wide enough, spend it on a charge.
+  - 5★ Remove allied hexes each round.
+  - 6★ While the gap is open, her host cannot rout or be wiped out.
 - Trigger/payoff: rounds where she would fall behind · Payoff: she cannot be out-traded; the enemy weakens
 - Synergies and counterplay: burst partners (the cap reads the enemy's losses: more kills, more cover) · Counterplay: when she's winning anyway it does nothing
 - Value: 1★ +11.9% · 3★ +16.0% · 6★ +29.2% · horde +15.0% · archers +14.4% · warlord +8.4% · city +16.0% · second +9.9% · fires 1/battle
@@ -1385,10 +1385,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Darius Mehr · `darius` · Common · Gate Captain
 - Fantasy: never lost a gate, though he has lost several gatekeepers.
 - Old: Bar the Gate
-- **🚪 Darvazeh** (Gate): No round can cost his host more than 12%. What the gate holds back is paid next round in gatekeepers, never all of it.
-  - 3★ When gatekeepers fall, the spears behind them strike back that round.
-  - 5★ Never lost a gate: once, when the host would rout, the gatekeepers die instead and the line holds.
-  - 6★ The Gate Opens: once the enemy's morale is below 40, everything the gate held back pours into a killing ground.
+- **🚪 Darvazeh** (Gate): Each round's losses are capped at 12% of his host. Part of the excess is paid the following round by gatekeepers.
+  - 3★ Each round gatekeepers fall, his spears counter-strike.
+  - 5★ Once, when his host would rout, sacrifice gatekeepers and prevent the rout.
+  - 6★ Once enemy morale falls below 40, release all withheld losses as a strike.
 - Trigger/payoff: any round whose incoming losses exceed 12% of the host · Payoff: excess held back, part repaid next round as a sacrifice (feeds fallen/sacrifice consumers)
 - Synergies and counterplay: sacrifice/fallen consumers (Leon, Kourosh 5★), anti-burst; Counterplay: steady, even damage never trips the cap; long fights keep charging the gatekeepers' bill
 - Value: 1★ +2.7% · 3★ +8.9% · 6★ +15.5% · horde +6.5% · archers +10.4% · warlord +7.0% · city +7.9% · second +6.0% · fires 16/battle
@@ -1397,10 +1397,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eleni Doukaina · `eleni` · Common · Lamp Archer
 - Fantasy: shoots by lamplight in narrow city streets.
 - Old: Lamplight Volley
-- **🏮 Lantern Alleys** (Spotter): Every move the enemy makes shows them in her lamplight and marks them (more in city streets), and the night watch finds them too. At 3 marks her archers loose a lamp volley that spends them.
-  - 3★ The volley leaves them lit: they take 10% more damage for 2 rounds.
-  - 5★ Narrow streets: the volley falls on their riders instead, who cannot wheel in an alley.
-  - 6★ No one slips in unseen: enemy troops that arrive mid-battle (summoned, raised, turned) walk into the light and mark them three times.
+- **🏮 Lantern Alleys** (Spotter): Enemy moves and the night watch place marks on the enemy, with extra marks in cities. At 3 marks, Eleni spends them on a volley.
+  - 3★ Each volley exposes the enemy by 10% for 2 rounds.
+  - 5★ The volley targets enemy riders in place of archers.
+  - 6★ Enemy summons, raised troops and turncoats entering battle place three marks on the enemy.
 - Trigger/payoff: enemy moves · Payoff: marks (shared currency) and an archer-line hit
 - Synergies and counterplay: mark spenders (Bahram 3★, Roshanak), silencers (Parisa, Theodora); Counterplay: enemies that fire few moves; other mark spenders compete for her marks
 - Value: 1★ +3.2% · 3★ +6.5% · 6★ +8.9% · horde +7.9% · archers +5.1% · warlord +5.1% · city +10.4% · second +3.7% · fires 2.15/battle
@@ -1409,10 +1409,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Roxana Mehrzad · `roxana` · Uncommon · Silk Lancer
 - Fantasy: silk banners hide where her lances will fall.
 - Old: Silk Road Lance
-- **🎏 Silk Veil** (Misdirection): Behind her silk banners the enemy cannot see her riders: blows meant for them fall on her other lines, and every other round hidden lances fall on their archers.
-  - 3★ When the silk falls, the revealed lances charge with everything (next round).
-  - 5★ The lances fall where they are thickest: on the enemy's largest line, marking it twice.
-  - 6★ The veil is rewoven once: it holds again until her other lines fall below 25%.
+- **🎏 Silk Veil** (Misdirection): While her veil holds, part of the losses aimed at Roxana's riders is redirected to her other lines. Her concealed riders strike enemy archers every other round.
+  - 3★ The round after the veil breaks, launch a powerful charge.
+  - 5★ Hidden lances target the enemy's largest line and mark it twice.
+  - 6★ Restore the veil once. It holds until her other lines fall below 25%.
 - Trigger/payoff: veil holds while her non-rider lines stay above 45% · Payoff: protected cavalry, archer-line hits
 - Synergies and counterplay: mixed armies with a spear screen; Sophia/Darius absorb the redirected blows; Counterplay: pure cavalry has nothing to hide behind
 - Value: 1★ +2.3% · 3★ +3.2% · 6★ +4.6% · horde +2.7% · archers +5.1% · warlord +4.1% · city +4.6% · second +2.3% · fires 2.65/battle
@@ -1421,10 +1421,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Nikephoros Argyros · `nikephoros` · Uncommon · Fire Engineer
 - Fantasy: keeps the recipe for Duskmere fire in his head and nowhere else.
 - Old: Sea Fire
-- **🔥 The Burning Line** (Hazard): He pours liquid fire between the hosts. For 3 rounds, spears and riders on both sides burn as they cross it; the enemy, who does not know where it runs, burns far worse.
-  - 3★ Only he can feed it: while his engines stand, each enemy move keeps it burning a round longer (twice at most).
-  - 5★ When the line burns out it leaves embers: two rounds later they flare under the enemy's largest melee line.
-  - 6★ The recipe dies with him: below 30% strength he sets the whole field alight, his own lines included.
+- **🔥 The Burning Line** (Hazard): Liquid fire burns between the hosts for 3 rounds, increasing melee losses on both sides. Enemy melee troops suffer the greater penalty.
+  - 3★ While his siege line stands, each enemy move extends the fire by a round, up to twice.
+  - 5★ Two rounds after the fire ends, embers strike the enemy's largest melee line.
+  - 6★ Below 30% strength, set the entire battlefield alight, including allied lines.
 - Trigger/payoff: opening (re-fireable) · Payoff: battlefield hazard that rewards ranged/siege armies
 - Synergies and counterplay: archer/siege armies, opener re-firers (Anastasia, Parisa 6★); Counterplay: an all-ranged enemy is untouched; it hurts his own melee
 - Value: 1★ +4.1% · 3★ +5.5% · 6★ +8.4% · horde +9.4% · archers +1.8% · warlord +5.1% · city +6.0% · second +2.3% · fires 1/battle
@@ -1433,10 +1433,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Theodora Kallistrate · `theodora` · Rare · The Quiet Blade
 - Fantasy: spymistress who reads letters before they are written.
 - Old: The Quiet Blade
-- **✉ Letters Before They Are Written** (Intercept): She reads the enemy's orders before they are sent. In the round their next timed move is due, it is smothered and her side fires it instead, in her own hand. Then she waits 3 rounds.
-  - 3★ The courier is known: every intercepted letter marks the enemy twice.
-  - 5★ Forgery: the letter after the intercepted one is smothered too.
-  - 6★ She reads them all: their opening orders are intercepted as well, and she rests only 2 rounds.
+- **✉ Intercepted Orders** (Intercept): Theodora intercepts due enemy timed moves, smothering them and firing them for her side. She rests for 3 rounds between interceptions.
+  - 3★ Each intercepted move marks the enemy twice.
+  - 5★ Each interception also smothers the enemy's next move.
+  - 6★ Intercept enemy opening moves as well. Rest for 2 rounds.
 - Trigger/payoff: enemy timed moves (predicted a round ahead) · Payoff: silence + copy; 3-round rest
 - Synergies and counterplay: Eleni 6★ (smothers mark), Kyros; vs warlords/cities; Counterplay: enemies whose moves trigger on conditions, not timers
 - Value: 1★ +4.1% · 3★ +4.6% · 6★ +17.6% · horde +7.9% · archers +0.0% · warlord +7.0% · city +7.9% · second +4.1% · fires 1/battle
@@ -1445,10 +1445,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kaveh Azar · `kaveh` · Rare · Smith of Embers
 - Fantasy: forged the Covenant's lances in fires he claims never die.
 - Old: Ember Smithing
-- **⚒ Five Blows to a Blade** (Anvil): The forge rings every round, and every move or strike his side makes is another hammer stroke. Four strokes forge a blade, and each blade cuts through the enemy's strongest shield; with no shield to cut, it cuts men.
-  - 3★ Nothing is wasted: a move of his side that is smothered is forged into a boon of its strength.
-  - 5★ A blade that cuts men is also kept (one at a time), and cuts the next guard they raise the moment it appears.
-  - 6★ Their blows ring on his anvil too: enemy moves and strikes count as strokes.
+- **⚒ The Forge of Embers** (Anvil): Each round, allied move and allied strike adds a hammer stroke. Four strokes forge a blade that cancels the enemy's strongest guard or strikes their largest line.
+  - 3★ Convert each smothered allied move into a boon of equivalent strength.
+  - 5★ A blade used to strike is also stored, one at a time, to cancel the enemy's next guard.
+  - 6★ Enemy moves and strikes also add strokes.
 - Trigger/payoff: rounds, ally moves and strikes · Payoff: guard-break / damage
 - Synergies and counterplay: move-dense pairs (Eirene, Irene), guard-heavy foes; Counterplay: few guards and a short battle
 - Value: 1★ +2.7% · 3★ +4.1% · 6★ +6.5% · horde +2.7% · archers +4.1% · warlord +4.1% · city +5.1% · second +2.7% · fires 6/battle
@@ -1457,10 +1457,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Anahita Shabnam · `anahita` · Epic · Dew of Dawn
 - Fantasy: her volleys fall like morning dew: quietly, and everywhere.
 - Old: Dew of Dawn
-- **💧 Dew of Dawn** (Condense): Her volleys fall quietly: a third of what her side would kill is held back as dew. At dawn (round 4) it all falls at once, everywhere, heavier than it was. If the battle ends first, it never falls.
-  - 3★ The same dew falls on her own wounded: some stand again.
-  - 5★ Dawn comes again: after the dew falls, a new night begins and gathers for 3 rounds more.
-  - 6★ Quietly: when the dew falls, the enemy's next two moves are smothered.
+- **💧 Dew of Dawn** (Condense): Anahita delays a share of all allied kills until round 4, when they land together at increased strength. Pending kills are lost if the battle ends first.
+  - 3★ Releasing the dew also raises allied fallen.
+  - 5★ After the first release, gather dew for 3 more rounds.
+  - 6★ Each release smothers the enemy's next two moves.
 - Trigger/payoff: a delayed effect fed by her side's hits · Payoff: one huge spread hit (lost if the battle ends first)
 - Synergies and counterplay: Darya (hasten), amplifiers; Counterplay: quick routs waste the dew
 - Value: 1★ +3.7% · 3★ +5.1% · 6★ +8.9% · horde +4.6% · archers +4.6% · warlord +6.0% · city +4.6% · second +3.2% · fires 1/battle
@@ -1469,10 +1469,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Basil Phokas · `basil` · Epic · The Purple Wall
 - Fantasy: a wall of purple shields that has never broken.
 - Old: The Purple Wall
-- **🟪 The Purple Wall** (Rebound): Every great blow the enemy throws is caught on the purple shields, and the wall keeps it. When the wall advances, it throws those same blows back at them.
-  - 3★ Enemy signature strikes are caught and stored as well.
-  - 5★ The advance leaves them open: 12% more damage for 2 rounds.
-  - 6★ Above half strength, the wall throws a blow back the moment it is caught.
+- **🟪 The Purple Wall** (Rebound): Enemy bursts reduce allied losses and are stored by Basil's shield wall. Once enough are stored, the wall returns those blows to the enemy.
+  - 3★ Enemy signature strikes are also absorbed and stored.
+  - 5★ Returning stored blows exposes the enemy by 12% for 2 rounds.
+  - 6★ Above half strength, return each blow immediately when absorbed.
 - Trigger/payoff: enemy bursts · Payoff: damage cut + returned abilities
 - Synergies and counterplay: Eirene (answers), Kaveh blades; Counterplay: armies without bursts (warlord) leave the wall idle
 - Value: 1★ +7.5% · 3★ +8.4% · 6★ +16.0% · horde +10.9% · archers +7.5% · warlord +0.5% · city +12.9% · second +6.5% · fires 2/battle
@@ -1481,10 +1481,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kassandra Lykaina · `kassandra` · Legendary · She Who Foresaw
 - Fantasy: foresaw the fall of three cities, and arranged two of them.
 - Old: Foretold
-- **👁 Foretold** (Prophecy): She opens by naming what will happen, and by when. While she waits she nudges fate. If it comes true, doom falls on them and she speaks again. If not, no one believed her.
-  - 3★ Late, not wrong: a failed prophecy comes true anyway two rounds later, as a blow.
-  - 5★ She arranges it: in the last round, if the prophecy is close, she makes it come true.
-  - 6★ Three cities: when her third prophecy is fulfilled, the enemy yields the field.
+- **👁 Foretold** (Prophecy): Kassandra makes a prophecy and influences its outcome over several rounds. A fulfilled prophecy smothers, exposes and shakes the enemy, then begins another prophecy.
+  - 3★ A failed prophecy inflicts a strike two rounds later.
+  - 5★ On the final round, fulfil a prophecy if its conditions are nearly met.
+  - 6★ When her third prophecy is fulfilled, the enemy yields.
 - Trigger/payoff: the prophecy's condition · Payoff: fulfilled = smother + expose + shake and a new prophecy; failed = her own morale drops
 - Synergies and counterplay: morale/damage partners; Anastasia re-fire speaks a new prophecy; Counterplay: stalling defenders make her doubted
 - Value: 1★ +8.4% · 3★ +12.9% · 6★ +15.0% · horde +12.4% · archers +12.4% · warlord +12.4% · city +10.4% · second +4.1% · fires 2.73/battle
@@ -1493,10 +1493,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Farrokh Inkwell · `farrokh` · Common · Tax Scribe
 - Fantasy: never lost a coin of the tax; found a few the tax did not know about.
 - Old: Ledger of Plenty
-- **🪙 Tithe of the Field** (Tax): Every boon the enemy raises pays a tithe: 50% of it is turned against them and counted into his own side's coffers. A side that raises nothing pays in arrears.
-  - 3★ Found coins: every third tithe hires back some of the fallen.
-  - 5★ Signature moves are taxed too: each enemy signature act pays a coin and loses its edge for a round.
-  - 6★ Every tithe is written in the ledger: each one marks the enemy.
+- **🪙 Tithe of the Field** (Tax): Farrokh takes 50% of every enemy boon's strength for his own side. If the enemy goes several rounds without a boon, they pay in troops.
+  - 3★ Every third tithe raises fallen troops.
+  - 5★ Each enemy signature move pays a coin and weakens its effect for a round.
+  - 6★ Each tithe marks the enemy.
 - Trigger/payoff: enemy boons appearing (any source, kits included) · Payoff: hex + mirrored boon; arrears hit after 3 quiet rounds
 - Synergies and counterplay: hard counter to rally-heavy warlords and boon kits; Kaveh 5★ reforges taxed boons; Counterplay: enemies with bursts only (weak in the standard camp test — situational by design)
 - Value: 1★ +1.8% · 3★ +2.3% · 6★ +3.2% · horde +4.6% · archers +3.2% · warlord +3.7% · city +1.8% · second +0.9% · fires 2/battle
@@ -1505,10 +1505,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Parisa Lampwick · `parisa` · Common · Lamplighter of the Old City
 - Fantasy: lights the 800 lamps of the old city alone, in an hour.
 - Old: Lamplight
-- **🕯 Eight Hundred Lamps** (Lamplight): She lights every lamp on the wall before the battle: the enemy's first move is smothered. Each time her side's openers fire again, she lights them again.
-  - 3★ Every smothered enemy move, by anyone, is caught in the light and marked twice.
-  - 5★ The lamplighter's hour: in round 4 she relights every lamp.
-  - 6★ She lights the way: each time she relights the lamps, her partner's opening signature fires again.
+- **🕯 Eight Hundred Lamps** (Lamplight): Parisa's opening move smothers the enemy's first move. Whenever allied opening moves repeat, she smothers another enemy move.
+  - 3★ Each enemy move smothered by any ally places two marks.
+  - 5★ Relight the lamps in round 4.
+  - 6★ Each relighting repeats her partner's opening signature move.
 - Trigger/payoff: battle start / opener re-fires · Payoff: anti-ambush (Ambush Pits, wall archers, war horns)
 - Synergies and counterplay: Anastasia (coronation relights the lamps), openers (Babak, Kassandra, Arash, Nikephoros); Counterplay: enemies without an opener lose only a later move
 - Value: 1★ +4.6% · 3★ +4.6% · 6★ +5.5% · horde +6.0% · archers +3.2% · warlord +3.2% · city +1.8% · second +4.6% · fires 1/battle
@@ -1517,10 +1517,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Theon Saltmarket · `theon` · Common · Market Watchman
 - Fantasy: keeps the busiest market in the Covenant with a stick and a bell.
 - Old: Market Bell
-- **🔔 Hue and Cry** (Watch): When a round costs his host 6% or more, he rings the market bell and the watch comes running: fresh spears for 3 rounds. Each ring brings fewer.
-  - 3★ "Stop, thief!": every ring marks the enemy twice.
-  - 5★ While the watch is on the field, his host's morale does not waver.
-  - 6★ Below half strength the bell never rests: it rings after every heavy round.
+- **🔔 Hue and Cry** (Watch): After a round costing his host 6% or more, Theon summons watchmen for 3 rounds. Each summons recruits fewer watchmen.
+  - 3★ Each summons marks the enemy twice.
+  - 5★ While watchmen stand, allied morale cannot waver.
+  - 6★ Below half strength, summon watchmen after every heavy round.
 - Trigger/payoff: a round costing 6%+ (2-round rest) · Payoff: temporary troops
 - Synergies and counterplay: temporary-troop consumers (Zoe burns them, Kourosh 6★ banks them); Counterplay: diminishing returns; one-sided wins never ring
 - Value: 1★ +5.5% · 3★ +7.0% · 6★ +7.9% · horde +6.5% · archers +6.0% · warlord +6.5% · city +6.0% · second +4.6% · fires 3.55/battle
@@ -1529,10 +1529,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Mahin Moonwell · `mahin` · Common · Well Guardian
 - Fantasy: holds the caravan wells against bandits and worse.
 - Old: Moonwell Shot
-- **🏺 Water Skins** (Thirst): She holds the wells, so the enemy carries what water they have: two skins. Every move they make drinks one, and the sun drinks too. Once the skins are dry, every further move costs them men.
-  - 3★ Thirst breaks them: once dry, their morale falls every round.
-  - 5★ The last skin was poisoned at her well: drinking it costs them 4% of their host.
-  - 6★ Sweet water: while they are dry, each round her side moves, a few of her wounded drink and stand again.
+- **🏺 Water Skins** (Thirst): The enemy starts with two water skins. Enemy moves and passing rounds consume them. Once empty, the enemy is weakened and each move costs troops.
+  - 3★ While the water skins are empty, enemy morale falls each round.
+  - 5★ Consuming the last skin costs the enemy 4% of its host.
+  - 6★ While the skins are empty, each round with an allied move raises fallen troops.
 - Trigger/payoff: enemy moves · Payoff: lasting weaken + a toll on every later move
 - Synergies and counterplay: move-heavy enemies, Eleni/Parisa (punish moves too); Counterplay: an enemy with few moves stays wet
 - Value: 1★ +2.3% · 3★ +4.6% · 6★ +9.4% · horde +6.0% · archers +2.7% · warlord +2.7% · city +4.1% · second +2.7% · fires 1/battle
@@ -1541,10 +1541,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kyros Wheelwright · `kyros` · Common · Engine Mender
 - Fantasy: fixes anything with a hammer, rope and complaints.
 - Old: Mended Wheels
-- **🔧 Hammer, Rope and Complaints** (Mender): Every third round he has his side's last ordinary move working again: it fires once more. A move the enemy smothers is mended first.
-  - 3★ Moves held captive by the enemy are rebuilt: a copy fires for his side.
-  - 5★ Aimed: in a round he mends a move, 40% of his side's blows on other lines fall on their largest line.
-  - 6★ Salvage: any enemy move held captive by his side is taken apart and rebuilt; it fires for his side, once each.
+- **🔧 The Wheelwright's Repairs** (Mender): Every third round, Kyros repeats the latest allied ordinary move. Smothered allied moves are repaired first.
+  - 3★ Copy allied moves held captive by the enemy and fire them for his side.
+  - 5★ When repairing a move, redirect 40% of allied damage from other enemy lines onto their largest line.
+  - 6★ Copy and fire each enemy move captured by his side once.
 - Trigger/payoff: rhythm / own moves smothered · Payoff: ordinary-move echoes (moves currency), anti-silence
 - Synergies and counterplay: talent-heavy partners; capturers (Bardas, Theodosia, Babak, Alexios) at 6★; Counterplay: partners with few ordinary moves
 - Value: 1★ +2.7% · 3★ +2.7% · 6★ +3.2% · horde +4.1% · archers +2.3% · warlord +3.2% · city +2.3% · second +1.4% · fires 1/battle
@@ -1553,10 +1553,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Shirin Rosewater · `shirin` · Uncommon · Perfumer of the Bazaar
 - Fantasy: her perfumes sell for gold; her rosewater heals for free.
 - Old: Rosewater
-- **🌹 Attar and Rosewater** (Scent): Every boon the enemy raises is scented with her attar. They breathe it as long as it lasts, and when it fades it takes men with it. Her own boons are rosewater: when they fade, the wounded rise.
-  - 3★ Heavy perfume: a scented guard that fades leaves them open for 2 rounds.
-  - 5★ Bought at the bazaar: the more boons they hold at once, the stronger each scent.
-  - 6★ The scent clings: every fading scent marks them twice.
+- **🌹 Attar and Rosewater** (Scent): Enemy boons and bursts receive a scent that inflicts losses when they expire. Expiring allied boons raise some of her fallen.
+  - 3★ An expired scented guard exposes the enemy for 2 rounds.
+  - 5★ Each scent grows stronger with the number of active enemy boons.
+  - 6★ Each expired scent marks the enemy twice.
 - Trigger/payoff: enemy boon expiry · Payoff: damage scaled by their own buffs
 - Synergies and counterplay: pairs with smother/delay kits that make boons sit and rot; Counterplay: buff-less enemies give her nothing
 - Value: 1★ +3.7% · 3★ +4.6% · 6★ +6.5% · horde +7.0% · archers +4.1% · warlord +1.4% · city +5.5% · second +2.7% · fires 2/battle
@@ -1565,10 +1565,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Bardas Purplecloak · `bardas` · Uncommon · Palace Guardsman
 - Fantasy: thirty years in the palace guard; he has always worn a little purple.
 - Old: Purple Line
-- **🟣 The Purple Cloak** (Usurper): He claims their victories as his own: four times a battle, when the enemy wins a round, his host's lost courage returns and theirs drains. The first time his host would rout, the panic changes sides.
-  - 3★ Their court in disorder: the usurped rout also holds their strongest move for 2 rounds.
-  - 5★ The second seat: as the second commander, below half strength he takes command: his power rises to his leader's.
-  - 6★ The purple boots: after the usurped rout, his host's morale cannot sit below theirs for 3 rounds.
+- **🟣 The Purple Cloak** (Usurper): Up to four times, an enemy victory restores allied morale and lowers enemy morale. The first allied rout is prevented and its panic transferred to the enemy.
+  - 3★ Transferring a rout also captures the enemy's strongest move for 2 rounds.
+  - 5★ As second commander, below half strength his power rises to his leader's.
+  - 6★ After transferring a rout, allied morale stays at or above enemy morale for 3 rounds.
 - Trigger/payoff: rounds lost on the exchange / his own rout · Payoff: morale swing + rout transfer
 - Synergies and counterplay: morale shakers (Babak, Kassandra), Anastasia 'two claimants'; Counterplay: never let him lose a round, or out-shake his refund
 - Value: 1★ +4.1% · 3★ +4.1% · 6★ +4.6% · horde +3.7% · archers +3.7% · warlord +4.1% · city +3.2% · second +3.7% · fires 4/battle
@@ -1577,10 +1577,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Darya Sandstrider · `darya` · Uncommon · Desert Guide
 - Fantasy: crosses the desert by roads only she can see.
 - Old: Sand Strider
-- **🐪 Dune Skip** (Vanish): After a round her host loses worse than the enemy, a third of it slips into the dunes for the next round: it takes nothing there, and the enemy wears itself out chasing. Three skips a battle.
-  - 3★ Out of the dunes: the round after a skip, her host strikes hard as it returns.
-  - 5★ Lost in the sand: each skip pushes the enemy's delayed effects a round later.
-  - 6★ Four skips a battle, and each tires the chasers a little more.
+- **🐪 Dune Skip** (Vanish): After losing a round, a third of Darya's host withdraws for the following round, dealing and taking zero damage. Each withdrawal permanently tires the enemy. Three per battle.
+  - 3★ The round after each withdrawal, the returning host delivers a powerful strike.
+  - 5★ Each withdrawal delays enemy pending effects by a round.
+  - 6★ Allow four withdrawals per battle, each inflicting additional enemy fatigue.
 - Trigger/payoff: losing a round · Payoff: dodge + stacking weaken
 - Synergies and counterplay: rider armies, Arash (delay stacking), Kourosh refills; Counterplay: never out-trade her and she never vanishes
 - Value: 1★ +1.4% · 3★ +6.5% · 6★ +11.4% · horde +6.0% · archers +7.0% · warlord +7.0% · city +5.5% · second +1.8% · fires 3/battle
@@ -1589,10 +1589,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Nikandros Fireflask · `nikandros` · Uncommon · Alchemist of the Arsenal
 - Fantasy: keeps the secret of liquid fire; keeps his eyebrows, mostly.
 - Old: Liquid Fire
-- **⚗ Unstable Flasks** (Gamble): Every other round he hurls a flask of liquid fire. Most land; some land gloriously; now and then one bursts in his own lines.
-  - 3★ Never the same mistake twice: after a flask bursts at home, the next is sure to land gloriously.
+- **⚗ Unstable Flasks** (Gamble): Every other round, Nikandros throws liquid fire. A successful flask strikes the enemy, with a chance of extra damage or a misfire into his own host.
+  - 3★ After a misfire, the next flask deals its greater damage.
   - 5★ Below half strength he throws a flask every round.
-  - 6★ Even his mistakes burn them: a flask that bursts at home splashes the enemy too.
+  - 6★ A misfired flask also damages the enemy.
 - Trigger/payoff: rhythm + random · Payoff: direct hits; backfires are sacrifices (fallen currency)
 - Synergies and counterplay: sacrifice consumers (Leon, Kourosh 5★); Counterplay: variance; backfires hurt
 - Value: 1★ +4.6% · 3★ +5.1% · 6★ +10.4% · horde +8.4% · archers +7.0% · warlord +7.0% · city +6.0% · second +3.2% · fires 3.85/battle
@@ -1601,10 +1601,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Roxane Silkroad · `roxane` · Uncommon · Caravan Mistress
 - Fantasy: runs the longest caravan in the Covenant; never robbed twice.
 - Old: Laden Camels
-- **🐫 Never Robbed Twice** (Toll): A line that robs her caravan pays. After a heavy round, their strongest line owes a toll to her line that lost most: every round it loses men and her line gains as many, until it is beaten to half.
-  - 3★ The toll-keepers know their faces: each toll paid marks them.
-  - 5★ Paid in full: when a toll ends, the caravan collects arrears from that line in one blow.
-  - 6★ Robbed once, long ago: their strongest line owes her largest line a toll from the start.
+- **🐫 Never Robbed Twice** (Toll): After heavy allied losses, the enemy's strongest line pays troops each round to reinforce Roxane's most damaged line. The toll ends when its payer falls to half strength.
+  - 3★ Each toll payment marks the enemy.
+  - 5★ When a toll ends, strike the paying line.
+  - 6★ At battle start, the enemy's strongest line owes a toll to her largest line.
 - Trigger/payoff: heavy losses · Payoff: lasting drain + reinforcements
 - Synergies and counterplay: mark spenders (Roshanak), Kourosh counter-lines; Counterplay: spread attack over lines so no strong line exists
 - Value: 1★ +4.1% · 3★ +5.5% · 6★ +12.4% · horde +5.5% · archers +4.6% · warlord +7.0% · city +6.5% · second +2.7% · fires 4/battle
@@ -1613,10 +1613,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Babak Lionheart · `babak` · Uncommon · Arena Champion
 - Fantasy: three hundred arena bouts before his first real battle.
 - Old: Arena Roar
-- **🦁 Three Hundred Bouts** (Streak): He opens with an arena challenge and keeps fighting bouts, one a round, until he loses one. Every win hits and shakes them; three in a row humbles their champion. The crowd hates a loser.
-  - 3★ The crowd roars: every win lifts his host's morale.
-  - 5★ The thumb goes up: the first lost bout is forgiven and the streak goes on.
-  - 6★ Champion of champions: after five straight wins (when he retires undefeated) their strongest move is held for the rest of the battle.
+- **🦁 Three Hundred Bouts** (Streak): Babak duels every round until he loses or retires undefeated. Each victory strikes and shakes the enemy. Three consecutive wins capture their strongest move.
+  - 3★ Each duel win raises allied morale.
+  - 5★ The first lost duel is forgiven, preserving the streak.
+  - 6★ After five straight wins, hold their strongest move for the rest of the battle.
 - Trigger/payoff: duels · Payoff: per-win hit + shake; 3 in a row holds their strongest move; a loss shakes his own host
 - Synergies and counterplay: opener re-firers start new streaks (Anastasia, Parisa 6★); morale payoffs (Bardas); Counterplay: strong enemy champions (high ability power) win duels
 - Value: 1★ +0.5% · 3★ +5.1% · 6★ +13.4% · horde +1.8% · archers +9.4% · warlord +11.9% · city +17.6% · second -0.4% · fires 2.67/battle
@@ -1625,10 +1625,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eirene Mosaic · `eirene` · Rare · Keeper of the Archives
 - Fantasy: every battle ever fought is in her archives.
 - Old: The Archives
-- **📜 Precedent** (Archive): The archives already hold bursts and rallies; every other kind of move, either side's, is filed when first seen. A filed enemy move is answered: bursts blunted, boons cancelled.
-  - 3★ Enemy signature moves are filed by name; their repeats are answered with marks and a strike.
-  - 5★ As it was written: after four answers, the enemy's next move is smothered.
-  - 6★ The chronicle of blows: every 6 strikes her side lands, the next unknown enemy move is answered anyway.
+- **📜 Precedent** (Archive): Eirene records move types used by either side. Bursts and rallies are recorded from the start. Recorded enemy moves trigger a counter.
+  - 3★ Record enemy signatures individually. Repeated signatures trigger marks and a strike.
+  - 5★ After four counters, smother the enemy's next move.
+  - 6★ Every 6 allied strikes allow a counter against the next unrecorded enemy move.
 - Trigger/payoff: repeated move kinds · Payoff: progressive counterplay
 - Synergies and counterplay: Basil, Kaveh; Counterplay: varied, novel moves
 - Value: 1★ +10.4% · 3★ +14.4% · 6★ +18.6% · horde +16.5% · archers +11.4% · warlord +3.7% · city +21.9% · second +7.0% · fires 3/battle
@@ -1637,10 +1637,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kourosh Sunblade · `kourosh` · Rare · Immortal Captain
 - Fantasy: when an Immortal falls, another steps in; the line never shortens.
 - Old: The Immortals
-- **🛡 The Line Never Shortens** (Immortals): Behind his line wait the Immortals, a reserve of 16% of his host. Every gap is filled, and not like for like: the men who step in are the troop type that beats the enemy's strongest line.
-  - 3★ The last Immortals: when the reserve is spent, his host takes no losses the next round.
-  - 5★ When a man is given up, another steps in: troops his side sacrifices refill half of it to the reserve.
-  - 6★ Temporary troops joining his side add half their number to the reserve.
+- **🛡 The Line Never Shortens** (Immortals): Kourosh holds a reserve of 16% of his host. The Immortals replace fallen troops as the troop type that counters the enemy's strongest line.
+  - 3★ When the reserve runs out, his host takes zero losses next round.
+  - 5★ Allied sacrifices replenish the reserve by half the number sacrificed.
+  - 6★ Allied temporary arrivals replenish the reserve by half their number.
 - Trigger/payoff: own losses · Payoff: refill + composition shift
 - Synergies and counterplay: sacrifice kits, summoners, Roxane; Counterplay: balanced enemy lines blunt the counter
 - Value: 1★ +9.9% · 3★ +19.2% · 6★ +20.8% · horde +17.0% · archers +20.8% · warlord +19.2% · city +15.0% · second +16.0% · fires 2/battle
@@ -1649,10 +1649,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Zoe Greekfire · `zoe` · Rare · Admiral of the Fire Ships
 - Fantasy: burned a fleet in a night and was home for breakfast.
 - Old: Fire Ships
-- **⛵ A Single Night** (Fire Ships): Nothing that is about to leave the field leaves quietly. Any temporary company on her side, hers or anyone's, is set alight and driven into the enemy as it goes. She opens with a few fire ships of her own.
-  - 3★ The burning hulls leave them open: the enemy takes 12% more damage for 2 rounds.
-  - 5★ Burning water: enemy temporary troops are set alight as they arrive.
-  - 6★ The whole fleet: when her host falls below 70%, every hull left is sent in.
+- **⛵ A Single Night** (Fire Ships): Whenever allied temporary troops would leave, Zoe turns them into a final strike against the enemy. She begins the battle with her own fire ships.
+  - 3★ Each departing company exposes the enemy by 12% for 2 rounds.
+  - 5★ Enemy temporary troops burn as they arrive.
+  - 6★ Below 70% strength, send every remaining fire ship into the enemy.
 - Trigger/payoff: temporary troops leaving (anyone's: watchmen, escorts, turncoats going home) · Payoff: direct hits
 - Synergies and counterplay: Theon, Irene (sleepers burned on the way home), Roxane 3★, Alexios reserve, any summoner; Counterplay: armies with no temporary troops
 - Value: 1★ +4.1% · 3★ +7.5% · 6★ +17.6% · horde +7.0% · archers +7.5% · warlord +8.4% · city +9.9% · second +3.7% · fires 2/battle
@@ -1661,10 +1661,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Arash Farshot · `arash` · Rare · The Archer of the Border
 - Fantasy: once shot an arrow that set a kingdom's border.
 - Old: Border Arrow
-- **🏹 The Border Arrow** (One Arrow): He looses one arrow at the start and it flies for 4 rounds, gaining strength all the way. Where it lands is the border: for 3 rounds his host loses no more than the enemy does.
-  - 3★ Every move the enemy makes while it flies only makes it fly further and land harder.
-  - 5★ His life in the arrow: if his host is below half when it lands, it lands twice.
-  - 6★ When the border fades he draws again: a second arrow is loosed.
+- **🏹 The Border Arrow** (One Arrow): Arash fires an arrow that lands after 4 rounds and grows stronger in flight. For the following 3 rounds, his host's losses are capped at the enemy's losses.
+  - 3★ Each enemy move while the arrow is in flight increases its damage.
+  - 5★ If his host is below half strength on arrival, the arrow strikes twice.
+  - 6★ When the border expires, fire another arrow.
 - Trigger/payoff: opening; a delayed effect · Payoff: big hit + loss parity window
 - Synergies and counterplay: amplifiers; hasteners trade power for speed (Darya); Counterplay: battle ends before it lands
 - Value: 1★ +3.2% · 3★ +5.1% · 6★ +11.9% · horde +7.5% · archers +4.1% · warlord +4.6% · city +5.5% · second +3.7% · fires 2/battle
@@ -1673,10 +1673,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Theodosia Silvertongue · `theodosia` · Rare · Envoy of the Covenant
 - Fantasy: has ended more wars with words than most generals with swords.
 - Old: Silver Tongue
-- **⚖ Terms of Ransom** (King's Ransom): In round 2 she takes their finest officer hostage: their strongest move is held for 4 rounds while their courage bleeds. Then the ransom is paid in men, who come over for good. Unless they rescue him first.
-  - 3★ Terms they cannot refuse: if their morale falls below 40, they pay at once, twice as much.
-  - 5★ Two hostages: their two strongest moves are held.
-  - 6★ A war ended with words: if the ransom is paid while their morale is below 30, they yield the field.
+- **⚖ Terms of Ransom** (King's Ransom): In round 2, capture the enemy's strongest move for 4 rounds and drain their morale. When the capture ends, enemy troops permanently join her, unless her host falls too low first.
+  - 3★ Below 40 enemy morale, collect the ransom immediately at double size.
+  - 5★ Capture their two strongest moves.
+  - 6★ If the ransom is paid below 30 enemy morale, the enemy yields.
 - Trigger/payoff: round 2; rescue if her host falls below 45% · Payoff: capture + turncoats
 - Synergies and counterplay: morale shakers, Zoe (ransomed troops), Kyros 6★; Counterplay: pressure her host to force a rescue
 - Value: 1★ +3.7% · 3★ +6.5% · 6★ +13.9% · horde +5.5% · archers +7.9% · warlord +6.0% · city +5.5% · second +3.7% · fires 2/battle
@@ -1685,9 +1685,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Mitra Dawnfire · `mitra` · Rare · Priest of the Morning Fire
 - Fantasy: tends the fire that has greeted every dawn for a thousand years.
 - Old: Morning Fire
-- **🔆 Ordeal by Fire** (Ordeal): In round 2 she puts the enemy's strongest move to the ordeal: it is held for 3 rounds and burns them each round. Any enemy move smothered or held by anyone on her side burns its owners too.
-  - 3★ The ordeal ends in flame: when the move is released, it burns them once more, twice as hard.
-  - 5★ The morning fire: every burning lifts her host's heart.
+- **🔆 Ordeal by Fire** (Ordeal): Mitra captures the enemy's strongest move in round 2, inflicting losses while it is held. Every enemy move smothered or captured by her side also inflicts losses.
+  - 3★ When the captured move is released, strike the enemy again at double strength.
+  - 5★ Each instance of burning raises allied morale.
   - 6★ A second ordeal in round 6.
 - Trigger/payoff: round 2 + smother/capture events · Payoff: capture + burn
 - Synergies and counterplay: Theodora/Eleni smothers, Bardas captures; Counterplay: weak best moves make the seizure cheap
@@ -1697,10 +1697,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Leon Doubleaxe · `leon` · Rare · Varangian Captain
 - Fantasy: northern mercenary paid in gold who fights for them anyway.
 - Old: Twin Axes
-- **🪓 Paid by the Round** (Mercenary): He fights in any round his side's morale stands above the enemy's: both axes, into their largest and smallest lines. When it doesn't, the host must pay him in morale to swing.
-  - 3★ The axes split shields: after a swing they take 8% more damage for 2 rounds.
-  - 5★ Paid in blood: when the host cannot pay in morale, he takes a few of its men instead and still swings.
-  - 6★ A northerner's pride: when their morale is below half of his host's, the axes swing twice.
+- **🪓 Paid by the Round** (Mercenary): Each round his host has higher morale, Leon strikes the enemy's largest and smallest lines. Otherwise, he spends allied morale to attack.
+  - 3★ Each swing exposes the enemy by 8% for 2 rounds.
+  - 5★ If morale is insufficient, sacrifice allied troops and swing anyway.
+  - 6★ When enemy morale is below half of allied morale, swing twice.
 - Trigger/payoff: morale lead each round · Payoff: steady damage, morale as currency
 - Synergies and counterplay: cheerers (Anastasia), shakers (Bardas, Babak); Counterplay: shake his host early
 - Value: 1★ +2.3% · 3★ +7.0% · 6★ +12.4% · horde +7.5% · archers +6.5% · warlord +7.9% · city +7.0% · second +3.2% · fires 7.03/battle
@@ -1710,9 +1710,9 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 - Fantasy: born in the purple room; intends to die on its throne.
 - Old: Born in the Purple
 - **♛ Born in the Purple** (Coronation): Begins as Empress in Waiting. The first time her host falls below half, she is crowned and every opening move on her side fires again.
-  - 3★ The coronation sweeps the court clean: every hex on her host is thrown back at the enemy.
-  - 5★ Acclamation: each opening move that fires again raises her host's morale and lowers the enemy's.
-  - 6★ Porphyrogenita: if the battle opens with her host outnumbered, she is crowned at once.
+  - 3★ The coronation reflects all allied hexes onto the enemy.
+  - 5★ Each repeated opening move raises allied morale and lowers enemy morale.
+  - 6★ If outnumbered at the start, crown her immediately.
 - Trigger/payoff: host below half · Payoff: opener re-fire
 - Synergies and counterplay: every opener kit (Parisa, Babak, Kassandra, Arash, Nikephoros, Sophia, Kaveh, Zoe, Bahram, Roshanak); Counterplay: never falling below half
 - Value: 1★ +2.7% · 3★ +3.7% · 6★ +16.5% · horde +4.6% · archers +3.7% · warlord +2.7% · city +2.7% · second +1.8% · fires 1/battle
@@ -1721,10 +1721,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Rostam Lionmane · `rostam` · Epic · Hero of the Seven Labours
 - Fantasy: fought a lion, a dragon, a witch and four more on one long road.
 - Old: Seven Labours
-- **🐉 The Seven Labours** (Labours): Six labours lie on his road: a duel, a bitter round, their great blow, their nerve shaken, a quarter of them down, a bloody round. Each brings a gift. After all six, the White Div falls.
-  - 3★ Rakhsh fights beside him: the lion is slain by the horse before the battle begins.
-  - 5★ Companions on the road: twice a battle, his partner's signature act completes the next labour.
-  - 6★ The legend rides on: after the seventh labour, every enemy move is answered with a blow.
+- **🐉 The Seven Labours** (Labours): Rostam completes six labours during battle: a duel, a bitter round, an enemy burst, shaken enemy morale, a quarter of the enemy fallen and a bloody round. Each grants a reward.
+  - 3★ Rakhsh completes the lion labour before battle begins.
+  - 5★ Twice per battle, a partner signature move completes the next labour.
+  - 6★ After the seventh labour, each enemy move triggers a counter-strike.
 - Trigger/payoff: a visible checklist · Payoff: gifts, then form "Legend": hit, big shake, their best move held for the battle
 - Synergies and counterplay: partners with many signature acts, burst-provoking fights; Counterplay: short fights end before seven
 - Value: 1★ +4.1% · 3★ +7.0% · 6★ +8.9% · horde +6.5% · archers +7.0% · warlord +6.5% · city +6.5% · second +4.6% · fires 6/battle
@@ -1733,10 +1733,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sophia Domeweaver · `sophia` · Epic · Architect of the Great Dome
 - Fantasy: a dome that has stood through ninety earthquakes.
 - Old: The Great Dome
-- **🕌 The Great Dome** (Dome): She raises a dome over the host, as strong as the number of troop lines holding it up. It takes most of every round's losses until it cracks. The more kinds of troops, the bigger the dome.
-  - 3★ Pendentives: in rounds when the enemy bursts, the dome flexes and wears half as fast.
-  - 5★ With engines in the host, a fallen dome is rebuilt once, at half its size.
-  - 6★ The keystone: the first time the dome falls, half of everything it held comes down on the enemy.
+- **🕌 The Great Dome** (Dome): Sophia raises a protective dome that absorbs a share of allied losses until depleted. Each troop line increases the dome's strength.
+  - 3★ During enemy burst rounds, the dome loses half as much durability.
+  - 5★ With siege in her host, rebuild the first destroyed dome at half strength.
+  - 6★ When the dome first breaks, inflict half the losses it absorbed onto the enemy.
 - Trigger/payoff: opening (re-fire adds) · Payoff: shield HP rewarding four-line armies
 - Synergies and counterplay: mixed armies, Anastasia re-fire, Roxana's redirected blows; Counterplay: single-line armies get a small dome
 - Value: 1★ +5.1% · 3★ +9.9% · 6★ +18.6% · horde +11.4% · archers +9.9% · warlord +6.0% · city +9.9% · second +7.5% · fires 2/battle
@@ -1745,10 +1745,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Bahram Wildass · `bahram` · Epic · The Hunter King
 - Fantasy: hunts wild asses at the gallop; marauders are slower.
 - Old: The King's Hunt
-- **🏇 The King's Hunt** (Chase): He rides down their fastest line, the riders if they have any. While he chases them, the hunted line is too busy running to fight: most of its blows never land.
-  - 3★ The hunter's eye: each round he spends a mark to strike the hunted line as it runs.
-  - 5★ The herd scatters: when a line is run down, a share of its survivors desert to him.
-  - 6★ One arrow, two quarries: blows on the hunted line spill a third over onto the next line in the chase.
+- **🏇 The King's Hunt** (Chase): Bahram pursues enemy riders or their hardest-hitting line. The hunted line deals reduced damage. Once it is nearly depleted, he takes it down and pursues another line.
+  - 3★ Each round, spend a mark to strike the hunted line.
+  - 5★ When a hunted line is run down, recruit a share of its survivors.
+  - 6★ A third of damage dealt to the hunted line also strikes the next quarry.
 - Trigger/payoff: opening + line strength · Payoff: suppress one line at a time
 - Synergies and counterplay: mark setters (Roshanak, Roxane), rider counters; Counterplay: even line weights
 - Value: 1★ +6.0% · 3★ +7.5% · 6★ +16.0% · horde +10.4% · archers +20.2% · warlord +7.9% · city +7.9% · second +4.6% · fires 1/battle
@@ -1757,10 +1757,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Irene Nightlamp · `irene` · Epic · Mistress of Spies
 - Fantasy: a lamp burns in every enemy camp; none of them know which.
 - Old: Night Lamp
-- **🪔 A Lamp in Every Camp** (Sleepers): Before the battle she has two lamps burning in the enemy camp, and no one knows which round they will be lit. When one is, a share of their host turns on them for 3 rounds.
-  - 3★ When a lamp is lit, the enemy's next move is smothered in the confusion.
-  - 5★ Sleepers desert: turned troops stay on her side for the rest of the battle.
-  - 6★ A third lamp, and every move the enemy makes brings the lamps a round closer.
+- **🪔 A Lamp in Every Camp** (Sleepers): Irene plants two sleeper cells in the enemy camp. Each activates on a hidden round, recruiting enemy troops for 3 rounds.
+  - 3★ Each activation smothers the enemy's next move.
+  - 5★ Recruited troops remain on her side until battle ends.
+  - 6★ Plant a third sleeper. Each enemy move hastens the activations by a round.
 - Trigger/payoff: random delayed effects · Payoff: turncoats
 - Synergies and counterplay: Zoe (burns returning turncoats), Darya (hasten), amplifiers; Counterplay: randomness; turncoats go home at base
 - Value: 1★ +3.7% · 3★ +5.5% · 6★ +21.9% · horde +5.1% · archers +6.0% · warlord +6.0% · city +5.1% · second +4.1% · fires 2/battle
@@ -1769,10 +1769,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Manuchehr Ironwall · `manuchehr` · Epic · Lord of the Marches
 - Fantasy: has held the eastern march for forty years.
 - Old: The March Holds
-- **🏴 The Scorched March** (Fall Back): He gives ground and burns it. Each time his host falls another 15%, he falls back and the march burns behind him: every boon the enemy holds is matched by a hex of the same size.
-  - 3★ Each fallback leaves a march fort behind: two rounds later it strikes at their flank.
-  - 5★ Forty years of holding: after the third fallback the march holds: no rout, and no end at the last few men, for 4 rounds.
-  - 6★ Scorched for them alone: each fallback throws every hex on his host back at the enemy.
+- **🏴 The Scorched March** (Fall Back): At each loss threshold, Manuchehr falls back and counters every active enemy boon with a hex of equal strength.
+  - 3★ Each fallback prepares a flank strike that lands two rounds later.
+  - 5★ After the third fallback, his host cannot rout or be wiped out for 4 rounds.
+  - 6★ Each fallback reflects all allied hexes onto the enemy.
 - Trigger/payoff: own losses at thresholds · Payoff: boon denial
 - Synergies and counterplay: hard counter to warlords/rally camps; Mahin (long fights); Counterplay: burst-only enemies have nothing to burn
 - Value: 1★ +2.3% · 3★ +6.0% · 6★ +6.5% · horde +4.6% · archers +5.1% · warlord +6.0% · city +5.5% · second +3.7% · fires 4/battle
@@ -1781,10 +1781,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Simurgh Featherlight · `simorgh` · Legendary · The Many-Coloured Sage
 - Fantasy: raised in the nest of the great bird; her feathers heal any wound.
 - Old: Healing Feather
-- **🪶 Three Feathers** (Undo): She carries three feathers of the great bird. When a round goes badly, one burns, and nearly half of that round's fallen stand up again as if it had not happened. When the last one burns, the bird itself comes.
-  - 3★ The smoke of a burning feather is seen across the field: the enemy is shaken.
-  - 5★ The last feather calls the Simurgh: her host is untouchable for a round, and the great bird carries off a share of the enemy.
-  - 6★ Rebirth: if her host would rout, every feather left burns at once, and the host rises and stands.
+- **🪶 Three Feathers** (Undo): Three feathers allow Simurgh to restore much of a heavy round's losses. Burning the final feather can summon the great bird.
+  - 3★ Each burned feather lowers enemy morale.
+  - 5★ Burning the final feather makes her host untouchable for a round and inflicts enemy losses.
+  - 6★ If her host would rout, burn every remaining feather, raise fallen and prevent the rout.
 - Trigger/payoff: a round costing 9%+ (at most every other round) · Payoff: round undo (raise)
 - Synergies and counterplay: fallen-based kits may lose fuel (anti-synergy with Leon); Counterplay: steady chip damage under 9%
 - Value: 1★ +8.4% · 3★ +7.9% · 6★ +19.7% · horde +6.5% · archers +7.0% · warlord +7.5% · city +3.7% · second +5.5% · fires 2/battle
@@ -1793,10 +1793,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Alexios Thunderhelm · `alexios` · Legendary · Strategos of the Covenant
 - Fantasy: never lost a battle he chose to fight; he chooses carefully.
 - Old: The Strategos
-- **🗺 Strategikon** (Battle Plan): He reads the enemy before the first blow and chooses one of five plans: through their archers, anvil and hammer against a horde, strike the head of a warlord, mine the walls of a city, or hold a reserve.
-  - 3★ He chooses carefully: badly outnumbered at the start, he gives ground in the first round and its blows fall short.
-  - 5★ Plan B: if the plan has not worked by round 4 (he has lost more than they have), he switches to the reserve.
-  - 6★ Never lost a battle he chose: once, when the host would rout, the last reserve arrives and it holds.
+- **🗺 Strategikon** (Battle Plan): Alexios selects one of five battle plans based on the enemy's composition and moves: counter archers, counter a horde, disrupt timed boons, breach a city or deploy reserves.
+  - 3★ If heavily outnumbered at the start, reduce the enemy's damage in the first round.
+  - 5★ If his host has lost more troops by round 4, switch to the reserve plan.
+  - 6★ Once, when his host would rout, summon the final reserve and prevent the rout.
 - Trigger/payoff: enemy composition · Payoff: a different rule set per matchup (line hits, delayed hammer, capture+duel, mines, a reserve that lands where the first blow falls)
 - Synergies and counterplay: Zoe/Kourosh (the reserve is temporary troops), Darya (plans are delays), Kyros 6★ (captures); Counterplay: mixed, even enemies get only the reserve
 - Value: 1★ +6.5% · 3★ +11.9% · 6★ +20.2% · horde +12.4% · archers +10.9% · warlord +11.4% · city +8.4% · second +6.0% · fires 2/battle
@@ -1805,10 +1805,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Roshanak Brightstar · `roshanak` · Legendary · Daughter of the Sun Throne
 - Fantasy: the sun throne chose her before her brothers; they are still angry.
 - Old: Sun Throne
-- **☀ The Sun Throne** (Day and Night): The battle runs on her day. At dawn every enemy move is seen and marked and no hex clings to her host. At noon there is no shade: the marks are spent and they cannot hide. At sunset the throne takes its due.
-  - 3★ Her own side's moves at dawn mark them too.
-  - 5★ Chosen before her brothers: every blow her side strikes at noon is a sunspot; at sunset each one adds to the throne's strike.
-  - 6★ Brightstar: night never hides them: every 2 rounds after sunset, their next move is smothered and they are marked.
+- **☀ The Sun Throne** (Day and Night): Roshanak's battle cycle marks the enemy and clears allied hexes at dawn, spends marks on stronger attacks at noon, then releases a strike at sunset.
+  - 3★ Allied moves at dawn also mark the enemy.
+  - 5★ Each allied strike at noon strengthens the sunset strike.
+  - 6★ Every 2 rounds after sunset, mark the enemy and smother their next move.
 - Trigger/payoff: round phases · Payoff: phase-changing rules
 - Synergies and counterplay: move-heavy partners, mark producers; Counterplay: long fights outlast the day before 6★
 - Value: 1★ +3.2% · 3★ +5.1% · 6★ +6.5% · horde +6.0% · archers +5.5% · warlord +5.5% · city +6.0% · second +3.2% · fires 5/battle
@@ -1819,10 +1819,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Thráinn Steinsson · `thrainn` · Common · Stonebreaker
 - Fantasy: Quarried half a mountain and wants the other half: a man who banks his strength for later.
 - Old: Stonebreaker Blow
-- **⛏ The Other Half** (Banked blow): His round-2 hammer lands only half its weight. The other half is quarried: a stone that grows every round it waits and lands 5 rounds later, or as soon as the enemy falls below half.
-  - 3★ Every move the enemy makes while the stone waits adds to its weight.
-  - 5★ The stone lands on their gate: the enemy's strongest move is held captive for 2 rounds.
-  - 6★ He wants the other half too: once the stone lands, he quarries a second one.
+- **⛏ The Other Half** (Banked blow): Thráinn's round-2 hammer strike lands at half strength. The remaining half grows into a delayed strike that lands 5 rounds later or when the enemy falls below half strength.
+  - 3★ Each enemy move strengthens the pending stone.
+  - 5★ The stone captures the enemy's strongest move for 2 rounds.
+  - 6★ After the first stone lands, prepare a second.
 - Trigger/payoff: round 2; stone lands after 5 rounds or enemy <50% · Payoff: direct losses scaled by weight (grows each round and with enemy moves at 3★)
 - Synergies and counterplay: delay producer: hasteners (Brynja 6★, Stigandr) and amplifiers grow/spend it; enemy delayFoe pushes it back · Counterplay: smothering the act; killing fast so the stone lands on little; delayFoe
 - Value: 1★ +4.1% · 3★ +5.5% · 6★ +8.4% · horde +3.7% · archers +5.1% · warlord +5.5% · city +5.5% · second +3.2% · fires 2/battle
@@ -1831,10 +1831,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ailsa Glencairn · `ailsa` · Common · Glen Scout
 - Fantasy: A shepherd-scout who has named every sheep path in the Holds.
 - Old: Glen Ambush
-- **🐑 Every Path by Name** (Path-marker): Opens by naming 2 sheep paths (2 marks). Every round the enemy makes no move, they are caught walking one of her paths: another mark. Five marks left unspent spring the glen.
-  - 3★ Sheepdog: when anyone else on her side spends marks, she lays one back (once a round).
-  - 5★ The flock scatters them: a sprung glen leaves the whole enemy exposed for 2 rounds.
-  - 6★ No path unknown: every enemy move also walks one of her paths and is marked.
+- **🐑 Every Path by Name** (Path-marker): Ailsa opens with 2 marks and adds another each round without an enemy move. At five unspent marks, she spends them on a strike against their largest line.
+  - 3★ Once per round, replace one mark spent by another ally.
+  - 5★ The strike exposes the entire enemy host for 2 rounds.
+  - 6★ Each enemy move also places a mark.
 - Trigger/payoff: opening + each round the enemy fires no move · Payoff: marks; at 3★ 5 unspent marks spring the glen on their largest line
 - Synergies and counterplay: marks feeder for Hamish, Fergus-style spenders and cross-faction executioners; best vs passive camps · Counterplay: active enemies that fire every round give few marks; partners that spend marks stop the glen
 - Value: 1★ +2.3% · 3★ +3.2% · 6★ +7.0% · horde +2.7% · archers +3.7% · warlord +3.7% · city +2.3% · second +0.9% · fires 6/battle
@@ -1843,10 +1843,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hallveig Ormsdóttir · `hallveig` · Uncommon · Forge Mother
 - Fantasy: Forge Mother whose forge has not gone cold in thirty winters.
 - Old: Forge Mother\'s Blessing
-- **⚒ Thirty Winters' Temper** (Line tempering): Her forge gathers heat every round and from every move her side makes. Every 4 heat she tempers one of her lines for good: tempered troops take fewer losses and their blows bite through enemy guards.
-  - 3★ Quench: at 4+ heat, she spends 2 to shed one hex from her host each round.
-  - 5★ Re-forged: a tempered line cut below half goes back on the anvil and is tempered twice over.
-  - 6★ Below 40% host, she pours the forge: all heat into one strike.
+- **⚒ Thirty Winters' Temper** (Line tempering): Rounds and allied moves build forge heat. Every 4 heat permanently tempers an allied line, reducing its losses and allowing its attacks to bypass enemy guards.
+  - 3★ At 4+ heat, spend 2 each round to remove one allied hex.
+  - 5★ When a tempered line falls below half strength, temper it a second time.
+  - 6★ Below 40% strength, spend all heat on a strike.
 - Trigger/payoff: 4 heat (+1 a round, +1 per allied move) · Payoff: permanent per-line toughness and anti-guard damage
 - Synergies and counterplay: move-heavy partners (more heat); guard-heavy enemies and cities · Counterplay: spread damage evenly so no tempered line is re-forged; a hex-light, guard-light enemy blunts the anti-guard half
 - Value: 1★ +3.2% · 3★ +3.7% · 6★ +5.1% · horde +5.1% · archers +3.2% · warlord +4.6% · city +4.6% · second +2.7% · fires 2/battle
@@ -1855,10 +1855,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Duncan MacTavish · `duncan` · Uncommon · Pike of the Glen
 - Fantasy: Holds the glen road with a pike and a grudge.
 - Old: Pike Hedge
-- **⚔ A Grudge on the Glen Road** (Grudge-line): After the first clash he swears a grudge on the enemy line that hits hardest. His side's blows are steered onto that line until it is cut to a quarter; then the grudge is settled and the host cheers.
-  - 3★ A settled grudge is never the last: he swears the next one at once.
-  - 5★ Pike hedge: while the grudge is on riders, the losses his host takes shrink.
-  - 6★ Wergild: a settled grudge is paid in blood: some of their next-largest line lay down arms and desert.
+- **⚔ Grudge of the Glen** (Grudge-line): Duncan targets the enemy's hardest-hitting line from round 2. Allied damage is concentrated on that line until it falls to a quarter strength, raising allied morale.
+  - 3★ After settling a grudge, immediately choose another target.
+  - 5★ While targeting riders, reduce allied losses.
+  - 6★ Settling a grudge causes troops from the enemy's next-largest line to desert.
 - Trigger/payoff: round 2; settled when that line is at 25% · Payoff: kill-steering + bonus on the grudge line; morale when settled
 - Synergies and counterplay: counters single-line hordes (cavalry/archer armies); line-specific partners · Counterplay: mixed enemies dilute it; overkill on a nearly dead line is wasted
 - Value: 1★ +3.2% · 3★ +5.5% · 6★ +11.4% · horde +6.0% · archers +7.9% · warlord +5.5% · city +5.1% · second +4.1% · fires 2/battle
@@ -1867,10 +1867,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ragna Bjarkadóttir · `ragna` · Uncommon · Ice Rider
 - Fantasy: Rides the frozen lakes when no one else dares the ice.
 - Old: Ice Ride
-- **🧊 Thin Ice** (Gamble): From round 2 she rides the frozen lake, striking each round while the ice thins. When it cracks she loses some riders, but the heavier enemy behind her goes through.
-  - 3★ She chooses the moment: once enemy morale is under 50, she breaks the ice herself.
-  - 5★ Frozen field: after the crack the enemy is chilled, weakened for 3 rounds.
-  - 6★ She never goes under: the crack costs her nothing, and she finds new ice to ride once more.
+- **🧊 Thin Ice** (Gamble): From round 2, Ragna strikes each round while riding thinning ice. When the ice breaks, she loses riders and inflicts greater losses on the enemy.
+  - 3★ Below 50 enemy morale, break the ice immediately.
+  - 5★ When the ice breaks, weaken the enemy for 3 rounds.
+  - 6★ Breaking ice costs her zero troops. She can ride onto new ice once.
 - Trigger/payoff: random crack, rising each round; 3★ she cracks it when enemy morale <50 · Payoff: strikes while riding, one big drowning
 - Synergies and counterplay: sacrifice consumers (Eilidh verses, Angus cairns, Ásdís stones); rider armies · Counterplay: an early crack wastes the build-up; non-rider armies pay from all lines
 - Value: 1★ +4.1% · 3★ +6.0% · 6★ +13.4% · horde +6.5% · archers +5.5% · warlord +6.0% · city +5.5% · second +3.2% · fires 0.72/battle
@@ -1879,10 +1879,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eiríkur Hammarsson · `eirikur` · Rare · Thunder Mason
 - Fantasy: Thunder Mason whose engines (and laugh) sound like thunder.
 - Old: Thunder Mason
-- **⚡ Flash, Then Thunder** (Echo chain): Every 3rd round his engines flash. The thunder lands 2 rounds later, and rolls off the mountains as a half-strength echo 2 rounds after that.
-  - 3★ Echoes echo: each one rolls back again at half, until it fades.
-  - 5★ When two of his thunders land in the same round, the mountains ring and the enemy's morale shakes.
-  - 6★ Aimed echoes: every echo falls on the enemy line that lost least last round.
+- **⚡ Flash, Then Thunder** (Echo chain): Every 3rd round, Eiríkur's engines fire an immediate strike, a thunder strike 2 rounds later and a half-strength echo 2 rounds after that.
+  - 3★ Each echo repeats at half strength until it fades.
+  - 5★ When two thunder strikes land together, lower enemy morale.
+  - 6★ Each echo targets the enemy line that lost the fewest troops last round.
 - Trigger/payoff: every 3rd round (2nd at 6★) · Payoff: layered delayed direct losses
 - Synergies and counterplay: hasteners/amplifiers (Stígandr, Brynja 6★); delay counters · Counterplay: delayFoe; quick battles end before the thunder
 - Value: 1★ +4.6% · 3★ +5.5% · 6★ +7.0% · horde +7.0% · archers +6.5% · warlord +6.5% · city +6.0% · second +4.1% · fires 7/battle
@@ -1891,10 +1891,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Grímur Frostbeard · `grimur` · Epic · Hold Defender
 - Fantasy: Hold defender of forty winters and every siege.
 - Old: Hold the Hold
-- **🏔 Forty Winters** (Siege clock): Every 4th round a winter falls on whoever besieges the Holds: the enemy freezes, and everything they have planned waits a round. Below 60% the winters come every 3rd round. Harsher when he defends.
-  - 3★ The hold does not fall: after each winter, his host cannot be finished off for 3 rounds.
-  - 5★ Every hex on the enemy deepens the winter.
-  - 6★ The hungry winter: if the enemy has more left than he does, he gives 2% of his host to the cold, and the winter falls twice as hard.
+- **🏔 Forty Winters** (Siege clock): Every 4th round, or every 3rd below 60% strength, winter strikes the enemy and delays their pending effects. Winters are stronger when defending.
+  - 3★ After each winter, his host cannot be wiped out for 3 rounds.
+  - 5★ Each active enemy hex strengthens winter.
+  - 6★ If the enemy has more troops remaining, sacrifice 2% of his host to double winter's strength.
 - Trigger/payoff: every 4th round (3rd below 60%); harsher defending · Payoff: direct losses + delayFoe
 - Synergies and counterplay: long sieges, defence, hexers (5★), anti-delay vs enemy delayed kits · Counterplay: fast battles see one winter or none
 - Value: 1★ +4.1% · 3★ +6.5% · 6★ +8.9% · horde +6.0% · archers +5.5% · warlord +6.0% · city +6.0% · second +2.7% · fires 3.73/battle
@@ -1903,10 +1903,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Isla Strathmore · `isla` · Epic · Mist Archer
 - Fantasy: Mist archer, gone before the mist clears.
 - Old: Mistcloak
-- **🌫 Gone Before It Clears** (Hide and loose): The mist rises at the opening: for 2 rounds her archers are hard to find and take far fewer losses. Then it clears: a volley from nowhere, a round exposed, and the mist rises again.
-  - 3★ Shooting at nothing: each time the mist rises, the enemy's next move is wasted on it.
-  - 5★ Once, when her host is struck hard, the mist covers everyone: no losses the next round.
-  - 6★ Mist-walkers: each rising mist hides a ghost company of archers for 2 rounds.
+- **🌫 Gone Before It Clears** (Hide and loose): Mist protects Isla's archers for 2 rounds. When it clears, they fire a volley and remain exposed for one round before the mist returns.
+  - 3★ Each rising mist smothers the enemy's next move.
+  - 5★ Once after a heavy allied round, the whole host is untouchable next round.
+  - 6★ Each rising mist summons ghost archers for 2 rounds.
 - Trigger/payoff: opening; 3-round cycle · Payoff: archer protection + volleys
 - Synergies and counterplay: archer armies; silence/smother synergies; Isla + archer partners · Counterplay: the exposed round; non-archer armies get little
 - Value: 1★ +4.6% · 3★ +13.9% · 6★ +28.6% · horde +19.2% · archers +11.4% · warlord +9.4% · city +11.9% · second +9.9% · fires 3.45/battle
@@ -1915,10 +1915,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ásdís Mountainheart · `asdis` · Legendary · Heart of the Holds
 - Fantasy: Carries a stone from every hold; together they make a mountain.
 - Old: Mountainheart
-- **⛰ A Stone from Every Hold** (Collection): She gathers one stone for every kind of thing her side does: openings, moves, marks, hexes, the fallen, sacrifices, summons, delays, strikes. Five kinds make her the Mountain.
-  - 3★ Each stone she sets is thrown first: direct losses.
-  - 5★ Thrown stones: each new stone denies the enemy that kind for 2 rounds (moves held, curses on her shed, arrivals struck).
-  - 6★ Once she is the Mountain, the next 3 new kinds of stone each set off a great avalanche.
+- **⛰ A Stone from Every Hold** (Collection): Ásdís collects stones for distinct allied events: openings, moves, marks, hexes, fallen, sacrifices, summons, delays and strikes. Five kinds unlock her Mountain form.
+  - 3★ Each collected stone also strikes the enemy.
+  - 5★ Each new stone blocks that event type for the enemy for 2 rounds: moves held, incoming hexes cleared and arrivals struck.
+  - 6★ In Mountain form, each of the next 3 new stone types triggers a heavy strike.
 - Trigger/payoff: each new event kind (opening, move, mark, hex, fallen, sacrifice, summon, raise, delay, strike, enemy move, long fight) · Payoff: The Mountain: no rout, guard all battle, avalanche each round
 - Synergies and counterplay: rewards diverse cross-faction partners: any producer of marks, hexes, delays, summons, sacrifices · Counterplay: a narrow single-mechanic partner; quick routs before 5 kinds
 - Value: 1★ +1.8% · 3★ +6.5% · 6★ +24.1% · horde +6.5% · archers +7.0% · warlord +7.0% · city +6.5% · second +3.7% · fires 7.92/battle
@@ -1927,11 +1927,11 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gunnar Peatcutter · `gunnar` · Common · Peat Cutter
 - Fantasy: The peat cutter who keeps the Holds warm through the long dark.
 - Old: Peat Fires
-- **🔥 Turves for the Long Dark** (Early night): His host never tires. He cuts a turf every round and burns them all when morale wavers. Each turf burned brings the night a round sooner, and in the dark only the Holds can see.
-  - 2★ At night the enemy stumbles: each of their moves may be lost in the dark, and they tire faster every round.
-  - 3★ The peat fires warm the wounded: each turf burned brings fallen back.
-  - 5★ Peat smoke: the first round of night, nothing can find his host.
-  - 6★ Hearth of the Holds: at night his host's morale never falls below 30.
+- **🔥 Turves for the Long Dark** (Early night): Gunnar's host ignores fatigue. He gathers turf each round and burns it for morale when morale or strength falls. Each turf burned brings night a round sooner.
+  - 2★ At night, each enemy move may be smothered, and the enemy is weakened more every round.
+  - 3★ Each burned turf raises fallen troops.
+  - 5★ His host is untouchable on the first round of night.
+  - 6★ During night, allied morale stays at 30 or higher.
 - Trigger/payoff: morale under 45 or host below half (burn); round 10 minus turves burned (night) · Payoff: morale, fallen raised, enemy weakening and lost moves in the dark
 - Synergies and counterplay: long fights; heals that keep him above half delay the night (a choice) · Counterplay: win fast before night; few-move enemies lose little to the dark
 - Value: 1★ +2.3% · 3★ +11.9% · 6★ +20.8% · horde +16.0% · archers +10.9% · warlord +13.4% · city +12.4% · second +7.0% · fires 6.92/battle
@@ -1940,10 +1940,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Solveig Pickaxe · `solveig` · Common · Mine Foreman
 - Fantasy: Mine foreman whose frown brings walls down.
 - Old: Undermine
-- **🕳 Undermined** (Guard-breaker): She tunnels for two rounds. From round 3 the enemy stands on her galleries: every bit of damage reduction they raise makes them take more instead. A city's walls are undermined too.
-  - 3★ Props Alight: whenever the enemy raises a guard, the gallery under it collapses.
-  - 5★ The Frown: once, when the enemy guards heavily, the wall comes down on them: losses, and their whole line exposed.
-  - 6★ Her own side's guards dig too: each guard on her host also strikes.
+- **🕳 Undermined** (Guard-breaker): From round 3, enemy guards increase the damage they take instead of reducing it. Galleries collapse beneath the enemy, including city walls.
+  - 3★ Each enemy guard triggers an immediate gallery collapse.
+  - 5★ Once, a sufficiently strong enemy guard triggers a heavy strike and exposes their entire host.
+  - 6★ Each allied guard also strikes the enemy.
 - Trigger/payoff: from round 3, while the enemy holds guard boons (cities count) · Payoff: extra kills scaled by enemy guard; collapses at rounds 3 and 6
 - Synergies and counterplay: hard counter to turtles, cities and guard-heavy commanders; pairs with partners who guard (6★) · Counterplay: enemies that never guard; in the standard camp test she measures low (situational)
 - Value: 1★ +2.3% · 3★ +2.7% · 6★ +3.2% · horde +8.9% · archers +2.7% · warlord +5.5% · city +11.9% · second +1.4% · fires 2/battle
@@ -1952,10 +1952,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kolbeinn Snowshoe · `kolbeinn` · Common · Mountain Runner
 - Fantasy: Mountain runner who carries word over passes no horse can.
 - Old: Snowshoe Run
-- **✉ Word Brings the Snow** (Avalanche timing): Every 3rd round he runs a message over the pass; it arrives 2 rounds later. If the enemy makes a move in a round when one of his side's delayed effects lands, the runner's shout brings the snow down: that move is buried.
-  - 3★ Snow on the pass: a buried move's makers are also exposed for 2 rounds.
-  - 5★ He times the run: a runner is sent to arrive the round the enemy's next timed move is due.
-  - 6★ The whole slope comes down: each burial also pushes back every pending enemy effect.
+- **✉ Word Brings the Snow** (Avalanche timing): Every 3rd round, Kolbeinn sends a runner whose strike lands 2 rounds later. Enemy moves used when any allied delayed effect lands are buried and held captive.
+  - 3★ Burying a move also exposes the enemy for 2 rounds.
+  - 5★ Time runners to arrive when the enemy's next timed move is due.
+  - 6★ Each burial delays all pending enemy effects.
 - Trigger/payoff: enemy move in a round with an allied delayed effect landing · Payoff: burial: losses + capture of that exact move
 - Synergies and counterplay: any delayed-effect partner (Eiríkur thunder, Torvald, Ásvör) multiplies landing rounds · Counterplay: fire moves in rounds his effects are not due; few-move enemies
 - Value: 1★ +1.8% · 3★ +3.2% · 6★ +8.9% · horde +6.0% · archers +4.1% · warlord +2.3% · city +8.4% · second +2.3% · fires 2/battle
@@ -1964,10 +1964,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Morag Stonewall · `morag` · Common · Dyke Builder
 - Fantasy: Drystone dyker whose mortarless walls have stood two hundred years.
 - Old: Drystone Dyke
-- **🧱 Every Stone Falls Somewhere** (Wearing wall): Opens with a drystone dyke of 5 stones; each stone cuts the losses her host takes. A hard round knocks stones loose, and every stone that falls lands on the enemy.
-  - 3★ A quiet round (under 3% lost) sets one fallen stone back.
-  - 5★ If the dyke stands at round 8, it is a Two-Hundred-Year Dyke: never fewer than 2 stones.
-  - 6★ Every guard raised on her side sets another stone, up to 7.
+- **🧱 Every Stone Falls Somewhere** (Wearing wall): Morag begins with a five-stone dyke. Each stone reduces allied losses. Heavy rounds dislodge stones, striking the enemy with each one lost.
+  - 3★ A quiet round (under 3% lost) restores one stone.
+  - 5★ If the dyke survives to round 8, it retains at least 2 stones.
+  - 6★ Each allied guard restores a stone, up to 7.
 - Trigger/payoff: opening; every 4% lost in a round drops a stone · Payoff: damage reduction that converts into counter-damage as it wears
 - Synergies and counterplay: opener for re-firers (a re-fired dyke rebuilds); guard partners at 6★ · Counterplay: burst damage strips several stones at once; long fights wear it down
 - Value: 1★ +6.5% · 3★ +8.4% · 6★ +12.9% · horde +8.9% · archers +7.9% · warlord +7.5% · city +8.4% · second +4.6% · fires 4.9/battle
@@ -1976,10 +1976,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hamish Glenbow · `hamish` · Common · Deer Stalker
 - Fantasy: Deer stalker; marauders are bigger and slower than deer.
 - Old: Stalk
-- **🦌 Stag at Bay** (Hunted line): He stalks the enemy's largest company. Nothing rejoins the hunted: troops raised, summoned or sent to it are shot as they arrive. When it is cut below half, the stag is brought down and the rest of it breaks.
-  - 3★ Downwind: each mark on the enemy brings the kill closer (he spends them; the line falls at a higher share).
-  - 5★ The herd scatters: a fallen stag shakes the enemy, and he turns to the line that counters his own largest.
-  - 6★ Venison: each stag brought down feeds his host; fallen get back up.
+- **🦌 Stag at Bay** (Hunted line): Hamish hunts the enemy's largest line and strikes down troops sent to reinforce it. Once the hunted line falls below half strength, he destroys most of its survivors.
+  - 3★ Spend enemy marks to increase the strength threshold at which the hunted line falls.
+  - 5★ Destroying the hunted line shakes the enemy. Hunt the line that counters his largest line next.
+  - 6★ Each fallen quarry raises allied fallen.
 - Trigger/payoff: hunted line below half of its start · Payoff: most of what is left of that line dies
 - Synergies and counterplay: mark producers (Ailsa, Fergus 3★); focused-fire partners · Counterplay: spread losses across lines; raise and summon on other lines
 - Value: 1★ +3.7% · 3★ +4.1% · 6★ +4.6% · horde +6.0% · archers +6.5% · warlord +4.1% · city +4.6% · second +4.1% · fires 1/battle
@@ -1988,10 +1988,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ingrid Hearthkettle · `ingrid` · Uncommon · Hold Cook
 - Fantasy: Hold cook whose broth saves more soldiers than any surgeon.
 - Old: Hot Broth
-- **🍲 Broth for Anyone** (Hungry foes): Below 60% she ladles broth and fallen get back up. The pot smells good to a hungry enemy, too.
-  - 3★ Broth across the lines: when the enemy's morale is under 40, some of them desert to her for a bowl.
-  - 5★ The smell of the pot: every round it simmers unladled, the hungry enemy's morale sinks.
-  - 6★ Second helpings: she ladles again below 30%, and the lines can be crossed twice.
+- **🍲 Broth for Anyone** (Hungry foes): Below 60% strength, Ingrid serves broth that raises fallen troops. Her upgrades can also recruit hungry enemies.
+  - 3★ Below 40 enemy morale, recruit some enemy troops.
+  - 5★ Each round the broth remains unserved, lower enemy morale.
+  - 6★ Serve again below 30% strength. Enemy recruitment can occur twice.
 - Trigger/payoff: host <60%; 3★ enemy morale <40 · Payoff: raise; 3★ permanent deserters (turn + desert)
 - Synergies and counterplay: morale shakers (Skarði, Kenneth) open the 3★ trigger; Vigdís-style turncoat lovers · Counterplay: an enemy whose morale never drops; quick wins leave the pot unladled
 - Value: 1★ +1.8% · 3★ +2.7% · 6★ +5.1% · horde +1.4% · archers +2.7% · warlord +3.2% · city +3.2% · second +0.9% · fires 1/battle
@@ -2000,10 +2000,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Torvald Ironpike · `torvald` · Uncommon · Pikeman Sergeant
 - Fantasy: Pike sergeant whose squares do not break.
 - Old: Pike Square
-- **⬛ The Square Does Not Break** (Formation): Opens in pike square. While spears are a quarter of his host, it cannot rout and his spears take far fewer losses. Fewer spears and the square dissolves.
-  - 3★ Drill: a round that costs the square 6%+ makes it step back and reform, braced the next round.
-  - 5★ Push of pike: every 4th round in square, it advances: riders first, and the enemy shaken.
-  - 6★ Pikes for the bowmen: when the square would dissolve, he spends some archers, and the rest take up pikes to close it.
+- **⬛ The Square Does Not Break** (Formation): Torvald's pike square prevents routing and reduces spear losses while spears comprise at least a quarter of his host.
+  - 3★ A round costing the square 6%+ grants protection next round as it reforms.
+  - 5★ Every 4th round in square, advance against enemy riders first and shake enemy morale.
+  - 6★ If the square would dissolve, sacrifice some archers and convert the remaining ones into spears to preserve it.
 - Trigger/payoff: opening; dissolves when spears drop below the line · Payoff: rout immunity + spear protection
 - Synergies and counterplay: spear-heavy armies; morale-dependent partners (Ragnhild) love a rout-proof host · Counterplay: killing his spears dissolves it; archer-heavy enemies grind the spears
 - Value: 1★ +3.7% · 3★ +16.0% · 6★ +19.2% · horde +9.9% · archers +16.0% · warlord +16.5% · city +9.9% · second +14.4% · fires 4.15/battle
@@ -2012,10 +2012,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Eilidh Heatherbell · `eilidh` · Uncommon · Piper of the Glens
 - Fantasy: Piper of the glens: when her pipes play, the Holds do not retreat.
 - Old: The Pipes
-- **🎶 The Pipes Play On** (Rout-breaker): She plays one verse every round. Every 3rd verse is a march that lifts morale. When her host would rout, she spends 3 verses and the pipes play on: it does not.
-  - 3★ The pipes answer: a round costing 6%+ of her host, a sacrifice, or her side's first strike each round adds a verse.
-  - 5★ The enemy hears the pipes play on: each time, their morale breaks a little.
-  - 6★ Pibroch: at 8 verses she plays the great music: the enemy's morale wears down every round after.
+- **🎶 The Pipes Play On** (Rout-breaker): Eilidh gains a verse each round. Every 3rd verse raises allied morale and lowers enemy morale. Spend three verses to prevent a rout.
+  - 3★ A round costing 6%+, an allied sacrifice or the first allied strike each round adds a verse.
+  - 5★ Each prevented rout lowers enemy morale.
+  - 6★ At 8 verses, begin a pibroch that lowers enemy morale each subsequent round.
 - Trigger/payoff: every round; on rout · Payoff: marches (morale) and rout refusals
 - Synergies and counterplay: long fights, sacrifice armies (Gríma, Bjarnólfur), low-morale engines (Ragnhild) · Counterplay: short battles bank no verses; measures low in winning tests (situational)
 - Value: 1★ +2.3% · 3★ +4.1% · 6★ +12.9% · horde +4.1% · archers +4.1% · warlord +3.2% · city +4.1% · second +0.9% · fires 4/battle
@@ -2024,10 +2024,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Halldór Smeltwater · `halldor` · Uncommon · Smelter
 - Fantasy: Smelter with opinions on pouring iron on attackers.
 - Old: Molten Pour
-- **🫕 Melt It Down** (Boon-smelter): Each round he melts the enemy's best boon into his crucible. A full crucible is poured over them. Nothing to melt: scrap iron goes in instead.
-  - 3★ Slag: a melted guard leaves the enemy exposed for 2 rounds.
-  - 5★ From the walls: when defending, the crucible pours with every melt.
-  - 6★ He holds the pour: crucibles stack until the enemy falls below half, then all of it at once.
+- **🫕 Melt It Down** (Boon-smelter): Halldór cancels the enemy's strongest boon each round and stores its strength in his crucible. When the crucible fills, it strikes the enemy. Empty rounds add scrap.
+  - 3★ Cancelling a guard exposes the enemy for 2 rounds.
+  - 5★ When defending, each melted boon triggers a strike.
+  - 6★ Store full crucibles until the enemy falls below half strength, then release all together.
 - Trigger/payoff: every round from round 2 · Payoff: enemy boons destroyed, direct losses on pours
 - Synergies and counterplay: hard counter to rally/guard-heavy commanders and warlords; competes with thieves for the same boons · Counterplay: enemies with burst-only moves give scrap only
 - Value: 1★ +6.0% · 3★ +7.0% · 6★ +6.0% · horde +11.4% · archers +4.6% · warlord +7.5% · city +3.2% · second +4.1% · fires 1/battle
@@ -2036,10 +2036,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sigrid Fjordfarer · `sigrid` · Uncommon · Ferry Captain of the Fjords
 - Fantasy: Ferry captain: nothing crosses the fjords without her.
 - Old: Fjord Ferry
-- **⛴ The Last Ferry** (Evacuation): After every hard round, her ferries take a share of the fallen off the field alive. They survive the battle whatever happens, and when the host is nearly spent, they come back across.
-  - 3★ Toll: enemy troops that appear from nowhere (summoned, raised, turned) pay a toll in lives.
-  - 5★ Ferry fare: each crossing lands the ferrymen's oars on the enemy too.
-  - 6★ The return is a landing: the ferried come back at a run, with a strike for 2 rounds.
+- **⛴ The Last Ferry** (Evacuation): After heavy rounds, Sigrid ferries a share of the fallen to safety, where they survive the battle. At low host strength, they return to fight.
+  - 3★ Enemy summons, raised troops and turncoats suffer losses on arrival.
+  - 5★ Each ferry crossing also strikes the enemy.
+  - 6★ Returning troops deliver a strike for 2 rounds.
 - Trigger/payoff: a round costing 5%+ (ferry); host below 35% (return) · Payoff: survivors, morale, a late reinforcement wave
 - Synergies and counterplay: heals that keep her above 35% bank the reserve longer; sacrifice kits · Counterplay: burst her below 35% early, before much is ferried
 - Value: 1★ +5.5% · 3★ +7.9% · 6★ +16.0% · horde +7.5% · archers +6.5% · warlord +7.5% · city +7.5% · second +3.2% · fires 11.68/battle
@@ -2048,10 +2048,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Angus Redcairn · `angus` · Uncommon · Cairn Raiser
 - Fantasy: Raises a cairn for every soldier he lost.
 - Old: Raise the Cairn
-- **🪨 A Cairn for Every One** (Shades): For every 5% of his host that falls, he raises a cairn and a shade stands beside it. The shades walk with the host and the enemy's morale bleeds a little more for each. At 4 shades, the hillside walks.
-  - 3★ A sacrifice on his side raises two shades at once.
-  - 5★ Named stones: each new shade marks the enemy.
-  - 6★ The hillside tramples: every round it walks, the enemy's largest line is trodden down.
+- **🪨 A Cairn for Every One** (Shades): For every 5% of his host lost, Angus raises a shade. Each shade lowers enemy morale every round. At 4 shades, the hillside charges.
+  - 3★ Each allied sacrifice raises two shades.
+  - 5★ Each new shade marks the enemy.
+  - 6★ While the hillside walks, strike the enemy's largest line every round.
 - Trigger/payoff: 5% losses (shade); 4 shades (form) · Payoff: stacking morale drain, weaken in form
 - Synergies and counterplay: sacrifice kits (Stígandr, Torvald, Kenneth) feed shades fast · Counterplay: morale-proof enemies; a fast clean win before 4 shades
 - Value: 1★ +11.4% · 3★ +16.5% · 6★ +22.4% · horde +17.6% · archers +17.0% · warlord +17.0% · city +18.1% · second +7.0% · fires 7.03/battle
@@ -2060,10 +2060,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Brynja Frostshield · `brynja` · Rare · Shield of the North Gate
 - Fantasy: Shield of the North Gate for ten years.
 - Old: North Gate
-- **🚪 Let One In** (Cut-off trap): She names the enemy line she will let through the north gate. Every 4th round she opens it to that one line alone: it fights her whole host by itself, cut off from the rest, then the gate shuts.
-  - 3★ Penned: if the trapped line is cut below half that round, the rest of it is taken off the field.
-  - 5★ The gate sees all: the enemy's morale pays twice for losses taken inside.
-  - 6★ The gate swings both ways: when it opens, every pending effect on her side lands inside at once.
+- **🚪 Let One In** (Cut-off trap): Every 4th round, Brynja traps the enemy's hardest-hitting line inside her gate. All allied damage targets that line, and only the trapped line can retaliate.
+  - 3★ If the trapped line falls below half strength that round, remove its remaining troops.
+  - 5★ Losses suffered inside the gate inflict double enemy morale damage.
+  - 6★ When the gate opens, all pending allied effects land inside immediately.
 - Trigger/payoff: every 4th round · Payoff: concentrated damage on one line; its counterattack alone
 - Synergies and counterplay: delayed-effect partners (6★), burst strikes timed to rounds 4, 8, 12 · Counterplay: balanced armies with no single hardest-hitting line; win before round 4
 - Value: 1★ +9.9% · 3★ +13.4% · 6★ +13.9% · horde +7.5% · archers +7.9% · warlord +13.9% · city +12.9% · second +12.9% · fires 4.8/battle
@@ -2072,10 +2072,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Fergus Blackwatch · `fergus` · Rare · Captain of the Black Watch
 - Fantasy: Captain of the Black Watch: sees everything, then shoots it.
 - Old: Black Watch
-- **👁 Nothing Moves Unseen** (Spotters): Each round his spotters pick out one enemy line, moving to the one his side has hit least, and his blows on it land harder. Anything that arrives on the field (summoned, raised, turned) is spotted and shot at once.
-  - 3★ A spotted line is marked for the others.
-  - 5★ Idle posts read the enemy's plans: each round with nothing arriving, one pending enemy effect waits a round.
-  - 6★ Crossfire: every 3rd round the posts fire on every line spotted so far.
+- **👁 Nothing Moves Unseen** (Spotters): Each round, Fergus identifies the enemy line his side has damaged least, increasing damage dealt to it. Incoming enemy troops are also struck on arrival.
+  - 3★ Each spotted line marks the enemy.
+  - 5★ Each round without arrivals delays one pending enemy effect by a round.
+  - 6★ Every 3rd round, strike every enemy line spotted so far.
 - Trigger/payoff: every round; any enemy summon, raise or turn · Payoff: spread damage and anti-arrival fire
 - Synergies and counterplay: mark spenders (Hamish, Ailsa); answers raise/summon enemies · Counterplay: single-line armies give the spotters nothing to choose
 - Value: 1★ +2.7% · 3★ +3.7% · 6★ +8.9% · horde +6.5% · archers +4.6% · warlord +4.6% · city +4.6% · second +2.7% · fires 0/battle
@@ -2084,10 +2084,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Thóra Runecarver · `thora` · Rare · Rune Carver
 - Fantasy: Rune carver whose runes break shields, gates and curses.
 - Old: Carved Runes
-- **ᚦ Rune of Breaking** (Backfire rune): Opens by carving a rune of breaking into the enemy's strongest move. Every time they use it, it breaks in their hands: their own move costs them lives and leaves them weakened.
-  - 3★ A second rune, on their next strongest move.
-  - 5★ Curse-breaker: hexes laid on her host are cut away, and each one exposes the enemy.
-  - 6★ The third time a runed move fires, the rune shatters it: held captive for the rest of the battle.
+- **ᚦ Rune of Breaking** (Backfire rune): Thóra inscribes the enemy's strongest move with a rune. Whenever it fires, it inflicts losses on the enemy and weakens them.
+  - 3★ Inscribe a second rune on their next strongest move.
+  - 5★ Remove incoming allied hexes. Each removal exposes the enemy.
+  - 6★ After a runed move fires for the third time, hold it for the rest of the battle.
 - Trigger/payoff: opening; each time the runed move fires · Payoff: direct losses and weaken on their own moves
 - Synergies and counterplay: vs repeating moves (city archers, every-N abilities); hex-heavy enemy kits at 5★ · Counterplay: enemies whose best move is a below-threshold one that never fires
 - Value: 1★ +4.6% · 3★ +7.0% · 6★ +8.4% · horde +6.0% · archers +7.0% · warlord +6.5% · city +9.4% · second +3.7% · fires 3/battle
@@ -2096,10 +2096,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Donnchadh Mòr · `duncanmor` · Rare · Big Duncan of the Hills
 - Fantasy: The biggest, gentlest man in the hills, until someone starts a fight.
 - Old: The Big Man's Challenge
-- **✊ Who Started It** (Bare-knuckle): He is gentle: both sides hit softer. Every move the enemy makes angers him. At 3 anger the big man starts a brawl: for 2 rounds every enemy move is held, and his host fights harder the more spears it has.
-  - 3★ Insults count: every hex the enemy lays on his host angers him too.
-  - 5★ Calm again: after a brawl he is gentle once more, and the anger can build again.
-  - 6★ Last man standing: if the enemy lost more than his host during the brawl, it goes on a third round.
+- **✊ The Highland Brawl** (Bare-knuckle): Duncan initially reduces damage on both sides. Enemy moves build anger. At 3 anger, a two-round brawl holds all enemy moves and strengthens his host's attacks based on spear count.
+  - 3★ Incoming enemy hexes also add anger.
+  - 5★ After a brawl, return to his gentle state and begin accumulating anger again.
+  - 6★ If the enemy suffers greater losses during the brawl, extend it to a third round.
 - Trigger/payoff: third enemy move (3★ hexes count) · Payoff: mass move capture plus spear-scaled blows
 - Synergies and counterplay: spear-heavy armies; partners that bait enemy moves · Counterplay: few-move enemies never anger him; starting fast while he is gentle
 - Value: 1★ +5.1% · 3★ +5.1% · 6★ +6.5% · horde +6.5% · archers +4.1% · warlord +4.1% · city +5.1% · second +5.1% · fires 1/battle
@@ -2108,10 +2108,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ragnhild Coldforge · `ragnhild` · Rare · Master of the Cold Forge
 - Fantasy: Forges in the cold; says it makes the iron harder.
 - Old: Cold Iron
-- **❄ Harder in the Cold** (Banked cold): Half the morale her host would lose is banked as cold instead. Every 10 cold freezes the enemy's strongest move: it waits 2 rounds in the ice.
-  - 3★ Cold iron: a freeze also strikes the makers of the frozen move.
-  - 5★ Cold Forge: once 30 cold has been banked in all, wavering costs her host nothing.
-  - 6★ Frozen twice, it shatters: a move frozen a second time is held for the rest of the battle.
+- **❄ Harder in the Cold** (Banked cold): Half of allied morale loss becomes stored cold. Every 10 cold captures the enemy's strongest move for 2 rounds.
+  - 3★ Each freeze also strikes the enemy.
+  - 5★ After accumulating 30 cold in total, morale wavering carries zero penalty for her host.
+  - 6★ Freezing a move for the second time captures it for the remainder of the battle.
 - Trigger/payoff: 10 cold banked · Payoff: repeating capture of their best move
 - Synergies and counterplay: morale-loss partners (sacrifice kits) bank cold fast · Counterplay: grind her slowly with few big losses; many small moves
 - Value: 1★ +2.7% · 3★ +11.9% · 6★ +12.4% · horde +8.4% · archers +7.0% · warlord +7.0% · city +11.4% · second +6.5% · fires 6/battle
@@ -2120,10 +2120,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Calum Stormpiper · `calum` · Rare · Storm Piper
 - Fantasy: Storm piper who rides with the charge he pipes.
 - Old: Piper's Charge
-- **🥁 Tempo of the Charge** (Move-counter): The tune quickens with every round and every move his side makes. At full tempo the cavalry charges down the glen with the music, and the tune starts slow again.
-  - 3★ The charge comes back up the glen: a second, smaller wave the round after.
-  - 5★ With riders 40%+ of his host, every charge shakes the enemy.
-  - 6★ Storm tempo: the enemy's moves quicken his tune too.
+- **🥁 Tempo of the Charge** (Move-counter): Rounds and allied moves build tempo. At full tempo, Calum charges, then resets the count.
+  - 3★ Each charge is followed by a smaller charge next round.
+  - 5★ With riders comprising 40%+ of his host, each charge also lowers enemy morale.
+  - 6★ Enemy moves also add tempo.
 - Trigger/payoff: tempo 5 (rounds + allied moves; 6★ enemy moves) · Payoff: direct losses + strike, rider-weighted
 - Synergies and counterplay: frequent-acting partners (Ailsa, Kolbeinn, Gríma); rider armies · Counterplay: partners that rarely act; smothers slow the tune
 - Value: 1★ +2.3% · 3★ +4.1% · 6★ +7.5% · horde +4.1% · archers +3.7% · warlord +4.6% · city +4.1% · second +2.3% · fires 2/battle
@@ -2132,10 +2132,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Vigdís Lighthouse · `vigdis` · Rare · Keeper of the Long Light
 - Fantasy: Keeper of the long light: guides her ships home, sends others astray.
 - Old: The Long Light
-- **🗼 Wrong Light, Wrong Shore** (Lure): Every 3rd round her long light draws strays off course: a few of the enemy fight for her for 3 rounds, then desert into the dark. Turncoats on her side desert instead of going home.
-  - 3★ The light dazzles: each lure makes the enemy's pending effects wait a round.
-  - 5★ Sent away: each lure shakes the enemy by the share it took.
-  - 6★ Safe harbour: lured ships stay with her for the rest of the battle.
+- **🗼 Wrong Light, Wrong Shore** (Lure): Every 3rd round, Vigdís recruits enemy troops for 3 rounds. All allied turncoats permanently desert when their service ends.
+  - 3★ Each recruitment delays enemy pending effects by a round.
+  - 5★ Each recruitment lowers enemy morale according to the share recruited.
+  - 6★ Troops recruited by her lure stay until battle ends.
 - Trigger/payoff: every 3rd round · Payoff: turned troops that never return to the enemy
 - Synergies and counterplay: every cross-faction turner: their turncoats become permanent losses for the enemy · Counterplay: turn cap (25% of the enemy); short battles
 - Value: 1★ +5.5% · 3★ +6.5% · 6★ +13.4% · horde +7.0% · archers +7.5% · warlord +7.9% · city +7.9% · second +3.7% · fires 3/battle
@@ -2144,10 +2144,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Skarði Axegrin · `skardi` · Epic · Laughing Axeman
 - Fantasy: The laughing axeman; the enemy finds it deeply worrying.
 - Old: The Laughing Axe
-- **😆 The Laughing Axe** (Fear transfer): Whenever a round costs his host 6% or more, Skarði laughs: his side gets a third of its lost morale back, and the enemy loses about as much. He needs a breath between laughs.
-  - 3★ The worse it gets, the louder he laughs: below half strength, every laugh also drives his host forward.
-  - 5★ Laughing at them: once, when the enemy's morale is under 30, his laugh sends some of them running for good.
-  - 6★ The last laugh: once, in a round that costs his host 10%+, the enemy pays the morale instead.
+- **😆 The Laughing Axe** (Fear transfer): After a round costing his host 6% or more, Skarði restores a third of its lost morale and lowers enemy morale by a similar amount. He rests between laughs.
+  - 3★ Below half strength, each laugh also grants an offensive boost.
+  - 5★ Once below 30 enemy morale, a laugh causes some enemy troops to desert permanently.
+  - 6★ Once, after a round costing 10%+, transfer its morale loss to the enemy.
 - Trigger/payoff: a round costing 6%+ (not two in a row) · Payoff: morale swing
 - Synergies and counterplay: attrition armies, sacrificers, Ingrid 3★ (morale <40), anti-synergy with Ragnhild · Counterplay: an enemy that doesn't hurt him gets no laughs
 - Value: 1★ +3.2% · 3★ +8.4% · 6★ +18.1% · horde +5.5% · archers +7.9% · warlord +2.3% · city +5.5% · second +4.1% · fires 4/battle
@@ -2156,10 +2156,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ásvör Ravenwise · `asvor` · Epic · Wise Woman of the Holds
 - Fantasy: Wise woman: the ravens tell her everything; she tells the jarls only what they need.
 - Old: Ravens' Counsel
-- **🐦 Only What They Need** (Boon bank): From round 2 she keeps the first 3 boons her side raises off the field, growing. When the host is under 65%, the enemy wavers, or at round 6, she speaks: all of them at once.
-  - 3★ Each released boon carries a raven: the enemy's pending effects wait a round.
-  - 5★ Every strike: while she holds counsel, each strike her side makes is reported, and the kept boons grow with it.
-  - 6★ Ravens over the enemy camp: with the bank empty, she takes the enemy's newest boon into it.
+- **🐦 Only What They Need** (Boon bank): From round 2, Ásvör stores and strengthens the first 3 allied boons. Release them below 65% strength, when enemy morale wavers, or at round 6.
+  - 3★ Each released boon delays enemy pending effects by a round.
+  - 5★ While boons are stored, each allied strike strengthens them.
+  - 6★ When the bank is empty, store the enemy's newest boon.
 - Trigger/payoff: banks from round 2; releases under 65%, enemy morale <50 or round 6 · Payoff: burst of grown boons + smother + expose
 - Synergies and counterplay: boon-heavy partners; counters thieves; Hallveig keeps released boons burning · Counterplay: few boons = little banked (measures low in the standard test; situational)
 - Value: 1★ +1.8% · 3★ +1.8% · 6★ +5.5% · horde +2.7% · archers +1.4% · warlord +1.8% · city +2.3% · second +2.3% · fires 1/battle
@@ -2168,10 +2168,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Coinneach Seer · `kenneth` · Epic · The Seer of the Glen
 - Fantasy: The seer who has seen how this battle ends, and smiles.
 - Old: Second Sight
-- **🔮 He Has Seen the Ending** (Doomed line): He has seen which of his own lines will not come home. That line fights as if nothing matters: it hits far harder and burns out a little every round. When it falls, the enemy's strongest move breaks for the battle.
-  - 3★ The smile: while the doomed line stands, his calm unnerves the enemy every round.
-  - 5★ Its last blow: when the doomed line falls, the enemy loses as many as it began with.
-  - 6★ He sees a second ending: when the first doomed line falls, he names another.
+- **🔮 The Doomed Line** (Doomed line): Coinneach's smallest line loses troops each round while strengthening his attacks. When it falls, the enemy's strongest move is permanently captured.
+  - 3★ While the doomed line stands, enemy morale falls each round.
+  - 5★ When the doomed line falls, inflict losses equal to its starting size on the enemy.
+  - 6★ After the first doomed line falls, designate another.
 - Trigger/payoff: battle start (doom); doomed line below 25% (fall) · Payoff: heavy damage, a permanent capture
 - Synergies and counterplay: raise/summon partners refilling the doomed line extend the fury · Counterplay: kill the doomed line fast to cut the bonus short (it still breaks a move)
 - Value: 1★ +9.9% · 3★ +16.0% · 6★ +24.7% · horde +12.9% · archers +16.5% · warlord +16.0% · city +17.0% · second +7.9% · fires 1/battle
@@ -2180,10 +2180,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gríma Lavaborn · `grima` · Epic · Warden of the Fire Mountain
 - Fantasy: Warden of the Fire Mountain; the lava only ever goes out.
 - Old: Fire Mountain
-- **🌋 Lava Has to Go Somewhere** (Steered hazard): Opens the lava channels; the flow grows every round. A round after her side makes a move, the lava runs at the enemy. A round after it doesn't, the lava turns on her own host, and the flow halves.
-  - 3★ Her hold's channels: when defending, the lava never turns.
-  - 5★ Eruption: at flow 5, the mountain erupts on the enemy and leaves them exposed; the flow drops to 2.
-  - 6★ Obsidian: after an eruption, cooled lava walls her host for 3 rounds.
+- **🌋 The Lava Channels** (Steered hazard): Lava flow increases each round. If her side moved last round, it burns the enemy. Otherwise, it burns her own host and its flow halves.
+  - 3★ When defending, lava always flows toward the enemy.
+  - 5★ At flow 5, erupt, strike and expose the enemy; reduce flow to 2.
+  - 6★ Each eruption grants allied protection for 3 rounds.
 - Trigger/payoff: every round, steered by allied moves · Payoff: growing direct losses; 5★ eruption
 - Synergies and counterplay: frequent actors (Kolbeinn, Ailsa, Calum); her own sacrifices feed Eilidh, Angus, Ásdís · Counterplay: smothers and silent partners turn the lava home
 - Value: 1★ +3.7% · 3★ +6.0% · 6★ +7.5% · horde +5.5% · archers +6.0% · warlord +6.0% · city +6.0% · second +1.8% · fires 12.72/battle
@@ -2192,10 +2192,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ewan Glenshield · `ewan` · Epic · Chief of the Nine Glens
 - Fantasy: Chief of the Nine Glens; they have never failed to come.
 - Old: Nine Glens Muster
-- **📯 Nine Glens Answer** (Muster waves): From round 2 one glen answers every round: fresh clansmen for 4 rounds, nine glens in all. A round the enemy moves, the glen is held up on the road and comes the next round instead.
-  - 3★ Clan to clan: a glen that arrives while two others still fight lifts the host's morale.
-  - 5★ The ninth glen is his own: when it arrives, every glen still on the field stays to the end.
-  - 6★ Every glen knows its trade: each arrives as the troop line that counters the enemy's largest line.
+- **📯 Nine Glens Answer** (Muster waves): From round 2, summon one of nine clans each round for 4 rounds. Enemy moves postpone the next clan by a round.
+  - 3★ A clan arriving while two others remain raises allied morale.
+  - 5★ When the ninth clan arrives, all active clans remain until battle ends.
+  - 6★ Each clan arrives as the troop type that counters the enemy's largest line.
 - Trigger/payoff: every round from round 2 · Payoff: waves of summons
 - Synergies and counterplay: summon spenders and numbers-lovers; Bjarnólfur-style sacrificers can spend glens · Counterplay: move-heavy enemies delay every glen
 - Value: 1★ +3.2% · 3★ +6.0% · 6★ +7.0% · horde +5.5% · archers +6.0% · warlord +7.0% · city +7.0% · second +3.7% · fires 8.9/battle
@@ -2204,10 +2204,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Friðgerður Farshore · `fridgerd` · Epic · Explorer of the Western Sea
 - Fantasy: Explorer who sailed past the edge of the maps.
 - Old: Farshore Landing
-- **🧭 Past the Last Map** (Discovery): At the opening and every 3rd round she makes landfall on an unknown shore, and what is found there is chance: new allies, rocks, fog, a running start, black sand or hot springs.
-  - 3★ She keeps a chart: no shore repeats until all six are found.
-  - 5★ Once all six are charted, the next landfall is the shore no one has seen: every shore at once.
-  - 6★ She reads the coast: each landfall sights two shores and takes the one the battle needs.
+- **🧭 Past the Last Map** (Discovery): At the opening and every 3rd round, discover a random shore with one of six effects: allies, rocks, fog, a running start, a hex or recovery.
+  - 3★ Each shore can be drawn once until all six are discovered.
+  - 5★ After discovering all six shores, the next landfall applies every shore's effect.
+  - 6★ Each landfall draws two shores and selects the more suitable one.
 - Trigger/payoff: opening (an opener) and every 3rd round · Payoff: one of six effects
 - Synergies and counterplay: opener re-firers (Anastasia) give extra landfalls; Ásdís collects her variety · Counterplay: randomness; fast battles find 1-2 shores
 - Value: 1★ +5.5% · 3★ +7.0% · 6★ +8.4% · horde +6.5% · archers +7.5% · warlord +7.5% · city +7.5% · second +4.1% · fires 5.8/battle
@@ -2216,10 +2216,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hrafnhildur Allfather's Eye · `hrafnhildur` · Legendary · Oracle of the Deep Holds
 - Fantasy: Oracle who gave one eye for wisdom, and calls it a bargain.
 - Old: The All-Seeing Eye
-- **👁‍🗨 The Bargain of the Eye** (Paid sight): She pays in soldiers for sight of a single round. She buys it when her side has a timed move coming: that round, every move her side makes fires twice. Three bargains a battle.
-  - 3★ What the eye sees, the Holds strike: each sight marks the enemy twice.
-  - 5★ The dead pay for her: below half strength, sight costs her nothing.
-  - 6★ All-seeing: in a sighted round her partner's signature acts fire twice too.
+- **👁‍🗨 The Bargain of the Eye** (Paid sight): Three times a battle, when an allied timed move is due, Hrafnhildur sacrifices a few troops. That round, every ordinary allied move fires twice.
+  - 3★ Each sight places two marks on the enemy.
+  - 5★ Below half strength, sight requires zero sacrificed troops.
+  - 6★ Partner signature moves also fire twice during a sighted round.
 - Trigger/payoff: an allied timed move due this round · Payoff: doubled ability round
 - Synergies and counterplay: partners with big timed moves; ability-heavy gear · Counterplay: hold her below half late (5★ makes it free); silence their timed moves
 - Value: 1★ +16.0% · 3★ +18.6% · 6★ +31.6% · horde +16.5% · archers +19.2% · warlord +17.0% · city +17.6% · second +4.1% · fires 3/battle
@@ -2228,10 +2228,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Bjarnólfur Bearheart · `bjarnolf` · Legendary · Lord of the High Holds
 - Fantasy: Lord of the High Holds with a bear's heart and, on bad days, its temper. The Pyrrhic Victor.
 - Old: Bear's Heart
-- **🐻 The Dear-Bought Field** (Pyrrhic): Below 60% the Bear wakes and stops counting the cost: his host cannot rout, and every round he throws 3% of his own into the enemy to kill nearly twice as many. He will win this field if it takes everyone.
-  - 3★ Every one who falls takes another with them: half of each round's losses in Bear form is mirrored onto the enemy.
-  - 5★ Pyrrhic victor: below 20%, if the enemy is under 35%, he takes the field, whatever it cost.
-  - 6★ Born angry: the Bear wakes at the first round that costs him 10%.
+- **🐻 The Dear-Bought Field** (Pyrrhic): Below 60% strength, enter Bear form. His host cannot rout, and each round he sacrifices 3% of his host to inflict nearly twice as many enemy losses.
+  - 3★ In Bear form, reflect half of each round's allied losses onto the enemy.
+  - 5★ Below 20% allied strength, win immediately if the enemy is below 35%.
+  - 6★ Enter Bear form after the first round costing 10%.
 - Trigger/payoff: host <60% (6★: first 10% round) · Payoff: sacrifice-for-kills each round; 3★ mirrored losses; 5★ wins outright at the brink
 - Synergies and counterplay: sacrifice consumers (Angus cairns, Eilidh verses, Ásdís stones); raisers refill what he spends · Counterplay: he bleeds his own host; a fast enemy finishes the Bear before the trade pays
 - Value: 1★ +0.9% · 3★ +7.5% · 6★ +27.5% · horde +7.9% · archers +6.0% · warlord +7.5% · city +8.4% · second +6.5% · fires 5/battle
@@ -2240,10 +2240,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Màiri Thunderglen · `mairi` · Legendary · Queen of the Highland Storm
 - Fantasy: Queen of the Highland Storm, which follows her and sometimes is led.
 - Old: Highland Storm
-- **⛈ The Storm Follows Her** (Storm engine): Every move made on the field, by either side, feeds her storm and calls lightning on the enemy. When the storm is full it goes still: in the eye, 2 enemy moves are smothered and she charges.
-  - 3★ The enemy's own moves draw lightning on them twice.
-  - 5★ She leads it: if the enemy's strongest move is about to fire and the storm is at 5, the eye opens at once.
-  - 6★ Thunderhead: each eye detonates every pending enemy effect on its owner; with none pending, their next timed move is held captive 2 rounds.
+- **⛈ The Storm Follows Her** (Storm engine): Each move by either side builds storm and calls delayed lightning onto the enemy. At full storm, enter the Eye, smother two enemy moves and charge.
+  - 3★ Enemy moves call two lightning strikes onto their own host.
+  - 5★ If their strongest move is about to fire and storm is at 5, enter the Eye immediately.
+  - 6★ Each Eye detonates pending enemy effects on them. With zero pending effects, capture their next timed move for 2 rounds.
 - Trigger/payoff: any move; eye at 7 storm (5★ early on their strongest move) · Payoff: lightning each round; eye: 2 smothers + charge
 - Synergies and counterplay: move-heavy everything: both her partner's acts and the enemy's feed her · Counterplay: silent battles; enemy smothers on the eye
 - Value: 1★ +3.7% · 3★ +6.0% · 6★ +6.5% · horde +6.5% · archers +4.1% · warlord +4.6% · city +6.0% · second +2.7% · fires 4/battle
@@ -2252,10 +2252,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Stígandr Deepdelver · `stigandr` · Legendary · King Under the Holds
 - Fantasy: King under the Holds; the mountain gives him whatever he asks.
 - Old: The Deep Veins
-- **💎 The Mountain Gives** (Ore economy): He mines ore every round (faster with engines). When he can pay, he asks the mountain for what the battle needs most: the fallen back, curses off, warmth, their boons, faster plans or ore-fall.
-  - 3★ Rich seam: with ore for two, he asks for two different gifts at once.
-  - 5★ Mother lode: below 30%, every ore is spent at once at half price.
-  - 6★ Blood for ore: short of ore, he pays the mountain in his own soldiers instead.
+- **💎 The Mountain Gives** (Ore economy): Stígandr gathers ore each round, with extra ore from siege. He spends it on situational gifts: raising fallen, cleansing hexes, morale, stealing boons, hastening or a strike.
+  - 3★ When he can afford two gifts, buy two different gifts together.
+  - 5★ Below 30% strength, spend all available ore at half price.
+  - 6★ When ore is insufficient, sacrifice allied troops to pay for a gift.
 - Trigger/payoff: ore at the price (+1/round, +1 with siege) · Payoff: adaptive gifts: raise, reflect hexes, morale, steal, hasten+amplify, ore-fall
 - Synergies and counterplay: delay kits (hasten/amplify gift), siege armies, hexed fights · Counterplay: slow ramp; rising prices
 - Value: 1★ +5.5% · 3★ +6.0% · 6★ +11.9% · horde +8.9% · archers +6.0% · warlord +7.0% · city +5.5% · second +5.1% · fires 3/battle
@@ -2266,10 +2266,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Haru Minase · `haru` · Common · Dock Pilot
 - Fantasy: a teenage skiff pilot who treats a battle like a harbour run.
 - Old: Harbour Run
-- **⛵ Harbour Blockade** (Boon denial): At the start he scuttles a few of his own skiffs across their harbour mouth. For 5 rounds every boon they raise is sunk before it lands, and the wreckage marks them.
-  - 3★ Nothing sails in: enemy troops summoned, raised or turned while the blockade holds are run down.
-  - 5★ Each boon sunk keeps the blockade up a round longer (up to 3 more). If nothing is sunk, the skiffs are refloated.
-  - 6★ The harbour is closed to their couriers too: while it holds, the enemy's delayed effects wait a round each round.
+- **⛵ Harbour Blockade** (Boon denial): Haru sacrifices riders to establish a blockade. For 5 rounds, it cancels enemy boons before they take effect and marks the enemy.
+  - 3★ Enemy summons, raised troops and turncoats suffer losses on arrival while the blockade holds.
+  - 5★ Each cancelled boon extends the blockade by a round, up to 3 more. If zero boons are cancelled, return the sacrificed riders.
+  - 6★ While the blockade holds, delay pending enemy effects by a round each round.
 - Trigger/payoff: enemy raising a boon while the blockade is up · Payoff: boon cancelled + mark + hit.
 - Synergies and counterplay: buff-heavy partners on her side don't matter, she wins against buffers; pairs with mark spenders (akari) · Counterplay: hold boons until the blockade lifts, or fight without boons.
 - Value: 1★ +4.1% · 3★ +4.6% · 6★ +8.9% · horde +10.4% · archers +2.3% · warlord +8.4% · city +2.7% · second +3.7% · fires 2/battle
@@ -2278,10 +2278,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Zawadi Nuru · `zawadi` · Uncommon · Lightkeeper
 - Fantasy: ships trust her beam more than their charts.
 - Old: Lighthouse Beam
-- **🗼 Wardlight Beam** (Foresight): She sees the enemy's timed moves coming. The round one lands, the beam warns her host and it braces: damage taken falls by 20% that round.
-  - 3★ The first foreseen move of the battle is smothered by the beam.
-  - 5★ With nothing foreseen, the beam sweeps the field and marks the enemy.
-  - 6★ Wardlight answers: the round after enduring a foreseen move, her side fires a copy of it.
+- **🗼 Wardlight Beam** (Foresight): Whenever an enemy timed move is due, Zawadi braces her host, reducing damage taken by 20% that round.
+  - 3★ Smother the first foreseen enemy move.
+  - 5★ Each round without a foreseen move marks the enemy.
+  - 6★ The round after enduring a foreseen move, fire a copy for her side.
 - Trigger/payoff: enemy timed moves (camps' pits/roars, city wall archers, warlord horns) · Payoff: well-timed guard.
 - Synergies and counterplay: hard counter to cities and timed-move enemies (@city +10.4%), meera (both read the enemy's script) · Counterplay: enemies with triggered (below/hit) moves are invisible to her.
 - Value: 1★ +3.7% · 3★ +11.4% · 6★ +14.4% · horde +13.4% · archers +7.5% · warlord +6.0% · city +8.4% · second +8.4% · fires 2/battle
@@ -2290,10 +2290,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Akari Tsukishiro · `akari` · Rare · Moon Castle Archer
 - Fantasy: shoots by moonlight from a castle in orbit.
 - Old: Moon Castle Volley
-- **🌙 Tsuki Reckoning** (Moon cycle): Her volleys follow the moon. Waxing, she marks; full, she looses a volley that grows with every mark; waning, the enemy weakens; new, her host hides. Every ally move turns the moon faster.
-  - 3★ Eclipse: a full moon in a round an enemy move is due smothers it.
-  - 5★ Moon and tide: each full moon brings her side's delayed effects 2 rounds sooner.
-  - 6★ Harvest moon: the full moon spends every mark on the enemy, and the volley kills more for each one.
+- **🌙 Tsuki Reckoning** (Moon cycle): Akari follows the moon: waxing marks the enemy, full strikes based on marks, waning weakens the enemy and new protects her host. Allied moves advance the cycle.
+  - 3★ A full moon smothers any enemy move due that round.
+  - 5★ Each full moon hastens allied delayed effects by 2 rounds.
+  - 6★ The full moon spends all available marks, increasing volley damage per mark.
 - Trigger/payoff: rounds + ally moves · Payoff: a cycle the partner can accelerate.
 - Synergies and counterplay: move producers (kofi, sora), mark producers · Counterplay: smothering her partner slows the moon.
 - Value: 1★ +5.1% · 3★ +6.5% · 6★ +8.4% · horde +6.5% · archers +6.5% · warlord +5.5% · city +7.9% · second +4.1% · fires 5.55/battle
@@ -2302,10 +2302,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Arjun Taravana · `arjun` · Rare · Star Forger
 - Fantasy: forges hull plates and siege engines on the same anvil.
 - Old: Star Forge
-- **⚒ Same Anvil** (Engine): Every round his host holds its own, he forges a piece of a siege engine; a crushing round cools the forge and costs a piece. With three pieces, the Star Engine rolls out and fights to the end.
-  - 3★ The engine fires as it rolls out; twice as hard against cities.
-  - 5★ If the engine is wrecked, its pieces are salvaged: the forge restarts from one.
-  - 6★ Each round the engine stands, it fires again.
+- **⚒ The Star Engine** (Engine): Each round his host holds its own, Arjun builds a siege engine part; a crushing round costs one. Three parts assemble the Star Engine, which fights until destroyed.
+  - 3★ The engine strikes when assembled, at double strength against cities.
+  - 5★ If the engine is destroyed, begin rebuilding with one salvaged part.
+  - 6★ The engine strikes every round it stands.
 - Trigger/payoff: even trades · Payoff: a construct that fights.
 - Synergies and counterplay: devraj (sacrifice the crews), numbers-lovers, city sieges · Counterplay: losing rounds early means no engine.
 - Value: 1★ +3.2% · 3★ +2.3% · 6★ +5.5% · horde +6.0% · archers +3.2% · warlord +2.7% · city +4.6% · second +3.7% · fires 0/battle
@@ -2314,10 +2314,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Zuberi Nyota · `zuberi` · Epic · Starstrong
 - Fantasy: mapped five systems on one fuel load; rides so fast time runs slow.
 - Old: Starstrong
-- **⏱ Second Take** (Re-fight): He rides so fast that time runs slow for him: every second round he fights the round twice and keeps the better result, his losses from one take and the enemy's from the other.
-  - 3★ Time runs faster on his side: each re-fought round brings his delayed effects a round sooner.
-  - 5★ Clean take: if both halves of a re-fight came out better, the enemy is shaken.
-  - 6★ He chooses the round: an enemy move fired outside a re-fight makes the next round a second take.
+- **⏱ Second Take** (Time Shift): Every second round is fought twice. Zuberi's host keeps its lower losses from either result, while the enemy keeps its higher losses.
+  - 3★ Each repeated round hastens all allied delayed effects by a round.
+  - 5★ If both results improve during a repeated round, lower enemy morale.
+  - 6★ An enemy move outside a repeated round makes the following round a repeated round.
 - Trigger/payoff: even rounds · Payoff: variance flattened in his favour.
 - Synergies and counterplay: burst partners who fire on take rounds · Counterplay: odd-round bursts.
 - Value: 1★ +4.1% · 3★ +6.0% · 6★ +19.2% · horde +6.5% · archers +6.5% · warlord +7.0% · city +6.5% · second +4.1% · fires 7.67/battle
@@ -2326,10 +2326,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kenji Hoshikawa · `kenji` · Epic · River of Stars
 - Fantasy: champion of the Sunspear Games three summers running.
 - Old: River of Stars
-- **🏅 Sunspear Games** (Contest): The battle is his tournament. Round 2: the javelin (out-kill them). Round 4: the footrace (more moves made). Round 6: endurance (higher morale). Each win brings a prize; all three crown him champion.
-  - 3★ Three summers: a lost event is run again the next round.
-  - 5★ The crowd roars at every win: enemy morale falls.
-  - 6★ Rival's challenge: on round 8, short of the crown, he duels their leader; a win counts every lost event as won.
+- **🏅 Sunspear Games** (Contest): Kenji contests three events: javelin in round 2 (more kills), footrace in round 4 (more moves), endurance in round 6 (higher morale). Each victory grants a reward.
+  - 3★ Repeat each lost event next round.
+  - 5★ Each event victory lowers enemy morale.
+  - 6★ In round 8, if uncrowned, duel the enemy leader. Winning converts every lost event into a victory.
 - Trigger/payoff: three different comparisons · Payoff: prizes, a coronation moment.
 - Synergies and counterplay: move producers (sora, chiyo) for the footrace, cheerers for endurance, burst for javelin · Counterplay: shakers and smothers lose him events.
 - Value: 1★ +1.4% · 3★ +4.6% · 6★ +5.5% · horde +4.6% · archers +2.7% · warlord +6.0% · city +3.7% · second +0.0% · fires 4/battle
@@ -2338,10 +2338,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Inti Qhapaq · `inti` · Legendary · Sun of the Void
 - Fantasy: fires suns between the stars and calls it diplomacy.
 - Old: Sun of the Void
-- **☀ Sun Ultimatum** (Ultimatum): He lights a sun over the field and offers terms. Each round it climbs, the enemy's nerve fails; on round 5 it falls on them. If their morale breaks below 25 first, they accept terms and yield the field.
-  - 3★ Every ally move feeds the sun: it lands harder.
-  - 5★ Sunfall blinds: the enemy's next two moves are smothered.
-  - 6★ Suns between the stars: when the first falls, a second is lit, landing in 2 rounds.
+- **☀ Sun Ultimatum** (Ultimatum): Inti prepares a sun strike that lands on round 5, lowering enemy morale each round before impact. If enemy morale falls below 25 first, they yield.
+  - 3★ Each allied move strengthens the pending sun strike.
+  - 5★ The sun strike smothers the enemy's next two moves.
+  - 6★ After the first sun strikes, prepare a second that lands in 2 rounds.
 - Trigger/payoff: a countdown · Payoff: a huge hit or an outright surrender.
 - Synergies and counterplay: tupaq (hasten), raiden (morale), takeshi (survive to sunfall) · Counterplay: delayFoe, cheerers and rout-immune enemies.
 - Value: 1★ +5.5% · 3★ +8.9% · 6★ +16.0% · horde +9.4% · archers +9.4% · warlord +9.9% · city +9.4% · second +4.6% · fires 2/battle
@@ -2350,10 +2350,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Meera Akashvani · `meera` · Legendary · Voice of the Sky
 - Fantasy: her arrows carry messages across light-years, and verdicts.
 - Old: Voice of the Sky
-- **⚖ Sky's Verdict** (Verdict): The sky hears every enemy move. After the first, her verdict falls: their strongest move is condemned, held captive, and each time it would have fired, it fires for her side instead.
-  - 3★ The verdict is read aloud: enemy morale falls for every move on the record.
-  - 5★ A second verdict after 4 enemy moves.
-  - 6★ The sky answers at once: every delayed effect on her side lands the moment a verdict falls.
+- **⚖ Sky's Verdict** (Verdict): After the enemy's first move, Meera captures their strongest move. Whenever it would fire, it fires for her side.
+  - 3★ Each verdict lowers enemy morale based on the number of enemy moves recorded.
+  - 5★ Issue a second verdict after 4 enemy moves.
+  - 6★ Each verdict immediately triggers all pending allied effects.
 - Trigger/payoff: enemy moves · Payoff: ability theft that keeps paying.
 - Synergies and counterplay: zawadi (meera+zawadi +15.0% combined), delay partners at 6★ · Counterplay: enemies with weak or spent moves give her little.
 - Value: 1★ +5.5% · 3★ +5.5% · 6★ +6.5% · horde +7.5% · archers +4.6% · warlord +4.1% · city +7.9% · second +4.6% · fires 3/battle
@@ -2362,10 +2362,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hoshi Tanabe · `hoshi` · Common · Dock Loader
 - Fantasy: loads faster than the cranes; nothing she packs ever goes to waste.
 - Old: Cargo Lift
-- **📦 Tsumikae Reload** (Reload): When a boon on her side runs out, she loads it back on at 70% strength for its full length. Each boon rides once.
-  - 3★ She loads the enemy's burdens back on too: expired weakenings and exposures on them return at half.
-  - 5★ Cargo swap: an expired guard is loaded back on as attack, and an expired attack boon as guard.
-  - 6★ Each reload also brings her side's delayed effects a round sooner.
+- **📦 Tsumikae Reload** (Reload): Expired allied attack and guard boons are restored at 70% strength for their full duration, once per boon.
+  - 3★ Restore expired enemy weaken and expose hexes at half strength.
+  - 5★ Reload expired guard boons as attack boons, and attack boons as guard.
+  - 6★ Each reload hastens allied delayed effects by a round.
 - Trigger/payoff: a boon expiring · Payoff: doubled boon uptime; after 3 idle rounds she opens a spare crate (a rally, which itself gets reloaded).
 - Synergies and counterplay: boon-heavy partners (guards, rallies: yuki, warlord-road commanders), duration · Counterplay: boon thieves take the boon before it expires; burst-only partners give her nothing.
 - Value: 1★ +2.3% · 3★ +3.2% · 6★ +4.6% · horde +3.2% · archers +3.2% · warlord +3.2% · city +3.7% · second +1.8% · fires 2.83/battle
@@ -2374,10 +2374,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Amara Juma · `amara` · Common · Signal Runner
 - Fantasy: the relay before there were relays.
 - Old: Relay Signal
-- **📡 Relay Line** (Relay): When an ally move fires, a runner carries it down the line and it fires again 2 rounds later. A round costing her host 10% or more catches a runner and the message is lost.
-  - 3★ Crossed lines: the enemy's first move is carried into their own camp and fires there as a weakening on them.
-  - 5★ Forged orders: every third enemy move is carried off and turned on them the same way.
-  - 6★ A caught runner lights a signal fire: the relay fires at once and the enemy is marked.
+- **📡 Relay Line** (Relay): Each allied move is relayed to fire again 2 rounds later. A round costing her host 10% or more cancels a relay.
+  - 3★ Convert the enemy's first move into a weaken effect on their host.
+  - 5★ Convert every third enemy move into weaken on their host.
+  - 6★ When a relay would be cancelled, fire it immediately and mark the enemy.
 - Trigger/payoff: ally moves · Payoff: delayed copies; arrival also surges the line.
 - Synergies and counterplay: big single moves (pair+Anastasia measured +12.9% combined: the coronation itself is relayed), move counters (Meera, Kenji's footrace) · Counterplay: burst damage catches runners; smother before the move.
 - Value: 1★ +2.7% · 3★ +7.0% · 6★ +7.9% · horde +8.9% · archers +5.5% · warlord +3.2% · city +4.6% · second +5.1% · fires 2/battle
@@ -2386,10 +2386,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Killa Ccori · `killa` · Common · Terrace Farmer
 - Fantasy: farms terraces so steep the goats complain; patient, weather-wise.
 - Old: Terrace Harvest
-- **🌦 Terrace Weather** (Weather): Each of her troop lines works its own terrace, and the weather turns every round: sun on one line strikes, rain on another heals, frost on a third guards it. Line order decides who gets what.
-  - 3★ Reading the sky: frost settles on the line hit hardest last round.
-  - 5★ Hailstorm: when frost falls on the line that the enemy's largest line beats, the hail strikes back at them.
-  - 6★ Plough under: on round 4 she sacrifices 3% of her host to the terraces, and every weather doubles for 3 rounds.
+- **🌦 Terrace Weather** (Weather): Weather rotates across Killa's troop lines each round: sun triggers a strike, rain raises fallen and frost reduces losses. Line order determines each effect.
+  - 3★ Frost protects the line that suffered the greatest losses last round.
+  - 5★ If frost protects the line countered by the enemy's largest line, strike the enemy with hail.
+  - 6★ In round 4, sacrifice 3% of her host and double every weather effect for 3 rounds.
 - Trigger/payoff: the round clock · Payoff: a different line is empowered each round.
 - Synergies and counterplay: mixed armies with all three lines; healers who stack with rain · Counterplay: focus the line about to get sun.
 - Value: 1★ +7.5% · 3★ +9.9% · 6★ +17.0% · horde +11.4% · archers +10.9% · warlord +10.4% · city +10.4% · second +5.5% · fires 3/battle
@@ -2398,10 +2398,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ravi Lanternhull · `ravi` · Common · Hull Welder
 - Fantasy: "Gates are thinner" — every weakness is a seam to cut.
 - Old: Plasma Torch
-- **🔥 Torch Seam** (Hex cutter): Every weakness on the enemy is a seam. While any hex lies on them, his torch cuts through each round, harder for every hex. Gates count as a seam; with none, he scores one himself.
-  - 3★ Each cut leaves slag: the enemy is exposed for 2 rounds.
-  - 5★ A cut through 4 or more seams splits the hull: enemy morale is shaken.
-  - 6★ Through the hull: against cities and guarded hosts, every cut goes twice as deep.
+- **🔥 Torch Seam** (Hex cutter): Ravi strikes the enemy each round they have a hex, dealing more damage per hex. City gates count as a hex for the strike. After quiet rounds, he exposes the enemy.
+  - 3★ Each strike exposes the enemy for 2 rounds.
+  - 5★ A strike through 4 or more seams lowers enemy morale.
+  - 6★ Deal double strike damage against cities and guarded hosts.
 - Trigger/payoff: hex count on the enemy · Payoff: repeated direct hits scaled by hexes.
 - Synergies and counterplay: every hexer in the game (fumiko, sora's marks count, zawadi, dusk hexers); measured ravi+fumiko +12.9%, @city +12.9% · Counterplay: cleansing/reflecting hexes starves him.
 - Value: 1★ +2.7% · 3★ +7.9% · 6★ +10.4% · horde +9.4% · archers +8.9% · warlord +8.9% · city +16.0% · second +4.6% · fires 7.1/battle
@@ -2410,10 +2410,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sora Kirisame · `sora` · Common · Rain Archer
 - Fantasy: practises in the rain because the rain never lets her stop.
 - Old: Drizzle Volley
-- **🌧 Endless Drizzle** (Marks): The rain never lets her stop: every round she marks the enemy, and nothing can smother it. While 4 or more marks lie on them, their bowstrings are soaked and their attack falls.
-  - 3★ From round 6 the rain doubles: 2 marks a round.
-  - 5★ When an ally spends marks, the rain puts back half of them.
-  - 6★ At 10 marks the cloudburst comes down: every mark is spent in one volley.
+- **🌧 Endless Drizzle** (Marks): Sora marks the enemy every round, immune to smothering. At 4 or more marks, enemy attack falls.
+  - 3★ From round 6, place 2 marks each round.
+  - 5★ When an ally spends marks, restore half the marks spent.
+  - 6★ At 10 marks, spend every mark on a volley.
 - Trigger/payoff: every round · Payoff: the most reliable mark producer in the roster; a move every round.
 - Synergies and counterplay: mark spenders (arjan), fumiko's needles, move counters, executioners in other factions · Counterplay: none to smother; she is slow, so short battles waste her.
 - Value: 1★ +1.8% · 3★ +2.3% · 6★ +4.6% · horde +2.7% · archers +2.3% · warlord +2.7% · city +2.3% · second +1.8% · fires 7.35/battle
@@ -2422,10 +2422,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Juma Kisasi · `juma` · Uncommon · Frontier Ranger
 - Fantasy: nothing gets through unnoticed.
 - Old: Ranger's Mark
-- **🎯 Bait Line** (Trap): He stakes out his smallest troop line as bait, giving a few up each round. When the bait breaks (or on round 5), the enemy line that preys on it falls in the pit: it takes 30% more and their next move is held.
-  - 3★ The pit is staked: the predator line loses a slice of itself as it falls in.
-  - 5★ Re-baited: after the pit springs, his next-smallest line becomes bait for a second pit.
-  - 6★ Nothing gets through: while a pit holds, enemy troops summoned, raised or turned fall into it.
+- **🎯 Bait Line** (Trap): Juma sacrifices troops from his smallest line each round as bait. When it breaks or round 5 arrives, its countering enemy line takes 30% more damage and their next move is held.
+  - 3★ When the trap springs, also inflict direct losses on the targeted line.
+  - 5★ After the first trap springs, use his next-smallest line as bait for another.
+  - 6★ While a trap holds, enemy summons, raised troops and turncoats suffer losses on arrival.
 - Trigger/payoff: bait line falls below half · Payoff: capture + permanent predator line.
 - Synergies and counterplay: partners who protect the predator line · Counterplay: ignore the bait, kill the predator.
 - Value: 1★ +1.4% · 3★ +2.7% · 6★ +4.1% · horde +4.6% · archers +5.5% · warlord +3.2% · city +2.7% · second +1.8% · fires 1/battle
@@ -2434,10 +2434,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Yuki Shirogane · `yuki` · Uncommon · Snow Fortress Engineer
 - Fantasy: a snow fort that has not melted in nine years.
 - Old: Ice Wall
-- **❄ Kōri Mirror** (Reflect): Her ice walls are polished to a mirror: 15% of the losses that strike each of her troop types are thrown back onto the same type in the enemy host. A round costing her 10%+ cracks it for 2 rounds.
-  - 3★ A cracking mirror sprays shards: the enemy is exposed for 3 rounds.
-  - 5★ Quiet rounds (under 3% lost) refreeze a crack at once.
-  - 6★ Nothing thaws: while the mirror is whole, the enemy's delayed effects wait a round each round.
+- **❄ Kōri Mirror** (Reflect): Reflect 15% of each allied line's losses onto the matching enemy line. A round costing her 10%+ disables the mirror for 2 rounds.
+  - 3★ A cracked mirror exposes the enemy for 3 rounds.
+  - 5★ A quiet round (under 3% lost) immediately repairs the mirror.
+  - 6★ While the mirror is intact, delay enemy pending effects by a round each round.
 - Trigger/payoff: incoming damage per type · Payoff: mirrored losses.
 - Synergies and counterplay: guard partners that keep losses under the crack line · Counterplay: one heavy burst cracks it.
 - Value: 1★ +3.7% · 3★ +7.5% · 6★ +8.4% · horde +7.5% · archers +7.0% · warlord +7.5% · city +7.9% · second +5.1% · fires 2.08/battle
@@ -2446,10 +2446,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tupaq Wayra · `tupaq` · Uncommon · Road Runner of the Andean Stations
 - Fantasy: runs the mountain road with messages and medicine.
 - Old: Chaski Relay
-- **🧶 Quipu Knots** (Knotting): Every second round he ties a knot: a message that lands 3 rounds later. When two delayed effects on his side would land apart, he ties them together: the early one waits for the late one, and both land stronger.
-  - 3★ A knot in their cord: an enemy delayed effect due before his next knot waits for it.
-  - 5★ Cut the cord: when his host falls below 40%, every knot on his side lands at once.
-  - 6★ Three-strand cord: each tie binds three effects into one round.
+- **🧶 Quipu Knots** (Knotting): Every second round, Tupaq prepares an effect that lands 3 rounds later. Pending allied effects are paired, delaying the earlier one to strengthen both on their shared arrival round.
+  - 3★ Any enemy effect due before his next knot is delayed until the knot lands.
+  - 5★ Below 40% strength, trigger every allied knot immediately.
+  - 6★ Each knot pairs three effects into one arrival round.
 - Trigger/payoff: the round clock · Payoff: one huge late knot.
 - Synergies and counterplay: partners that survive long fights · Counterplay: kill fast before the knots land.
 - Value: 1★ +2.3% · 3★ +2.7% · 6★ +2.7% · horde +3.7% · archers +2.3% · warlord +2.3% · city +3.2% · second +1.4% · fires 4/battle
@@ -2458,10 +2458,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Priya Suryavanshi · `priya` · Uncommon · Field Medic
 - Fantasy: ran a field hospital through three wars and an outbreak.
 - Old: Triage
-- **⚕ Triage** (Loss shifting): She decides who is treated first. The troop line that beats the enemy's largest line is spared: 60% of the losses meant for it are carried by her largest other line, and a third of those are saved outright.
-  - 3★ Recovery tent: every third round, a few of the spared line's fallen return to it.
-  - 5★ Two patients: her partner's own troop line is spared as well, though fewer of the shifted losses are saved.
-  - 6★ Hard choice: once, when the spared line falls below a quarter, she sacrifices part of her largest line and more of the spared line get back up.
+- **⚕ Triage** (Loss shifting): Redirect 60% of losses aimed at the line countering the enemy's largest line to her largest other line, reducing the redirected losses by about a third.
+  - 3★ Every third round, raise fallen troops from the protected line.
+  - 5★ Also protect her partner's troop line, preventing a smaller share of redirected losses.
+  - 6★ Once, when the protected line falls below a quarter strength, sacrifice troops from her largest line to raise more of its fallen.
 - Trigger/payoff: enemy composition · Payoff: protected counter line.
 - Synergies and counterplay: counter-line specialists (juma, partner spec lines) · Counterplay: change your largest line.
 - Value: 1★ +2.7% · 3★ +3.7% · 6★ +24.7% · horde +4.6% · archers +5.5% · warlord +3.7% · city +3.7% · second +2.3% · fires 1/battle
@@ -2470,10 +2470,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kofi Mensah · `kofi` · Uncommon · Drum Captain
 - Fantasy: his drums keep the host in step through the longest fight.
 - Old: War Drums
-- **🥁 Ngoma Cadence** (Rhythm): His drums beat a bar of four. On the downbeat the host strikes in step, and every ally move that lands on it fires twice. A round costing 10%+ breaks the rhythm and the bar starts over.
-  - 3★ Outnumbered, the bar shortens to 3 beats.
-  - 5★ Enemy moves due on the downbeat are drowned out (smothered).
-  - 6★ The host never tires; after 3 unbroken bars every beat is a downbeat for one bar.
+- **🥁 Ngoma Cadence** (Rhythm): Every fourth beat, Kofi strikes the enemy and repeats allied moves that land on the downbeat. A round costing 10%+ resets the rhythm.
+  - 3★ When outnumbered, shorten the rhythm to 3 beats.
+  - 5★ Smother enemy moves due on the downbeat.
+  - 6★ Ignore fatigue. After 3 uninterrupted bars, trigger a downbeat every beat for one bar.
 - Trigger/payoff: tempo + timing of partner moves · Payoff: combo doubling.
 - Synergies and counterplay: partners with moves on rounds 3/7/11 (or every-N moves), akari (kofi+akari +21.9% combined: doubled moves spin her moon), haruki (+12.4%) · Counterplay: alpha strikes reset the bar.
 - Value: 1★ +0.5% · 3★ +13.4% · 6★ +21.3% · horde +14.4% · archers +15.0% · warlord +12.9% · city +10.4% · second +5.1% · fires 3.27/battle
@@ -2482,10 +2482,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Haruki Tsubasa · `haruki` · Uncommon · Glider Scout
 - Fantasy: lands on things that do not expect it.
 - Old: Glider Drop
-- **🪂 Thermal Drop** (Ally dive): His gliders climb a little every round. When an ally move fires, he drops out of the sky onto the enemy's archers and engines; the higher he climbed, the harder he lands.
-  - 3★ A dive from 5 or higher scatters the enemy: three marks on them, and their attack falls for 2 rounds.
-  - 5★ He catches a thermal after landing and keeps half his height.
-  - 6★ Landing on a host mid-move: if the enemy acted this round, the dive hits twice as hard.
+- **🪂 Thermal Drop** (Ally dive): Haruki's altitude rises each round. Each allied move triggers a dive against enemy archers and siege, dealing more damage at higher altitude.
+  - 3★ A dive from altitude 5 or higher places three marks and weakens the enemy for 2 rounds.
+  - 5★ After diving, retain half the accumulated altitude.
+  - 6★ If the enemy moved that round, the dive deals double damage.
 - Trigger/payoff: ally moves vs waiting for height (tension: early dive small, late dive big) · Payoff: back-line hits.
 - Synergies and counterplay: slow move-rich partners; anti-archer · Counterplay: enemies without a back line take the dive on the whole host.
 - Value: 1★ +1.8% · 3★ +3.7% · 6★ +4.6% · horde +3.7% · archers +3.7% · warlord +3.2% · city +2.7% · second +1.8% · fires 1/battle
@@ -2494,10 +2494,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Neema Wanjiru · `neema` · Rare · Quartermaster of Halcyon
 - Fantasy: never let a station run short of anything, not once in twenty years.
 - Old: Supply Drop
-- **📋 Never Short** (Stockpile): Every round her side makes no move, she stocks a crate (up to 4). Crates open by themselves when something runs short: morale under 45, a troop type under a quarter, or an ally move smothered.
-  - 3★ A quiet round with light losses stocks two crates.
-  - 5★ Full stores slow the enemy: with 4 crates, their delayed effects wait a round each round.
-  - 6★ The last crate is the station's reserve: with a crate left, the host's first rout is refused and the crate is spent.
+- **📋 Never Short** (Stockpile): Each round without an allied move adds a crate, up to 4. Crates restore morale below 45, reinforce a line below a quarter strength or repeat a smothered allied move.
+  - 3★ A quiet round with light losses adds two crates.
+  - 5★ With 4 crates stored, delay enemy pending effects by a round each round.
+  - 6★ Spend a stored crate to prevent the first allied rout.
 - Trigger/payoff: quiet rounds · Payoff: crisis answers.
 - Synergies and counterplay: partners whose moves get smothered · Counterplay: quick decisive fights.
 - Value: 1★ +9.9% · 3★ +11.4% · 6★ +15.5% · horde +16.5% · archers +10.9% · warlord +12.9% · city +13.4% · second +10.9% · fires 15.6/battle
@@ -2506,10 +2506,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Arjan Starbow · `arjan` · Rare · Orbital Archer
 - Fantasy: hits the surface from the edge of space.
 - Old: Orbital Volley
-- **🛰 Orbital Lance Queue** (Delays): From the edge of space he fires every round at the enemy's largest line; each shot lands 2 rounds later. If the target line has melted away by then, the shot misses. A mark on the enemy guides a shot home.
-  - 3★ A guided shot (spending a mark) never misses and strikes every line.
-  - 5★ The long shot: on round 1 he also fires a lance that lands on round 6, growing with every enemy move.
-  - 6★ A missed lance cratters the largest line left: it is struck, and fresh enemy troops sent into it for 3 rounds are cut down.
+- **🛰 Orbital Lance Queue** (Delays): Arjan fires at the enemy's largest line each round, landing 2 rounds later. Shots miss if their target has disappeared. Marks improve shot damage.
+  - 3★ Shots that spend a mark hit every enemy line and are guaranteed to land.
+  - 5★ In round 1, also fire a lance due on round 6, strengthened by each enemy move.
+  - 6★ A missed lance strikes the largest surviving enemy line and destroys troops sent to reinforce it for 3 rounds.
 - Trigger/payoff: every round, a visible pipeline · Payoff: steady delayed hits.
 - Synergies and counterplay: tupaq (hasten), amplifiers, sora (marks) · Counterplay: enemy delayFoe; shifting composition makes lances miss.
 - Value: 1★ +2.7% · 3★ +4.1% · 6★ +7.5% · horde +3.7% · archers +4.1% · warlord +4.1% · city +4.6% · second +2.3% · fires 14.57/battle
@@ -2518,10 +2518,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Chiyo Hanabira · `chiyo` · Rare · Blossom Duelist
 - Fantasy: a blade so fast petals fall in two.
 - Old: Petal Strike
-- **🌸 Iaido Draw** (Pre-emption): When an enemy timed move is due, she draws in the instant before it. A clean draw cuts them and the move fizzles; a late draw leaves her host open that round. Each round she waits sharpens the next draw.
-  - 3★ Fallen petals: after three fizzled moves, the enemy's strongest live move is held for the battle.
-  - 5★ Riposte: every enemy signature move is answered with a cut.
-  - 6★ No sheath: after a clean draw she cuts again the next round, without waiting for a move.
+- **🌸 Iaido Draw** (Pre-emption): Before an enemy timed move fires, Chiyo attempts a draw. Success strikes the enemy and cancels their move. Failure exposes her host that round. Waiting improves her draw.
+  - 3★ After cancelling three moves, hold the enemy's strongest available move for the battle.
+  - 5★ Each enemy signature move triggers a counter-strike.
+  - 6★ After a successful draw, strike again next round without requiring an enemy move.
 - Trigger/payoff: enemy moves coming due · Payoff: silence + hit.
 - Synergies and counterplay: partners with duel edges · Counterplay: armies that win by raw lines, not moves.
 - Value: 1★ +1.8% · 3★ +8.9% · 6★ +12.4% · horde +2.3% · archers +7.0% · warlord +4.6% · city +10.4% · second +1.4% · fires 2/battle
@@ -2530,10 +2530,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Mosi Okonkwo · `mosi` · Rare · Iron Beetle Driver
 - Fantasy: drives the armoured crawler the frontier calls the Iron Beetle.
 - Old: Iron Beetle
-- **🪲 Iron Beetle Hold** (Carrier): The Iron Beetle carries part of one troop line in its hull, the line the enemy's largest line beats. Those inside cannot be hurt. Every second round they burst out at the line they beat, and a fresh group climbs in.
-  - 3★ Ram: a burst aimed at the enemy's largest line hits twice as hard.
-  - 5★ Repairs on the move: troops riding inside patch up a few of their fallen.
-  - 6★ Double hull: the Beetle carries two lines at once.
+- **🪲 Iron Beetle Hold** (Carrier): The Iron Beetle protects troops from the allied line countered by the enemy's largest line. Every second round, they emerge to strike their own countered line and a fresh group boards.
+  - 3★ An emerging strike deals double damage when aimed at the enemy's largest line.
+  - 5★ Troops inside the Beetle raise some of their fallen.
+  - 6★ The Beetle carries troops from two lines at once.
 - Trigger/payoff: enemy largest line · Payoff: rotating protection + bursts.
 - Synergies and counterplay: line-counter play · Counterplay: shift the largest line.
 - Value: 1★ +2.7% · 3★ +5.1% · 6★ +18.1% · horde +6.5% · archers +7.0% · warlord +4.6% · city +6.0% · second +1.4% · fires 6/battle
@@ -2542,10 +2542,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Inkasisa Qhari · `inkasisa` · Rare · Condor Rider
 - Fantasy: the condors of the high plateau respect her.
 - Old: Condor's Dive
-- **🦅 Condor Takes the Soul** (Soul carrier): Every third round the condors' shadow passes over the enemy and smothers their next move. Any enemy move smothered or held by anyone is carried off by the condors for good, and each soul taken costs them blood.
-  - 3★ They respect her: every soul taken shakes enemy morale.
-  - 5★ Each soul taken brings the next shadow a round sooner.
-  - 6★ The condor king: at three souls the whole flock dives on the enemy's largest line.
+- **🦅 The Condor's Shadow** (Soul Capture): Every third round, the condors smother the enemy's next move. All enemy moves smothered or held by her side are permanently captured and each capture inflicts losses.
+  - 3★ Each captured move lowers enemy morale.
+  - 5★ Each captured move hastens the next shadow by a round.
+  - 6★ At three captures, strike the enemy's largest line.
 - Trigger/payoff: smothered or captured enemy moves · Payoff: permanent removal + hits.
 - Synergies and counterplay: smother/capture partners (chiyo, fumiko, juma) · Counterplay: many cheap moves, passive armies.
 - Value: 1★ +5.5% · 3★ +7.5% · 6★ +8.4% · horde +9.4% · archers +3.2% · warlord +10.4% · city +6.5% · second +5.5% · fires 4.95/battle
@@ -2554,10 +2554,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Lakshmi Ratnavali · `lakshmi` · Rare · Jewel Merchant of the Belt
 - Fantasy: owns half the belt's mines; insists she is a simple merchant.
 - Old: Jewel of Plenty
-- **💎 Belt Ledger** (Shop): Every 4% of the enemy host that falls is a gem in her ledger. She spends them on whatever the moment needs: buying back her fallen, hiring mercenaries, or paying off a move that is about to land.
-  - 3★ Resale: when her side's temporary troops leave, she sells their kit for a gem.
-  - 5★ Interest: every second round, unspent gems earn one more for every three held, up to 8.
-  - 6★ Half the belt: with 6+ gems, a purchase is made twice.
+- **💎 Belt Ledger** (Treasury): Every 4% of enemy strength lost earns a gem. Lakshmi spends gems on returning fallen troops, recruiting mercenaries or smothering an upcoming enemy move.
+  - 3★ Each departing allied temporary company earns a gem.
+  - 5★ Every second round, gain one gem per three unspent gems, up to 8.
+  - 6★ With 6+ gems, each purchase applies its effect twice.
 - Trigger/payoff: enemy casualties · Payoff: chosen purchase.
 - Synergies and counterplay: damage dealers who generate gems · Counterplay: low-casualty play.
 - Value: 1★ +5.5% · 3★ +5.1% · 6★ +8.4% · horde +7.5% · archers +4.6% · warlord +6.0% · city +3.7% · second +4.6% · fires 7.3/battle
@@ -2566,10 +2566,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Takeshi Kurogane · `takeshi` · Rare · Black Iron Sentinel
 - Fantasy: nothing has ever come in without asking.
 - Old: Black Iron
-- **🚪 Airlock Purge** (Purge): Nothing comes in without asking. Every third round the airlock cycles and vents: every boon the enemy raised and every temporary company they gained since the last cycle is blown out.
-  - 3★ Vacuum: each vent also pulls some of the enemy host out with it.
-  - 5★ Pressure door: each thing vented braces his host (6% less damage for 2 rounds).
-  - 6★ Emergency cycle: whenever the enemy raises two boons in one round, the airlock vents at once.
+- **🚪 Airlock Purge** (Purge): Every third round, Takeshi removes enemy boons, summons and turncoats gained since the previous purge. Each removal exposes the enemy.
+  - 3★ Each removed effect also inflicts enemy losses.
+  - 5★ Each removed effect reduces allied damage taken by 6% for 2 rounds.
+  - 6★ Purge immediately when the enemy raises two boons in one round.
 - Trigger/payoff: enemy boons/pools · Payoff: removal + expose.
 - Synergies and counterplay: denial partners (haru) · Counterplay: time boons right after a cycle.
 - Value: 1★ +2.3% · 3★ +4.1% · 6★ +7.0% · horde +5.1% · archers +2.3% · warlord +4.1% · city +2.7% · second +2.7% · fires 5.83/battle
@@ -2578,10 +2578,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Nyokabi Skyline · `nyokabi` · Epic · Station Architect
 - Fantasy: designed the five stations; the shields were her idea.
 - Old: Shield Generator
-- **🛡 Station Shield** (Line shield): Her shield projector covers one troop line, always the one hit hardest last round, and soaks 35% of its losses into a charge. When her partner moves, it opens over every line for that round.
-  - 3★ A full charge vents into the enemy as a shield blast.
-  - 5★ Charge reflects hexes: with half a charge, every hex on her host is thrown back.
-  - 6★ Five stations: the shield covers the two hardest-hit lines.
+- **🛡 Station Shield** (Line shield): Nyokabi shields the line hit hardest last round, absorbing 35% of its losses as charge. Each partner move extends the shield to all allied lines that round.
+  - 3★ At full charge, strike the enemy with a shield blast.
+  - 5★ At half charge, reflect all incoming allied hexes.
+  - 6★ The shield covers the two hardest-hit lines.
 - Trigger/payoff: where the damage lands · Payoff: adaptive protection, stored as charge.
 - Synergies and counterplay: partner moves, fragile lines (siege), mosi · Counterplay: damage spread over all lines.
 - Value: 1★ +5.1% · 3★ +7.0% · 6★ +17.0% · horde +8.4% · archers +6.5% · warlord +7.5% · city +6.0% · second +3.7% · fires 1/battle
@@ -2590,10 +2590,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Raiden Ikazuchi · `raiden` · Epic · Thunder General
 - Fantasy: the thunder follows him; they say he is the thunder.
 - Old: Thunderclap
-- **⚡ Thunder Follows** (Strikes→Morale): Lightning first, then thunder: every strike his side makes rolls back as thunder the next round, shaking the enemy's nerve. He opens the battle with a lightning charge.
-  - 3★ He counts the bolts: every fifth bolt of his side calls a lightning charge of his own.
-  - 5★ Below 30 enemy morale he becomes the Thunder: each roll also cuts down the enemy.
-  - 6★ The storm feeds itself: each thunderclap is also a strike, and so rolls once more.
+- **⚡ Thunder Follows** (Thunder): Each allied strike triggers thunder the next round, lowering enemy morale. Raiden begins with a lightning charge.
+  - 3★ Every fifth allied bolt triggers another lightning charge.
+  - 5★ Below 30 enemy morale, become the Thunder. Each thunderclap also inflicts enemy losses.
+  - 6★ Each thunderclap counts as a strike and triggers another thunderclap.
 - Trigger/payoff: allied strikes · Payoff: morale collapse.
 - Synergies and counterplay: burst-heavy partners, inti's terms, any rout payoff · Counterplay: morale-immune or rout-stopping enemies.
 - Value: 1★ +2.3% · 3★ +3.2% · 6★ +8.4% · horde +2.7% · archers +2.7% · warlord +3.2% · city +3.2% · second +1.8% · fires 3/battle
@@ -2602,10 +2602,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Anahí Quilla · `anahi` · Epic · Moon Priestess of the High Plateau
 - Fantasy: the moon answers her prayers; the wounded wake healed.
 - Old: Moonlit Healing
-- **🌕 Moon Prayers** (Ledger): Every round she offers a prayer shaped by that round: for healing after heavy losses, for silence after enemy moves, for calm otherwise. At moonrise (round 6) every prayer is answered at once.
+- **🌕 Moon Prayers** (Ledger): Each round earns a prayer: healing after heavy losses, silence after an enemy move, or calm otherwise. All prayers take effect at moonrise on round 6.
   - 3★ If her host falls below 40% before moonrise, the moon rises at once.
-  - 5★ After moonrise the moon stays up: each new prayer is answered the round it is made, at half.
-  - 6★ Eclipse: at moonrise, prayers for silence also hold the enemy's strongest move for 3 rounds.
+  - 5★ After moonrise, each new prayer takes effect immediately at half strength.
+  - 6★ At moonrise, prayers for silence also capture the enemy's strongest move for 3 rounds.
 - Trigger/payoff: the battle's history · Payoff: a big composite answer.
 - Synergies and counterplay: hasteners (moonrise is pending), raisers' counters · Counterplay: enemy delayFoe pushes moonrise past the end; quick battles end before it.
 - Value: 1★ +6.0% · 3★ +5.5% · 6★ +8.9% · horde +7.5% · archers +6.0% · warlord +5.5% · city +5.5% · second +1.8% · fires 1/battle
@@ -2614,10 +2614,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Devraj Starforge · `devraj` · Epic · Admiral of the Outer Fleet
 - Fantasy: never lost a ship he did not choose to lose.
 - Old: Fleet Broadside
-- **⛴ Chosen Losses** (Sacrifice): He never loses a ship he did not choose to lose. Every third round he sends a fireship: some of his own host burn with it, and the blaze kills far more of the enemy. Chosen losses never shake morale.
-  - 3★ The burning wreck leaves the enemy exposed for 2 rounds.
-  - 5★ Broadside: ally moves in a fireship round fire twice.
-  - 6★ The flagship: the first time his host falls below 20%, it rams the enemy and his host refuses one rout.
+- **⛴ Chosen Losses** (Sacrifice): Every third round, Devraj sacrifices allied troops in a fireship strike that inflicts much greater enemy losses. His sacrifices never lower morale.
+  - 3★ Each fireship exposes the enemy for 2 rounds.
+  - 5★ Allied moves during a fireship round fire twice.
+  - 6★ The first time his host falls below 20%, launch a flagship strike and prevent one rout.
 - Trigger/payoff: rhythm · Payoff: a favourable trade + fallen for avengers.
 - Synergies and counterplay: inkasisa (fallen), arjun/pachak/lakshmi temps (spent along with the host), avengers elsewhere · Counterplay: high-defence enemies blunt the blaze; the sacrifice still costs.
 - Value: 1★ +3.2% · 3★ +6.0% · 6★ +14.4% · horde +6.5% · archers +6.5% · warlord +6.0% · city +7.0% · second +3.7% · fires 2.02/battle
@@ -2626,10 +2626,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Fumiko Kagenui · `fumiko` · Epic · Shadow Stitcher
 - Fantasy: pins her enemies' shadows with needles; somehow it works.
 - Old: Shadow Stitch
-- **🪡 Kagenui Stitch** (Pin): Each round she pins a needle (a mark) into the enemy's shadow. At two needles she pulls the thread: the enemy's strongest move is pinned. If her needles are pulled out or she loses 9% in a round, the thread snaps.
-  - 3★ Backward thread: a snapped thread unwinds slowly; the move stays pinned as many rounds again as it was held.
-  - 5★ At 5 needles she pins a second shadow.
-  - 6★ A thread that holds 4 rounds pulls the body: the pinned move fires once for her side.
+- **🪡 Kagenui Stitch** (Pin): Fumiko marks the enemy each round. At two marks, she captures their strongest move. The capture ends if marks fall below two or she loses 9% in a round.
+  - 3★ When the capture would end, extend it by its elapsed duration.
+  - 5★ At 5 marks, capture a second move.
+  - 6★ A move held for 4 rounds fires once for her side.
 - Trigger/payoff: marks accumulating · Payoff: a capture with a fragile thread.
 - Synergies and counterplay: sora (needles refilled), ravi · Anti-synergy: mark spenders (arjan) pull her needles · Counterplay: burst damage snaps the thread.
 - Value: 1★ +2.3% · 3★ +4.1% · 6★ +6.0% · horde +4.6% · archers +4.1% · warlord +3.2% · city +5.5% · second +2.7% · fires 2.45/battle
@@ -2638,10 +2638,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Babajide Starwise · `babajide` · Epic · Navigator of the Seven Systems
 - Fantasy: charted all seven systems twice and taught half the navigators.
 - Old: Star Charts
-- **🧭 Seven Systems Chart** (Prediction): Each round he names the enemy line he predicts will bleed most. A true reading lights a star on his chart and steadies the host; two misses in a row dim one. Four stars complete the chart.
-  - 3★ A true reading also marks the enemy twice.
-  - 5★ Taught half the navigators: an ally move in a round he misses rescues the reading.
-  - 6★ He names two lines; either one bleeding most lights the star, and the chart can be completed again.
+- **🧭 Seven Systems Chart** (Prediction): Each round, Babajide predicts the enemy line that will lose the most troops. Correct predictions earn stars and strengthen his host. Two consecutive misses cost a star. Four complete the chart.
+  - 3★ Each correct prediction marks the enemy twice.
+  - 5★ An allied move during a missed prediction counts it as correct.
+  - 6★ Predict two lines; either taking the most losses earns a star. The completed chart can begin again.
 - Trigger/payoff: prediction vs outcome · Payoff: rally per star, chart completion burst.
 - Synergies and counterplay: partners who focus one line · Counterplay: spread damage, switch lines.
 - Value: 1★ +8.4% · 3★ +10.9% · 6★ +19.7% · horde +10.9% · archers +11.9% · warlord +9.9% · city +10.4% · second +4.6% · fires 1/battle
@@ -2650,10 +2650,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Hikari Amatsu · `hikari` · Legendary · Dawn Empress of the Frontier
 - Fantasy: the first light on every station is called by her name.
 - Old: Dawn Over the Void
-- **🌅 First Light** (Rewind): Once a battle, after her host's first crushing round, she calls the dawn and the day begins again: most of that round's fallen stand back up, her host's hexes burn away, and the enemy's moves of that round go quiet.
-  - 3★ A second dawn can break later in the battle.
-  - 5★ Each dawn is a new morning: every opening move on her side rises again.
-  - 6★ The dawn turns back their clock too: every enemy delayed effect waits 3 more rounds.
+- **🌅 First Light** (Rewind): Once per battle, after her host's first crushing round, Hikari raises most of its fallen, clears allied hexes and smothers upcoming enemy moves based on the moves used that round.
+  - 3★ A second dawn is available later in battle.
+  - 5★ Each dawn repeats all allied opening moves.
+  - 6★ Each dawn delays all pending enemy effects by 3 more rounds.
 - Trigger/payoff: her worst round · Payoff: a round undone.
 - Synergies and counterplay: openers at 5★, alpha-strike matchups · Counterplay: steady attrition never triggers her.
 - Value: 1★ +4.6% · 3★ +10.9% · 6★ +15.5% · horde +11.9% · archers +11.9% · warlord +16.0% · city +14.4% · second +11.9% · fires 2/battle
@@ -2662,10 +2662,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Makena Starshield · `makena` · Legendary · Warden of the Five Stations
 - Fantasy: holds all five stations; they have never fallen.
 - Old: Five Stations Stand
-- **🏯 Five Stations Stand** (Stations): Her host holds five stations; each 14% of it that falls costs one, and each gives something as it falls: Dock reserves, a Beacon that shakes them, a Forge that arms, a Garden that heals, a Citadel that holds.
-  - 3★ Two rounds in a row out-killing the enemy relight the last fallen station.
-  - 5★ When the Forge and the Citadel fall, the last ally move fires again.
-  - 6★ They have never fallen: her host refuses its first rout while two stations still stand.
+- **🏯 Five Stations Stand** (Stations): Makena's five stations fall as her host loses strength. Each 14% lost releases another station's effect: reserves, morale damage, rally, healing or rout immunity.
+  - 3★ Two consecutive rounds with more allied kills restore the last fallen station.
+  - 5★ The fall of the Forge or Citadel repeats the latest allied move.
+  - 6★ While two stations remain, prevent the first allied rout.
 - Trigger/payoff: loss thresholds · Payoff: a five-act last stand.
 - Synergies and counterplay: sacrifice/mark/temp consumers on her side (the stations produce all three) · Counterplay: fast routs before stations fall.
 - Value: 1★ +6.0% · 3★ +8.9% · 6★ +13.9% · horde +8.9% · archers +8.9% · warlord +8.4% · city +8.4% · second +7.0% · fires 5.28/battle
@@ -2674,10 +2674,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Pachak Sunfoam · `pachak` · Legendary · The Sea-Foam Wanderer
 - Fantasy: walked out of the sea foam and never stopped walking.
 - Old: Walk on the Foam
-- **🌊 Foam Tide** (Tide): He walks with the tide. At flood tide (rounds 2, 6, 10…) his fallen walk back out of the sea foam to fight for two rounds. At ebb tide (rounds 4, 8…) the sea drags the enemy's finest boon under and it becomes his.
-  - 3★ The foam carries the enemy's fallen too: more walkers at every flood.
-  - 5★ Spring tide: if his partner acts on a flood round, the next flood is twice as strong and lasts 3 rounds.
-  - 6★ Walking ever since: on flood rounds his host cannot rout, and it stays on the field at the brink.
+- **🌊 Foam Tide** (Tide): At flood tide (rounds 2, 6, 10…), raise fallen as temporary foam-walkers for two rounds. At ebb tide (rounds 4, 8…), steal the enemy's strongest boon.
+  - 3★ Enemy fallen also contribute to each flood's foam-walkers.
+  - 5★ A partner move on a flood round doubles the next flood's strength and extends it to 3 rounds.
+  - 6★ On flood rounds, his host cannot rout or be wiped out.
 - Trigger/payoff: a 4-round tide · Payoff: temps + boon theft on a rhythm.
 - Synergies and counterplay: devraj (spend walkers), boon-heavy enemies, kofi-style timing · Counterplay: few fallen early = thin tides.
 - Value: 1★ +9.9% · 3★ +9.9% · 6★ +17.6% · horde +14.4% · archers +7.5% · warlord +11.4% · city +7.9% · second +8.4% · fires 3/battle
@@ -2686,10 +2686,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Vikram Vajra · `vikram` · Legendary · Lord of the Thunderbolt
 - Fantasy: a thunderbolt that breaks any gate, wall or hull.
 - Old: Vajra Strike
-- **🔱 Vajra Unbroken** (Pierce): Nothing holds against the thunderbolt: enemy guards keep only a third of their strength against his host. He hurls the Vajra on round 2; it returns to his hand 3 rounds later to be thrown again.
-  - 3★ The returning bolt strikes again on its way back.
-  - 5★ Each throw shatters the enemy's next move (smothered), and cannot itself be smothered.
-  - 6★ On the third throw he hurls it at their leader: the enemy's strongest move is broken for the battle.
+- **🔱 Vajra Unbroken** (Pierce): Enemy guards retain only a third of their strength against Vikram's host. The Vajra strikes in round 2 and returns for another throw 3 rounds later.
+  - 3★ The Vajra also strikes on its return.
+  - 5★ Each throw is immune to smothering and smothers the enemy's next move.
+  - 6★ The third throw permanently captures the enemy's strongest move.
 - Trigger/payoff: a returning-weapon cycle · Payoff: anti-turtle rule change + repeating bolts.
 - Synergies and counterplay: hard counter to guard kits (yuki, makena, takeshi on the other side), cities (horde +13.4% combined) · Counterplay: delayFoe on the return; enemies without guards.
 - Value: 1★ +6.5% · 3★ +8.4% · 6★ +15.0% · horde +12.4% · archers +8.9% · warlord +11.4% · city +19.7% · second +5.1% · fires 4/battle
@@ -2700,10 +2700,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cassia Valeria · `cassia` · Common · Road Centurion
 - Fantasy: a mercenary who marches for whoever pays on time, and pays on time herself.
 - Old: Road Discipline
-- **🪙 Stipendium** (Payday): Every third round is payday. If her side out-killed the enemy since the last one, 6% of the enemy take her coin and fight for her for 3 rounds. A missed payday rolls over and the next one hires more.
-  - 3★ Hired for good: when the contract ends, the hired blades leave the field instead of going home.
-  - 5★ Emergency wages: the round her host first falls below half is a payday, win or lose.
-  - 6★ Advance pay: each hiring payday she spends 1% of her own host as earnest money, and half as many again take the coin.
+- **🪙 Stipendium** (Payday): Every third round, Cassia recruits 6% of the enemy for 3 rounds if her host killed more troops since the previous payment. Missed payments increase the next recruitment.
+  - 3★ Recruited enemies permanently desert when their service ends.
+  - 5★ The first round her host falls below half strength triggers a payment regardless of the result.
+  - 6★ Each successful recruitment sacrifices 1% of her host to recruit half as many additional enemies.
 - Trigger/payoff: payday rounds (3, 6, 9…) if her side killed more than it lost since the last one; missed paydays roll over · Payback: {.06} of the enemy turn for 3 rounds (bigger after rollovers)
 - Synergies and counterplay: turncoat producer → Tapio (keeps departing temp troops), sacrificers who spend temp troops, numbers-lovers · Counterplay: a strong enemy opening denies paydays; turncoat caps (25%)
 - Value: 1★ +4.1% · 3★ +7.5% · 6★ +13.9% · horde +4.6% · archers +7.5% · warlord +8.9% · city +8.9% · second +4.1% · fires 0/battle
@@ -2712,10 +2712,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Adebayo Adeyemi · `adebayo` · Uncommon · Caravan Master
 - Fantasy: his ledgers cross every lie. Every soldier taken from him is a debt, and he collects. (The faction's one Unpaid Debt.)
 - Old: Caravan Circle
-- **📒 Owed in Full** (Debt): Every round his host bleeds, the enemy's debt goes in the ledger. Three rounds later each debt is collected: the enemy loses a share of what it took.
-  - 3★ Interest: every round a debt waits unpaid, it grows.
-  - 5★ Creditors protect their debtor: if his host would rout with debts open, it holds and every debt falls due at once.
-  - 6★ Foreclosure: debts collected from a broken enemy (below 40%) also take soldiers into his service.
+- **📒 Owed in Full** (Debt): Allied losses create debts that come due three rounds later, inflicting a share of those losses on the enemy.
+  - 3★ Each unpaid debt grows every round.
+  - 5★ If his host would rout while debts remain, prevent the rout and collect all outstanding debts immediately.
+  - 6★ Collecting a debt below 40% enemy strength also recruits enemy troops.
 - Trigger/payoff: a round costing 1.5%+ of his host · Payoff: 3 rounds later the enemy loses a share of what it took
 - Synergies and counterplay: Marcus (hastens collection), Lumi (debts grow under snow, all land at the thaw), any amplifier; Janus 6★ makes them land at once · Counterplay: a clean rout before debts mature; enemy delayers push collection past the end
 - Value: 1★ +5.1% · 3★ +7.9% · 6★ +19.7% · horde +10.9% · archers +8.4% · warlord +9.4% · city +8.9% · second +4.1% · fires 5/battle
@@ -2724,10 +2724,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tiberius Marcellus · `tiberius` · Rare · Legion Marshal
 - Fantasy: commanded a legion that no longer exists; remembers every name.
 - Old: Legion Wedge
-- **📜 Roll of the Lost Legion** (Names): He remembers every name. Each time another 15% of his host has fallen, he calls the roll, and the names answer: the lost legion stands in the line for 2 rounds.
-  - 3★ The enemy hears the dead answer: each roll call shakes their morale.
-  - 5★ Those given up willingly are remembered twice: sacrifices on his side count double.
-  - 6★ The roll is complete: once 30% have fallen, the legion stands for good (fallen return).
+- **📜 Roll of the Lost Legion** (Names): Whenever another 15% of his host falls, Tiberius summons part of the lost legion for 2 rounds.
+  - 3★ Each roll call lowers enemy morale.
+  - 5★ Allied sacrifices count twice toward the roll call.
+  - 6★ Once 30% of his host has fallen, permanently raise fallen troops of the legion.
 - Trigger/payoff: cumulative fallen · Payoff: temp troops ({.04})
 - Synergies and counterplay: fallen/sacrifice producers (Kullervo), temp-troop consumers (Tapio keeps half of every departing ghost) · Counterplay: a clean, low-loss fight never calls the roll
 - Value: 1★ +2.7% · 3★ +7.0% · 6★ +16.0% · horde +5.1% · archers +8.4% · warlord +7.0% · city +7.0% · second +3.2% · fires 4.13/battle
@@ -2736,10 +2736,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Lumi Aaltonen · `lumi` · Epic · First Snow
 - Fantasy: arrives with the first snow and leaves only after the thaw.
 - Old: First Snow
-- **❄ First Snow, Last Thaw** (Winter clock): She opens with the first snow. Each round it lies deeper: the enemy slows, their delays are buried longer, and her side's grow. At the thaw, everything her side was waiting for lands at once.
-  - 3★ Second winter: two rounds after the thaw, the snow falls again.
-  - 5★ Meltwater: the thaw floods their lines, and their morale falls with every round of snow.
-  - 6★ Snowbound: at depth 4 the enemy's strongest move is buried until the thaw.
+- **❄ First Snow, Last Thaw** (Winter clock): Snow deepens each round, weakening the enemy, delaying their pending effects and strengthening allied pending effects. The thaw releases every allied delayed effect together.
+  - 3★ Two rounds after the thaw, snow begins accumulating again.
+  - 5★ The thaw strikes the enemy and lowers their morale based on the number of snowy rounds.
+  - 6★ At snow depth 4, capture the enemy's strongest move until the thaw.
 - Trigger/payoff: opener; thaw when ahead, at depth 6, or hard-pressed · Payoff: all her side's pending land now + meltwater losses
 - Synergies and counterplay: the delay amplifier: Adebayo's debts, Aatu's traps, Helmi's river all grow under snow · Counterplay: anti-synergy with Marcus (he spends delays early); a fast rout ends winter before the thaw
 - Value: 1★ +4.6% · 3★ +7.0% · 6★ +9.9% · horde +6.0% · archers +7.0% · warlord +7.5% · city +7.5% · second +3.7% · fires 3/battle
@@ -2748,10 +2748,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Octavia Aureliana · `octavia` · Legendary · The Last Empress
 - Fantasy: empress of an empire that fell; she intends to found another.
 - Old: Empire Reborn
-- **🏛 The Second Empire** (Conquest): She conquers the enemy line by line. Every troop line driven below 55% of its start becomes a province and pays her a tribute for the rest of the battle, a different one for each kind of soldier.
-  - 3★ Each province levies troops: some of the enemy march under her eagle for 3 rounds.
-  - 5★ The old empire answers: once, when her host falls below half, its last legions join her, and provinces fall at 65%.
-  - 6★ Empress twice over: after 3 provinces she is crowned, and every enemy move after that pays tribute (it fires for her too, at half).
+- **🏛 The Second Empire** (Conquest): Enemy lines become provinces when reduced below 55% of starting strength. Each province grants a different permanent battlefield bonus based on its troop type.
+  - 3★ Each province recruits enemy troops for 3 rounds.
+  - 5★ Once below half strength, summon the last legions. The province threshold rises to 65%.
+  - 6★ At 3 provinces, crown her. Each subsequent enemy move also fires for her side at half strength.
 - Trigger/payoff: each enemy line below 55% of its start · Payoff: spears → guard, bows → weaken, horse → rally, engines → expose, for the rest of the battle
 - Synergies and counterplay: line hunters (Oyelaran, Kaija) carve provinces; Anastasia-style coronation contrast · Counterplay: one-line armies give one province; spreading losses delays conquest
 - Value: 1★ +3.7% · 3★ +8.4% · 6★ +13.4% · horde +2.3% · archers +3.7% · warlord +7.5% · city +7.0% · second +3.2% · fires 4/battle
@@ -2760,10 +2760,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Marcus Viator · `marcus` · Common · Road Mender
 - Fantasy: the man who paves the road under everyone else's plans.
 - Old: Paved Road
-- **🛤 Via Strata** (Hastener): Every second round he paves a mile: everything his side has waiting arrives a round sooner. With nothing on the road, he sends a supply cart that lands 3 rounds later.
-  - 3★ A paved road carries more: whatever he speeds up lands stronger.
-  - 5★ The road runs one way: each mile he paves, the enemy's delayed effects wait a round longer.
-  - 6★ Return trip: a cart that arrives early is sent out again at once.
+- **🛤 Via Strata** (Hastener): Every second round, Marcus hastens all allied delayed effects by a round. When zero effects are waiting, send a supply cart that arrives 3 rounds later.
+  - 3★ Effects hastened by Marcus land stronger.
+  - 5★ Each mile paved also delays pending enemy effects by a round.
+  - 6★ A supply cart that arrives early is immediately sent out again.
 - Trigger/payoff: rounds 2, 4, 6… · Payoff: hasten 1 (or a 3-round cart: fallen back + morale)
 - Synergies and counterplay: the delay consumers' best friend — Adebayo debts, Helmi river, Aatu traps, Cassius eagle, Lumi thaw, any faction's delayed strikes · Counterplay: nothing to hasten vs short fights; anti-synergy with Lumi, who wants delays to sit and grow
 - Value: 1★ +4.1% · 3★ +5.1% · 6★ +5.5% · horde +6.5% · archers +5.1% · warlord +6.5% · city +6.5% · second +5.5% · fires 4.17/battle
@@ -2772,10 +2772,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ayo Olorun · `ayo` · Common · Market Drummer
 - Fantasy: a drum that can say anything, mostly "keep going".
 - Old: Talking Drum
-- **🥁 Call and Response** (Chain): A move on her side calls; a move in the very next round answers, and the drum repeats both at half. Each answer adds a link. A silent round breaks the chain; an unanswered call, the drum answers alone.
-  - 3★ Keep going: the first time morale falls below 40, the drum steadies the host.
-  - 5★ The market answers too: an enemy move can answer her call (only her side's moves are repeated).
-  - 6★ The whole market joins: from the third link on, the repeats fire at full strength.
+- **🥁 Call and Response** (Chain): When allied moves come in consecutive rounds, the ordinary moves repeat at half strength with a drum strike, and the chain grows. A silent round breaks it. An unanswered call gets a drum strike alone.
+  - 3★ The first time allied morale falls below 40, restore morale.
+  - 5★ Enemy moves can answer the call. Only allied moves are repeated.
+  - 6★ From the third link onward, repeated moves fire at full strength.
 - Trigger/payoff: allied moves in consecutive rounds · Payoff: both ordinary moves again at half + a drum strike; an unanswered call gets a lone drum strike
 - Synergies and counterplay: partners whose moves land on alternating/consecutive rounds; Janus (acts every round); Valeria volleys · Counterplay: smother one link and the chain breaks
 - Value: 1★ +0.9% · 3★ +2.7% · 6★ +3.2% · horde +2.3% · archers +2.7% · warlord +2.7% · city +2.7% · second +2.3% · fires 3/battle
@@ -2784,10 +2784,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Aino Lakeside · `aino` · Common · Ice Fisher
 - Fantasy: patience at a hole in the ice; never comes home empty.
 - Old: Through the Ice
-- **🎣 Hole in the Ice** (Patience): Every quiet round (her host loses little, or less than the enemy) puts a fish on the line, up to 5. When a round goes badly, she hauls the catch: fallen soldiers come back, more for every fish.
-  - 3★ The ice cracks under the enemy at the haul: their attack falls next round.
-  - 5★ A round where the enemy loses heavily hooks two fish.
-  - 6★ Never home empty: her first haul counts at least 3 fish.
+- **🎣 Hole in the Ice** (Patience): Quiet rounds add fish, up to 5. After a heavy allied round, spend the catch to raise fallen troops, with more fish raising more troops.
+  - 3★ Collecting the catch weakens the enemy next round.
+  - 5★ Heavy enemy losses add two fish.
+  - 6★ The first haul counts at least 3 fish.
 - Trigger/payoff: rounds where she loses little (or less than the enemy) add fish (max 5); a round costing {.06}+ hauls · Payoff: fallen return, more per fish
 - Synergies and counterplay: guards and damage-reduction partners (Oduya, Romulia walls, Folake) keep rounds quiet; Kayode turns each haul into a homecoming · Counterplay: a fast, brutal opener hits before any fish bite
 - Value: 1★ +3.2% · 3★ +9.4% · 6★ +15.0% · horde +7.9% · archers +11.4% · warlord +12.4% · city +8.9% · second +6.5% · fires 5.33/battle
@@ -2796,10 +2796,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Flavia Nightwatch · `flavia` · Common · Watch Captain
 - Fantasy: the city sleeps soundly because she does not.
 - Old: Night Watch
-- **🔔 Curfew Bell** (Curfew): The bell rings at the enemy's first move, and curfew follows every move they make: for 2 rounds, their moves are held indoors. Timed moves that miss their hour are lost.
-  - 3★ Patrols: each move the curfew holds pays her watch a strike.
-  - 5★ Lanterns out: each held move costs its owners morale and leaves a mark on them.
-  - 6★ The city sleeps soundly: at the start, her watch holds their strongest move for 2 rounds.
+- **🔔 Curfew Bell** (Curfew): Each enemy move begins a two-round curfew that holds subsequent enemy moves. Timed moves held past their due round are lost.
+  - 3★ Each move held by curfew triggers a strike.
+  - 5★ Each held move lowers enemy morale and adds a mark.
+  - 6★ At battle start, hold their strongest move for 2 rounds.
 - Trigger/payoff: any enemy move · Payoff: up to 2 due moves held per curfew round; a quiet curfew round sends out patrols (strike + mark)
 - Synergies and counterplay: forces enemies to alternate; strong vs warlords and timed-move kits; marks for spenders · Counterplay: spread moves 3 rounds apart; conditional moves fired outside curfew
 - Value: 1★ +2.7% · 3★ +4.6% · 6★ +9.4% · horde +7.0% · archers +2.7% · warlord +2.3% · city +4.6% · second +2.7% · fires 4.08/battle
@@ -2808,10 +2808,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tunde Ironsmith · `tunde` · Common · Village Smith
 - Fantasy: shoes horses, mends ploughs, builds a ram when the village needs one.
 - Old: Smith's Ram
-- **🔨 The Village Ram** (Salvage): Every soldier who falls leaves timber and iron. Each 3.5% of his host fallen is a plank; at 4 planks he swings a ram into the enemy, twice as hard against walls.
-  - 3★ His engines salvage too: with siege in the host, a plank is added every 2 rounds.
-  - 5★ Each ram leaves a frame behind: the next one needs a plank fewer.
-  - 6★ Against a city, the first ram breaks the gate: the garrison's best move is held for the rest of the battle.
+- **🔨 The Village Ram** (Salvage): Every 3.5% of his host lost provides a plank. At 4 planks, Tunde builds a ram that strikes the enemy, dealing double damage against cities.
+  - 3★ With siege in his host, add a plank every 2 rounds.
+  - 5★ Each ram reduces the next ram's plank requirement by one.
+  - 6★ Against a city, the first ram breaks the gate and permanently captures the garrison's strongest move.
 - Trigger/payoff: every 3.5% of his host fallen = a plank · Payoff: ram kills {.04} of the enemy, double vs a city
 - Synergies and counterplay: fallen producers — Kullervo's sacrifices, any blood-pact kit; city sieges · Counterplay: a host that does not bleed builds nothing; raises don't refund planks
 - Value: 1★ +7.5% · 3★ +10.9% · 6★ +17.0% · horde +10.9% · archers +10.9% · warlord +9.9% · city +24.7% · second +6.0% · fires 6/battle
@@ -2820,10 +2820,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Lucia Lanterna · `lucia` · Uncommon · Lantern Bearer
 - Fantasy: a lantern that has never gone out; ghosts and marauders avoid it.
 - Old: Lantern Light
-- **🏮 The Lantern Never Fails** (Ward): Every enemy move is made in her light and leaves them exposed. Ghosts and borrowed soldiers cannot stand in it: the enemy's temporary troops wither each round.
-  - 3★ Caught in the light: each revealed move also costs its owners a little morale.
-  - 5★ What the light shows stays marked: each revealed move leaves a mark on the enemy.
-  - 6★ Ghosts walk with her: enemy temporary troops she withers come back as hers for 2 rounds.
+- **🏮 The Lantern Never Fails** (Ward): Each enemy move exposes the enemy host. Enemy temporary troops lose a share of their number each round.
+  - 3★ Each enemy move also lowers enemy morale.
+  - 5★ Each enemy move also places a mark.
+  - 6★ Enemy temporary troops lost to her ward join her side for 2 rounds.
 - Trigger/payoff: each enemy move (once a round); enemy temporary troops on the field · Payoff: expose 2 rounds; a quarter of enemy temp troops killed each round
 - Synergies and counterplay: hard counter to summoners, turncoat makers and necromancers in PvP; feeds expose-lovers and mark spenders · Counterplay: enemies with few moves and no summons barely notice her
 - Value: 1★ +2.7% · 3★ +3.7% · 6★ +5.1% · horde +4.6% · archers +2.7% · warlord +2.3% · city +4.6% · second +2.3% · fires 3/battle
@@ -2832,10 +2832,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kalle Birchbark · `kalle` · Uncommon · Woodsman of the North Lakes
 - Fantasy: misses about as often as the sun does.
 - Old: Birchbark Bow
-- **🏹 Sunrise Notches** (Marks): Every sunrise he notches a mark on the enemy. Whenever anyone spends marks, he looses a follow-up shot. Left alone, six marks become his own volley.
-  - 3★ Rounds the enemy makes a move, he notches twice.
-  - 5★ A follow-up for 3 or more spent marks pins their largest line: it takes the shot twice.
-  - 6★ Sunrise counts blows: every strike his side lands notches a mark too (up to 2 a round).
+- **🏹 Sunrise Notches** (Marks): Kalle places a mark each round and fires a follow-up shot whenever marks are spent. At six unspent marks, he spends some on his own volley.
+  - 3★ Place two marks in rounds when the enemy moves.
+  - 5★ A follow-up triggered by 3 or more spent marks strikes their largest line twice.
+  - 6★ Allied strikes also place marks, up to 2 per round.
 - Trigger/payoff: every round; marks dropping (spent by any kit) · Payoff: follow-up shot sized to the spend; at 6 unspent marks his own volley
 - Synergies and counterplay: the mark battery for executioners (Yewande, Oyelaran, other factions' spenders) — and he rewards them for spending · Counterplay: none of his own, but the volley is slow without a spender
 - Value: 1★ +1.4% · 3★ +3.2% · 6★ +3.7% · horde +4.1% · archers +2.3% · warlord +2.3% · city +3.2% · second +1.8% · fires 2/battle
@@ -2844,10 +2844,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Adaeze Kolawole · `adaeze` · Uncommon · Caravan Captain
 - Fantasy: turns the caravan into a cavalry charge.
 - Old: Caravan Gallop
-- **🛞 Wagons to Lances** (Laager): The battle opens with the caravan circled: her host takes less damage. The circle breaks after 3 rounds or when the enemy makes a move, and the wagons roll out as a charge, harder for every round it held.
-  - 3★ The charge runs down their bows first.
-  - 5★ A guard move from her side holds the circle a round longer (up to 5).
-  - 6★ Burn the wagons: the charge spends 2% of her own host as fire-wagons and lands twice as hard.
+- **🛞 Wagons to Lances** (Laager): Adaeze begins in a protective wagon circle. After 3 rounds or an enemy move, the circle opens and charges, dealing more damage the longer it held.
+  - 3★ The charge targets enemy archers first.
+  - 5★ Each allied guard move extends the circle by a round, up to 5.
+  - 6★ The charge sacrifices 2% of her host and deals double damage.
 - Trigger/payoff: opener; breaks after 3 rounds or on an enemy move · Payoff: strike scaled by rounds held
 - Synergies and counterplay: opener for re-firers (Anastasia re-circles her); guard-move partners · Counterplay: an early enemy move cuts the circle short (the charge is small)
 - Value: 1★ +3.7% · 3★ +5.1% · 6★ +7.0% · horde +5.5% · archers +5.1% · warlord +7.0% · city +5.1% · second +3.2% · fires 2/battle
@@ -2856,10 +2856,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Gaius Ferrum · `gaius` · Uncommon · Retired Centurion
 - Fantasy: retired three times; keeps being asked back.
 - Old: Testudo
-- **🐢 Asked Back Again** (Comeback): Gaius starts the battle retired. When the line is in trouble (a heavy round or wavering morale), he is asked back: the tortoise forms for 2 rounds and the host steadies. Then he retires again. Three times at most.
-  - 3★ Old comrades come with him: a few veterans join for 2 rounds.
-  - 5★ The third return is the last: he stays, and every heavy round after it is answered by the tortoise with a counter-blow.
-  - 6★ While he is back, the enemy's strongest move is held.
+- **🐢 Asked Back Again** (Comeback): After heavy allied losses or wavering morale, Gaius returns to command for 2 rounds, raising morale and reducing damage taken. Up to three returns per battle.
+  - 3★ Each return summons veterans for 2 rounds.
+  - 5★ Remain in command after the third return. Each subsequent heavy round triggers a counter-strike.
+  - 6★ While he is in command, capture the enemy's strongest move.
 - Trigger/payoff: a round costing {.07}+ or morale below 55; at most 3 returns · Payoff: guard 2 rounds, morale up
 - Synergies and counterplay: a natural fit for swingy, losing-early kits (Anastasia's below-half, Dayo's stake); morale-break partners · Counterplay: a slow grind that never trips the alarm gets no Gaius
 - Value: 1★ +6.0% · 3★ +10.4% · 6★ +16.0% · horde +10.4% · archers +10.4% · warlord +11.4% · city +9.9% · second +7.5% · fires 2.77/battle
@@ -2868,10 +2868,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Yemisi Adebola · `yemisi` · Uncommon · Herb Seller
 - Fantasy: bitter leaf tastes awful and works every time.
 - Old: Bitter Leaf
-- **🌿 Ewuro Draught** (Morale): When her host's morale drops sharply in a round, she doses it with bitter leaf: most of the drop comes back and a few wounded return, but the taste costs the host some attack that round.
-  - 3★ Bitter for them too: each dose is thrown at the enemy as well, and their attack falls for a round.
-  - 5★ She spits it back: the enemy loses the morale she restores.
-  - 6★ It works every time: once, when the host would rout, a dose stops it.
+- **🌿 Ewuro Draught** (Morale): A sharp allied morale drop triggers a bitter-leaf dose, restoring morale and raising fallen troops at the cost of reduced attack that round.
+  - 3★ Each dose also weakens the enemy for a round.
+  - 5★ Each dose lowers enemy morale by the amount restored to her host.
+  - 6★ Once, a dose prevents an allied rout.
 - Trigger/payoff: morale drop of 12+ in a round · Payoff: half the drop restored, small raise; attack −6% that round
 - Synergies and counterplay: morale-sacrifice kits (Ayomide spending morale, Cassius's falling eagle), hexed armies · Counterplay: steady, small losses never trigger her; the attack penalty can cost a close round
 - Value: 1★ +4.6% · 3★ +7.0% · 6★ +20.8% · horde +3.2% · archers +5.1% · warlord +6.0% · city +7.0% · second +7.0% · fires 4/battle
@@ -2880,10 +2880,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Aatu Snowfox · `aatu` · Uncommon · Trapper
 - Fantasy: a trap line a hundred miles long; marauders keep walking into it.
 - Old: Snare Line
-- **🪤 Hundred-Mile Trapline** (Traps): He sets snares along the enemy's path, one every 2 rounds (3 at most). A trap springs late on its own, but springs the next round whenever the enemy has a good round against him.
+- **🪤 Hundred-Mile Trapline** (Traps): Every 2 rounds, Aatu sets a trap, up to 3. Traps spring after a delay, or earlier when the enemy wins a round.
   - 3★ A sprung trap marks the enemy twice.
-  - 5★ An enemy move walks into a trap too.
-  - 6★ Snared: a sprung trap also holds the enemy's strongest move for 2 rounds.
+  - 5★ Enemy moves also trigger traps.
+  - 6★ Each sprung trap captures the enemy's strongest move for 2 rounds.
 - Trigger/payoff: the enemy out-kills him in a round · Payoff: losses + snare (attack down)
 - Synergies and counterplay: traps are real pending effects — Marcus hastens, amplifiers grow them; anti-momentum vs burst enemies · Counterplay: an enemy that never wins a round never trips them before round 7
 - Value: 1★ +5.5% · 3★ +7.5% · 6★ +12.9% · horde +11.9% · archers +6.5% · warlord +3.7% · city +9.4% · second +4.6% · fires 3.67/battle
@@ -2892,10 +2892,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cassius Aquila · `cassius` · Uncommon · Eagle Bearer
 - Fantasy: lost the eagle once; went back for it alone.
 - Old: The Eagle
-- **🦅 The Eagle Falls** (Standard): When the line takes a heavy round, the eagle falls and morale drops. Two rounds later he brings it back alone: morale surges, the host strikes, and it cannot rout that round.
-  - 3★ Around the recovered eagle, the fallen get back up.
-  - 5★ If the eagle has not fallen by round 6, he plants it: the host cannot rout once.
-  - 6★ The legion fights for it: every strike his side lands while the eagle is down makes the recovery louder (+5 morale each).
+- **🦅 The Eagle Falls** (Standard): A heavy allied round drops the eagle and lowers morale. Two rounds later, recover it, restore morale, strike the enemy and prevent a rout that round.
+  - 3★ Recovering the eagle also raises fallen troops.
+  - 5★ If the eagle remains standing in round 6, grant one instance of rout prevention.
+  - 6★ Each allied strike while the eagle is down adds +5 morale to its recovery.
 - Trigger/payoff: a round costing {.06}+ · Payoff: −12 morale, then +35, a strike and a rout guard
 - Synergies and counterplay: the recovery is a pending effect (Marcus hastens it); morale consumers (Ayomide) feast on the surge; Yemisi doses the fall · Counterplay: the 2-round gap is a window to push a rout
 - Value: 1★ +2.7% · 3★ +5.1% · 6★ +5.5% · horde +5.5% · archers +5.1% · warlord +5.5% · city +5.5% · second +4.6% · fires 2/battle
@@ -2904,10 +2904,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Folake Ogunleye · `folake` · Rare · Iron Priestess
 - Fantasy: shields she blesses do not crack.
 - Old: Iron Oath
-- **🛡 Iron Does Not Bend** (Spear ward): Her blessed spearmen take every blow as if the enemy had no boosts at all. The strength they turn aside heats the iron; when it glows, she quenches it on the enemy.
-  - 3★ The blessing also covers whichever line lost most last round.
-  - 5★ Cold iron for the fallen: each quench raises spearmen who fell (a third of the heat).
-  - 6★ The iron answers: an enemy move fired while the iron glows fires for her side too, at half.
+- **🛡 Iron Does Not Bend** (Spear ward): Folake's spears ignore enemy attack bonuses. The additional damage they would have taken accumulates as heat, which is released onto the enemy.
+  - 3★ Also protect the allied line that lost the most troops last round.
+  - 5★ Each quench raises fallen spears equal to a third of its heat.
+  - 6★ While the iron glows, enemy moves also fire for her side at half strength.
 - Trigger/payoff: any enemy attack boost (rallies, bursts, signature strikes) · Payoff: spear losses as if unboosted; quench at 2% of her host stored
 - Synergies and counterplay: spear-heavy armies; the hard counter to rally/burst-stacking enemies · Counterplay: hexes and plain numbers, not boosts; archer-heavy foes hit other lines
 - Value: 1★ +5.1% · 3★ +8.9% · 6★ +11.4% · horde +12.9% · archers +3.2% · warlord +5.5% · city +6.5% · second +5.5% · fires 3/battle
@@ -2916,10 +2916,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ilmari Forgeborn · `ilmari` · Rare · Smith of the Sky Lid
 - Fantasy: says he forged the lid of the sky; nobody can prove he did not.
 - Old: Hammered Sky
-- **⚒ The Bronze Company** (Forge): Two rounds at the anvil, then he sends out a company of bronze soldiers cast to beat the enemy's largest line. The bronze never leaves on its own; it stands until it is broken.
-  - 3★ Recast: when their largest line changes, he casts a second company against the new one.
-  - 5★ Hot bronze: every enemy move made while the forge burns adds metal to the company.
-  - 6★ The Sky Lid: once the bronze has stood 3 rounds, their two strongest moves are held for 3 rounds.
+- **⚒ The Bronze Company** (Forge): After two rounds of forging, Ilmari summons a bronze company that counters the enemy's largest line. The company remains until destroyed.
+  - 3★ When the enemy's largest line changes, summon a second company to counter it.
+  - 5★ Each enemy move while forging adds strength to the company.
+  - 6★ After the company survives 3 rounds, capture the enemy's two strongest moves for 3 rounds.
 - Trigger/payoff: round 3 · Payoff: a permanent summoned company ({.06}) countering their main line (spears if he fields none of it)
 - Synergies and counterplay: Tapio (keeps what falls of it), sacrificers who spend temp troops, mixed armies that field every line · Counterplay: kill the bronze; balanced enemies blunt the counter
 - Value: 1★ +2.7% · 3★ +3.2% · 6★ +5.5% · horde +3.7% · archers +4.1% · warlord +2.7% · city +3.2% · second +1.4% · fires 1/battle
@@ -2928,10 +2928,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Valeria Swiftstep · `valeria` · Rare · Skirmish Tribune
 - Fantasy: every javelin thrown before the enemy draws a sword.
 - Old: Javelin Storm
-- **🗡 Pila Before Swords** (Openers): Javelins fly before the lines meet. Every opening move on her side is followed by a volley of her javelins, so the more openers in the army, the more volleys.
-  - 3★ If the enemy has made no move by round 2, she throws again.
-  - 5★ Re-armed: the first time the enemy falls below 60%, her opening volley is thrown again.
-  - 6★ Javelins stick in the shields: every volley leaves the enemy taking more damage for 2 rounds.
+- **🗡 Pila Before Swords** (Openers): Valeria opens with a javelin volley. Every other allied opening move, including repeated openers, triggers another volley.
+  - 3★ Fire another volley in round 2 if the enemy has yet to move.
+  - 5★ The first time the enemy falls below 60% strength, repeat her opening volley.
+  - 6★ Each volley exposes the enemy for 2 rounds.
 - Trigger/payoff: allied opening moves · Payoff: direct losses per volley
 - Synergies and counterplay: Anastasia (re-fired openers = 9 volleys in one test battle), Lavinia/Adaeze/Romulia openers, opener-heavy talent builds · Counterplay: opener smothers; volleys stop mattering after round 2
 - Value: 1★ +4.1% · 3★ +5.5% · 6★ +10.9% · horde +5.1% · archers +5.1% · warlord +7.5% · city +5.1% · second +3.2% · fires 2/battle
@@ -2940,10 +2940,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Dayo Akinola · `dayo` · Rare · Merchant Prince
 - Fantasy: turned one donkey into the biggest trading house in the south.
 - Old: Merchant's Train
-- **🫏 One Donkey** (Investment): He stakes the opening rounds: his host fights a little weaker while one donkey goes to market. Every round the trade doubles. He cashes out when the battle turns, and the bigger the house, the bigger the blow.
-  - 3★ Losing when he cashes out, half the house buys back the fallen.
-  - 5★ Every signature move of his partner buys another donkey.
-  - 6★ He always reinvests: after a cash-out, half the house stays in trade.
+- **🫏 One Donkey** (Investment): Dayo trades attack during the opening rounds for an investment that doubles each round. When he collects it, its value determines the strength of his strike.
+  - 3★ If behind when collecting the investment, spend half its value raising fallen troops.
+  - 5★ Each partner signature move adds another donkey to the investment.
+  - 6★ After collecting the investment, retain half its value for another trade.
 - Trigger/payoff: cash-out at his host below half, enemy below 45%, or 16 donkeys · Payoff: a strike sized to the house
 - Synergies and counterplay: guard partners who survive the weak opening (Oduya, Gaius); long fights; Kullervo's fury pairs with a late cash-out · Counterplay: a crushing opener exploits the stake; an early cash-out is small
 - Value: 1★ +0.5% · 3★ +2.7% · 6★ +12.4% · horde +3.7% · archers +3.2% · warlord +3.7% · city +3.2% · second +2.7% · fires 2/battle
@@ -2952,10 +2952,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kaija Northwind · `kaija` · Rare · Reindeer Rider
 - Fantasy: rides a reindeer faster than most riders ride horses.
 - Old: North Wind
-- **🦌 Running with the Herd** (Strikes): Every strike her side lands and every round it wins draws another reindeer into the run. At 4 the herd stampedes through the enemy's bowmen.
-  - 3★ The herd keeps running: half of it stays after a stampede.
-  - 5★ A bad round scatters the herd around her host: 2 reindeer become a guard.
-  - 6★ Northwind: the herd splits, and each stampede also runs through a second enemy line.
+- **🦌 Running with the Herd** (Strikes): Allied strikes and won rounds grow Kaija's herd. At 4 reindeer, the herd stampedes through enemy archers or their largest line.
+  - 3★ Retain half the herd after a stampede.
+  - 5★ A heavy allied round spends 2 reindeer on a guard boon.
+  - 6★ Each stampede also strikes a second enemy line.
 - Trigger/payoff: allied strikes, burst moves, rounds won · Payoff: losses on their archers (or biggest line)
 - Synergies and counterplay: strike producers (Janus faces forward, Valeria volleys, Kullervo's sword); anti-archer · Counterplay: a losing stretch with no strikes starves the herd
 - Value: 1★ +1.4% · 3★ +2.7% · 6★ +7.0% · horde +2.7% · archers +3.7% · warlord +3.7% · city +3.2% · second +1.4% · fires 6.8/battle
@@ -2964,10 +2964,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Septimus Lex · `septimus` · Rare · Military Jurist
 - Fantasy: wrote the rules of war; has amended them only twice.
 - Old: By the Book
-- **⚖ Articles of War** (Ruling): He outlaws the kind of move the enemy will reach for first. Each time they break the article, the ruling cancels it with the opposite. He may amend the article twice, when they lean on another kind of move.
-  - 3★ Every violation is fined: a mark on the enemy and a little of their nerve.
-  - 5★ Sentenced: on the third violation, the guilty move is held for the rest of the battle.
-  - 6★ The verdict is read: every ruling also lands as losses on them 2 rounds later.
+- **⚖ Articles of War** (Ruling): Septimus outlaws the type of the enemy's first timed move. Each violation cancels the move with an opposing effect and inflicts losses. He can change the article twice.
+  - 3★ Each violation marks the enemy and lowers their morale.
+  - 5★ The third violation permanently captures the offending move.
+  - 6★ Each ruling also inflicts delayed enemy losses 2 rounds later.
 - Trigger/payoff: enemy move of the outlawed kind · Payoff: rally→weaken, guard→expose, burst→its dead rise, curse→cleanse + curse back
 - Synergies and counterplay: hard counter to warlords and players with move-heavy kits; marks for spenders · Counterplay: varied enemies spread their moves across kinds; amendments only follow kinds used twice
 - Value: 1★ +2.3% · 3★ +3.7% · 6★ +5.5% · horde +3.2% · archers +3.2% · warlord +6.0% · city +7.5% · second +1.8% · fires 2/battle
@@ -2976,10 +2976,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Oyelaran Ironhorn · `oyelaran` · Rare · Hunter of the Great Herd
 - Fantasy: hunts the great herds; camps are smaller and slower when he is done.
 - Old: Ironhorn
-- **🐃 Stampede of the Great Herd** (Spill): He drives the enemy's largest line as a herd. Every second round it stampedes into their next-largest line: the bigger the herd is next to it, the worse the trampling. Marks on the enemy goad it.
-  - 3★ The trampled line falls into disorder: enemy attack drops next round.
-  - 5★ A herd twice the size of the next line stampedes every round.
-  - 6★ The last of the herd: a line below 20% of its start is driven off the field.
+- **🐃 Stampede of the Great Herd** (Spill): Every second round, the enemy's largest line tramples its second-largest. Damage grows with the size difference and with spent marks.
+  - 3★ Each trampling weakens the enemy next round.
+  - 5★ If the largest line is twice the size of the second-largest, trample every round.
+  - 6★ Drive off a line when it falls below 20% of its starting strength.
 - Trigger/payoff: every 2 rounds (every round at 5★ if the herd is twice the next line) · Payoff: losses on the second line × size ratio (to 3×), +marks spent
 - Synergies and counterplay: horde counter; Kalle's marks; Octavia (stampedes carve provinces) · Counterplay: balanced armies keep the ratio near 1
 - Value: 1★ +2.7% · 3★ +7.9% · 6★ +10.4% · horde +12.9% · archers +10.9% · warlord +8.4% · city +8.4% · second +4.1% · fires 4/battle
@@ -2988,10 +2988,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Helmi Pearlriver · `helmi` · Rare · River Healer
 - Fantasy: the river carries her song to every wounded soldier.
 - Old: River Song
-- **🌊 The River Takes Their Dead** (Current): The river carries the enemy's dead. Every 5% of their host that falls becomes a current: their waiting effects are pushed downstream, or the current drags at their feet. Each current grows her song.
-  - 3★ Every third current the song rises: her host gains morale and a few wounded come off the riverbank.
-  - 5★ Undertow: each current pulls a share of the enemy's temporary troops under.
-  - 6★ Flood: at the sixth current the river bursts on them, and every effect they have waiting is pushed 2 rounds.
+- **🌊 The River Takes Their Dead** (Current): Every 5% of enemy strength lost creates a current. Each current delays enemy pending effects or weakens the enemy, and strengthens Helmi's song.
+  - 3★ Every third current raises allied morale and some fallen troops.
+  - 5★ Each current inflicts losses on enemy temporary troops.
+  - 6★ The sixth current strikes the enemy and delays all their pending effects by 2 rounds.
 - Trigger/payoff: enemy fallen · Payoff: delayFoe 1, else weaken (growing with the song)
 - Synergies and counterplay: damage dealers feed her; anti-delay vs Adebayo-like enemies; long fights · Counterplay: delayFoe cap (3 per effect); a host that never kills never flows
 - Value: 1★ +3.7% · 3★ +12.9% · 6★ +18.1% · horde +11.9% · archers +13.4% · warlord +12.4% · city +11.9% · second +9.9% · fires 16.77/battle
@@ -3000,10 +3000,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Aurelius Severus · `aurelius` · Epic · Legate of the Wandering Legion
 - Fantasy: gives one order, and the legion moves as one.
 - Old: The Legate's Order
-- **🦅 One Order** (Unison): For three rounds he watches every move his side makes. On the fourth he gives one order, and every one of those moves fires again, all at once.
-  - 3★ The Order binds the enemy too: one of their moves is held 2 rounds for every two moves in it.
-  - 5★ The legion moves twice: an Order of 4 or more moves is given again 2 rounds later.
-  - 6★ His partner's signature moves are written into the Order as well.
+- **🦅 One Order** (Unison): Aurelius records allied ordinary moves during the first three rounds. In round 4, all recorded moves fire again together.
+  - 3★ Capture one enemy move for 2 rounds per two moves in the Order.
+  - 5★ An Order containing 4 or more moves repeats 2 rounds later.
+  - 6★ Include partner signature moves in the Order.
 - Trigger/payoff: round 4 · Payoff: every recorded ordinary move fires again, plus a strike per move
 - Synergies and counterplay: move-heavy partners and talent builds; Anastasia-style re-firers before round 4 · Counterplay: smother early moves, or end the battle before round 4
 - Value: 1★ +1.8% · 3★ +2.3% · 6★ +3.2% · horde +3.2% · archers +3.2% · warlord +2.7% · city +2.7% · second +1.4% · fires 1/battle
@@ -3012,10 +3012,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Yewande Thunderqueen · `yewande` · Epic · Priestess of the Storm God
 - Fantasy: the storm god speaks through her; he says things like "now".
 - Old: Storm God's Wrath
-- **⚡ He Says Now** (Storm): The storm gathers every round. The moment the enemy makes a move under a charged sky, lightning answers it, harder the longer it gathered. If they never move, the storm breaks on its own.
-  - 3★ Lightning finds the marked: each bolt spends up to 3 marks for more and leaves one behind.
-  - 5★ She conducts for her partner: their signature moves also call the bolt.
-  - 6★ The storm does not break: after a bolt, half the charge remains.
+- **⚡ The Gathering Storm** (Storm): Storm charge accumulates each round. An enemy move releases a lightning strike if enough charge has gathered. At full charge, the strike releases automatically.
+  - 3★ Each bolt spends up to 3 marks to increase damage, then places one mark.
+  - 5★ Partner signature moves also trigger the bolt.
+  - 6★ Retain half the stored charge after each bolt.
 - Trigger/payoff: any enemy move at charge 2+; at charge 6 it breaks anyway · Payoff: losses scaled by charge
 - Synergies and counterplay: Kalle's marks; enemies with many moves; partners who act at the right moment · Counterplay: the enemy can bait an early, small bolt
 - Value: 1★ +3.2% · 3★ +4.1% · 6★ +6.0% · horde +4.6% · archers +2.3% · warlord +4.1% · city +4.6% · second +2.7% · fires 3/battle
@@ -3024,10 +3024,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Väinö Runesinger · `vaino` · Epic · Eternal Singer
 - Fantasy: sang the world into being, he says; sings his enemies into the swamp.
 - Old: Sung into the Ground
-- **🎶 Sung into the Swamp** (Verses): He sings a verse every round and the song grows: the enemy sinks deeper, weaker and then more exposed. The seventh verse sings them into the swamp. A smothered verse breaks the song and it starts again.
-  - 3★ His partner's signature moves add a verse.
-  - 5★ Past the fourth verse, the song cannot be smothered.
-  - 6★ The drowned rise singing: verse 7 also turns some of the enemy to his side for 3 rounds.
+- **🎶 Sung into the Swamp** (Verses): Väinö sings a verse each round, progressively weakening and exposing the enemy. The seventh verse strikes. Smothering a verse resets the song.
+  - 3★ Partner signature moves add a verse.
+  - 5★ After the fourth verse, the song is immune to smothering.
+  - 6★ Verse 7 also recruits enemy troops for 3 rounds.
 - Trigger/payoff: every round · Payoff: growing weaken, then expose; verse 7 losses + morale
 - Synergies and counterplay: long battles, partners who act often (verses skip ahead) · Counterplay: any smother resets the song to verse 1
 - Value: 1★ +5.5% · 3★ +6.5% · 6★ +8.9% · horde +7.5% · archers +7.0% · warlord +7.5% · city +7.5% · second +4.1% · fires 9.82/battle
@@ -3036,10 +3036,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Lavinia Corvina · `lavinia` · Epic · Raven of the Legion
 - Fantasy: the enemy finds the stores gone before the alarm.
 - Old: Raven's Raid
-- **🪶 Raid on the Supply Train** (Stores): Her riders raid the supply train for the move they need next (or their best, every third round). While it sits in her stores, they go hungrier, unless they kill twice what she does in a round.
-  - 3★ The stores feed her riders: each round a move is held, a few of her fallen return.
-  - 5★ Before the alarm: at the start of the battle she takes their opening move.
-  - 6★ Burn the stores: a move held the full 3 rounds is burned for the rest of the battle.
+- **🪶 Raid on the Supply Train** (Stores): Lavinia captures the enemy's next timed move, or their strongest move every third round. Each round of captivity weakens the enemy. A sufficiently strong enemy round frees it.
+  - 3★ Each round a move is held, raise some allied fallen.
+  - 5★ At battle start, capture the enemy's opening move.
+  - 6★ A move held for the full 3 rounds remains captured for the battle.
 - Trigger/payoff: a foreseen move or the 3-round raid · Payoff: the move held; growing enemy attack loss while held. A round where they kill twice what she does lets them retake it
 - Synergies and counterplay: Valeria (her opener), Flavia (both choke enemy tempo), long fights · Counterplay: one crushing round frees the stores
 - Value: 1★ +4.6% · 3★ +7.5% · 6★ +13.9% · horde +10.9% · archers +5.1% · warlord +8.9% · city +6.5% · second +6.5% · fires 10.15/battle
@@ -3048,10 +3048,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Oduya Gatekeeper · `oduya` · Epic · Keeper of the Seven Gates
 - Fantasy: keeps the seven gates of the wandering city; all seven have held.
 - Old: Seven Gates
-- **🚪 Keeper's Seven** (Layers): The enemy must get through his gates one at a time. While a gate stands his host takes less damage. A gate breaks on a heavy round and takes its toll on the enemy; a gate that holds 3 rounds is sealed for good.
-  - 3★ Two more gates: Echoes (their own move turned back) and Bones (the fallen rise).
-  - 5★ The seventh gate: the host cannot break once, nor be wiped out for 3 rounds.
-  - 6★ All seven have held: a sealed gate pays its toll too.
+- **🚪 The Seven Gates** (Layers): Each gate reduces allied losses while standing. Heavy allied losses break a gate and trigger its effect. A gate that survives 3 rounds is permanently sealed.
+  - 3★ Add the Gates of Echoes, which reflects an enemy move, and Bones, which raises fallen troops.
+  - 5★ The seventh gate prevents one rout and protects against annihilation for 3 rounds.
+  - 6★ Sealing a gate also triggers its effect.
 - Trigger/payoff: a round of {.05}+ breaks the current gate; 3 quiet rounds seal it · Payoff: tolls — Bronze weaken, Thorns expose, Silence smother, Chains capture, Echoes their own move back, Bones raise, Last Gate no rout + hold
 - Synergies and counterplay: Aino (quiet rounds), Dayo (survive the stake), Ayomide (morale safe behind gates) · Counterplay: steady small damage seals gates without tolls; burst breaks them in order
 - Value: 1★ +7.0% · 3★ +10.9% · 6★ +12.9% · horde +12.9% · archers +11.4% · warlord +9.9% · city +10.9% · second +7.9% · fires 6/battle
@@ -3060,10 +3060,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Louhi Frostmother · `louhi` · Epic · Mistress of the Northland
 - Fantasy: her winters have broken more sieges than any army.
 - Old: Northland Frost
-- **🧊 The Long Winter** (Attrition): Her winters break sieges. Her host never tires, while from round 4 the cold bites the enemy harder every round. The longer the battle, the worse it gets for them.
-  - 3★ Frozen engines: every enemy move adds frost, and the cold bites harder.
-  - 5★ The hall of the North: from round 8, her host cannot rout once.
-  - 6★ The frost shatters: when the enemy falls below 35%, every frost they carry breaks them.
+- **🧊 The Long Winter** (Attrition): Louhi's host ignores fatigue. From round 4, enemy attack falls further each round as winter deepens.
+  - 3★ Each enemy move adds frost, increasing the cold's strength.
+  - 5★ From round 8, prevent one allied rout.
+  - 6★ Below 35% enemy strength, spend all accumulated frost on the enemy.
 - Trigger/payoff: round 4 onward · Payoff: growing enemy attack loss
 - Synergies and counterplay: long-battle kits (Helmi, Vaino, Oduya, Kullervo); deliberate anti-synergy with burst-and-done partners · Counterplay: short, sharp fights
 - Value: 1★ +3.2% · 3★ +5.1% · 6★ +7.5% · horde +5.5% · archers +4.6% · warlord +5.1% · city +4.1% · second +2.3% · fires 1/battle
@@ -3072,10 +3072,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kayode Joybringer · `kayode` · Epic · Hero of the Returning Road
 - Fantasy: "he brings joy home" — and soldiers.
 - Old: Joy Returns
-- **🏠 Joy Comes Home** (Homecoming): Whenever anyone on his side brings soldiers back, they come home with joy: morale rises and the line strikes harder. Once, when his host falls below 70%, he rides back for the stragglers himself.
-  - 3★ Joy is a weapon: every homecoming shakes the enemy.
-  - 5★ The road goes both ways: when the enemy brings its fallen back, some of them come home to him instead.
-  - 6★ A joyful host wins: if his morale is full while the enemy's is broken and their host is under half, they yield.
+- **🏠 Joy Comes Home** (Homecoming): Each allied return of fallen troops raises morale and grants attack. Once below 70% strength, Kayode returns additional fallen troops himself.
+  - 3★ Each return of fallen troops also lowers enemy morale.
+  - 5★ When the enemy raises fallen troops, recruit some of them instead.
+  - 6★ If allied morale is full, enemy morale is broken and enemy strength is below half, the enemy yields.
 - Trigger/payoff: allied raise events / mend moves; his own ride-back below 70% · Payoff: +6 morale, attack up 2 rounds
 - Synergies and counterplay: the raise consumer — Helmi, Aino, Yemisi, Ayomide (gold→raise→joy→gold loop), any healer · Counterplay: no healers, few homecomings
 - Value: 1★ +5.1% · 3★ +6.0% · 6★ +7.5% · horde +5.5% · archers +6.0% · warlord +5.5% · city +5.1% · second +4.6% · fires 4/battle
@@ -3084,10 +3084,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Romulia Wolfnursed · `romulia` · Legendary · Founder of the Wandering City
 - Fantasy: raised by wolves; founded a city on a hill; the wolves still visit.
 - Old: The Founding
-- **🐺 The Furrow and the Wolves** (Founding): She ploughs the line of the walls. Each steady round lays a course of stone; a heavy round breaches it, and the wolves come through for her. The first enemy move over a finished wall is punished.
-  - 3★ The wolves howl: each pack shakes the enemy and marks them.
-  - 5★ The city on the hill: at 6 courses the city is founded; a breach costs only 1 course, and the founding round takes no losses.
-  - 6★ The wolves carry the wounded home: every breach raises the fallen.
+- **🐺 The Furrow and the Wolves** (Founding): Quiet rounds build protective wall courses. Heavy allied losses break courses and summon wolves. A completed wall punishes the next enemy move.
+  - 3★ Each wolf pack lowers enemy morale and marks the enemy.
+  - 5★ At 6 courses, found the city and become untouchable that round. Subsequent breaches remove only 1 course.
+  - 6★ Each breach raises allied fallen.
 - Trigger/payoff: opener; steady rounds vs rounds of {.045}+ · Payoff: walls, wolf packs (temp riders), punishment of the first enemy move after 3 courses
 - Synergies and counterplay: Tapio keeps the wolves; Aino's quiet rounds; Kalle/Yewande use the marks · Counterplay: alternating heavy rounds keep the walls low
 - Value: 1★ +4.6% · 3★ +15.5% · 6★ +24.7% · horde +17.6% · archers +16.0% · warlord +17.0% · city +17.0% · second +8.4% · fires 7.08/battle
@@ -3096,10 +3096,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Adigun Ironway · `adigun` · Legendary · Clearer of the Road
 - Fantasy: clears roads through forests, mountains and walls, especially walls.
 - Old: The Road Through
-- **⛏ Ironway** (Breach): He cuts a road through the enemy. Every round the road advances; every shield wall they raise is torn down and paves it. When the road is through, his host pours down it and splits their line.
-  - 3★ Split line: once the road is through, the enemy takes more damage for 3 rounds.
-  - 5★ Riders down the road: the breakthrough lands harder the more horse he fields.
-  - 6★ The Iron Way stays open: after the first road, every guard they raise is torn down the round it rises, and a second road begins.
+- **⛏ Ironway** (Breach): Adigun advances his road each round and by tearing down enemy guards. Completing the road triggers a strike and lowers enemy morale. City walls erode each round.
+  - 3★ Completing the road exposes the enemy for 3 rounds.
+  - 5★ The breakthrough strike grows stronger with his rider count.
+  - 6★ After the first breakthrough, cancel each enemy guard when raised and begin a second road.
 - Trigger/payoff: road progress (+1, +1 with engines, +2 per guard torn) · Payoff: losses + morale blow; vs cities walls fall a course a round (expose)
 - Synergies and counterplay: hard counter to guard-heavy enemies and cities; siege armies · Counterplay: enemies without guards give him only the slow road
 - Value: 1★ +3.2% · 3★ +5.5% · 6★ +13.4% · horde +5.5% · archers +6.0% · warlord +6.0% · city +9.9% · second +3.2% · fires 1/battle
@@ -3108,10 +3108,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Kullervo Stormborn · `kullervo` · Legendary · The Unbound Sword
 - Fantasy: born in a storm, raised in a war, very hard to stop. (An original character.)
 - Old: Unbound
-- **🌩 Stormborn Fury** (Fury): Heavy rounds, enemy moves and hexes on his host feed his fury. At 3 he breaks loose: hexes are thrown back, and each round he spends his own soldiers to strike ever harder.
-  - 3★ Nothing holds him: once Unbound his moves cannot be smothered, and new hexes on him are thrown back every round.
-  - 5★ Goaded: his partner's signature moves add fury, and each sacrifice marks the enemy.
-  - 6★ Very hard to stop: Unbound, his host cannot be wiped out, and when it would rout he takes a share of the enemy with him and keeps fighting.
+- **🌩 Stormborn Fury** (Fury): Heavy allied losses, enemy moves and incoming hexes build fury. At 3 fury, become Unbound, reflect hexes and sacrifice troops each round for increasingly powerful strikes.
+  - 3★ While Unbound, his moves are immune to smothering and new allied hexes are reflected each round.
+  - 5★ Partner signature moves add fury, and each allied sacrifice marks the enemy.
+  - 6★ While Unbound, his host cannot be wiped out. When it would rout, strike the enemy and prevent the rout.
 - Trigger/payoff: fury 3 · Payoff: reflect hexes, no rout once, growing strike with a 0.8% sacrifice every round
 - Synergies and counterplay: fallen consumers (Tunde, Tiberius) love his sacrifices; hexers on the other side feed him · Counterplay: short fights, and his own bleeding
 - Value: 1★ +4.6% · 3★ +6.0% · 6★ +9.4% · horde +6.5% · archers +6.0% · warlord +6.0% · city +6.5% · second +4.1% · fires 8.8/battle
@@ -3120,10 +3120,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Ayomide Goldriver · `ayomide` · Legendary · Lady of the Sweet Waters
 - Fantasy: where she walks the rivers run sweet and the fields grow gold.
 - Old: Sweet Waters
-- **🌾 Goldriver** (Conversion): Where she walks the waters run sweet and the fields grow gold. Hexes on her host turn into boons; her host gains 3 morale a round. Morale above 70 is spent each round as gold: the fallen are bought back from the field.
-  - 3★ Every enemy move pays her a golden tithe: +4 morale.
-  - 5★ Gold buys loyalty: when the enemy wavers (morale under 40), she spends 20 morale to buy some of them for 3 rounds.
-  - 6★ The fields grow on their dead: each round the enemy loses heavily, her host gains 10 morale.
+- **🌾 Goldriver** (Conversion): Ayomide converts allied hexes into attack boons and generates 3 morale each round. Morale above 70 is spent each round to raise fallen troops.
+  - 3★ Each enemy move grants +4 allied morale.
+  - 5★ Below 40 enemy morale, spend 20 allied morale to recruit enemy troops for 3 rounds.
+  - 6★ Each round of heavy enemy losses grants 10 allied morale.
 - Trigger/payoff: every round · Payoff: cleanse→rally; morale→raise; +3 morale a round
 - Synergies and counterplay: cheerers (Kayode, Cassius's recovery, Yemisi) become troops; Kayode loop: raise → joy → gold → raise · Counterplay: spending morale lowers her rout margin
 - Value: 1★ +2.7% · 3★ +3.7% · 6★ +9.9% · horde +5.1% · archers +3.2% · warlord +3.7% · city +4.6% · second +2.7% · fires 1/battle
@@ -3132,10 +3132,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Janus Twofold · `janus` · Legendary · Keeper of Doors and Roads
 - Fantasy: watches every door and road; never caught looking the wrong way.
 - Old: Two Faces
-- **🎭 Both Faces** (Two-faced time): Each round he faces one way. Forward, when no enemy move is due: his side strikes and its waiting effects come sooner. Back, when one is due: that move is turned away at the door, and his own effects wait.
-  - 3★ Doors swing both ways: a move turned away fires for his side on his next forward round, at half.
-  - 5★ Keeper of roads: on a forward round he closes the road behind them, and their delayed effects wait a round.
-  - 6★ Never caught looking the wrong way: facing back, he also turns away their conditional moves that would fire.
+- **🎭 Both Faces** (Two Faces): When zero enemy timed moves are due, Janus faces Forward, striking and hastening allied effects. When one is due, he faces Back, turning it away and delaying allied effects.
+  - 3★ Each intercepted move fires for his side at half strength on the next Forward round.
+  - 5★ On Forward rounds, also delay enemy pending effects by a round.
+  - 6★ On Back rounds, also intercept enemy conditional moves that would fire.
 - Trigger/payoff: enemy move timing, every round · Payoff: timed enemy moves turned away; delays hastened or held
 - Synergies and counterplay: delay kits (Adebayo, Aatu, Lumi) love forward rounds and pay for back rounds; strong vs warlords, cities and timed-move commanders · Counterplay: conditional moves (before 6★); his own delays stall vs move-heavy foes
 - Value: 1★ +9.9% · 3★ +12.9% · 6★ +14.4% · horde +17.6% · archers +8.9% · warlord +7.9% · city +10.9% · second +10.9% · fires 8/battle
@@ -3144,10 +3144,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tapio Mossbeard · `tapio` · Rare · Warden of the Deep Forest
 - Fantasy: the forest feeds whoever he says; nothing hides in it from him.
 - Old: Forest's Bounty
-- **🌲 The Forest Keeps** (Keep): When temporary soldiers leave his side (summoned, hired or turned), the deep forest keeps half of them: fallen of his host return in their place. Every 4 quiet rounds the forest sends folk of its own.
+- **🌲 The Forest Keeps** (Keep): When allied temporary troops leave, Tapio raises half as many fallen troops. The forest also summons its own troops every 4 quiet rounds.
   - 3★ The forest folk are waiting at the start of the battle.
-  - 5★ The forest answers its friends: when anyone on his side summons or hires troops, forest folk come with them (half as many).
-  - 6★ Marauders cannot hide in it: the forest keeps half of the enemy's temporary troops that leave, too.
+  - 5★ Each allied summon or recruitment also summons half as many forest folk.
+  - 6★ Departing enemy temporary troops also raise half as many allied fallen.
 - Trigger/payoff: temp troops dropping · Payoff: permanent fallen back equal to half
 - Synergies and counterplay: converts every summoner/turncoat kit into permanent value — Cassia, Tiberius, Romulia's wolves · Counterplay: raise cap; nothing temporary, nothing kept
 - Value: 1★ +1.8% · 3★ +5.5% · 6★ +6.0% · horde +4.6% · archers +4.6% · warlord +4.1% · city +4.1% · second +2.3% · fires 6.88/battle
@@ -3158,10 +3158,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Yi Sun-sin · `yisunsin` · Epic · Admiral of the Turtle Ships
 - Fantasy: never beaten at sea; thirteen ships held a narrow strait against more than a hundred until the tide turned and the enemy fleet crashed into itself.
 - Old: Turtle Ship
-- **🌊 The Roaring Strait** (Tide): His iron-roofed ships take no losses while the tide runs against him. At round 4 the tide turns and the enemy host fouls itself; the more they outnumber him, the harder.
-  - 3★ Crane Wing: when the tide turns, each line he fields wraps a separate blow around the matching enemy line.
-  - 5★ The strait runs twice: the roofs close again and the tide turns a second time 4 rounds later.
-  - 6★ Never Beaten at Sea: if his host would rout while a turn is coming, the tide turns at once and the rout is stopped.
+- **🌊 The Roaring Strait** (Tide): Yi Sun-sin's siege line takes zero losses until the tide turns on round 4. The turn strikes harder the more the enemy outnumbers his host.
+  - 3★ When the tide turns, each allied line strikes its matching enemy line.
+  - 5★ Restore the iron roofs and trigger another tide turn 4 rounds later.
+  - 6★ If his host would rout while a tide turn is pending, trigger it immediately and prevent the rout.
 - Trigger/payoff: a timer (a delayed effect, so hasteners pull it closer and enemy `delayFoe` pushes it back) · Payoff: a hit scaled by the outnumber ratio, plus shaken morale.
 - Synergies and counterplay: hasteners (bring the turn forward), siege-heavy hosts, outnumbered fights, rout-savers. Pachacuti's Royal Road brings the turn sooner. · Counterplay: break him before round 4; don't outnumber him; enemy delayers push the tide back; smothering wastes the turn.
 - Value: 1★ +6.0% · 3★ +11.4% · 6★ +21.3% · horde +8.4% · archers +9.9% · warlord +10.9% · city +12.4% · second +7.5% · fires 1/battle
@@ -3170,10 +3170,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Subutai · `subutai` · Epic · The Dog of War
 - Fantasy: twenty campaigns on two continents without a defeat; at the Kalka and at Mohi his "beaten" riders drew pursuers far from their army and destroyed them.
 - Old: Feigned Retreat
-- **🐎 Lured Too Far** (Over-pursuit): After every round he loses, the enemy's fastest troops chase too far and are cut off. They fight no more and are destroyed 3 rounds later, unless the enemy spends a move to call them back.
-  - 3★ Scouts shadow every severed band: each one marks the enemy twice.
-  - 5★ Kalka: when a band is destroyed, his host takes heart and the enemy loses it.
-  - 6★ Mohi: a band takes two enemy moves to recall.
+- **🐎 Lured Too Far** (Over-pursuit): Each round Subutai loses, a band of enemy riders or archers is separated from their host. They are destroyed 3 rounds later unless recalled by an enemy move.
+  - 3★ Each separated band marks the enemy twice.
+  - 5★ Each destroyed band raises allied morale and lowers enemy morale.
+  - 6★ Each separated band requires two enemy moves to recall.
 - Trigger/payoff: losing rounds · Payoff: delayed line-specific destruction. Counterplay is built in: every enemy move recalls one band.
 - Synergies and counterplay: mark spenders, kits that smother or capture (fewer enemy moves means fewer recalls), anti-cavalry, kits that welcome losing early rounds (Hardrada, Scipio). · Counterplay: win every round against him; keep moves in hand to recall bands; field no riders or archers (the band is then drawn from the whole host).
 - Value: 1★ +2.3% · 3★ +3.7% · 6★ +15.0% · horde +2.7% · archers +9.9% · warlord +5.5% · city +3.7% · second +2.3% · fires 6.1/battle
@@ -3182,10 +3182,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Belisarius · `belisarius` · Epic · The Last of the Romans
 - Fantasy: won back whole provinces with armies smaller than the cities he took, and once turned back a royal invasion by staging a hunt so bold the envoy reported a vast army.
 - Old: Few Against Many
-- **🦌 The Envoy's Hunt** (Bluff): Stages a show of strength: the bluff grows every round, faster when he is outnumbered, and drains the enemy's nerve. Once his host falls below 60% the bluff is called and his own men pay.
-  - 3★ Cautious Foe: while the bluff stands, the enemy holds back (attack weakened by its size).
-  - 5★ The King Withdraws: if enemy morale falls below 25 while the bluff stands, the enemy yields the field.
-  - 6★ Last of the Romans: once his bluff is called, the enemy must bluff in turn; theirs grows each round and breaks on their first round losing 5%+.
+- **🦌 The Envoy's Hunt** (Bluff): Belisarius builds a bluff each round, faster when outnumbered, lowering enemy morale. Below 60% allied strength, the bluff collapses and costs allied morale.
+  - 3★ While the bluff holds, weaken the enemy according to its strength.
+  - 5★ If enemy morale falls below 25 while the bluff holds, the enemy yields.
+  - 6★ When his bluff collapses, the enemy begins a growing bluff that breaks after their first round losing 5%+.
 - Trigger/payoff: holds as long as his host stays above 60% · Payoff: steady morale drain, rising each round. The bluff's risk is a morale crash for his own host.
 - Synergies and counterplay: guards and damage shields (keep him above 60%), morale shakers (reach 25 sooner), hex feeders (3★ weakens). · Counterplay: burst damage to call the bluff early; morale-immune foes; enemy cheering.
 - Value: 1★ -0.4% · 3★ +2.3% · 6★ +10.4% · horde +2.3% · archers +3.2% · warlord +2.7% · city +4.1% · second -2.7% · fires 2/battle
@@ -3194,10 +3194,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Sundiata Keita · `sundiata` · Epic · The Lion of Mali
 - Fantasy: after his victory he gathered the clans and proclaimed a charter of laws for the whole realm.
 - Old: Lion of Mali
-- **📜 The Charter of the Hunters** (Charter): He watches how the enemy fights. After their second move (or round 4), he proclaims a law against their favourite tool: hexes, boons or sudden strikes. The law blunts it; every breach shakes them.
-  - 3★ The charter has a second law, against their second habit.
-  - 5★ The Assembly: clansmen gather to keep the law (temporary troops for 3 rounds).
-  - 6★ The Whole Charter: all three laws hold.
+- **📜 The Charter of the Hunters** (Charter): After the enemy's second move or round 4, Sundiata issues a law against their most-used move type: hexes, boons or bursts. Violations are countered and lower enemy morale.
+  - 3★ Issue a second law against their second-most-used move type.
+  - 5★ Summon clansmen for 3 rounds to enforce the law.
+  - 6★ Enforce all three laws together.
 - Trigger/payoff: the enemy's own habits · Payoff: a rule chosen against them.
 - Synergies and counterplay: against commanders and warlords with rich move lists; morale-break payoffs; hex feeders. · Counterplay: few moves give him little to read; mixing tools dilutes the choice.
 - Value: 1★ +3.7% · 3★ +4.1% · 6★ +7.5% · horde +7.5% · archers +2.3% · warlord +3.7% · city +8.4% · second +4.1% · fires 1/battle
@@ -3206,10 +3206,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Yue Fei · `yuefei` · Epic · The Loyal General
 - Fantasy: "easier to move a mountain than to shake Yue's army". His foot soldiers cut down the enemy's armoured cavalry by hacking at the horses' legs.
 - Old: Repay the Nation
-- **⛰ Harder Than the Mountain** (Resolve): His host feels only half the fear its losses bring; the other half is banked as Resolve. At 25 Resolve his foot soldiers cut at the legs of the enemy's horses.
-  - 3★ Loyal to the End: when his host would rout, it spends 15+ Resolve to stand, with morale equal to the Resolve spent.
-  - 5★ The axes break more than legs: each strike shakes the enemy by a third of the Resolve spent.
-  - 6★ Return the Rivers and Mountains: after the third strike, losses no longer shake his host at all.
+- **⛰ Harder Than the Mountain** (Resolve): Half of the morale lost from allied casualties becomes Resolve. At 25 Resolve, Yue Fei strikes enemy riders, or their front line if they field none.
+  - 3★ When his host would rout, spend 15+ Resolve to prevent it; morale is set to the Resolve spent.
+  - 5★ Each strike lowers enemy morale by a third of the Resolve spent.
+  - 6★ After the third strike, allied troop losses cease reducing morale.
 - Trigger/payoff: his own losses · Payoff: morale resilience, plus a hard counter to cavalry that the bank pays for.
 - Synergies and counterplay: long fights, healers and raisers (more rounds of banking), anti-cavalry plans, kits that want his host to stay on the field (holdOn, duration). · Counterplay: bursty enemies that end it fast, infantry-only enemies (the strike is weaker), burning his Resolve on a rout refusal before the axes are ready.
 - Value: 1★ +3.7% · 3★ +5.1% · 6★ +6.0% · horde +5.1% · archers +1.8% · warlord +4.6% · city +4.6% · second +4.1% · fires 1/battle
@@ -3218,10 +3218,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Tomoe Gozen · `tomoe` · Epic · Rider of the Genpei War
 - Fantasy: a mounted archer "worth a thousand", who rode out against champions and held the road at Awazu.
 - Old: Rider of the Genpei
-- **🏇 Worth a Thousand** (Champion): Every round she rides out to single combat. Each duel won takes a champion: a blow and shaken morale. A lost duel wounds her for 2 rounds. Three champions taken and the enemy's strongest move falls with them.
-  - 3★ Mounted archer: a lost duel still leaves an arrow in the enemy (a mark).
-  - 5★ Awazu: once, when her host would rout, she holds the road and her host stands.
-  - 6★ The Challenge Answered: each duel won smothers the enemy's next move.
+- **🏇 Worth a Thousand** (Champion): From round 2, Tomoe duels enemy champions. Each victory strikes and shakes the enemy. A defeat sidelines her for 2 rounds. Three victories capture their strongest move.
+  - 3★ A lost duel still places a mark on the enemy.
+  - 5★ Once, prevent an allied rout.
+  - 6★ Each duel victory smothers the enemy's next move.
 - Trigger/payoff: duels against the enemy's best ability power · Payoff: a steady stream of moves, blows and morale damage, then a capture.
 - Synergies and counterplay: move counters (one act per round), mark spenders, rider/archer armies, Sundiata (her duels count as one clan). · Counterplay: enemies with strong top abilities win duels; a string of lost duels takes her out of the fight.
 - Value: 1★ +2.3% · 3★ +5.1% · 6★ +13.4% · horde +1.8% · archers +8.9% · warlord +9.4% · city +10.9% · second +1.4% · fires 6.35/battle
@@ -3230,10 +3230,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Scipio Africanus · `scipio` · Epic · Victor of Zama
 - Fantasy: he reversed the usual deployment at Ilipa (weak centre, best troops on the wings), held the centre back, then closed the wings on an enemy that had deployed by habit.
 - Old: Lanes of Zama
-- **🦅 Wings of Ilipa** (Double Envelopment): His weak centre gives ground for two rounds, at a cost. Then his best troops on the wings close around the enemy's two largest lines, which take far heavier losses for 3 rounds.
-  - 3★ Read the Enemy: if the enemy commits a timed move during the bend, the wings close the round after.
-  - 5★ The Horse Returns: as the wings close, his riders strike the largest enveloped line.
-  - 6★ Every Line Taken: the wings close around all of their lines.
+- **🦅 Wings of Ilipa** (Double Envelopment): For two rounds, Scipio's centre deals reduced damage and takes extra losses. His wings then enclose the enemy's two largest lines, increasing their losses for 3 rounds.
+  - 3★ If the enemy fires a timed move while the centre withdraws, the wings close the following round.
+  - 5★ When the wings close, his riders strike the largest enclosed line.
+  - 6★ The wings enclose every enemy line.
 - Trigger/payoff: a self-imposed tempo cost · Payoff: line-targeted envelopment.
 - Synergies and counterplay: guards and damage shields (cover the bend), rider armies (5★), kits that like enemies with two big lines. · Counterplay: balanced many-line armies dilute the envelopment; burst him during the bend; win before round 3.
 - Value: 1★ +4.6% · 3★ +4.6% · 6★ +10.9% · horde +4.1% · archers +7.9% · warlord +4.6% · city +7.5% · second +4.1% · fires 1/battle
@@ -3242,10 +3242,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Henry V · `henryv` · Epic · The Victor of Agincourt
 - Fantasy: at Agincourt he marched his small, sick army forward into bowshot and replanted the stakes, goading a far larger enemy into attacking across ground of his choosing.
 - Old: Longbows at Agincourt
-- **🏹 Within Bowshot** (Provocation): In round 2 he marches his line into bowshot and goads the enemy into attacking. While they are goaded, both sides bleed faster, they far more. Each round they lose more than he does, the goad holds another round.
-  - 3★ The Stakes: every move the goaded enemy makes runs onto sharpened stakes.
-  - 5★ Mallets: after 3 goaded rounds in a row, his archers drop their bows and wade into the press.
-  - 6★ Advance Again: two rounds after the goad lapses, he marches forward and goads them once more.
+- **🏹 Within Bowshot** (Provocation): In round 2, Henry provokes the enemy into attacking. Both hosts take extra damage, with the enemy suffering the greater increase. Each enemy-lost round extends the effect.
+  - 3★ Each enemy move during the goad triggers a strike from the stakes.
+  - 5★ Once, after 3 goaded rounds, his archers join the melee for a strike that grows with his archer share.
+  - 6★ Two rounds after the goad expires, trigger it again.
 - Trigger/payoff: a tempo bet he can lose · Payoff: a high-damage window that sustains itself while he is winning it.
 - Synergies and counterplay: archer armies, guards (soften his +10%), Wynn-style archers, kits that count enemy moves. · Counterplay: a stronger enemy wins the goaded rounds and ends it; smother the advance.
 - Value: 1★ +2.3% · 3★ +4.6% · 6★ +11.4% · horde +4.6% · archers +4.1% · warlord +6.0% · city +5.1% · second +2.7% · fires 1/battle
@@ -3254,10 +3254,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Joan of Arc · `joan` · Epic · The Maid of Orléans
 - Fantasy: she carried her standard, not a sword, at the front of every assault, and broke a siege in days by taking its forts one after another.
 - Old: The Maid\'s Banner
-- **⚜ Where the Standard Goes** (Momentum): Her standard moves with the fight: forward each round her host wins, back each round it loses. At +3 it touches the wall; at −3 she rides ahead alone and the host charges after her.
-  - 3★ Every step forward takes one of the enemy's strongholds: their best boon, or a mark if they have none.
-  - 5★ Beneath Her Banner: each signature move of her partner carries the banner one step forward.
-  - 6★ Lifted in Nine Days: if the banner reaches the wall before round 10, the enemy's nerve keeps draining for the rest of the battle.
+- **⚜ Where the Standard Goes** (Momentum): Joan's standard advances each round her host wins and retreats each round it loses. At +3, it reaches the wall. At −3, Joan leads a counter-charge.
+  - 3★ Each advance steals the enemy's strongest boon or places a mark if none is active.
+  - 5★ Each partner signature move advances the standard one step.
+  - 6★ Reaching the wall before round 10 causes enemy morale to fall throughout the remaining battle.
 - Trigger/payoff: who wins each round · Payoff: both sides of the swing pay out, a breakthrough when ahead and a desperate charge when behind.
 - Synergies and counterplay: partners that act often (5★), boon-heavy enemies, mark spenders, morale-break payoffs. · Counterplay: enemies that keep rounds even stall the banner; smothering "Touches the Wall".
 - Value: 1★ +4.6% · 3★ +5.5% · 6★ +7.0% · horde +7.0% · archers +6.0% · warlord +6.0% · city +6.5% · second +5.5% · fires 2/battle
@@ -3266,10 +3266,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Amda Seyon · `amdaseyon` · Epic · Pillar of Zion
 - Fantasy: doubled his realm and turned back every army that tried to climb into his mountains. The chronicles tell of him charging the enemy alone when his men wavered.
 - Old: Pillar of Zion
-- **🏔 The Highland Climb** (Highlands): The enemy must climb to reach him. The longer and harder they push up the slopes, the more of them turn back: every other round some fight their own ranks on the way down, then leave the field for good.
-  - 3★ Those who turn back spread fear in their own ranks as they leave.
-  - 5★ The King Charges Alone: the first time his morale falls below 40, he rides out in single combat; a win restores the host and doubles the climb.
-  - 6★ Stones from the Heights: every signature blow his side lands sends stones down the slope: +2 to the climb (twice a round at most).
+- **🏔 The Highland Climb** (Highlands): The enemy's climb grows each round, faster when it wins. Every other round, a share of the enemy turns against its own host for a round, then permanently deserts.
+  - 3★ Each departing band lowers enemy morale.
+  - 5★ The first time allied morale falls below 40, duel the enemy champion. A victory restores the host and doubles the climb.
+  - 6★ Each allied signature strike adds +2 climb, up to twice per round.
 - Trigger/payoff: battle length and enemy pressure · Payoff: attrition without kills. This denies the enemy's avenger and raiser kits their fallen.
 - Synergies and counterplay: long fights, holdOn and noRout kits, turncoat counters, morale-break payoffs. Strike-heavy partners feed the 6★ (Tomoe, Moctezuma, Mehmed, Hardrada). A natural counter to fallen-hungry enemies. · Counterplay: win fast; morale-immune foes ignore the 3★; smothering the turn acts.
 - Value: 1★ +11.4% · 3★ +14.4% · 6★ +16.0% · horde +14.4% · archers +13.9% · warlord +15.0% · city +13.4% · second +13.4% · fires 4/battle
@@ -3278,10 +3278,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Moctezuma I · `moctezuma` · Epic · He Who Shoots Arrows at the Sky
 - Fantasy: the builder of the Triple Alliance and of Tenochtitlan's great works on the lake, its dike and aqueduct.
 - Old: Arrows at the Sky
-- **🌊 The Dike of the Lake** (Partition): In round 2 he raises a dike across the field and strands half of the enemy's largest line on the far side for 3 rounds. They can neither strike nor be struck there, until the sluices open on them.
-  - 3★ Triple Alliance: each signature move of his partner keeps the dike up a round longer (2 at most).
-  - 5★ Second Causeway: when the sluices open, a second dike strands half of their next-largest line.
-  - 6★ City in the Lake: two rounds after a flood, a new dike rises, for the rest of the battle.
+- **🌊 The Dike of the Lake** (Partition): In round 2, Moctezuma separates half of the enemy's largest line for 3 rounds. Separated troops deal and take zero damage until the sluices flood them.
+  - 3★ Each partner signature move extends the separation by a round, up to 2 extra rounds.
+  - 5★ After the first flood, separate half of the enemy's next-largest line.
+  - 6★ Two rounds after a flood, raise another dike that remains for the battle.
 - Trigger/payoff: the enemy's largest line · Payoff: line isolation, then a flood hit on that line.
 - Synergies and counterplay: partners with frequent signature moves, line-target kits, long fights (6★). A hard counter to one-line hordes. · Counterplay: balanced armies (smaller largest line); win before round 2 ends.
 - Value: 1★ +6.5% · 3★ +7.9% · 6★ +11.9% · horde +13.9% · archers +13.9% · warlord +8.4% · city +5.5% · second +6.5% · fires 2/battle
@@ -3290,10 +3290,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Mehmed II · `mehmed` · Epic · The Conqueror
 - Fantasy: took Constantinople at twenty-one with guns cast for the purpose, and had ships hauled overland around the harbour chain.
 - Old: The Great Bombard
-- **💥 The Unclosing Breach** (Breach): A great bombard fires in round 2 and every third round after. Each shot opens a breach that never closes: the enemy takes more damage for the rest of the battle. Against a city, each shot opens two.
-  - 3★ Ships Over the Hills: the round after a shot, the enemy's shields count for nothing.
-  - 5★ The Final Assault: at 3 breaches, three waves storm through on the following rounds, each bigger than the last.
-  - 6★ Guns Cast for the Purpose: each pair of breaches shortens the reload by a round.
+- **💥 The Unclosing Breach** (Breach): Mehmed fires his bombard in round 2 and every third round afterward. Each shot permanently increases enemy damage taken. Against cities, each shot creates two breaches.
+  - 3★ The round after a shot, bypass enemy guards.
+  - 5★ At 3 breaches, strike in each of the following three rounds, with increasing damage.
+  - 6★ Each pair of breaches shortens the reload by a round.
 - Trigger/payoff: a reload clock · Payoff: permanent, stacking vulnerability on the enemy.
 - Synergies and counterplay: siege armies, hasteners, anyone who deals damage (the breaches multiply it), city attacks, kits that feed on hexes. A hard counter to guard-stacking foes and cities. · Counterplay: enemy delayers, smothered shots, a fight that ends before the breaches pile up.
 - Value: 1★ +6.5% · 3★ +7.9% · 6★ +11.4% · horde +9.9% · archers +7.9% · warlord +8.9% · city +9.4% · second +5.5% · fires 4.17/battle
@@ -3302,10 +3302,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Harald Hardrada · `hardrada` · Epic · The Last Viking King
 - Fantasy: a Varangian guardsman turned king. His saga tells of a town taken by carrying his "coffin" to its gates.
 - Old: Shield Wall Breaker
-- **⚰ The Feigned Funeral** (Deception): When his host first falls below 75%, he plays dead and the enemy grows careless. Two rounds later the coffin opens and the king charges; the more his host suffered meanwhile, the harder.
-  - 3★ Not all the dead were dead: as the coffin opens, a share of his fallen stand back up.
-  - 5★ Varangian Burial Guard: a twentieth of his host lies down around the bier (sacrificed). The coffin counts each of them three times over.
-  - 6★ Two Funerals: below 35% strength he plays dead once more; the second rising is half as fierce.
+- **⚰ The Feigned Funeral** (Deception): The first time his host falls below 75% strength, Harald feigns death. Two rounds later, he returns with a strike strengthened by allied losses during his absence.
+  - 3★ His return also raises a share of his fallen.
+  - 5★ Sacrifice a twentieth of his host. Each sacrificed troop counts three times toward the returning strike.
+  - 6★ Below 35% strength, feign death again. The second return strikes at half strength.
 - Trigger/payoff: a strength threshold · Payoff: a delayed blow fed by his own fallen, plus morale back.
 - Synergies and counterplay: sacrifice consumers and avengers (5★ produces sacrifices), raisers, exposure payoffs, Amda Seyon 6★ (the coffin is a strike). · Counterplay: hold back during the funeral; smother "The Coffin Opens"; break him during the morale dip (he has no rout guard).
 - Value: 1★ +6.0% · 3★ +8.9% · 6★ +12.4% · horde +9.9% · archers +7.5% · warlord +9.4% · city +8.4% · second +5.5% · fires 2/battle
@@ -3314,10 +3314,10 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Cyrus the Great · `cyrus` · Epic · King of the Four Corners
 - Fantasy: at Thymbra his host formed a hollow square, and camels in front scattered the enemy's horses.
 - Old: Four Corners
-- **🛡 The Hollow Square** (Formation): His host forms a square with a face for each line: half of every loss is shared out by size, so no line of his can be singled out. The blows the square turns aside build up, until it opens and a face charges out.
-  - 3★ Camels Before the Horse: the battle opens with camels at the front; enemy riders shy and fight weaker for 3 rounds.
-  - 5★ Liberator: when one of his side's ordinary moves is smothered, it is freed and fires twice.
-  - 6★ Closing Ranks: once, when a line of his falls below a sixth of its start, the square closes round it: it takes no losses for 2 rounds.
+- **🛡 The Hollow Square** (Formation): Cyrus distributes half of incoming losses proportionally across his lines. Redirected losses accumulate until the hardest-pressed line counter-charges.
+  - 3★ Open with camels in the front rank, weakening enemy riders for 3 rounds.
+  - 5★ Each smothered allied ordinary move is released and fires twice.
+  - 6★ Once, when an allied line falls below a sixth of its starting strength, protect it from all losses for 2 rounds.
 - Trigger/payoff: the enemy's counter pressure · Payoff: protection that pays off in counter-charges.
 - Synergies and counterplay: mixed armies, kits that fire many ordinary moves (5★), hex feeders. A counter to counter-heavy enemies. · Counterplay: archer-heavy foes (weakest at +2.3%); a host of one line has nothing to spread.
 - Value: 1★ +6.0% · 3★ +11.9% · 6★ +13.4% · horde +13.4% · archers +2.3% · warlord +11.4% · city +11.9% · second +6.5% · fires 3/battle
@@ -3326,32 +3326,12 @@ Value = how much larger an enemy the pair beats at even odds with this signature
 ### Pachacuti · `pachacuti` · Epic · He Who Remakes the World
 - Fantasy: rebuilt Cusco and remade a small kingdom into a road-linked empire of terraces and storehouses.
 - Old: Remake the World
-- **🏛 He Who Remakes the World** (Terraces): Every eighth of the enemy host that falls builds a terrace, and every terrace adds a lasting law for his side: roads that hurry his delayed effects, storehouses, slopes that sap the enemy.
-  - 3★ A fourth terrace at half the enemy fallen: Cusco Rebuilt, and his fallen return.
-  - 5★ From the Ruins: his own fallen count half toward the terraces.
-  - 6★ World Remade: each terrace also pushes the enemy's waiting effects back and shakes them.
+- **🏛 He Who Remakes the World** (Terraces): Each eighth of the enemy host lost builds a terrace. The first hastens allied delayed effects, the second stops fatigue and raises morale each round, the third weakens the enemy.
+  - 3★ At half the enemy fallen, build a fourth terrace, Cusco Rebuilt, and raise allied fallen.
+  - 5★ Allied fallen count at half value toward terrace construction.
+  - 6★ Each completed terrace also delays pending enemy effects and lowers enemy morale.
 - Trigger/payoff: enemy fallen · Payoff: a progression of permanent rules over the battle.
 - Synergies and counterplay: delay producers (Yi's tide, Mehmed's reload, Subutai's bands), long fights, burst partners who fill the terraces early. · Counterplay: hold back damage; a short fight never builds the later terraces.
 - Value: 1★ +2.3% · 3★ +6.5% · 6★ +11.9% · horde +6.0% · archers +6.5% · warlord +6.0% · city +6.0% · second +4.6% · fires 4/battle
 - Status: implemented in `sigkits/founders.js`; checked by `tools/kitcheck.js` and QA (Signatures); valued
 
-
-## Balance against the old signatures
-
-Old signatures, measured the same way (leader alone, partner's signature off): median +5.5%, max +24.1%. New at 3★: median +6.0%, max +19.2%. No 3★ kit is above +25% against any foe and no 6★ above +35%; every kit is worth at least +2% at 3★ against some foe; only theodora and saoirlaith (counters by design) measure 0 against one foe (an archer host). 6★ beats 3★ for every commander.
-
-## Pair screening
-
-Every ordered pair (75350 pairs) fought 3 seeded battles near an even fight (enemy 1.5× the pair's strength, camp). Score = half win rate + half survivors; grand mean 0.588. Synergy = pair score minus what the leader and second bring on average.
-
-Strongest pairs: chaghan+helmi (0.903), wynflaed+branwen (0.901), chaghan+lavinia (0.901), isla+haruki (0.898), basil+branwen (0.896), ulagchi+haruki (0.896), mairi+chaghan (0.895), branwen+caerwyn (0.894), mairi+odval (0.892), wystan+haruki (0.891).
-
-Biggest synergies: nikephoros+haruki (+0.669), flavia+haruki (+0.625), haru+haruki (+0.543), kyros+bardas (+0.521), altan+haruki (+0.511), kyros+neema (+0.508), thurstan+roxana (+0.505), thurstan+darius (+0.497), theon+zoe (+0.488), thurstan+adaeze (+0.472), cadoc+bardas (+0.465), kolbeinn+hrothgar (+0.442), theon+tapio (+0.439), orkhan+raiden (+0.437), eithne+ravi (+0.437).
-
-Strongest anti-synergies: asvor+darius (-0.625), neema+osric (-0.567), haruki+parisa (-0.561), oskar+darius (-0.558), neema+tegid (-0.556), haruki+bedwyr (-0.55), aatu+gwenhwyfar (-0.546), bedwyr+torvald (-0.545), kofi+darya (-0.544), ilkay+bardas (-0.532).
-
-The weakest leaders in the screen (wulfgar, kyros, sora, halldor) lose as often with every signature switched off: siege and hunter commanders leading a mixed army against a camp. That is their base kit, not their signature. Nikephoros + Haruki is a pure signature interaction: it loses with signatures off and wins with them on.
-
-## Originality audit
-
-`design/AUDIT.md` (independent review of all 275): 149 passed, 74 needed a mechanical redesign (64 duplicates across 37 groups, 10 stat-in-a-costume), 52 needed tier or text fixes. All were redesigned or fixed in the second round (rows marked "redesigned after audit" in `design/kits_<faction>.md`).

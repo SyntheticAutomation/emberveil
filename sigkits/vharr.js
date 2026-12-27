@@ -38,12 +38,12 @@
   // ===================== COMMON =====================
   defSig('batu', {
     name: 'Saltflat Run', icon: '🌪', tag: 'Wallbreaker', tags: ['anti-guard', 'city', 'marks', 'boons'],
-    short: 'Every few rounds he rides straight through the enemy\'s strongest guard and it is gone. Each guard torn down brings his next run a round sooner. With no guard up, he rides through their pikes.',
+    short: 'Batu charges every 3 rounds, cancelling the enemy\'s strongest guard. Each cancelled guard hastens his next charge. Without a guard, he exposes their spears.',
     tiers: {
-      1: 'Runs every 3 rounds: their strongest guard is cancelled; each one torn down shortens the wait. No guard: their pike line is laid open.',
+      1: 'Charge every 3 rounds. Cancel their strongest guard, shortening the wait. Without a guard, expose their spears.',
       3: 'Each wall ridden through leaves {2} marks on the enemy.',
-      5: 'Behind the wall: after each run his riders cut into their archers.',
-      6: 'Never seen a wall: a city\'s walls are torn down on his first run and stay down.',
+      5: 'Each charge also strikes enemy archers.',
+      6: 'His first charge permanently destroys city walls.',
     },
     start(K) { K.m.next = 1; K.m.runs = 0; K.m.torn = 0; },
     round(K) {
@@ -64,12 +64,12 @@
 
   defSig('ayla', {
     name: 'Iron Patience', icon: '🏹', tag: 'Held Draw', tags: ['answer', 'enemy-moves', 'marks'],
-    short: 'She holds her draw. The first enemy move after she draws is answered by one arrow that grows with every round she held it. At 6 rounds the string sings on its own.',
+    short: 'Ayla holds her arrow until the enemy makes a move. Its damage grows each round, and it fires automatically at 6 rounds.',
     tiers: {
-      1: 'Holds the draw: the next enemy move is answered at once; each round held makes the arrow heavier. Looses itself at 6.',
-      3: 'The arrow pins: the enemy takes one mark for every round it was held.',
+      1: 'The arrow grows stronger each round. It fires immediately after the next enemy move or automatically at 6 rounds.',
+      3: 'Place one mark for each round the arrow was held.',
       5: 'A draw held 4+ rounds also smothers the enemy\'s next move.',
-      6: 'Iron wire: after loosing, she keeps half the rounds of the draw.',
+      6: 'After firing, retain half the accumulated draw rounds.',
     },
     start(K) { K.m.held = 0; K.m.draw = true; K.m.shots = 0; K.m.last = 0; },
     round(K) {
@@ -88,12 +88,12 @@
 
   defSig('orkhan', {
     name: 'Salt the Earth', icon: '🧂', tag: 'Salt', tags: ['anti-heal', 'attrition', 'fallen'],
-    short: 'Each round he salts the enemy line that bled most: salted lines can never grow back (no healing, raising, reinforcing or returning turncoats), and the salt in their wounds takes a few more each round.',
+    short: 'Each round, salt the enemy line that lost the most troops. Salted lines cannot regain troops through healing, raising, reinforcement or returning turncoats, and suffer extra losses.',
     tiers: {
-      1: 'The line that lost most is salted: it can never regain troops, and loses {1}% more each round.',
-      3: 'A caravan pays its way: each newly salted line steadies his host.',
-      5: 'Salted dead weigh double: losses on salted lines count twice toward his side\'s fallen-counting kits.',
-      6: 'Salt the wells: from round 6 every enemy line is salted.',
+      1: 'Each round, salt the enemy line that lost the most. Salted lines cannot regain troops and lose {1}% more each round.',
+      3: 'Each newly salted line raises allied morale.',
+      5: 'Losses on salted lines count twice toward allied effects that track fallen troops.',
+      6: 'From round 6, all enemy lines are salted.',
     },
     start(K) { K.m.salt = {}; K.m.prev = {}; for (const l of LINES) K.m.prev[l] = lineN(K.theirs, l); },
     round(K) {
@@ -119,12 +119,12 @@
 
   defSig('tuyaa', {
     name: 'Wet Felt', icon: '🧶', tag: 'Hex Soak', tags: ['anti-hex', 'anti-archer', 'guard'],
-    short: 'Every hex laid on her host is soaked into the felt and gone. Each felt is a screen: it takes the brunt of a heavy round ({.35} spared). She starts with more felt against archers.',
+    short: 'Each hex on Tuyaa\'s host becomes a felt screen that prevents {.35} of the losses from a heavy round. She gains additional screens against archers.',
     tiers: {
-      1: 'Hexes on her host are soaked away, and each becomes a felt screen that softens the next heavy round. Archers add felt.',
-      3: 'Every second soak is wrung out onto the enemy: the hexes go back to them.',
-      5: 'Felt yurts: below half strength, every felt left is raised as shelter and lifts morale.',
-      6: 'The felt never dries out: a new felt is woven every 3 rounds.',
+      1: 'Remove allied hexes, creating one protective screen per hex. Each screen reduces losses from the next heavy round. Archers grant extra screens.',
+      3: 'Reflect every second absorbed hex onto the enemy.',
+      5: 'Below half strength, spend all remaining screens on shelter and morale.',
+      6: 'Create a screen every 3 rounds.',
     },
     start(K) { K.m.felt = 1 + Math.round(K.foeShare('archer') * 4); K.m.soaked = 0; K.m.screens = 0; },
     round(K) {
@@ -144,12 +144,12 @@
 
   defSig('bekir', {
     name: 'One Whistle', icon: '🎶', tag: 'Horse-Caller', tags: ['anti-cavalry', 'summon', 'morale', 'sacrifice'],
-    short: 'Every horse on the steppe knows his whistle. Every 2 rounds the enemy\'s horses throw their riders and their morale shakes. With no enemy horses to call, his own herd turns as one and charges.',
+    short: 'Every 2 rounds, Bekir\'s whistle inflicts losses on enemy riders and shakes their morale. Against an enemy without riders, his own riders charge.',
     tiers: {
-      1: 'Every 2 rounds: enemy riders are thrown (scaled by their rider share) and shaken; against a host with no horses, his own herd charges.',
-      3: 'The bolted horses run to his herd: half join his host for 3 rounds.',
-      5: 'Stampede: each whistle drives {2}% of his own riders into their largest line; every rider lost takes two of theirs.',
-      6: 'The thousand-horse whistle: each whistle leaves the enemy weaker for 2 rounds, by their rider share.',
+      1: 'Every 2 rounds, inflict losses and morale damage based on the enemy\'s rider share. Against an enemy without riders, charge.',
+      3: 'Half the enemy riders lost join his host for 3 rounds.',
+      5: 'Each whistle sacrifices {2}% of his riders against the enemy\'s largest line, inflicting double those losses.',
+      6: 'Each whistle weakens the enemy for 2 rounds, scaled by their rider share.',
     },
     round(K) {
       if (K.r < 1 || (K.r - 1) % 2) return; const rs = K.foeShare('rider');
@@ -168,13 +168,13 @@
   });
 
   defSig('nergui', {
-    name: 'Nobody\'s Rivets', icon: '🔩', tag: 'Unnoticed', tags: ['quiet-rounds', 'anti-silence', 'silence-payoff'],
-    short: 'Nobody watches him. After every round in which the enemy made no move, his cart of hot rivets fires. Nothing can smother it.',
+    name: 'The Rivet Cart', icon: '🔩', tag: 'Quiet Fire', tags: ['quiet-rounds', 'anti-silence', 'silence-payoff'],
+    short: 'After each round without an enemy move, Nergui fires a cart of hot rivets. The strike is immune to smothering.',
     tiers: {
       1: 'After each round the enemy makes no move, hot rivets fire into them. Never smothered.',
-      3: 'Rivets heat up: each quiet round in a row adds to the next cart.',
-      5: 'Whenever his side smothers or captures an enemy move, a cart fires at once.',
-      6: 'Hot rivets weld their armour shut: each cart leaves the enemy taking more damage.',
+      3: 'Each consecutive round without an enemy move strengthens the next cart.',
+      5: 'An allied smother or capture immediately fires a cart.',
+      6: 'Each cart exposes the enemy.',
     },
     move(K, e) { if (e.ally === false) K.m.loud = K.r; },
     hex(K, e) { if (K.at(5) && e.ally && (e.kind === 'silence' || e.kind === 'capture')) this.rivet(K, 'Nobody Saw It'); },
@@ -191,13 +191,13 @@
   });
 
   defSig('sarnai', {
-    name: 'Rose off the Bush', icon: '🌹', tag: 'Line Eraser', tags: ['smallest-line', 'marks', 'morale'],
-    short: 'Every 2 rounds she shoots their smallest troop line from the saddle. When a line is nearly gone she picks it clean: it leaves the field entirely and the enemy shakes.',
+    name: 'The Last Rider', icon: '🌹', tag: 'Line Breaker', tags: ['smallest-line', 'marks', 'morale'],
+    short: 'Every 2 rounds, Sarnai shoots the enemy\'s smallest line. When it is nearly depleted, she destroys the remaining troops and shakes enemy morale.',
     tiers: {
       1: 'Shoots the enemy\'s smallest line; when it is down to a few, she finishes it and the whole line is gone.',
-      3: 'Each rose picked leaves {2} marks on the enemy.',
-      5: 'For fun: each rose picked earns her a free shot next round.',
-      6: 'Down to one line, the enemy is a single target: her shots land twice as hard.',
+      3: 'Each destroyed line places {2} marks on the enemy.',
+      5: 'Destroying a line grants an additional shot next round.',
+      6: 'Her shots deal double damage when the enemy has only one line.',
     },
     round(K) {
       if (K.r < 1 || ((K.r - 1) % 2 && !K.m.free)) return; K.m.free = false;
@@ -215,11 +215,11 @@
   // ===================== UNCOMMON =====================
   defSig('altan', {
     name: 'Yurt Ring', icon: '⛺', tag: 'Bodyguard', tags: ['redirect', 'protect-archers', 'protect-siege'],
-    short: 'His riders ring the archers and the engines: {.60} of the blows aimed at them fall on the riders instead, who take them 40% lighter. When the riders are worn below 40%, the ring breaks.',
+    short: 'His riders take {.60} of the losses aimed at allied archers and siege, reducing those losses by 40%. The ring breaks below 40% rider strength.',
     tiers: {
-      1: 'Blows meant for archers and engines fall on his riders, lighter. Breaks when his riders fall below 40%.',
-      3: 'When the ring breaks, each round it held lands as a counter-charge.',
-      5: 'Outlived three warlords: while the ring holds, the first rout is refused.',
+      1: 'His riders absorb part of the losses aimed at allied archers and siege, taking reduced damage. The ring breaks below 40% rider strength.',
+      3: 'When the ring breaks, counter-charge for each round it held.',
+      5: 'While the ring holds, prevent the first rout.',
       6: 'The ring re-forms once, 3 rounds after it breaks, from whoever is left.',
     },
     open(K) { if (K.m.r0 != null) return false; K.m.r0 = lineN(K.mine, 'rider'); K.m.ring = K.m.r0 > 0; K.m.held = 0; return K.m.ring; },
@@ -248,12 +248,12 @@
 
   defSig('borte', {
     name: 'Red Horizon', icon: '🚩', tag: 'Dread', tags: ['morale', 'fear', 'rout'],
-    short: 'Every round the enemy bleeds faster than she does, her red banner climbs and their morale sinks further. When their morale falls below 45, her archers volley into the backs that have turned.',
+    short: 'Whenever the enemy loses more troops than Börte, their morale falls further. Below 45 morale, she fires a volley strengthened by each round of dread.',
     tiers: {
-      1: 'Rounds the enemy loses more shake them extra. Below 45 morale, she volleys into their backs, harder for every round of dread.',
-      3: 'The volley shakes them again, by what it killed.',
-      5: 'An enemy shaken below 20 by her volley breaks outright.',
-      6: 'The banner is seen before the battle: the enemy opens shaken.',
+      1: 'Rounds where the enemy loses more lower their morale further. Below 45 morale, fire a volley strengthened by each round of dread.',
+      3: 'The volley lowers enemy morale in proportion to its kills.',
+      5: 'A volley that reduces enemy morale below 20 causes an immediate rout.',
+      6: 'The enemy begins the battle with reduced morale.',
     },
     start(K) { K.m.fear = 0; K.m.next = 0; K.m.volleys = 0; },
     round(K) {
@@ -270,15 +270,15 @@
 
   defSig('alpaslan', {
     name: 'Unbroken Stallion', icon: '🐎', tag: 'Taming', tags: ['random', 'transformation', 'strikes'],
-    short: 'He rides a stallion no one has broken. Each round it either bolts at the enemy (a wild {.30} charge) or bucks and fights him. Every buck tames it; after three it is broken and charges every round.',
+    short: 'Each round, his unbroken stallion either charges the enemy with a wild {.30} charge or bucks. After three bucks, it charges every round.',
     tiers: {
-      1: 'Each round: a wild charge, or a buck. Three bucks break the stallion, and it leads a steady charge every round after.',
-      3: 'A buck kicks dust in their faces: the enemy is weakened that round.',
-      5: 'Once broken, the stallion runs down their archers with every charge.',
-      6: 'Breaker of the unridden: the moment it is broken, the enemy\'s own horses panic.',
+      1: 'Each round, the stallion charges or bucks. After three bucks it is tamed and charges every round.',
+      3: 'Each buck weakens the enemy that round.',
+      5: 'Once tamed, the stallion also strikes enemy archers with each charge.',
+      6: 'Taming the stallion panics enemy riders.',
     },
     open(K) { if (K.m.tame == null) { K.m.tame = .3; K.m.bucks = 0; } return true; },
-    openName: 'Unbroken Stallion', openText: 'rides in on a horse no one else can sit',
+    openName: 'Unbroken Stallion', openText: 'He rides an unbroken stallion.',
     round(K) {
       if (K.r < 1) return;
       if (K.formName) { K.act('Broken Charge', K2 => { K2.strike(.14); if (K2.at(5)) K2.hit(.012, { line: 'archer' }); }, 'the broken stallion leads the charge', { quiet: true }); return; }
@@ -301,12 +301,12 @@
   };
   defSig('gerel', {
     name: 'Lantern Horses', icon: '🏮', tag: 'Decoys', tags: ['summon', 'decoy', 'opening', 'strikes', 'sacrifice'],
-    short: 'Riderless horses carry lanterns into the enemy line ({.11} of her host) and soak the blows. As the lanterns burn low, on the third round, she strikes from the dark beside them.',
+    short: 'Lantern horses worth {.11} of her host absorb incoming losses. On the third round, Gerel strikes from concealment.',
     tiers: {
-      1: 'Opens with lantern horses that take blows; on the third round, as they burn low, she strikes from the dark.',
-      3: 'Fallen lanterns set the grass alight: the strike from the dark also kills for every lantern horse lost.',
-      5: 'She cuts the last lantern horses loose into their line: each one sacrificed takes one of theirs.',
-      6: 'In the dark beside them: while the lanterns burn, her host takes less damage.',
+      1: 'Begin with lantern horses that absorb losses. On the third round, strike the enemy.',
+      3: 'The strike deals extra damage based on the lantern horses lost.',
+      5: 'Sacrifice the remaining lantern horses, inflicting an equal number of enemy losses.',
+      6: 'Her host takes reduced damage while lantern horses remain.',
     },
     open(K) { if (K.m.lit != null) return false; const n = K.summon(.11, 3, 'Lantern horses', { line: 'rider' }); K.m.lit = n; K.later(2, gerelDark, 'Lanterns Low', 'the lanterns burn low', '🏮'); if (K.at(6)) K.guard(.1, 3); return n; },
     openName: 'Lantern Horses', openText: 'riderless horses carry lanterns into the line',
@@ -315,12 +315,12 @@
 
   defSig('kutlu', {
     name: 'The Eleventh Well', icon: '💧', tag: 'Wells', tags: ['raise', 'fallen', 'timing'],
-    short: 'A share of everyone who falls is only thirsty. Every fourth round he finds water where there should be none, and the thirsty get back up.',
+    short: 'A fifth of Kutlu\'s fallen are saved as thirsty troops. Every fourth round, he finds a well and returns them to battle.',
     tiers: {
-      1: 'A fifth of his fallen are thirsty; every 4th round a well is found and they rise.',
-      3: 'A round that costs {.08}+ makes him dig at once.',
-      5: 'Sweet water: each well also lifts morale.',
-      6: 'Below a third of his host, a last well opens at once, twice as deep.',
+      1: 'A fifth of his fallen are saved. Every 4th round, return them to battle.',
+      3: 'A round costing {.08}+ triggers an immediate well.',
+      5: 'Each well raises allied morale.',
+      6: 'Below a third of his host, trigger a final well at double strength.',
     },
     losses(K) {
       K.m.th = (K.m.th || 0) + K.lost * K.B.start * .2; K.gauge('Thirsty', K.m.th);
@@ -358,26 +358,26 @@
   }
   defSig('oyunaa', {
     name: 'Forecast', icon: '☁', tag: 'Weather', tags: ['delay', 'random', 'opening'],
-    short: 'She reads the sky and says what comes, and when: wind for her archers, hail on the enemy, fog in their eyes, or a clear sky that does nothing. Then she reads it again.',
+    short: 'Oyunaa forecasts wind, hail, fog or clear skies several rounds ahead. Once the weather arrives, she makes another forecast.',
     tiers: {
-      1: 'Forecasts weather 2–3 rounds ahead: wind (her attack), hail (losses on them, cover for her), fog (they weaken), or clear sky.',
-      3: 'The sky never stays clear for her.',
-      5: 'She times the weather to land on the round the enemy\'s next move is due.',
-      6: 'Every third forecast is a storm: wind, hail and fog together.',
+      1: 'Forecast weather 2–3 rounds ahead: wind raises allied attack, hail strikes enemies and grants cover, fog weakens enemies, or clear skies.',
+      3: 'Clear skies are excluded from forecasts.',
+      5: 'Forecasts arrive when the enemy\'s next timed move is due.',
+      6: 'Every third forecast combines wind, hail and fog.',
     },
     open(K) { if (K.once('read')) oyForecast(K); return true; },
-    openName: 'Reading the Sky', openText: 'she reads the sky and tells them where to stand',
+    openName: 'Reading the Sky', openText: 'She forecasts the coming weather.',
     sum: K => `${s1(K.m.told || 0, 'forecast')} came true`,
   });
 
   defSig('temur', {
     name: 'Yurt-Pole Trebuchet', icon: '🪵', tag: 'Engine Builder', tags: ['sacrifice', 'spend-summons', 'growing'],
-    short: 'Every third round he adds to a trebuchet built from whatever the camp has: borrowed temporary troops first, his own pikemen if he must. Each part makes the engine throw harder, every round.',
+    short: 'Every third round, Temür builds another trebuchet part by spending temporary troops or spears. Its attack grows with each part.',
     tiers: {
-      1: 'Every 3 rounds he builds a part (spending temporary troops, else {3}% of his pikes). The engine fires every round, harder per part.',
-      3: 'The first part needs no one: it is built from yurt poles.',
-      5: 'The spent parts are flung too: each build hits the enemy at once.',
-      6: 'Below half strength he breaks the engine down for one last shot with every part.',
+      1: 'Every 3 rounds, spend temporary troops or {3}% of his spears on a part. The engine strikes each round, stronger per part.',
+      3: 'The first part requires zero troops.',
+      5: 'Each completed part immediately strikes the enemy.',
+      6: 'Below half strength, dismantle the engine for a final strike using every part.',
     },
     round(K) {
       if (K.r >= 1 && (K.r - 1) % 3 === 0 && (K.m.lv || 0) < 4 && !K.m.broken) this.build(K);
@@ -397,12 +397,12 @@
 
   defSig('batbayar', {
     name: 'Nine Horses', icon: '📜', tag: 'Timer Swap', tags: ['delay', 'swap', 'rest', 'foresight'],
-    short: 'Every 2 rounds he rides a dispatch out (it lands in 4) and swaps two of his side\'s timers: whatever is due last arrives next round, and whatever was due first waits in its place. His host never tires.',
+    short: 'Every 2 rounds, Batbayar sends a dispatch that strikes 4 rounds later. His side\'s latest pending effect then lands next round, and the earliest takes its old round. His host ignores fatigue.',
     tiers: {
-      1: 'Every 2 rounds: a dispatch strike due in 4, and the latest pending effect on his side trades arrival rounds with the soonest.',
-      3: 'Fresh horses: an effect he brings forward arrives stronger.',
-      5: 'Wrong road: each swap also sends the enemy\'s soonest pending effect the long way round (2 rounds later).',
-      6: 'He rides ahead of their moves: an effect brought forward lands on the round the enemy\'s next timed move fires, and his host is braced for it.',
+      1: 'Every 2 rounds, send a dispatch strike due in 4. His side\'s latest pending effect moves to next round; the earliest takes its old round.',
+      3: 'An effect brought forward by a swap lands stronger.',
+      5: 'Each swap delays the enemy\'s earliest pending effect by 2 rounds.',
+      6: 'An accelerated effect lands when the enemy\'s next timed move fires, and his host braces that round.',
     },
     start(K) { K.rest(); K.m.swaps = 0; },
     round(K) {
@@ -421,13 +421,13 @@
   });
 
   defSig('arslan', {
-    name: 'Lion Hunt', icon: '🦁', tag: 'Biggest Prey', tags: ['line-hunt', 'marks-spender', 'morale'],
-    short: 'He hunts the biggest beast: every 2 rounds he strikes their largest troop line, spending up to {3} marks for a heavier blow. When that line is halved, the lion roars and the herd scatters.',
+    name: 'Lion Hunt', icon: '🦁', tag: 'Big Game', tags: ['line-hunt', 'marks-spender', 'morale'],
+    short: 'Every 2 rounds, Arslan attacks the enemy\'s largest line, spending up to {3} marks for extra damage. Halving the line lowers enemy morale and attack.',
     tiers: {
-      1: 'Hunts their largest line every 2 rounds (marks add weight). Halve it and he roars: morale and attack fall.',
+      1: 'Attack their largest line every 2 rounds, spending marks for extra damage. Halving the line lowers enemy morale and attack.',
       3: 'After the roar he turns on the next-biggest line.',
-      5: 'Broken spear: after a round costing {.07}+, his next hunt strikes twice.',
-      6: 'The roar carries: every roar leaves {2} marks for each line they still field.',
+      5: 'After a round costing his host {.07}+, his next hunt strikes twice.',
+      6: 'Each roar places {2} marks per remaining enemy line.',
     },
     start(K) { K.m.next = 1; K.m.roars = 0; },
     pick(K, not) { const fl = foeLines(K).filter(x => x[0] !== not); if (!fl.length) return; K.m.prey = fl[0][0]; K.m.prey0 = fl[0][1]; },
@@ -451,12 +451,12 @@
 
   defSig('saran', {
     name: 'Moonrise Volleys', icon: '🌙', tag: 'Night Arrows', tags: ['delay', 'amplify', 'hex'],
-    short: 'Each round she looses an arrow into the dark. Nothing lands until moonrise (every 4th round): then every arrow loosed since lands at once. Hasteners bring the moon sooner.',
+    short: 'Saran fires arrows each round that land together every 4th round. Allied hastening effects can bring the volley forward.',
     tiers: {
-      1: 'Arrows loosed each round wait in the dark and land together at moonrise, every 4th round.',
-      3: 'Moon-blind: the enemy is weakened for 2 rounds, more for every arrow.',
-      5: 'Moonlight gathers: at moonrise every other effect waiting on her side grows.',
-      6: 'Each arrow is aimed at their largest line as it flies; moonrise falls on the line with most arrows, half again as hard.',
+      1: 'Fire an arrow each round. All waiting arrows land together every 4th round.',
+      3: 'Each volley weakens the enemy for 2 rounds, more per arrow.',
+      5: 'Each moonrise strengthens all other pending allied effects.',
+      6: 'Each arrow targets the largest line when fired. The volley hits the line with the most arrows, dealing 50% extra damage.',
     },
     round(K) {
       if (K.r % 4 === 3) return;
@@ -477,12 +477,12 @@
 
   defSig('chaghan', {
     name: 'A Thousand Bows', icon: '🎌', tag: 'Flag Signals', tags: ['ally-moves', 'strikes', 'archers', 'hex'],
-    short: 'Every move on the field raises a flag, his side\'s or theirs, and so does every round his host out-kills them. At the second flag a thousand archers loose on a single look, harder the more are archers.',
+    short: 'Each move by either side and each round his host wins raises a flag. Every second flag triggers a volley strengthened by his archer share.',
     tiers: {
-      1: 'Any move, ally or enemy, and every won round raises a flag; at 2, a volley scaled by his archer share.',
-      3: 'The volley pins them: the enemy is weakened for 2 rounds.',
-      5: 'He picks the target: the volley falls on the enemy line that beats his own largest line.',
-      6: 'Two thousand bows: each volley also falls on their smallest line.',
+      1: 'Each allied or enemy move and each won round raises a flag. At 2 flags, fire a volley scaled by his archer share.',
+      3: 'Each volley weakens the enemy for 2 rounds.',
+      5: 'The volley targets the enemy line that counters his largest line.',
+      6: 'Each volley also strikes the enemy\'s smallest line.',
     },
     flag(K) {
       K.m.flags = (K.m.flags || 0) + 1; K.gauge('Flags', K.m.flags, 2); if (K.m.flags < 2) return; K.m.flags = 0; K.m.loosed = (K.m.loosed || 0) + 1;
@@ -499,12 +499,12 @@
 
   defSig('erdene', {
     name: 'Horse Fair', icon: '🏇', tag: 'Remount', tags: ['composition', 'counter-triangle', 'summon', 'strikes'],
-    short: 'Every other round she trades mounts: {.30} of the line the enemy\'s main line beats is mounted or dismounted into the line that beats it, and arrives charging. The horses go back to the fair after the battle.',
+    short: 'Every other round, Erdene converts {.30} of a line into the troop type that counters the enemy\'s largest line, then charges. Converted troops revert after the battle.',
     tiers: {
-      1: 'Every 2 rounds part of her worst-matched line is remounted or dismounted into the line that counters their main line, and charges.',
-      3: 'She buys their horses: their main line loses one for every two she trades.',
-      5: 'Any trade, not only horses, and the traded troops are covered the round they change.',
-      6: 'More horses than people: each trade also brings fresh troops from the fair for 3 rounds.',
+      1: 'Every 2 rounds, convert part of a line into or out of riders, toward the type that counters the enemy\'s largest line, then charge.',
+      3: 'The enemy\'s largest line loses one troop for every two converted.',
+      5: 'Any troop type can be converted, not only to or from riders. Converted troops are protected that round.',
+      6: 'Each trade also summons fresh troops for 3 rounds.',
     },
     round(K) {
       if (K.r < 1 || (K.r - 1) % 2) return; const fl = foeLines(K).filter(x => x[0] !== 'siege'); if (!fl.length) return;
@@ -523,12 +523,12 @@
 
   defSig('kara', {
     name: 'The Wind Turns', icon: '🌬', tag: 'Feigned Flight', tags: ['false-retreat', 'rout', 'untouchable', 'cavalry'],
-    short: 'When her host wavers, or would rout, her riders break and flee down the pass. For a round no blow lands either way, and the chasers break ranks and are left open. Then the black wind turns.',
+    short: 'When her host wavers or would rout, Kara feigns flight. Both sides deal zero damage for a round while the enemy is exposed, then her riders counter-charge.',
     tiers: {
-      1: 'Below 50 morale (or at a rout) she feigns flight: a round of flight with no blows either way while they lie open, then a crushing turn.',
-      3: 'Into the pass: the chase leaves {3} marks on the pursuers.',
-      5: 'Outnumbered at the start, she feigns at once in round 2.',
-      6: 'They fall for it twice: a second feint is ready after the first turn.',
+      1: 'Below 50 morale or at a rout, feign flight for a round. Both sides deal zero damage, the enemy is exposed, then Kara counter-charges.',
+      3: 'Each feint places {3} marks on the enemy.',
+      5: 'If outnumbered at the start, feign flight in round 2.',
+      6: 'After the first counter-charge, another feint becomes available.',
     },
     can(K) { return K.share('rider') >= .15 && (!K.m.fled || (K.at(6) && K.m.fled === 1 && K.r > (K.m.turnAt || 0))); },
     feint(K, later) {
@@ -549,13 +549,13 @@
   });
 
   defSig('dorgon', {
-    name: 'Several Have Tried', icon: '🛡', tag: 'Nightguard', tags: ['enemy-moves', 'ambush', 'anti-silence', 'capture'],
-    short: 'Every enemy move is someone trying for the khan\'s tent: the watch thickens ({.07} cover each time). After the first try, the Nightguard waits in ambush and cuts down whoever tries next.',
+    name: 'Nightguard Ambush', icon: '🛡', tag: 'Nightguard', tags: ['enemy-moves', 'ambush', 'anti-silence', 'capture'],
+    short: 'Each enemy move adds {.07} protection to Dorgon\'s watch. After the first move, the Nightguard prepares an ambush for the next.',
     tiers: {
-      1: 'Each enemy move adds a watch; after one, the next enemy move is ambushed: losses and weakness on them.',
-      3: 'A smother or capture on his side sets the ambush at once.',
-      5: 'While the ambush waits, the first rout is refused.',
-      6: 'The one who tried is held at the tent: the ambush captures their strongest move for 2 rounds.',
+      1: 'Each enemy move adds a watch. After one move, ambush the next, inflicting losses and weaken.',
+      3: 'An allied smother or capture immediately prepares the ambush.',
+      5: 'While the ambush is ready, prevent the first rout.',
+      6: 'The ambush also captures the enemy\'s strongest move for 2 rounds.',
     },
     try(K, n) { K.m.tries = (K.m.tries || 0) + n; K.guard(.07, 2); K.gauge('Tries', Math.min(1, K.m.tries), 1); if (K.m.tries >= 1 && !K.m.set) { K.m.set = true; K.log('🛡', 'The Watch Doubles', 'the Nightguard waits for the next one'); } },
     move(K, e) {
@@ -575,12 +575,12 @@
 
   defSig('ilkay', {
     name: 'Forty Days', icon: '🐆', tag: 'Tracker', tags: ['marks', 'morale-gap', 'patience'],
-    short: 'She marks her prey every round of the hunt. The first round the enemy tires (morale under 70), the leopard gives up: she spends every mark on one killing shot. Waiting longer means more marks.',
+    short: 'Ilkay marks the enemy every round. When enemy morale first falls below 70, she spends every mark on a single shot.',
     tiers: {
       1: 'One mark each round. When their morale falls under 70, all marks are spent on one shot.',
-      3: 'She picks up the trail again once their morale climbs back level with hers, for another shot.',
-      5: 'Forty days: by round 8 the leopard gives up anyway.',
-      6: 'Twin trail: every round leaves 2 marks, and each shot spends only half, keeping the rest on the trail.',
+      3: 'When enemy morale recovers to match hers, begin marking for another shot.',
+      5: 'Fire by round 8 regardless of enemy morale.',
+      6: 'Place 2 marks each round. Each shot spends half the available marks.',
     },
     start(K) { K.m.armed = true; K.m.days = 0; },
     round(K) {
@@ -596,12 +596,12 @@
 
   defSig('jorgal', {
     name: 'Horde of Exiles', icon: '🐺', tag: 'Turncoats', tags: ['turn', 'desert', 'marks'],
-    short: 'After any round the enemy loses {.05}+ of its host, some of their beaten men cross over to ride with the exiles for 3 rounds. Then they desert: neither side gets them back.',
+    short: 'After a round costing the enemy {.05}+ of its host, some enemy troops join Jorgal for 3 rounds before permanently deserting.',
     tiers: {
-      1: 'Heavy enemy rounds send a band of theirs over to him for 3 rounds; then they leave the field for good.',
-      3: 'Departing exiles show the way in: {2} marks on the enemy.',
-      5: 'Outcast prince: below half strength, a band twice as large crosses at once.',
-      6: 'Nobody goes home: turncoats on his side, from any ally, desert instead of returning.',
+      1: 'After heavy enemy rounds, a band of their troops fights for him for 3 rounds, then leaves the battle.',
+      3: 'Departing exiles place {2} marks on the enemy.',
+      5: 'Below half strength, immediately recruit a band of double size.',
+      6: 'All allied turncoats permanently desert when their service ends.',
     },
     band(K, f, label) {
       K.act(label, K2 => { const n = K2.turn(f * .7, 3, 'Exiles', { desert: true }); if (K2.at(3) && n > 0) K2.later(3, K3 => K3.mark(2), 'Exiles Leave', 'they know the way in now', '🐾'); K2.m.ex = (K2.m.ex || 0) + n; return n; },
@@ -617,12 +617,12 @@
 
   defSig('altantsetseg', {
     name: 'Golden Grass', icon: '🌾', tag: 'Bloom', tags: ['fallen-both-sides', 'raise', 'guard', 'sacrifice'],
-    short: 'The grass drinks what falls, from both armies. Each time a fifth of everyone on the field has fallen, it blooms gold: her host is covered, steadied, and some of her fallen rise.',
+    short: 'Whenever another fifth of the combined hosts has fallen, the grass blooms, granting protection, morale and a return of fallen troops.',
     tiers: {
-      1: 'Every 20% of both hosts fallen, the grass blooms: cover for 2 rounds, morale, and a few of hers rise.',
-      3: 'Roots under the enemy: each bloom leaves them taking more damage.',
-      5: 'Her side\'s sacrifices feed the grass double.',
-      6: 'Golden steppe: the third bloom raises a field of her fallen.',
+      1: 'Every 20% of the combined hosts fallen triggers a bloom: protection for 2 rounds, morale and raised troops.',
+      3: 'Each bloom exposes the enemy.',
+      5: 'Allied sacrifices count twice toward the next bloom.',
+      6: 'The third bloom raises a large number of her fallen.',
     },
     sacrifice(K, e) { if (K.at(5) && e.ally) K.m.sac = (K.m.sac || 0) + (e.n || 0); },
     losses(K) {
@@ -637,20 +637,20 @@
 
   // ===================== EPIC =====================
   defSig('khulan', {
-    name: 'Open Sky', icon: '🦅', tag: 'Withdraw & Stoop', tags: ['withdraw', 'opening', 'anti-archer', 'cleanse'],
-    short: 'Her riders climb out of the fight (half of them): two rounds where nothing touches them and they strike nothing. Then they stoop out of the open sky onto the enemy archers.',
+    name: 'Open Sky', icon: '🦅', tag: 'Sky Raid', tags: ['withdraw', 'opening', 'anti-archer', 'cleanse'],
+    short: 'Half her riders withdraw for two rounds, dealing and taking zero losses. They return with a strike against enemy archers.',
     tiers: {
-      1: 'Opens with half her riders lifted out of the battle for 2 rounds, then a stoop onto their archers that leaves them open.',
-      3: 'Seen from above: the stoop falls on their largest line instead of their archers, and marks them {3}.',
-      5: 'From above she watches her side: each ally move while aloft adds to the stoop.',
-      6: 'The sky rides with her: the stoop cannot be smothered, and her host\'s hexes fall away.',
+      1: 'Half her riders withdraw for 2 rounds, then strike enemy archers and expose the enemy.',
+      3: 'The return strikes the enemy\'s largest line in place of their archers and places {3} marks.',
+      5: 'Each allied move during withdrawal strengthens the return strike.',
+      6: 'The return strike is immune to smothering and clears allied hexes.',
     },
     rise(K, rounds) {
       if (K.m.w) return 0; const n = K.withdraw(.5, 99, 'rider'); K.m.w = { n }; K.m.downAt = K.r + rounds; K.m.watch = 0;
       K.gauge('Aloft', n); return n;
     },
     open(K) { if (K.m.w || K.once('opened') === false) return false; return this.rise(K, 2); },
-    openName: 'Into the Open Sky', openText: 'her riders climb out of the fight',
+    openName: 'Into the Open Sky', openText: 'Half her riders withdraw above the field.',
     stoop(K) {
       const w = K.m.w; K.m.w = null; K.recall(); K.m.landed = (K.m.landed || 0) + 1; const share = w.n / Math.max(1, K.B.start), watch = K.m.watch || 0;
       K.gauge('Aloft', 0);
@@ -668,12 +668,12 @@
   const oktayEngine = (K2, x) => K2.act('Grey Wolf Engine', K3 => { const n = K3.hit(.055 * (x.amp || 1)); if (K3.at(3)) K3.hasten(1); if (K3.at(5)) K3.delayFoe(1); K3.m.landed = (K3.m.landed || 0) + 1; return n; }, n => `the engine arrives howling: ${F(n)} fall`);
   defSig('oktay', {
     name: 'Grey Wolf Pace', icon: '🐺', tag: 'Hastener', tags: ['delay', 'haste', 'engines'],
-    short: 'Every 2 rounds an engine rolls out, due in 3. Whenever his side wins a round, every effect waiting on his side, the partner\'s too, comes a round sooner.',
+    short: 'Every 2 rounds, Oktay prepares an engine strike that lands 3 rounds later. Winning a round hastens every allied delayed effect.',
     tiers: {
-      1: 'Engines roll out every 2 rounds and land 3 later. Rounds his side wins hasten everything pending on his side.',
-      3: 'Each engine that lands hurries the rest: every pending effect comes a round sooner.',
+      1: 'Prepare an engine strike every 2 rounds, landing 3 rounds later. Each won round hastens all pending allied effects.',
+      3: 'Each landed engine strike hastens all other pending allied effects by a round.',
       5: 'Each engine that lands holds the enemy\'s pending effects back a round.',
-      6: 'The pack: with 3 effects pending at once, all of them land next round, stronger.',
+      6: 'With 3 allied effects pending at once, all land next round at increased strength.',
     },
     round(K) {
       if (K.r >= 1 && (K.r - 1) % 2 === 0) K.act('Engine Rolls Out', K2 => { K2.later(3, oktayEngine, 'Grey Wolf Engine', '', '⚙'); return K2.pending; }, p => `an engine is on the move (${p} pending)`, { quiet: true });
@@ -686,12 +686,12 @@
 
   defSig('yesun', {
     name: 'Hundred Banners', icon: '🏳', tag: 'Banner Lord', tags: ['ally-moves', 'variety', 'refire'],
-    short: 'Every different move his side makes raises a new clan banner. The same move twice in a row starts a quarrel, and a banner comes down. Every 2nd banner the clans rally; every 4th, they charge.',
+    short: 'Each new type of allied move raises a clan banner. Consecutive repeats cost a banner. Every 2nd banner triggers a rally, and every 4th triggers a charge.',
     tiers: {
-      1: 'Each new kind of ally move raises a banner; repeats in a row cost one. every 2nd banner the clans rally, every 4th they charge.',
-      3: 'Old grudges: when the enemy repeats a move in a row, he raises a banner from their quarrel.',
-      5: 'He settles quarrels: a repeat costs nothing and covers his host for a round.',
-      6: 'Six banners: every opening move on his side fires again.',
+      1: 'Each new allied move type raises a banner. Consecutive repeats cost one. Every 2nd banner rallies; every 4th charges.',
+      3: 'Consecutive enemy moves of the same type raise a banner.',
+      5: 'Consecutive allied repeats retain the banner and grant protection for a round.',
+      6: 'At six banners, all allied opening moves fire again.',
     },
     start(K) { K.m.seen = new Set(); K.m.b = 0; K.m.q = 0; },
     move(K, e) {
@@ -714,12 +714,12 @@
 
   defSig('odval', {
     name: 'Undefeated', icon: '🤼', tag: 'Pin', tags: ['duel', 'capture', 'opening', 'boons'],
-    short: 'She opens by calling out their champion. If she wins the bout, their strongest move stays pinned under her for as long as her grip holds; if she loses, her host is shaken.',
+    short: 'Odval opens with a duel. Winning holds the enemy\'s strongest move for as long as her grip lasts. Losing lowers allied morale.',
     tiers: {
-      1: 'Opening duel: win, and their strongest move is held captive while her grip lasts (a small chance to slip each round).',
-      3: 'Horses were bet on it: winning the bout takes the enemy\'s best boon.',
-      5: 'Undefeated: thrown once, she gets up and calls them out again next round.',
-      6: 'When the pin ends, she throws them: losses on them for every round pinned.',
+      1: 'Open with a duel. A win holds their strongest move captive until her grip slips (a small chance each round).',
+      3: 'Winning the opening duel steals the enemy\'s strongest boon.',
+      5: 'After losing once, duel again next round.',
+      6: 'When the grip ends, strike the enemy for each round the move was held.',
     },
     bout(K) {
       if (K.m.pin) return false; const won = K.duel(1.5);
@@ -746,12 +746,12 @@
   const flipF = (sh, L) => L === 'siege' ? 1 : (1 + .35 * sh(BEATS[L])) / (1 + .35 * sh(BEATER[L]));
   defSig('arigh', {
     name: 'Frozen Rivers', icon: '❄', tag: 'Season', tags: ['transformation', 'counter-triangle', 'composition', 'rest'],
-    short: 'In autumn the old rules hold. From round 3 winter freezes the rivers and the steppe turns over: for both sides every troop type is hunted by the one it used to hunt. An army built for winter wins.',
+    short: 'From round 3, winter reverses troop-type counters on both sides, leaving each troop type vulnerable to the line it normally counters.',
     tiers: {
-      1: 'From round 3 counters run backwards for both sides (riders beat pikes, archers riders, pikes archers); their largest line goes through the ice.',
-      3: 'Winter quarters: in winter his host\'s morale never falls below 30.',
-      5: 'Early frost: winter comes the round after his host first outfights the enemy.',
-      6: 'He chooses the season: in any round the reversed counters would hurt his host more than theirs, the rivers thaw.',
+      1: 'From round 3, counters reverse for both sides: riders beat spears, archers beat riders, spears beat archers. Strike their largest line.',
+      3: 'During winter, his host\'s morale cannot fall below 30.',
+      5: 'Winter begins the round after his host first defeats the enemy in a round.',
+      6: 'Thaw the rivers whenever reversed counters would disadvantage his host more than the enemy.',
     },
     round(K) {
       if (K.formName) { if (K.at(3) && K.morale < 30) K.cheer(30 - K.morale); return; }
@@ -776,12 +776,12 @@
 
   defSig('sechen', {
     name: 'Regent\'s Seal', icon: '🔏', tag: 'Continuance', tags: ['boons', 'hexes', 'duration', 'ally-boons', 'morale'],
-    short: 'While the khans argue, the regent keeps every order running: each boon on her side and each hex on the enemy that runs out is sealed for 2 more rounds, and an enemy boon that ends is sealed against them.',
+    short: 'Sechen renews expired allied boons and enemy hexes for 2 rounds. Expired enemy attack boons return as weaken.',
     tiers: {
-      1: 'She opens with an order of her own. Expiring boons on her side and hexes on the enemy are renewed for 2 rounds; enemy attack boons return as weakness.',
-      3: 'The council sits: every order sealed steadies her host.',
-      5: 'Taxes in the khans\' name: every order sealed takes a toll of the enemy host.',
-      6: 'The Regency: below half strength, every boon given this battle is given again at a third, at once.',
+      1: 'Open with an order. Renew expiring allied boons and enemy hexes for 2 rounds. Convert expired enemy attack boons into weaken.',
+      3: 'Each renewed order raises allied morale.',
+      5: 'Each renewed order inflicts enemy losses.',
+      6: 'Below half strength, replay every boon granted this battle at one third strength.',
     },
     open(K) { if (K.m.spoke) return false; K.m.spoke = true; K.rally(.12, 3); return true; },
     openName: 'The Regent Speaks', openText: 'she gives the first order of the day',
@@ -806,12 +806,12 @@
 
   defSig('tumen', {
     name: 'Scent-Carrier', icon: '🐕', tag: 'Strike Counter', tags: ['strikes', 'marks', 'line-hunt'],
-    short: 'Strikes by his side and bloody rounds for them lay scent on their most-hurt line. At 3 scent the fourth hound runs it down; when the line is finished, the scent carries to their freshest line, doubled.',
+    short: 'Allied strikes and heavy enemy losses build scent on the enemy\'s most wounded line. At 3 scent, Tumen attacks it. Destroying the line transfers double scent to their freshest line.',
     tiers: {
-      1: 'Ally strikes, bursts and heavy enemy rounds lay scent; every 3, a run-down. A finished line\'s scent jumps, doubled, to their freshest line.',
-      3: 'The fast one: each run-down marks the enemy once per scent spent.',
-      5: 'Hounds in relay: a run-down that finishes a line runs on at once into the next.',
-      6: 'The pack of four: his partner\'s strikes lay double scent.',
+      1: 'Allied strikes, bursts and heavy enemy losses add scent. Every 3 trigger a run-down. A destroyed target passes double scent to their freshest line.',
+      3: 'Each run-down places one mark per scent spent.',
+      5: 'A run-down that destroys a line immediately attacks the next target.',
+      6: 'Partner strikes generate double scent.',
     },
     start(K) { K.m.sc = 0; K.m.line = null; K.m.prev = {}; },
     pickWorst(K) { let w = null, wl = -1; for (const [l, n] of foeLines(K)) { const t0 = lineN(K.O.t0, l) || 1, f = 1 - n / t0; if (f > wl) { wl = f; w = l; } } return w; },
@@ -835,12 +835,12 @@
 
   defSig('sorkhan', {
     name: 'Thirty Surrendered', icon: '🏰', tag: 'Line Surrender', tags: ['morale', 'surrender', 'city', 'raise-siege'],
-    short: 'His engines are always on display. Any enemy line worn below 30% may lay down its arms, likelier the lower their morale; the men who yield are put to work rebuilding his wrecked engines.',
+    short: 'Enemy lines below 30% of their starting strength may surrender each round. Lower enemy morale increases the chance. Surrendering troops rebuild lost siege.',
     tiers: {
       1: 'Each round, a line under 30% of its start may surrender (chance grows as their morale falls); its men rebuild his lost engines.',
-      3: 'A city\'s line that yields opens a gate: the city lies open for 3 rounds.',
-      5: 'Engines rebuilt by the yielded are shown off at once: each one shakes the enemy.',
-      6: 'The thirty-first city: once two lines have yielded, a host down to a single line surrenders whole.',
+      3: 'When a city line surrenders, expose the city for 3 rounds.',
+      5: 'Each engine rebuilt by surrendering troops lowers enemy morale.',
+      6: 'After two lines surrender, the enemy surrenders completely when reduced to a single line.',
     },
     round(K) {
       if (K.r < 1) return; const fl = foeLines(K);
@@ -865,12 +865,12 @@
   const temBurn = (K, n) => { for (let i = 1; i <= n; i++) K.later(i, K2 => K2.act('Steppefire', K3 => K3.hit(.015), x => `the grass burns behind them: ${F(x || 0)} fall`, { icon: '🔥' }), 'Steppefire', 'the grass burns', '🔥'); };
   defSig('temurek', {
     name: 'The Closing Ring', icon: '⭕', tag: 'Encirclement', tags: ['lines', 'encircle', 'marks', 'summon'],
-    short: 'Each round the horns of his host reach further around the enemy, one step for every troop line he fields. At 10 steps the ring closes: every round inside it, they fall and shake.',
+    short: 'Each round, Temürek\'s encirclement advances by one step per troop line he fields. At 10 steps, the enemy is surrounded and suffers losses and morale damage each round.',
     tiers: {
-      1: 'The ring grows by his number of troop lines each round; at 10 it closes. Inside: losses and morale every round, and they lie open.',
-      3: 'Steppefire: the closing ring sets the grass alight behind them, three times.',
-      5: 'Marks on the enemy show the riders the way: they close the ring faster and tighten it harder.',
-      6: 'Ten thousand: fielding all four lines, the ring closes at once and the clans ride in.',
+      1: 'Each allied line adds a step per round. At 10 steps the ring closes, exposing the enemy and costing them troops and morale each round.',
+      3: 'Closing the ring triggers three additional fires behind the enemy.',
+      5: 'Enemy marks accelerate the encirclement and strengthen the closed ring.',
+      6: 'With four troop lines, the ring closes immediately and summons the clans.',
     },
     start(K) { K.m.ring = 0; },
     round(K) {
@@ -890,12 +890,12 @@
   function tenSpeak(K, ab, m) { K.copyAbility({ ...ab, pw: (ab.pw || 1) * m * K.pw, by: K.by, name: ab.name + ' (spoken back)', again: 0, ult: false, morale: 0, trig: {} }); }
   defSig('tengri', {
     name: 'The Sky Translates', icon: '🌩', tag: 'Ability Theft', tags: ['copy-enemy', 'enemy-moves', 'silence'],
-    short: 'He hears every enemy move once and learns it. The next round he speaks it back: their own move fires for his side, in his voice.',
+    short: 'The first time Tengri hears an enemy move, he repeats it for his side the following round at reduced strength.',
     tiers: {
       1: 'Each enemy move he hears for the first time fires for his side next round, at reduced strength.',
-      3: 'The sky answers: every third move he speaks back also smothers their next move.',
-      5: 'Eternal Sky: a learned move is spoken back every time they use it.',
-      6: 'Once, below half strength, he speaks every move he has ever learned, all at once, twice as loud.',
+      3: 'Every third repeated move smothers the enemy\'s next move.',
+      5: 'Every use of a learned enemy move triggers another repetition.',
+      6: 'Once below half strength, repeat every learned move at once at double strength.',
     },
     move(K, e) {
       if (e.ally !== false || e.sig) return; const lab = String(e.label || ''); const ab = (K.foeS.abil || []).find(a => a.name === lab); if (!ab) return;
@@ -927,12 +927,12 @@
   }
   defSig('ulagchi', {
     name: 'The Khan\'s Road', icon: '🛤', tag: 'Relay Road', tags: ['opening', 'replay', 'delay', 'copy'],
-    short: 'A rider sets out on the relay road as the battle opens, four posts out. Each round his host holds its own, he passes a post. At the last, every move his side has made arrives again, louder.',
+    short: 'A message begins four posts away. Winning or tying a round hastens it by one round. On arrival, it repeats all allied moves made during the battle.',
     tiers: {
       1: 'A message due in 4 rounds; each round he loses no more than the enemy, it comes a round sooner. It replays every move his side has made.',
-      3: 'Each post passed cheers the host.',
-      5: 'The road runs both ways: the arrival sends the enemy\'s pending effects 3 rounds back.',
-      6: 'A thousand roads: the arrival sends a second message, 4 posts out.',
+      3: 'Each post passed raises allied morale.',
+      5: 'The message\'s arrival delays all pending enemy effects by 3 rounds.',
+      6: 'The first arrival sends a second message, 4 posts away.',
     },
     open(K) { if (K.m.msg) return false; K.m.msg = K.later(4, ulaDeliver, 'The Message Arrives', 'the relay road delivers', '📜'); return true; },
     openName: 'The Khan\'s Road', openText: 'a rider leaves the first post of the relay road',
@@ -951,12 +951,12 @@
 
   defSig('asena', {
     name: 'The Wolf Mother', icon: '🐺', tag: 'Growing Clans', tags: ['summon', 'growing', 'temp-payoff', 'raise', 'marks'],
-    short: 'A grey wolf clan answers her at the start, and a bigger one every 2 rounds. Below half strength every clan howls: a strike that grows with all temporary troops on her side, and her fallen rise.',
+    short: 'Grey wolf clans arrive at the start and every 2 rounds, growing in size. Below half strength, the Howl strikes based on all allied temporary troops and raises her fallen.',
     tiers: {
-      1: 'Clans arrive every 2 rounds (each bigger, 6 rounds each). Below half: the Howl, scaled by all temporary troops on her side.',
+      1: 'Summon clans every 2 rounds, each larger and lasting 6 rounds. Below half strength, the Howl strikes based on all allied temporary troops.',
       3: 'Each clan that arrives marks the enemy.',
-      5: 'The Howl comes again below a quarter.',
-      6: 'Mother of all clans: from the Howl on, a clan arrives every round.',
+      5: 'Repeat the Howl below a quarter strength.',
+      6: 'After the Howl, summon a clan each round.',
     },
     clan(K, f) { const n = K.summon(f, 6, 'Grey wolf clan'); K.m.clans = (K.m.clans || 0) + 1; if (K.at(3)) K.mark(1); K.gauge('Clans', K.m.clans); return n; },
     open(K) { if (K.m.clans) return false; return this.clan(K, .08); },

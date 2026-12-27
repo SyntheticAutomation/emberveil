@@ -16,12 +16,12 @@ const allyAct = (K, e) => e.ally && !(e.sig && e.by === K.id);
 // Thráinn — quarried half a mountain and wants the other half
 defSig('thrainn', {
   name: 'The Other Half', icon: '⛏', tag: 'Banked blow', tags: ['delay', 'growing', 'moves'],
-  short: 'His round-2 hammer lands only half its weight. The other half is quarried: a stone that grows every round it waits and lands 5 rounds later, or as soon as the enemy falls below half.',
+  short: 'Thráinn\'s round-2 hammer strike lands at half strength. The remaining half grows into a delayed strike that lands 5 rounds later or when the enemy falls below half strength.',
   tiers: {
-    1: 'Round 2: a half-weight blow. The other half is a quarried stone that grows each round; it lands in 5 rounds or when the enemy drops below half.',
-    3: 'Every move the enemy makes while the stone waits adds to its weight.',
-    5: 'The stone lands on their gate: the enemy\'s strongest move is held captive for 2 rounds.',
-    6: 'He wants the other half too: once the stone lands, he quarries a second one.',
+    1: 'In round 2, strike at half strength. The other half grows each round and lands 5 rounds later, or when the enemy falls below half strength.',
+    3: 'Each enemy move strengthens the pending stone.',
+    5: 'The stone captures the enemy\'s strongest move for 2 rounds.',
+    6: 'After the first stone lands, prepare a second.',
   },
   start(K) { K.m.stones = 0; },
   round(K) {
@@ -46,14 +46,14 @@ function quarry(K) {
 // Ailsa — knows every sheep path by name
 defSig('ailsa', {
   name: 'Every Path by Name', icon: '🐑', tag: 'Path-marker', tags: ['marks', 'opening', 'passive-foes'],
-  short: 'Opens by naming 2 sheep paths (2 marks). Every round the enemy makes no move, they are caught walking one of her paths: another mark. Five marks left unspent spring the glen.',
+  short: 'Ailsa opens with 2 marks and adds another each round without an enemy move. At five unspent marks, she spends them on a strike against their largest line.',
   tiers: {
-    1: 'Opening: 2 marks. Each round the enemy fires no move: 1 more. At 5 unspent marks the glen springs: all spent on their largest line.',
-    3: 'Sheepdog: when anyone else on her side spends marks, she lays one back (once a round).',
-    5: 'The flock scatters them: a sprung glen leaves the whole enemy exposed for 2 rounds.',
-    6: 'No path unknown: every enemy move also walks one of her paths and is marked.',
+    1: 'Open with 2 marks and add 1 each round without an enemy move. At 5 unspent marks, spend them all on their largest line.',
+    3: 'Once per round, replace one mark spent by another ally.',
+    5: 'The strike exposes the entire enemy host for 2 rounds.',
+    6: 'Each enemy move also places a mark.',
   },
-  openName: 'Every Path by Name', openText: 'two paths named; the enemy walks them',
+  openName: 'Every Path by Name', openText: 'Mark two paths through the glen.',
   open(K) { K.mark(2); K.m.mk = K.marks; },
   move(K, e) { if (K.at(6) && foeAct(e) && K.m.m6 !== K.r) { K.m.m6 = K.r; K.mark(1); } },
   round(K) {
@@ -69,13 +69,13 @@ defSig('ailsa', {
 // Gunnar — the peat that keeps the Holds warm through the long dark
 defSig('gunnar', {
   name: 'Turves for the Long Dark', icon: '🔥', tag: 'Early night', tags: ['duration', 'morale', 'fatigue', 'night'],
-  short: 'His host never tires. He cuts a turf every round and burns them all when morale wavers. Each turf burned brings the night a round sooner, and in the dark only the Holds can see.',
+  short: 'Gunnar\'s host ignores fatigue. He gathers turf each round and burns it for morale when morale or strength falls. Each turf burned brings night a round sooner.',
   tiers: {
-    1: 'No fatigue. +1 turf a round; burned for morale under 45 or below half. Night falls at round 10, a round sooner per turf burned.',
-    2: 'At night the enemy stumbles: each of their moves may be lost in the dark, and they tire faster every round.',
-    3: 'The peat fires warm the wounded: each turf burned brings fallen back.',
-    5: 'Peat smoke: the first round of night, nothing can find his host.',
-    6: 'Hearth of the Holds: at night his host\'s morale never falls below 30.',
+    1: 'Ignores fatigue. Gain 1 turf a round; below 45 morale or half strength, burn it all for morale. Night falls at round 10, a round sooner per turf.',
+    2: 'At night, each enemy move may be smothered, and the enemy is weakened more every round.',
+    3: 'Each burned turf raises fallen troops.',
+    5: 'His host is untouchable on the first round of night.',
+    6: 'During night, allied morale stays at 30 or higher.',
   },
   start(K) { K.rest(); K.m.t = 0; K.m.burnt = 0; K.m.lost = 0; },
   move(K, e) { if (foeAct(e) && K.m.dark && K.at(2) && K.rand() < .5 && !(K.m.ls === K.r)) { K.m.ls = K.r; K.m.lost++; K.silence(1); } },
@@ -99,12 +99,12 @@ defSig('gunnar', {
 // Solveig — walls collapse when she frowns at them
 defSig('solveig', {
   name: 'Undermined', icon: '🕳', tag: 'Guard-breaker', tags: ['anti-guard', 'city', 'tunnels'],
-  short: 'She tunnels for two rounds. From round 3 the enemy stands on her galleries: every bit of damage reduction they raise makes them take more instead. A city\'s walls are undermined too.',
+  short: 'From round 3, enemy guards increase the damage they take instead of reducing it. Galleries collapse beneath the enemy, including city walls.',
   tiers: {
     1: 'From round 3 enemy guards work against them: the more they guard, the more they take. Galleries collapse at rounds 3 and 6.',
-    3: 'Props Alight: whenever the enemy raises a guard, the gallery under it collapses.',
-    5: 'The Frown: once, when the enemy guards heavily, the wall comes down on them: losses, and their whole line exposed.',
-    6: 'Her own side\'s guards dig too: each guard on her host also strikes.',
+    3: 'Each enemy guard triggers an immediate gallery collapse.',
+    5: 'Once, a sufficiently strong enemy guard triggers a heavy strike and exposes their entire host.',
+    6: 'Each allied guard also strikes the enemy.',
   },
   round(K) {
     if (K.r === 2 || K.r === 5) K.act(K.foeS.isCity && K.r === 2 ? 'The Galleries Reach the Walls' : 'The Galleries Collapse', K2 => { const n = K2.hit(.04); if (K2.foeS.isCity && K2.r === 2) K2.expose(.15, 3); return n; }, n => `the ground gives way: ${fmt(n)} fall into the tunnels${K.foeS.isCity ? '; the walls sag' : ''}`);
@@ -123,12 +123,12 @@ defSig('solveig', {
 // Kolbeinn — carries messages over the passes when no horse can
 defSig('kolbeinn', {
   name: 'Word Brings the Snow', icon: '✉', tag: 'Avalanche timing', tags: ['delay', 'timing', 'capture', 'moves'],
-  short: 'Every 3rd round he runs a message over the pass; it arrives 2 rounds later. If the enemy makes a move in a round when one of his side\'s delayed effects lands, the runner\'s shout brings the snow down: that move is buried.',
+  short: 'Every 3rd round, Kolbeinn sends a runner whose strike lands 2 rounds later. Enemy moves used when any allied delayed effect lands are buried and held captive.',
   tiers: {
-    1: 'A runner every 3rd round (arrives in 2, a strike). An enemy move in a round any delayed effect of his side lands is buried: losses, and held 2 rounds.',
-    3: 'Snow on the pass: a buried move\'s makers are also exposed for 2 rounds.',
-    5: 'He times the run: a runner is sent to arrive the round the enemy\'s next timed move is due.',
-    6: 'The whole slope comes down: each burial also pushes back every pending enemy effect.',
+    1: 'Send a runner every 3rd round, striking in 2 rounds. Enemy moves used when an allied delay lands inflict enemy losses and are held for 2 rounds.',
+    3: 'Burying a move also exposes the enemy for 2 rounds.',
+    5: 'Time runners to arrive when the enemy\'s next timed move is due.',
+    6: 'Each burial delays all pending enemy effects.',
   },
   start(K) { K.m.bur = 0; K.m.due = {}; },
   round(K) {
@@ -150,14 +150,14 @@ function runnerSend(K, rounds, why) {
 // Morag — drystone walls without mortar that stand two hundred years
 defSig('morag', {
   name: 'Every Stone Falls Somewhere', icon: '🧱', tag: 'Wearing wall', tags: ['opening', 'guard', 'counter'],
-  short: 'Opens with a drystone dyke of 5 stones; each stone cuts the losses her host takes. A hard round knocks stones loose, and every stone that falls lands on the enemy.',
+  short: 'Morag begins with a five-stone dyke. Each stone reduces allied losses. Heavy rounds dislodge stones, striking the enemy with each one lost.',
   tiers: {
-    1: 'Opening: a 5-stone dyke, each stone cutting losses. Every {.04}+ lost in a round knocks one stone onto the enemy.',
-    3: 'A quiet round (under 3% lost) sets one fallen stone back.',
-    5: 'If the dyke stands at round 8, it is a Two-Hundred-Year Dyke: never fewer than 2 stones.',
-    6: 'Every guard raised on her side sets another stone, up to 7.',
+    1: 'Begin with a 5-stone dyke that reduces losses per stone. Every {.04}+ lost in a round dislodges one stone and strikes the enemy.',
+    3: 'A quiet round (under 3% lost) restores one stone.',
+    5: 'If the dyke survives to round 8, it retains at least 2 stones.',
+    6: 'Each allied guard restores a stone, up to 7.',
   },
-  openName: 'Drystone Dyke', openText: 'five stones, no mortar, one morning',
+  openName: 'Drystone Dyke', openText: 'Raise a dyke of five stones.',
   open(K) { K.m.st = 5; K.m.fell = 0; K.gauge('Stones', 5, 5); },
   hit(K, e) { if (K.m.st > 0) scaleKills(K.incoming(e), Math.max(.4, 1 - .045 * K.m.st * K.pw)); },
   losses(K) {
@@ -175,12 +175,12 @@ defSig('morag', {
 // Hamish — has stalked deer since he was a boy; marauders are bigger and slower
 defSig('hamish', {
   name: 'Stag at Bay', icon: '🦌', tag: 'Hunted line', tags: ['denial', 'execution', 'marks'],
-  short: 'He stalks the enemy\'s largest company. Nothing rejoins the hunted: troops raised, summoned or sent to it are shot as they arrive. When it is cut below half, the stag is brought down and the rest of it breaks.',
+  short: 'Hamish hunts the enemy\'s largest line and strikes down troops sent to reinforce it. Once the hunted line falls below half strength, he destroys most of its survivors.',
   tiers: {
-    1: 'Hunts their largest line: anything added to it is shot on arrival. Cut below half, the stag falls: most of what is left of it dies.',
-    3: 'Downwind: each mark on the enemy brings the kill closer (he spends them; the line falls at a higher share).',
-    5: 'The herd scatters: a fallen stag shakes the enemy, and he turns to the line that counters his own largest.',
-    6: 'Venison: each stag brought down feeds his host; fallen get back up.',
+    1: 'Hunt their largest line; troops added to it are struck on arrival. Below half strength, most of its remaining troops are destroyed.',
+    3: 'Spend enemy marks to increase the strength threshold at which the hunted line falls.',
+    5: 'Destroying the hunted line shakes the enemy. Hunt the line that counters his largest line next.',
+    6: 'Each fallen quarry raises allied fallen.',
   },
   start(K) { K.m.st = 0; },
   round(K) {
@@ -205,12 +205,12 @@ defSig('hamish', {
 // Hallveig — her forge has never gone cold in thirty winters
 defSig('hallveig', {
   name: 'Thirty Winters\' Temper', icon: '⚒', tag: 'Line tempering', tags: ['heat', 'moves', 'anti-guard', 'lines'],
-  short: 'Her forge gathers heat every round and from every move her side makes. Every 4 heat she tempers one of her lines for good: tempered troops take fewer losses and their blows bite through enemy guards.',
+  short: 'Rounds and allied moves build forge heat. Every 4 heat permanently tempers an allied line, reducing its losses and allowing its attacks to bypass enemy guards.',
   tiers: {
     1: 'Heat +1 a round and per allied move. Every 4 heat tempers her largest untempered line: it takes fewer losses, and its blows ignore enemy guards.',
-    3: 'Quench: at 4+ heat, she spends 2 to shed one hex from her host each round.',
-    5: 'Re-forged: a tempered line cut below half goes back on the anvil and is tempered twice over.',
-    6: 'Below 40% host, she pours the forge: all heat into one strike.',
+    3: 'At 4+ heat, spend 2 each round to remove one allied hex.',
+    5: 'When a tempered line falls below half strength, temper it a second time.',
+    6: 'Below 40% strength, spend all heat on a strike.',
   },
   start(K) { K.m.h = 0; K.m.tl = {}; },
   move(K, e) { if (allyAct(K, e)) K.m.h = Math.min(12, K.m.h + 1); },
@@ -240,13 +240,13 @@ function swear(K) {
   if (!ln) return null; K.m.g = ln; K.m.g0 = Math.max(1, lineN(K.theirs, ln)); return ln;
 }
 defSig('duncan', {
-  name: 'A Grudge on the Glen Road', icon: '⚔', tag: 'Grudge-line', tags: ['targeting', 'anti-cavalry', 'morale'],
-  short: 'After the first clash he swears a grudge on the enemy line that hits hardest. His side\'s blows are steered onto that line until it is cut to a quarter; then the grudge is settled and the host cheers.',
+  name: 'Grudge of the Glen', icon: '⚔', tag: 'Grudge-line', tags: ['targeting', 'anti-cavalry', 'morale'],
+  short: 'Duncan targets the enemy\'s hardest-hitting line from round 2. Allied damage is concentrated on that line until it falls to a quarter strength, raising allied morale.',
   tiers: {
-    1: 'Round 2: a grudge on the enemy\'s deadliest line. Kills are steered onto it and land harder. Cut it to 25%: settled, morale up.',
-    3: 'A settled grudge is never the last: he swears the next one at once.',
-    5: 'Pike hedge: while the grudge is on riders, the losses his host takes shrink.',
-    6: 'Wergild: a settled grudge is paid in blood: some of their next-largest line lay down arms and desert.',
+    1: 'Round 2: target their hardest-hitting line. Redirect allied damage onto it and increase that damage. At 25% strength, settle the grudge and cheer.',
+    3: 'After settling a grudge, immediately choose another target.',
+    5: 'While targeting riders, reduce allied losses.',
+    6: 'Settling a grudge causes troops from the enemy\'s next-largest line to desert.',
   },
   start(K) { K.m.done = []; },
   round(K) {
@@ -269,12 +269,12 @@ defSig('duncan', {
 // Ragna — rides the frozen lakes when no one else dares the ice
 defSig('ragna', {
   name: 'Thin Ice', icon: '🧊', tag: 'Gamble', tags: ['risk', 'sacrifice', 'riders'],
-  short: 'From round 2 she rides the frozen lake, striking each round while the ice thins. When it cracks she loses some riders, but the heavier enemy behind her goes through.',
+  short: 'From round 2, Ragna strikes each round while riding thinning ice. When the ice breaks, she loses riders and inflicts greater losses on the enemy.',
   tiers: {
-    1: 'Rides the ice from round 2: a strike each round, and a rising chance it cracks. Cracking costs her riders and drowns far more of the enemy.',
-    3: 'She chooses the moment: once enemy morale is under 50, she breaks the ice herself.',
-    5: 'Frozen field: after the crack the enemy is chilled, weakened for 3 rounds.',
-    6: 'She never goes under: the crack costs her nothing, and she finds new ice to ride once more.',
+    1: 'From round 2, strike each round while the ice grows likelier to break. Breaking costs her riders and inflicts far greater enemy losses.',
+    3: 'Below 50 enemy morale, break the ice immediately.',
+    5: 'When the ice breaks, weaken the enemy for 3 rounds.',
+    6: 'Breaking ice costs her zero troops. She can ride onto new ice once.',
   },
   start(K) { K.m.rode = 0; K.m.cracks = 0; K.m.on = true; },
   round(K) {
@@ -294,12 +294,12 @@ defSig('ragna', {
 // Ingrid — her broth has brought more soldiers back than any surgeon
 defSig('ingrid', {
   name: 'Broth for Anyone', icon: '🍲', tag: 'Hungry foes', tags: ['raise', 'turn', 'morale'],
-  short: 'Below 60% she ladles broth and fallen get back up. The pot smells good to a hungry enemy, too.',
+  short: 'Below 60% strength, Ingrid serves broth that raises fallen troops. Her upgrades can also recruit hungry enemies.',
   tiers: {
     1: 'Once, below 60%: the broth brings fallen back.',
-    3: 'Broth across the lines: when the enemy\'s morale is under 40, some of them desert to her for a bowl.',
-    5: 'The smell of the pot: every round it simmers unladled, the hungry enemy\'s morale sinks.',
-    6: 'Second helpings: she ladles again below 30%, and the lines can be crossed twice.',
+    3: 'Below 40 enemy morale, recruit some enemy troops.',
+    5: 'Each round the broth remains unserved, lower enemy morale.',
+    6: 'Serve again below 30% strength. Enemy recruitment can occur twice.',
   },
   start(K) { K.m.ladles = 0; K.m.cross = 0; },
   round(K) {
@@ -314,12 +314,12 @@ defSig('ingrid', {
 // Torvald — his squares do not break
 defSig('torvald', {
   name: 'The Square Does Not Break', icon: '⬛', tag: 'Formation', tags: ['opening', 'no-rout', 'spear'],
-  short: 'Opens in pike square. While spears are a quarter of his host, it cannot rout and his spears take far fewer losses. Fewer spears and the square dissolves.',
+  short: 'Torvald\'s pike square prevents routing and reduces spear losses while spears comprise at least a quarter of his host.',
   tiers: {
-    1: 'Opening: pike square. While spears are 25%+ of his host: no rout, and his spears take {.22} fewer losses.',
-    3: 'Drill: a round that costs the square {.06}+ makes it step back and reform, braced the next round.',
-    5: 'Push of pike: every 4th round in square, it advances: riders first, and the enemy shaken.',
-    6: 'Pikes for the bowmen: when the square would dissolve, he spends some archers, and the rest take up pikes to close it.',
+    1: 'Open in a pike square. While spears are 25%+ of his host, it cannot rout and spears take {.22} fewer losses.',
+    3: 'A round costing the square {.06}+ grants protection next round as it reforms.',
+    5: 'Every 4th round in square, advance against enemy riders first and shake enemy morale.',
+    6: 'If the square would dissolve, sacrifice some archers and convert the remaining ones into spears to preserve it.',
   },
   openName: 'Form Square', openText: 'the pikes come down on every side',
   open(K) { K.m.sq = true; K.m.rounds = 0; },
@@ -341,12 +341,12 @@ defSig('torvald', {
 // Eilidh — when her pipes play, the Holds do not retreat
 defSig('eilidh', {
   name: 'The Pipes Play On', icon: '🎶', tag: 'Rout-breaker', tags: ['morale', 'no-rout', 'verses', 'duration'],
-  short: 'She plays one verse every round. Every 3rd verse is a march that lifts morale. When her host would rout, she spends 3 verses and the pipes play on: it does not.',
+  short: 'Eilidh gains a verse each round. Every 3rd verse raises allied morale and lowers enemy morale. Spend three verses to prevent a rout.',
   tiers: {
     1: '+1 verse a round; every 3rd is a march (her morale up, theirs down). A rout costs 3 verses and does not happen.',
-    3: 'The pipes answer: a round costing {.06}+ of her host, a sacrifice, or her side\'s first strike each round adds a verse.',
-    5: 'The enemy hears the pipes play on: each time, their morale breaks a little.',
-    6: 'Pibroch: at 8 verses she plays the great music: the enemy\'s morale wears down every round after.',
+    3: 'A round costing {.06}+, an allied sacrifice or the first allied strike each round adds a verse.',
+    5: 'Each prevented rout lowers enemy morale.',
+    6: 'At 8 verses, begin a pibroch that lowers enemy morale each subsequent round.',
   },
   start(K) { K.m.v = 0; K.m.played = 0; K.m.saved = 0; },
   round(K) {
@@ -369,12 +369,12 @@ defSig('eilidh', {
 // Halldór — has opinions about how iron should be poured on attackers
 defSig('halldor', {
   name: 'Melt It Down', icon: '🫕', tag: 'Boon-smelter', tags: ['boons', 'anti-buff', 'direct'],
-  short: 'Each round he melts the enemy\'s best boon into his crucible. A full crucible is poured over them. Nothing to melt: scrap iron goes in instead.',
+  short: 'Halldór cancels the enemy\'s strongest boon each round and stores its strength in his crucible. When the crucible fills, it strikes the enemy. Empty rounds add scrap.',
   tiers: {
-    1: 'Each round: the enemy\'s strongest boon is melted down (gone). A full crucible pours onto them.',
-    3: 'Slag: a melted guard leaves the enemy exposed for 2 rounds.',
-    5: 'From the walls: when defending, the crucible pours with every melt.',
-    6: 'He holds the pour: crucibles stack until the enemy falls below half, then all of it at once.',
+    1: 'Each round, cancel the enemy\'s strongest boon and store its strength. A full crucible strikes the enemy.',
+    3: 'Cancelling a guard exposes the enemy for 2 rounds.',
+    5: 'When defending, each melted boon triggers a strike.',
+    6: 'Store full crucibles until the enemy falls below half strength, then release all together.',
   },
   start(K) { K.m.c = 0; K.m.melted = 0; K.m.pours = 0; },
   round(K) {
@@ -393,12 +393,12 @@ defSig('halldor', {
 // Sigrid — nothing crosses the fjords without her
 defSig('sigrid', {
   name: 'The Last Ferry', icon: '⛴', tag: 'Evacuation', tags: ['rescue', 'survival', 'morale', 'toll'],
-  short: 'After every hard round, her ferries take a share of the fallen off the field alive. They survive the battle whatever happens, and when the host is nearly spent, they come back across.',
+  short: 'After heavy rounds, Sigrid ferries a share of the fallen to safety, where they survive the battle. At low host strength, they return to fight.',
   tiers: {
-    1: 'Each round costing {.05}+: a share of its fallen is ferried off alive, and the host takes heart. Below 35% host, the ferried come back once.',
-    3: 'Toll: enemy troops that appear from nowhere (summoned, raised, turned) pay a toll in lives.',
-    5: 'Ferry fare: each crossing lands the ferrymen\'s oars on the enemy too.',
-    6: 'The return is a landing: the ferried come back at a run, with a strike for 2 rounds.',
+    1: 'After each round costing {.05}+, save a share of the fallen and raise morale. Once below 35% strength, return the saved troops.',
+    3: 'Enemy summons, raised troops and turncoats suffer losses on arrival.',
+    5: 'Each ferry crossing also strikes the enemy.',
+    6: 'Returning troops deliver a strike for 2 rounds.',
   },
   start(K) { K.m.saved = 0; K.m.back = 0; },
   losses(K) {
@@ -420,12 +420,12 @@ function toll(K, e) { if (!K.at(3) || e.ally !== false || !(e.n > 0) || K.actsR 
 // Angus — has raised a cairn for every soldier he lost
 defSig('angus', {
   name: 'A Cairn for Every One', icon: '🪨', tag: 'Shades', tags: ['fallen', 'dread', 'sacrifice', 'transformation'],
-  short: 'For every {.05} of his host that falls, he raises a cairn and a shade stands beside it. The shades walk with the host and the enemy\'s morale bleeds a little more for each. At 4 shades, the hillside walks.',
+  short: 'For every 5% of his host lost, Angus raises a shade. Each shade lowers enemy morale every round. At 4 shades, the hillside charges.',
   tiers: {
-    1: 'A shade per 5% of his host lost; each wears down enemy morale every round. At 4 shades the hillside walks: a charge, and the enemy is weakened.',
-    3: 'A sacrifice on his side raises two shades at once.',
-    5: 'Named stones: each new shade marks the enemy.',
-    6: 'The hillside tramples: every round it walks, the enemy\'s largest line is trodden down.',
+    1: 'Raise a shade per 5% of his host lost. Each lowers enemy morale each round. At 4 shades, charge and weaken the enemy.',
+    3: 'Each allied sacrifice raises two shades.',
+    5: 'Each new shade marks the enemy.',
+    6: 'While the hillside walks, strike the enemy\'s largest line every round.',
   },
   start(K) { K.m.f = 0; K.m.sh = 0; },
   losses(K) { K.m.f += K.lost; let n = 0; while (K.m.f >= .05 && n < 3) { K.m.f -= .05; n++; } if (n) shades(K, n, 'for the fallen'); },
@@ -448,12 +448,12 @@ function shades(K, n, why) {
 // Brynja — has held the north gate of Kaldaholt against every raid for ten years
 defSig('brynja', {
   name: 'Let One In', icon: '🚪', tag: 'Cut-off trap', tags: ['trap', 'rhythm', 'targeting', 'delay'],
-  short: 'She names the enemy line she will let through the north gate. Every 4th round she opens it to that one line alone: it fights her whole host by itself, cut off from the rest, then the gate shuts.',
+  short: 'Every 4th round, Brynja traps the enemy\'s hardest-hitting line inside her gate. All allied damage targets that line, and only the trapped line can retaliate.',
   tiers: {
-    1: 'Every 4th round: the named line (their hardest-hitting) is let in alone. Her side\'s blows all land on it, harder, and only it can strike back.',
-    3: 'Penned: if the trapped line is cut below half that round, the rest of it is taken off the field.',
-    5: 'The gate sees all: the enemy\'s morale pays twice for losses taken inside.',
-    6: 'The gate swings both ways: when it opens, every pending effect on her side lands inside at once.',
+    1: 'Every 4th round, trap their hardest-hitting line. All allied damage hits it, harder, and only it can strike back.',
+    3: 'If the trapped line falls below half strength that round, remove its remaining troops.',
+    5: 'Losses suffered inside the gate inflict double enemy morale damage.',
+    6: 'When the gate opens, all pending allied effects land inside immediately.',
   },
   start(K) { K.m.opens = 0; K.m.pen = 0; },
   round(K) {
@@ -478,12 +478,12 @@ defSig('brynja', {
 // Fergus — his watchmen see everything in the highlands; then they shoot it
 defSig('fergus', {
   name: 'Nothing Moves Unseen', icon: '👁', tag: 'Spotters', tags: ['targeting', 'arrivals', 'marks', 'spread'],
-  short: 'Each round his spotters pick out one enemy line, moving to the one his side has hit least, and his blows on it land harder. Anything that arrives on the field (summoned, raised, turned) is spotted and shot at once.',
+  short: 'Each round, Fergus identifies the enemy line his side has damaged least, increasing damage dealt to it. Incoming enemy troops are also struck on arrival.',
   tiers: {
     1: 'Each round one enemy line is spotted (the one least hit so far); blows on it land harder. Arrivals are shot as they appear.',
-    3: 'A spotted line is marked for the others.',
-    5: 'Idle posts read the enemy\'s plans: each round with nothing arriving, one pending enemy effect waits a round.',
-    6: 'Crossfire: every 3rd round the posts fire on every line spotted so far.',
+    3: 'Each spotted line marks the enemy.',
+    5: 'Each round without arrivals delays one pending enemy effect by a round.',
+    6: 'Every 3rd round, strike every enemy line spotted so far.',
   },
   start(K) { K.m.hit = {}; K.m.seen = new Set(); K.m.shots = 0; },
   round(K) {
@@ -505,12 +505,12 @@ function spotArrive(K, e, why) { if (e.ally !== false || !(e.n > 0)) return; K.m
 const strongest = (K, skip) => (K.foeS.abil || []).filter(ab => ab.fx !== 'passive' && ab !== skip).sort((x, y) => y.p * (y.pw || 1) - x.p * (x.pw || 1))[0] || null;
 defSig('thora', {
   name: 'Rune of Breaking', icon: 'ᚦ', tag: 'Backfire rune', tags: ['opening', 'anti-ability', 'hexes'],
-  short: 'Opens by carving a rune of breaking into the enemy\'s strongest move. Every time they use it, it breaks in their hands: their own move costs them lives and leaves them weakened.',
+  short: 'Thóra inscribes the enemy\'s strongest move with a rune. Whenever it fires, it inflicts losses on the enemy and weakens them.',
   tiers: {
-    1: 'Opening: the enemy\'s strongest move is runed. Each time it fires, it hurts its makers and weakens them for a round.',
-    3: 'A second rune, on their next strongest move.',
-    5: 'Curse-breaker: hexes laid on her host are cut away, and each one exposes the enemy.',
-    6: 'The third time a runed move fires, the rune shatters it: held captive for the rest of the battle.',
+    1: 'Open by runing the enemy\'s strongest move. Each time it fires, it costs them troops and weakens them for a round.',
+    3: 'Inscribe a second rune on their next strongest move.',
+    5: 'Remove incoming allied hexes. Each removal exposes the enemy.',
+    6: 'After a runed move fires for the third time, hold it for the rest of the battle.',
   },
   openName: 'Carve the Rune', openText: 'a rune of breaking is cut into their best move',
   open(K) { K.m.runes = new Map(); const a = strongest(K); if (a) K.m.runes.set(a.name, 0); if (K.at(3)) { const b = strongest(K, a); if (b) K.m.runes.set(b.name, 0); } K.m.bites = 0; },
@@ -525,13 +525,13 @@ defSig('thora', {
 
 // Donnchadh Mór — the gentlest man in the hills, until someone starts a fight
 defSig('duncanmor', {
-  name: 'Who Started It', icon: '✊', tag: 'Bare-knuckle', tags: ['anger', 'capture', 'spear', 'melee'],
-  short: 'He is gentle: both sides hit softer. Every move the enemy makes angers him. At 3 anger the big man starts a brawl: for 2 rounds every enemy move is held, and his host fights harder the more spears it has.',
+  name: 'The Highland Brawl', icon: '✊', tag: 'Bare-knuckle', tags: ['anger', 'capture', 'spear', 'melee'],
+  short: 'Duncan initially reduces damage on both sides. Enemy moves build anger. At 3 anger, a two-round brawl holds all enemy moves and strengthens his host\'s attacks based on spear count.',
   tiers: {
-    1: 'Gentle (both sides hit softer). Each enemy move: +1 anger. At 3: a 2-round brawl, every enemy move held, his blows heavier with spears.',
-    3: 'Insults count: every hex the enemy lays on his host angers him too.',
-    5: 'Calm again: after a brawl he is gentle once more, and the anger can build again.',
-    6: 'Last man standing: if the enemy lost more than his host during the brawl, it goes on a third round.',
+    1: 'Initially reduce damage on both sides. Each enemy move adds anger. At 3, brawl for 2 rounds: hold enemy moves and strengthen attacks per spear.',
+    3: 'Incoming enemy hexes also add anger.',
+    5: 'After a brawl, return to his gentle state and begin accumulating anger again.',
+    6: 'If the enemy suffers greater losses during the brawl, extend it to a third round.',
   },
   start(K) { K.m.gentle = true; K.m.a = 0; K.m.br = 0; },
   move(K, e) { if (foeAct(e)) anger(K, e.label); },
@@ -559,12 +559,12 @@ function holdAll(K, rounds) { let n = 0; while (n < 6 && K.capture('Brawling', r
 // Ragnhild — forges iron in the cold; says it makes it harder
 defSig('ragnhild', {
   name: 'Harder in the Cold', icon: '❄', tag: 'Banked cold', tags: ['morale', 'capture', 'freeze'],
-  short: 'Half the morale her host would lose is banked as cold instead. Every 10 cold freezes the enemy\'s strongest move: it waits 2 rounds in the ice.',
+  short: 'Half of allied morale loss becomes stored cold. Every 10 cold captures the enemy\'s strongest move for 2 rounds.',
   tiers: {
     1: 'Half of each round\'s morale loss is kept as cold. At 10 cold: their strongest move is frozen 2 rounds.',
-    3: 'Cold iron: a freeze also strikes the makers of the frozen move.',
-    5: 'Cold Forge: once 30 cold has been banked in all, wavering costs her host nothing.',
-    6: 'Frozen twice, it shatters: a move frozen a second time is held for the rest of the battle.',
+    3: 'Each freeze also strikes the enemy.',
+    5: 'After accumulating 30 cold in total, morale wavering carries zero penalty for her host.',
+    6: 'Freezing a move for the second time captures it for the remainder of the battle.',
   },
   start(K) { K.m.c = 0; K.m.all = 0; K.m.fz = 0; K.m.seen = {}; },
   losses(K) {
@@ -588,12 +588,12 @@ defSig('ragnhild', {
 // Calum — pipes the cavalry down the glen and rides with them
 defSig('calum', {
   name: 'Tempo of the Charge', icon: '🥁', tag: 'Move-counter', tags: ['moves', 'riders', 'burst'],
-  short: 'The tune quickens with every round and every move his side makes. At full tempo the cavalry charges down the glen with the music, and the tune starts slow again.',
+  short: 'Rounds and allied moves build tempo. At full tempo, Calum charges, then resets the count.',
   tiers: {
     1: 'Tempo +1 a round and +1 per allied move. At 5: the charge (direct losses and a strike), then tempo resets.',
-    3: 'The charge comes back up the glen: a second, smaller wave the round after.',
-    5: 'With riders 40%+ of his host, every charge shakes the enemy.',
-    6: 'Storm tempo: the enemy\'s moves quicken his tune too.',
+    3: 'Each charge is followed by a smaller charge next round.',
+    5: 'With riders comprising 40%+ of his host, each charge also lowers enemy morale.',
+    6: 'Enemy moves also add tempo.',
   },
   start(K) { K.m.t = 0; K.m.c = 0; },
   move(K, e) { if (allyAct(K, e) || (K.at(6) && foeAct(e))) K.m.t++; },
@@ -613,12 +613,12 @@ defSig('calum', {
 // Vigdís — her lighthouse guides every ship home; her bow sends the others away
 defSig('vigdis', {
   name: 'Wrong Light, Wrong Shore', icon: '🗼', tag: 'Lure', tags: ['turn', 'desert', 'temporary'],
-  short: 'Every 3rd round her long light draws strays off course: a few of the enemy fight for her for 3 rounds, then desert into the dark. Turncoats on her side desert instead of going home.',
+  short: 'Every 3rd round, Vigdís recruits enemy troops for 3 rounds. All allied turncoats permanently desert when their service ends.',
   tiers: {
-    1: 'Every 3rd round: {.06} of the enemy turn to her for 3 rounds, then desert. Turncoats on her side desert instead of going home.',
-    3: 'The light dazzles: each lure makes the enemy\'s pending effects wait a round.',
-    5: 'Sent away: each lure shakes the enemy by the share it took.',
-    6: 'Safe harbour: lured ships stay with her for the rest of the battle.',
+    1: 'Every 3rd round, recruit {.06} of the enemy for 3 rounds. All allied turncoats permanently desert when their service ends.',
+    3: 'Each recruitment delays enemy pending effects by a round.',
+    5: 'Each recruitment lowers enemy morale according to the share recruited.',
+    6: 'Troops recruited by her lure stay until battle ends.',
   },
   round(K) {
     for (const p of K.B.pools) if (p.home) p.home = false;
@@ -630,12 +630,12 @@ defSig('vigdis', {
 // Eiríkur — his engines sound like thunder; so does his laugh
 defSig('eirikur', {
   name: 'Flash, Then Thunder', icon: '⚡', tag: 'Echo chain', tags: ['delay', 'echo', 'siege'],
-  short: 'Every 3rd round his engines flash. The thunder lands 2 rounds later, and rolls off the mountains as a half-strength echo 2 rounds after that.',
+  short: 'Every 3rd round, Eiríkur\'s engines fire an immediate strike, a thunder strike 2 rounds later and a half-strength echo 2 rounds after that.',
   tiers: {
-    1: 'Every 3rd round: a flash at once, thunder in 2 rounds, an echo 2 rounds after.',
-    3: 'Echoes echo: each one rolls back again at half, until it fades.',
-    5: 'When two of his thunders land in the same round, the mountains ring and the enemy\'s morale shakes.',
-    6: 'Aimed echoes: every echo falls on the enemy line that lost least last round.',
+    1: 'Every 3rd round, strike at once, again 2 rounds later, and once more at half strength 2 rounds after that.',
+    3: 'Each echo repeats at half strength until it fades.',
+    5: 'When two thunder strikes land together, lower enemy morale.',
+    6: 'Each echo targets the enemy line that lost the fewest troops last round.',
   },
   start(K) { K.m.land = -1; K.m.cnt = 0; },
   round(K) {
@@ -661,12 +661,12 @@ function thunder(K, v, depth) {
 // Grímur — has defended the Holds through forty winters and every siege
 defSig('grimur', {
   name: 'Forty Winters', icon: '🏔', tag: 'Siege clock', tags: ['duration', 'delay', 'hexes', 'hold-on'],
-  short: 'Every 4th round a winter falls on whoever besieges the Holds: the enemy freezes, and everything they have planned waits a round. Below 60% the winters come every 3rd round. Harsher when he defends.',
+  short: 'Every 4th round, or every 3rd below 60% strength, winter strikes the enemy and delays their pending effects. Winters are stronger when defending.',
   tiers: {
     1: 'Every 4th round (3rd below 60%): a winter. Enemy losses, and their pending effects wait a round. Harsher when defending.',
-    3: 'The hold does not fall: after each winter, his host cannot be finished off for 3 rounds.',
-    5: 'Every hex on the enemy deepens the winter.',
-    6: 'The hungry winter: if the enemy has more left than he does, he gives {.02} of his host to the cold, and the winter falls twice as hard.',
+    3: 'After each winter, his host cannot be wiped out for 3 rounds.',
+    5: 'Each active enemy hex strengthens winter.',
+    6: 'If the enemy has more troops remaining, sacrifice {.02} of his host to double winter\'s strength.',
   },
   start(K) { K.m.w = 0; K.m.last = -1; },
   round(K) {
@@ -685,12 +685,12 @@ defSig('grimur', {
 const archerTypes = () => TT.filter(t => TROOPS[t].line === 'archer');
 defSig('isla', {
   name: 'Gone Before It Clears', icon: '🌫', tag: 'Hide and loose', tags: ['opening', 'archers', 'rhythm', 'silence'],
-  short: 'The mist rises at the opening: for 2 rounds her archers are hard to find and take far fewer losses. Then it clears: a volley from nowhere, a round exposed, and the mist rises again.',
+  short: 'Mist protects Isla\'s archers for 2 rounds. When it clears, they fire a volley and remain exposed for one round before the mist returns.',
   tiers: {
-    1: 'Mist 2 rounds (archers hard to find, far fewer losses), then it clears for 1: a volley from the mist, archers exposed. Repeats.',
-    3: 'Shooting at nothing: each time the mist rises, the enemy\'s next move is wasted on it.',
-    5: 'Once, when her host is struck hard, the mist covers everyone: no losses the next round.',
-    6: 'Mist-walkers: each rising mist hides a ghost company of archers for 2 rounds.',
+    1: 'Mist reduces archer losses for 2 rounds, followed by 1 round of exposure and a volley. Repeat.',
+    3: 'Each rising mist smothers the enemy\'s next move.',
+    5: 'Once after a heavy allied round, the whole host is untouchable next round.',
+    6: 'Each rising mist summons ghost archers for 2 rounds.',
   },
   openName: 'Mistcloak', openText: 'the mist comes down off the hill',
   open(K) { K.m.c = 0; K.m.v = 0; rise(K); },
@@ -715,12 +715,12 @@ function rise(K) {
 // Skarði — laughs in every fight; the enemy finds this deeply worrying
 defSig('skardi', {
   name: 'The Laughing Axe', icon: '😆', tag: 'Fear transfer', tags: ['morale', 'shake', 'avenger'],
-  short: 'Whenever a round costs his host {.06} or more, Skarði laughs: his side gets a third of its lost morale back, and the enemy loses about as much. He needs a breath between laughs.',
+  short: 'After a round costing his host {.06} or more, Skarði restores a third of its lost morale and lowers enemy morale by a similar amount. He rests between laughs.',
   tiers: {
-    1: 'A round costing his host {.06}+ (not two rounds running): he laughs. A third of the lost morale returns, and the enemy loses it.',
-    3: 'The worse it gets, the louder he laughs: below half strength, every laugh also drives his host forward.',
-    5: 'Laughing at them: once, when the enemy\'s morale is under 30, his laugh sends some of them running for good.',
-    6: 'The last laugh: once, in a round that costs his host {.10}+, the enemy pays the morale instead.',
+    1: 'After a round costing {.06}+, restore a third of lost allied morale and drain that amount from the enemy. Trigger at most every other round.',
+    3: 'Below half strength, each laugh also grants an offensive boost.',
+    5: 'Once below 30 enemy morale, a laugh causes some enemy troops to desert permanently.',
+    6: 'Once, after a round costing {.10}+, transfer its morale loss to the enemy.',
   },
   start(K) { K.m.l = 0; },
   losses(K) {
@@ -740,12 +740,12 @@ defSig('skardi', {
 // Ásvör — the ravens tell her everything; she tells the jarls only what they need
 defSig('asvor', {
   name: 'Only What They Need', icon: '🐦', tag: 'Boon bank', tags: ['boons', 'delay', 'partner', 'clutch'],
-  short: 'From round 2 she keeps the first 3 boons her side raises off the field, growing. When the host is under 65%, the enemy wavers, or at round 6, she speaks: all of them at once.',
+  short: 'From round 2, Ásvör stores and strengthens the first 3 allied boons. Release them below 65% strength, when enemy morale wavers, or at round 6.',
   tiers: {
     1: 'Banks 3 boons (safe from thieves), growing. Released below 65%, enemy morale under 50, or round 6: their next move smothered, enemy exposed.',
-    3: 'Each released boon carries a raven: the enemy\'s pending effects wait a round.',
-    5: 'Every strike: while she holds counsel, each strike her side makes is reported, and the kept boons grow with it.',
-    6: 'Ravens over the enemy camp: with the bank empty, she takes the enemy\'s newest boon into it.',
+    3: 'Each released boon delays enemy pending effects by a round.',
+    5: 'While boons are stored, each allied strike strengthens them.',
+    6: 'When the bank is empty, store the enemy\'s newest boon.',
   },
   start(K) { K.m.bank = []; K.m.rel = 0; K.m.done = false; },
   move(K, e) {
@@ -771,13 +771,13 @@ defSig('asvor', {
 
 // Coinneach — he has seen how this battle ends; he is smiling
 defSig('kenneth', {
-  name: 'He Has Seen the Ending', icon: '🔮', tag: 'Doomed line', tags: ['sacrifice', 'doom', 'capture'],
-  short: 'He has seen which of his own lines will not come home. That line fights as if nothing matters: it hits far harder and burns out a little every round. When it falls, the enemy\'s strongest move breaks for the battle.',
+  name: 'The Doomed Line', icon: '🔮', tag: 'Doomed line', tags: ['sacrifice', 'doom', 'capture'],
+  short: 'Coinneach\'s smallest line loses troops each round while strengthening his attacks. When it falls, the enemy\'s strongest move is permanently captured.',
   tiers: {
-    1: 'His smallest line is doomed: his blows are heavier the more of it stands; it spends a tenth of itself a round. When it falls, their best move breaks.',
-    3: 'The smile: while the doomed line stands, his calm unnerves the enemy every round.',
-    5: 'Its last blow: when the doomed line falls, the enemy loses as many as it began with.',
-    6: 'He sees a second ending: when the first doomed line falls, he names another.',
+    1: 'Doom his smallest line. Attacks grow stronger with its remaining troops; sacrifice a tenth of it each round. Its destruction breaks their best move.',
+    3: 'While the doomed line stands, enemy morale falls each round.',
+    5: 'When the doomed line falls, inflict losses equal to its starting size on the enemy.',
+    6: 'After the first doomed line falls, designate another.',
   },
   start(K) { K.m.dooms = 0; K.m.broke = []; },
   round(K) {
@@ -800,13 +800,13 @@ defSig('kenneth', {
 
 // Gríma — the lava has never come in; it has gone out, toward attackers
 defSig('grima', {
-  name: 'Lava Has to Go Somewhere', icon: '🌋', tag: 'Steered hazard', tags: ['opening', 'moves', 'sacrifice', 'risk'],
-  short: 'Opens the lava channels; the flow grows every round. A round after her side makes a move, the lava runs at the enemy. A round after it doesn\'t, the lava turns on her own host, and the flow halves.',
+  name: 'The Lava Channels', icon: '🌋', tag: 'Steered hazard', tags: ['opening', 'moves', 'sacrifice', 'risk'],
+  short: 'Lava flow increases each round. If her side moved last round, it burns the enemy. Otherwise, it burns her own host and its flow halves.',
   tiers: {
-    1: 'Flow +1 a round. If her side moved last round, lava burns the enemy; if not, it burns her own host (a sacrifice) and the flow halves.',
-    3: 'Her hold\'s channels: when defending, the lava never turns.',
-    5: 'Eruption: at flow 5, the mountain erupts on the enemy and leaves them exposed; the flow drops to 2.',
-    6: 'Obsidian: after an eruption, cooled lava walls her host for 3 rounds.',
+    1: 'Gain 1 flow each round. If an allied move fired last round, strike the enemy. Otherwise, sacrifice allied troops and halve the flow.',
+    3: 'When defending, lava always flows toward the enemy.',
+    5: 'At flow 5, erupt, strike and expose the enemy; reduce flow to 2.',
+    6: 'Each eruption grants allied protection for 3 rounds.',
   },
   openName: 'Open the Channels', openText: 'the lava starts to move',
   open(K) { K.m.f = 1; K.m.mv = 0; K.m.er = 0; K.m.burnt = 0; },
@@ -826,12 +826,12 @@ defSig('grima', {
 // Ewan — nine glens answer his call; they have never failed to come
 defSig('ewan', {
   name: 'Nine Glens Answer', icon: '📯', tag: 'Muster waves', tags: ['summon', 'temporary', 'duration'],
-  short: 'From round 2 one glen answers every round: fresh clansmen for 4 rounds, nine glens in all. A round the enemy moves, the glen is held up on the road and comes the next round instead.',
+  short: 'From round 2, summon one of nine clans each round for 4 rounds. Enemy moves postpone the next clan by a round.',
   tiers: {
     1: 'One glen a round from round 2 (temporary troops, 4 rounds), nine in all. An enemy move holds the next glen up a round.',
-    3: 'Clan to clan: a glen that arrives while two others still fight lifts the host\'s morale.',
-    5: 'The ninth glen is his own: when it arrives, every glen still on the field stays to the end.',
-    6: 'Every glen knows its trade: each arrives as the troop line that counters the enemy\'s largest line.',
+    3: 'A clan arriving while two others remain raises allied morale.',
+    5: 'When the ninth clan arrives, all active clans remain until battle ends.',
+    6: 'Each clan arrives as the troop type that counters the enemy\'s largest line.',
   },
   start(K) { K.m.g = 0; K.m.held = 0; },
   move(K, e) { if (foeAct(e)) K.m.block = K.r + 1; },
@@ -862,15 +862,15 @@ const SHORES = [
 ];
 defSig('fridgerd', {
   name: 'Past the Last Map', icon: '🧭', tag: 'Discovery', tags: ['random', 'variety', 'opening'],
-  short: 'At the opening and every 3rd round she makes landfall on an unknown shore, and what is found there is chance: new allies, rocks, fog, a running start, black sand or hot springs.',
+  short: 'At the opening and every 3rd round, discover a random shore with one of six effects: allies, rocks, fog, a running start, a hex or recovery.',
   tiers: {
     1: 'Landfall at the opening and every 3rd round, on a random shore of six: allies, rocks, fog, a running start, a hex or recovery.',
-    3: 'She keeps a chart: no shore repeats until all six are found.',
-    5: 'Once all six are charted, the next landfall is the shore no one has seen: every shore at once.',
-    6: 'She reads the coast: each landfall sights two shores and takes the one the battle needs.',
+    3: 'Each shore can be drawn once until all six are discovered.',
+    5: 'After discovering all six shores, the next landfall applies every shore\'s effect.',
+    6: 'Each landfall draws two shores and selects the more suitable one.',
   },
   start(K) { K.m.seen = []; K.m.deck = []; },
-  openName: 'First Landfall', openText: 'ashore before anyone expected',
+  openName: 'First Landfall', openText: 'Land on an uncharted shore.',
   open(K) { const s = landfall(K); K.log('🧭', s[0], s[1]); },
   round(K) { if (K.r % 3 === 2) K.act('Landfall', landfall, s => s ? `${s[0]}: ${s[1]}` : 'the shore is empty'); },
   sum: K => `Charted ${new Set(K.m.seen).size} of six shores${K.m.edge ? ', and the one beyond' : ''}`,
@@ -904,12 +904,12 @@ function stone(K, kind) {
 }
 defSig('asdis', {
   name: 'A Stone from Every Hold', icon: '⛰', tag: 'Collection', tags: ['variety', 'transformation', 'all-currencies'],
-  short: 'She gathers one stone for every kind of thing her side does: openings, moves, marks, hexes, the fallen, sacrifices, summons, delays, strikes. Five kinds make her the Mountain.',
+  short: 'Ásdís collects stones for distinct allied events: openings, moves, marks, hexes, fallen, sacrifices, summons, delays and strikes. Five kinds unlock her Mountain form.',
   tiers: {
-    1: 'A stone for each new kind of event on her side. At 5 kinds: The Mountain. No rout, sturdier, an avalanche every round.',
-    3: 'Each stone she sets is thrown first: direct losses.',
-    5: 'Thrown stones: each new stone denies the enemy that kind for 2 rounds (moves held, curses on her shed, arrivals struck).',
-    6: 'Once she is the Mountain, the next 3 new kinds of stone each set off a great avalanche.',
+    1: 'Collect a stone per distinct allied event type. At 5 types, become the Mountain: rout immunity, increased protection and a strike each round.',
+    3: 'Each collected stone also strikes the enemy.',
+    5: 'Each new stone blocks that event type for the enemy for 2 rounds: moves held, incoming hexes cleared and arrivals struck.',
+    6: 'In Mountain form, each of the next 3 new stone types triggers a heavy strike.',
   },
   start(K) { K.m.st = new Set(); K.m.fall = 0; },
   move(K, e) {
@@ -941,12 +941,12 @@ function dueNow(K) {
 }
 defSig('hrafnhildur', {
   name: 'The Bargain of the Eye', icon: '👁‍🗨', tag: 'Paid sight', tags: ['sacrifice', 'refire', 'timing', 'marks'],
-  short: 'She pays in soldiers for sight of a single round. She buys it when her side has a timed move coming: that round, every move her side makes fires twice. Three bargains a battle.',
+  short: 'Three times a battle, when an allied timed move is due, Hrafnhildur sacrifices a few troops. That round, every ordinary allied move fires twice.',
   tiers: {
-    1: 'Three times, when her side has a timed move due, she pays {.02} of her host for sight: every allied move that round fires twice.',
-    3: 'What the eye sees, the Holds strike: each sight marks the enemy twice.',
-    5: 'The dead pay for her: below half strength, sight costs her nothing.',
-    6: 'All-seeing: in a sighted round her partner\'s signature acts fire twice too.',
+    1: 'Three times, when an allied timed move is due, sacrifice {.02} of her host. That round, every ordinary allied move fires twice.',
+    3: 'Each sight places two marks on the enemy.',
+    5: 'Below half strength, sight requires zero sacrificed troops.',
+    6: 'Partner signature moves also fire twice during a sighted round.',
   },
   start(K) { K.m.s = 3; K.m.sights = 0; },
   round(K) {
@@ -970,12 +970,12 @@ function ownDue(K) {
 // Bjarnólfur — the heart of a bear, the beard of one, and on bad days the temper (the Pyrrhic Victor)
 defSig('bjarnolf', {
   name: 'The Dear-Bought Field', icon: '🐻', tag: 'Pyrrhic', tags: ['sacrifice', 'transformation', 'no-rout', 'attrition'],
-  short: 'Below 60% the Bear wakes and stops counting the cost: his host cannot rout, and every round he throws {.03} of his own into the enemy to kill nearly twice as many. He will win this field if it takes everyone.',
+  short: 'Below 60% strength, enter Bear form. His host cannot rout, and each round he sacrifices {.03} of his host to inflict nearly twice as many enemy losses.',
   tiers: {
     1: 'Below 60%: The Bear. No rout; each round he spends some of his own host to kill nearly twice as many of theirs.',
-    3: 'Every one who falls takes another with them: half of each round\'s losses in Bear form is mirrored onto the enemy.',
-    5: 'Pyrrhic victor: below 20%, if the enemy is under 35%, he takes the field, whatever it cost.',
-    6: 'Born angry: the Bear wakes at the first round that costs him {.10}.',
+    3: 'In Bear form, reflect half of each round\'s allied losses onto the enemy.',
+    5: 'Below 20% allied strength, win immediately if the enemy is below 35%.',
+    6: 'Enter Bear form after the first round costing {.10}.',
   },
   start(K) { K.m.spent = 0; K.m.paid = 0; },
   round(K) {
@@ -994,12 +994,12 @@ defSig('bjarnolf', {
 // Máiri — the highland storms follow her; sometimes she leads them
 defSig('mairi', {
   name: 'The Storm Follows Her', icon: '⛈', tag: 'Storm engine', tags: ['moves', 'all-moves', 'silence', 'transformation'],
-  short: 'Every move made on the field, by either side, feeds her storm and calls lightning on the enemy. When the storm is full it goes still: in the eye, 2 enemy moves are smothered and she charges.',
+  short: 'Each move by either side builds storm and calls delayed lightning onto the enemy. At full storm, enter the Eye, smother two enemy moves and charge.',
   tiers: {
-    1: 'Each move on the field (anyone\'s) brings lightning on the enemy the next round and +1 storm. At 7: The Eye: 2 enemy moves smothered, a charge.',
-    3: 'The enemy\'s own moves draw lightning on them twice.',
-    5: 'She leads it: if the enemy\'s strongest move is about to fire and the storm is at 5, the eye opens at once.',
-    6: 'Thunderhead: each eye detonates every pending enemy effect on its owner; with none pending, their next timed move is held captive 2 rounds.',
+    1: 'Every move adds 1 storm and calls lightning next round. At 7 storm, enter the Eye, smother 2 enemy moves and charge.',
+    3: 'Enemy moves call two lightning strikes onto their own host.',
+    5: 'If their strongest move is about to fire and storm is at 5, enter the Eye immediately.',
+    6: 'Each Eye detonates pending enemy effects on them. With zero pending effects, capture their next timed move for 2 rounds.',
   },
   start(K) { K.m.s = 0; K.m.bolts = 0; K.m.eyes = 0; },
   move(K, e) { if (e.sig && e.by === K.id) return; if (e.side == null) return; K.m.s = Math.min(20, K.m.s + 1); K.m.bolts += (e.ally === false && K.at(3)) ? 2 : 1; },
@@ -1027,12 +1027,12 @@ const GIFTS = [
 ];
 defSig('stigandr', {
   name: 'The Mountain Gives', icon: '💎', tag: 'Ore economy', tags: ['resource', 'adaptive', 'raise', 'steal', 'delay'],
-  short: 'He mines ore every round (faster with engines). When he can pay, he asks the mountain for what the battle needs most: the fallen back, curses off, warmth, their boons, faster plans or ore-fall.',
+  short: 'Stígandr gathers ore each round, with extra ore from siege. He spends it on situational gifts: raising fallen, cleansing hexes, morale, stealing boons, hastening or a strike.',
   tiers: {
-    1: 'Ore +1 a round (+1 with 10%+ siege). At the price, he takes the gift the moment needs most. Each gift raises the price.',
-    3: 'Rich seam: with ore for two, he asks for two different gifts at once.',
-    5: 'Mother lode: below 30%, every ore is spent at once at half price.',
-    6: 'Blood for ore: short of ore, he pays the mountain in his own soldiers instead.',
+    1: 'Gain 1 ore per round, plus 1 with 10%+ siege. Buy the gift best suited to the battle whenever affordable. Each gift increases the price.',
+    3: 'When he can afford two gifts, buy two different gifts together.',
+    5: 'Below 30% strength, spend all available ore at half price.',
+    6: 'When ore is insufficient, sacrifice allied troops to pay for a gift.',
   },
   start(K) { K.m.o = 1; K.m.price = 2; K.m.gifts = []; },
   round(K) {

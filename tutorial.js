@@ -272,7 +272,7 @@ const Tut = (() => {
     { title: 'Reading a talent', target: () => vis('#rtv .rtv-side'), text: 'Effect, requirements, the combinations it belongs to, and what it has done for you so far. <b>Learn</b> spends points at once.' },
     { title: 'Plan first', target: () => vis('#rtv [data-rt=plan]'), text: '<b>Plan</b> lets you try a build without spending: undo, redo, compare, then commit it as a whole.' },
     { title: 'The Crossroads', enter: rto('cross'), target: () => vis('#rtv .rtv-stage'), text: 'Talents between two disciplines open with 15 points in each. Three rarer ones sit in the middle.' },
-    { title: 'Hidden talents', enter: rto('journal'), target: () => vis('#rtv .rtv-stage'), text: 'Some talents are found by playing, not bought. The Journal whispers clues as you draw near, and remembers finds across realms.' },
+    { title: 'Hidden talents', enter: rto('journal'), target: () => vis('#rtv .rtv-stage'), text: 'Some talents are found by playing, not bought. The Journal gives clues as you get close, and keeps finds across realms.' },
     { title: 'Your title', enter: rto('build'), target: () => vis('#rtv .rtv-side'), text: 'How you build earns a title. Saved builds and share codes live here. One full respec a day is free.', final: true, done: () => rtClose() },
   ];
   const JOURNEY_T = [
@@ -302,7 +302,7 @@ const Tut = (() => {
   ];
   const ROSTER_T = [
     { title: 'Every commander has a duty', enter: sigOpen, target: () => card('.cduty') || vis('#modalCard'), text: 'A <b>duty</b> is a commander\'s job: Foragers gather faster, Wardens hold the wall. Full when leading, half as second.' },
-    { title: 'Specialists', enter: sigOpen, target: () => vis('#modalCard'), text: 'Duties make the humble useful: a Common Forager can outgather a Legendary warlord.' },
+    { title: 'Specialists', enter: sigOpen, target: () => vis('#modalCard'), text: 'With the right duty, a Common Forager can outgather a Legendary warlord.' },
     { title: 'Roads grow with rarity', enter: sigOpen, target: () => vis('#jscroll') || vis('#modalCard'), text: 'Common roads run 2 Acts, up to 6 for Legendary. Rare and up also open the first Act of a second road.' },
     { title: 'Max it, then move on', enter: sigOpen, target: () => vis('#jscroll') || vis('#modalCard'), text: 'A stop opens only when the one below it is maxed.' },
     { title: 'Ascension and Mythic', enter: sigOpen, target: () => vis('#jscroll') || vis('#modalCard'), text: 'Epic Act V ends in an <b>Ascension</b>; Legendary Act VI in a <b>Mythic</b> stop.', final: true, done: closeModal },

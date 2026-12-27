@@ -22,12 +22,12 @@ const wound = (K, bundle, f) => { let n = 0; for (const t in bundle) { const x =
 /* ---------------- Commons ---------------- */
 defSig('rhian', {
   name: 'Behind the Hedgerow', icon: '🌿', tag: 'Shelter', tags: ['archers', 'opening', 'trap'],
-  short: 'Opens by laying a hedge before her bows. It swallows most kills aimed at her archers, spilling the rest onto her spears, until it is torn.',
+  short: 'Rhian raises a hedge that absorbs losses aimed at her archers. Remaining losses are redirected to her spears until the hedge breaks.',
   tiers: {
-    1: 'Opening: a hedge takes kills meant for her archers until it has swallowed {.10} of her host; what it cannot hold falls on her spears.',
-    3: 'A round after the hedge is torn, its snares spring: enemy losses and weakened attack.',
+    1: 'At the opening, a hedge absorbs losses aimed at her archers until it has taken {.10} of her host. What it cannot hold falls on her spears.',
+    3: 'A round after the hedge breaks, its snares strike and weaken the enemy.',
     5: 'The hedge grows back once, three rounds after it is torn.',
-    6: 'Every round the hedge takes blows, the scratched enemy is marked.',
+    6: 'Mark the enemy each round the hedge absorbs losses.',
   },
   openName: 'Laying the Hedge', openText: 'a hedge rises before the bows',
   open(K) { K.m.cap = K.B.start * .10 * K.pw; K.m.hedge = K.m.cap; K.m.torn = false; K.gauge('Hedge', 100, 100); },
@@ -52,12 +52,12 @@ defSig('rhian', {
 
 defSig('cian', {
   name: 'Wager of Spears', icon: '⚡', tag: 'Wager', tags: ['wager', 'capture', 'risk'],
-  short: 'Stakes his side\'s best move against theirs on round 2. Whichever side kills more that round holds both moves for 3 rounds: it keeps its own and fires the loser\'s.',
+  short: 'In round 2, Cian wagers his side\'s strongest move against the enemy\'s. The side that kills more that round captures the loser\'s move for 3 rounds and fires it.',
   tiers: {
-    1: 'Round 2, sworn on the oak: his host strikes harder. Won: their best move is captured 3 rounds and fires once for him. Lost: his best goes to them.',
-    3: 'Double or nothing: a lost wager is staked again the next round, for twice as long.',
+    1: 'Round 2: increase allied attack. Winning captures their best move for 3 rounds and fires it once for him. Losing gives his best move to them.',
+    3: 'Retry a lost wager next round with double the capture duration.',
     5: 'Direct losses his side deals during a wager round count toward the race.',
-    6: 'The One Spear: a won wager keeps their move captive for the battle.',
+    6: 'A won wager keeps their move captive for the rest of the battle.',
   },
   round(K) {
     if (K.r === 1 && K.m.wr == null) { K.m.wr = 1; K.m.len = 3; }
@@ -85,13 +85,13 @@ defSig('cian', {
 });
 
 defSig('bedwyr', {
-  name: 'All Go Round', icon: '🌳', tag: 'Deferral', tags: ['delay', 'self-debt', 'anti-haste'],
-  short: 'His hedge makes the enemy go round: a share of every blow lands two rounds late. If the battle ends first, those blows never land at all.',
+  name: 'The Winding Hedge', icon: '🌳', tag: 'Deferral', tags: ['delay', 'self-debt', 'anti-haste'],
+  short: 'The hedge delays about a third of incoming losses by two rounds. Losses still pending when the battle ends are avoided.',
   tiers: {
     1: 'About a third of each round\'s losses are held back by the hedge and land two rounds later. Losses still pending when the battle ends never land.',
-    3: 'The latecomers arrive tangled in thorn: the round they land, the enemy is weakened.',
-    5: 'Blows that come round while the enemy is below 40% are lost in the hedge.',
-    6: 'Cattle, wolves and armies all go round: each late arrival pushes the enemy\'s own delayed effects back a round.',
+    3: 'When delayed losses arrive, weaken the enemy that round.',
+    5: 'Cancel delayed losses that arrive while the enemy is below 40% strength.',
+    6: 'Each arrival of delayed losses delays enemy pending effects by a round.',
   },
   hit(K, e) {
     if (K.r === 0 && !K.m.laid) { K.m.laid = true; K.act('The Hedge Is Laid', () => 0, 'the enemy must go round', { quiet: true }); }
@@ -109,12 +109,12 @@ defSig('bedwyr', {
 
 defSig('morwen', {
   name: 'The Mushroom Ring', icon: '🍄', tag: 'Bargain', tags: ['sacrifice', 'turncoats', 'otherworld'],
-  short: 'Every third round Morwen walks a few of her own into a mushroom ring. The fair folk keep them, and pay by leading four times as many of the enemy astray to fight for her.',
+  short: 'Every third round, Morwen sacrifices troops to the mushroom ring. Four times as many enemies join her temporarily in return.',
   tiers: {
     1: 'Rounds 3, 6, 9...: a few of hers go to the ring; four times as many enemies are led astray and fight for her for 2 rounds before going home.',
-    3: 'The led-astray never find the way home: when their time is up, they wander off into the wood.',
-    5: 'Any sacrifice made on her side, by anyone, is paid for by the ring as well.',
-    6: 'She offers the strays instead: turncoats on her side are given to the ring before her own.',
+    3: 'Recruited enemy troops permanently desert when their service ends.',
+    5: 'Every allied sacrifice also triggers the ring\'s recruitment.',
+    6: 'Sacrifice allied turncoats before her own troops.',
   },
   pay(K, n, why) {
     if (!(n > 0)) return; K.act('Led Astray', K2 => K2.turn(Math.min(.3, n * 4 / Math.max(1, K2.foeN)), 2, 'Led Astray', { raw: true, desert: K2.at(3) }), t => `${why}; ${nfmt(t)} of theirs follow the fair folk`, { icon: '🍄' });
@@ -130,13 +130,13 @@ defSig('morwen', {
 });
 
 defSig('tegid', {
-  name: 'The Otter Finds the Quiet Ones', icon: '🦦', tag: 'Seeker', tags: ['focus', 'lines', 'marks'],
-  short: 'Tegid swims the river behind their lines and finds the enemy line that suffered least each round. Next round the blows fall harder there, so spreading the pain pays.',
+  name: 'The Otter\'s Trail', icon: '🦦', tag: 'Seeker', tags: ['focus', 'lines', 'marks'],
+  short: 'Tegid identifies the enemy line that lost the smallest share each round. Allied troops inflict additional losses on that line the following round.',
   tiers: {
     1: 'Each round the enemy line that lost the smallest share is found; next round her side\'s kills on that line are a third larger.',
-    3: 'Every new find marks the enemy.',
-    5: 'Two otters: the second-quietest line is found as well, for a smaller share.',
-    6: 'A line found three rounds running is flooded out of the bank: losses on that line.',
+    3: 'Each identified line marks the enemy.',
+    5: 'Also identify the second-least damaged line, applying a smaller bonus.',
+    6: 'A line identified three consecutive rounds suffers a direct strike.',
   },
   hit(K, e) {
     const out = K.outgoing(e), f = K.m.found || [];
@@ -156,12 +156,12 @@ defSig('tegid', {
 
 defSig('eithne', {
   name: 'Brambles Answer', icon: '🥀', tag: 'Echo-hex', tags: ['hexes', 'partner', 'amplify'],
-  short: 'Mutters a small curse every other round, and whenever her side lays a curse on the enemy, the brambles answer with one of their own.',
+  short: 'Eithne weakens the enemy every other round. Allied hexes also trigger longer hexes of the same kind.',
   tiers: {
-    1: 'Every other round she curses (enemy attack falls). Each hex her side lays brings a bramble: another, longer hex of the same kind (once a round).',
+    1: 'Every other round, weaken the enemy. An allied hex applies another, longer hex of the same kind, once per round.',
     3: 'Each bramble also marks the enemy.',
-    5: 'With 3 or more hexes on the enemy, the brambles tighten and draw blood.',
-    6: 'The brambles catch curses thrown at her side and throw them back.',
+    5: 'With 3 or more enemy hexes active, the brambles inflict losses.',
+    6: 'Reflect incoming allied hexes onto the enemy.',
   },
   round(K) {
     if (K.r % 2 === 1) K.act('Bramble Curse', K2 => K2.weaken(.12, 2), 'she mutters; the brambles listen');
@@ -179,12 +179,12 @@ defSig('eithne', {
 
 defSig('cadoc', {
   name: 'The Dead Stay Down', icon: '⚱', tag: 'Warden', tags: ['anti-raise', 'anti-summon', 'morale'],
-  short: 'Whatever the enemy raises, summons or turns, he strikes back down. Once the enemy has lost a sixth of its host, the barrows weigh on them: every round and every move costs them morale.',
+  short: 'Cadoc strikes down enemy summons and raised troops and wins back turncoats. Once the enemy has lost 15% of its host, every round and every move costs them morale.',
   tiers: {
-    1: 'Enemy raises and summons are struck down; troops they turn are turned back. Past 15% enemy losses, they lose morale each round and with each move.',
-    3: 'Enemy healing moves are answered too.',
-    5: 'Each rising he lays to rest shakes the enemy host.',
-    6: 'Grave-goods: each rising he lays down leaves its strength to his host, which strikes harder next round.',
+    1: 'Enemy summons and raised troops are struck down; turncoats are won back. After 15% enemy losses, each round and each enemy move lowers their morale.',
+    3: 'Each enemy healing move is countered with losses.',
+    5: 'Each countered arrival lowers enemy morale.',
+    6: 'Each countered arrival increases allied attack next round.',
   },
   down(K, n, what) {
     if (!(n > 0)) return; K.act('The Dead Stay Down', K2 => { const k = K2.hit(Math.min(.3, n * .8 / Math.max(1, K2.foeN)), { raw: true }); if (K2.at(5)) K2.shake(10); if (K2.at(6)) K2.rally(.15, 2); return k; }, k => `${nfmt(k)} ${what} are laid back in the barrow`);
@@ -204,12 +204,12 @@ defSig('cadoc', {
 /* ---------------- Uncommons ---------------- */
 defSig('caerwyn', {
   name: 'Sown in Spring', icon: '🌱', tag: 'Harvest', tags: ['fallen', 'delay', 'hexes'],
-  short: 'Her fallen are sown, not lost. On round 6 the harvest comes up and a share of them rise. If the battle ends before then, the crop is never reaped.',
+  short: 'Caerwyn saves a share of her fallen each round. The harvest raises them on round 6, and allied delayed-effect bonuses can hasten or strengthen it.',
   tiers: {
     1: 'Part of every round\'s losses is sown; the harvest on round 6 raises them. Hastening and amplifying her side\'s delays speeds and swells the crop.',
-    3: 'Frost-ripened: each hex on the enemy at harvest makes the crop larger.',
-    5: 'After the harvest, a second sowing ripens five rounds later.',
-    6: 'Cuttings: temporary troops on her side that leave the field are sown too.',
+    3: 'Each enemy hex active at harvest increases the number raised.',
+    5: 'After the harvest, another crop matures five rounds later.',
+    6: 'Departing allied temporary troops also contribute to the harvest.',
   },
   start(K) { K.m.sown = 0; this.plant(K, 5); },
   plant(K, n) { K.m.crop = K.later(n, (K2, x) => this.reap(K2, x.amp), 'Ripening', 'the crop stands ready', '🌾'); },
@@ -225,12 +225,12 @@ defSig('caerwyn', {
 
 defSig('aoife', {
   name: 'The Tithe Barn', icon: '🌾', tag: 'Tally', tags: ['strikes', 'sacrifice', 'lines'],
-  short: 'Aoife tallies every strike her side lands and every round it wins. Each third tally is tithed: it falls again on the enemy\'s best-fed line. In a lean year she pays the barn from her own.',
+  short: 'Aoife counts allied strikes and won rounds. Every third tally strikes the enemy\'s largest line. During quiet stretches, she sacrifices troops for additional tallies.',
   tiers: {
-    1: 'A tally for every strike by her side (hers aside) and every round her side kills more. Every 3 tallies: losses on the enemy\'s largest line.',
-    3: 'A lean year: two rounds with no tally, and she gives a few of her own to the barn for two tallies.',
-    5: 'Each tithe empties their stores: enemy morale falls.',
-    6: 'The ninth tally fills the barn: a tithe on every enemy line at once.',
+    1: 'Gain a tally per allied strike, excluding her own, and each won round. Every 3 tallies strike the enemy\'s largest line.',
+    3: 'After two rounds without a tally, sacrifice some troops to gain two tallies.',
+    5: 'Each tithe lowers enemy morale.',
+    6: 'The ninth tally strikes all enemy lines.',
   },
   tally(K, n) {
     K.m.t = (K.m.t || 0) + n; K.m.tot = (K.m.tot || 0) + n; K.m.dry = 0; K.gauge('Tally', K.m.t, 3);
@@ -248,12 +248,12 @@ defSig('aoife', {
 
 defSig('bryn', {
   name: 'Storm Over the Proud', icon: '⛈', tag: 'Storm', tags: ['morale', 'risk', 'delay'],
-  short: 'Calls a storm every fourth round that breaks on whichever host is in better heart. The round before, Bryn rides ahead of it: her host gives up morale so the storm finds them.',
+  short: 'Every fourth round, Bryn\'s storm strikes the host with higher morale. The preceding round, she lowers her own morale below the enemy\'s if necessary.',
   tiers: {
-    1: 'Rounds 4, 8, 12: the storm hits the side with higher morale (losses and fear). The round before, if her morale is higher, she drops it below theirs.',
+    1: 'In rounds 4, 8, 12, strike and shake the host with higher morale. The preceding round, lower her morale below theirs if necessary.',
     3: 'Each round her morale sits below theirs, the coming storm grows.',
-    5: 'After the storm passes, the heart she gave up comes back.',
-    6: 'Storm-born: if it would fall on her, it passes over and lands on them at half.',
+    5: 'Restore the morale she gave up after the storm.',
+    6: 'If the storm targets her host, redirect it onto the enemy at half strength.',
   },
   start(K) { K.m.next = 3; K.m.amp = 1; },
   round(K) {
@@ -277,12 +277,12 @@ defSig('bryn', {
 
 defSig('gwenllian', {
   name: 'Days in the Ferns', icon: '🌿', tag: 'Ambush', tags: ['patience', 'answer', 'marks'],
-  short: 'Lies hidden in the ferns while the enemy shows its hand. The round after they commit a move, she rises behind them; the longer she waited, the harder she hits.',
+  short: 'Gwenllian hides her archers until the round after an enemy move or until round 6. Her ambush grows stronger with each round spent hidden.',
   tiers: {
-    1: 'Hidden: her archers take less. After the enemy fires a move (or by round 6), she ambushes; each round hidden makes it bigger.',
-    3: 'The ambushed are marked, one for every round she waited.',
-    5: 'She melts back into the ferns once and waits for the next move.',
-    6: 'From the ferns she counts their moves: each enemy move seen while hidden marks them.',
+    1: 'While hidden, her archers take fewer losses. After an enemy move (or by round 6) she ambushes, stronger for each round hidden.',
+    3: 'The ambush places one mark per round spent hidden.',
+    5: 'Once after an ambush, hide again until the next enemy move.',
+    6: 'Each enemy move observed while hidden marks the enemy.',
   },
   start(K) { K.m.hid = true; K.m.wait = 0; },
   move(K, e) { if (!e.ally && !e.echo && K.m.hid) { K.m.commit = true; if (K.at(6)) K.mark(1); } },
@@ -299,12 +299,12 @@ defSig('gwenllian', {
 
 defSig('iolo', {
   name: 'Song of Eleven Battles', icon: '🎶', tag: 'Verses', tags: ['moves', 'morale', 'satire'],
-  short: 'Every round and every move his side makes adds a verse. Each refrain lifts his own host, or, when his side is in better heart, turns to satire that breaks theirs.',
+  short: 'Every round and allied move adds a verse. Refrains raise allied morale or weaken enemy morale, depending on which host has higher morale.',
   tiers: {
-    1: 'A verse per round and per ally move. Refrains at 4 and 8: cheer if behind in morale, satire if ahead. At 11 verses his host cannot rout once.',
-    3: 'Satire names their captain: their strongest move is captured for 2 rounds.',
-    5: 'His harp carries over the noise: enemy moves add verses too.',
-    6: 'Past the eleventh verse the song never stops: a refrain every three verses.',
+    1: 'Gain a verse per round and allied move. At 4 and 8, cheer if behind in morale or use satire if ahead. At 11, prevent one allied rout.',
+    3: 'Satire captures the enemy\'s strongest move for 2 rounds.',
+    5: 'Enemy moves also add verses.',
+    6: 'After the eleventh verse, trigger a refrain every three verses.',
   },
   verse(K) {
     K.m.v = (K.m.v || 0) + 1; const v = K.m.v; K.gauge('Verses', v, 11);
@@ -322,12 +322,12 @@ defSig('iolo', {
 
 defSig('niall', {
   name: 'Over Their Shields', icon: '🦌', tag: 'Shieldbreaker', tags: ['anti-guard', 'opening', 'taboo'],
-  short: 'The white stag leaps clean over raised shields: whenever the enemy braces, the next round their guard counts for nothing. The stag shies from crowds and will not leap while summoned troops stand with him.',
+  short: 'After enemy guard moves, Niall strikes and bypasses their guard the following round. The stag requires the field to be free of allied temporary troops.',
   tiers: {
-    1: 'Opening leap; after every enemy guard move, he leaps: their guard is undone for a round and he strikes. No leap while his side has temporary troops.',
-    3: 'The stag leaps every third round on its own.',
-    5: 'Each leap tramples the marked: marks are spent for extra losses.',
-    6: 'The stag answers only him: while no temporary troops stand with him, curses slide off his host.',
+    1: 'Open with a leap. Each enemy guard move triggers another leap, cancelling guard for a round and striking. Allied temporary troops prevent leaps.',
+    3: 'Leap automatically every third round.',
+    5: 'Each leap spends enemy marks to inflict extra losses.',
+    6: 'While his side has zero temporary troops, allied hexes are removed.',
   },
   openName: 'Stag Leap', openText: 'the white stag clears the front rank',
   open(K) { K.strike(.25); K.expose(foeGuard(K) / Math.max(.3, K.pw) + .06, 1); },
@@ -344,12 +344,12 @@ defSig('niall', {
 
 defSig('ffion', {
   name: 'Kick the Hive', icon: '🐝', tag: 'Swarm', tags: ['reactive', 'expose', 'heal'],
-  short: 'The hive fills every round. Hit her hard and the hive is kicked: the whole swarm pours out on the enemy. Leave her be and the honey flows, healing her host.',
+  short: 'Ffion\'s hive grows each round. Heavy allied losses release a damaging swarm; a full hive raises fallen troops.',
   tiers: {
-    1: 'Hive +1 each round. A round costing her {.06}+ kicks it: losses and exposure scaled by the hive. A full hive (6) pours honey: the fallen return.',
-    3: 'The swarm marks the ones who kicked it.',
-    5: 'Honey also soothes: hexes on her host are washed off and morale lifts.',
-    6: 'A kicked hive leaves a swarm on the field for three rounds.',
+    1: 'Gain 1 hive per round. Losing {.06}+ in a round strikes and exposes the enemy, scaled by hive size. At 6, raise fallen troops.',
+    3: 'Each released swarm marks the enemy.',
+    5: 'Honey also clears allied hexes and raises morale.',
+    6: 'Each released swarm remains on the field for three rounds.',
   },
   round(K) {
     K.m.h = Math.min(6, (K.m.h || 0) + 1); K.gauge('Hive', K.m.h, 6);
@@ -368,9 +368,9 @@ defSig('dyfrig', {
   short: 'Each tree takes three rounds to fell and comes down exactly where he wants it: on the enemy\'s largest line. Against walls, it lands on the gate.',
   tiers: {
     1: 'Three trees, each felled over 3 rounds onto the enemy\'s largest line. Against a city the first breaks the gate: they take more for the battle.',
-    3: 'The trunk blocks the line it lands on: enemy attack falls for two rounds.',
-    5: 'A heavy round shakes his notch: the tree drops at once.',
-    6: 'Two trees together: each felling starts a second, a round behind.',
+    3: 'The struck line weakens enemy attack for two rounds.',
+    5: 'A heavy round brings the tree down immediately.',
+    6: 'Each felling also begins a second tree, one round behind.',
   },
   start(K) { this.fell(K); },
   fell(K) {
@@ -389,12 +389,12 @@ defSig('dyfrig', {
 
 defSig('saoirlaith', {
   name: 'Ford Spears', icon: '🌊', tag: 'Anti-cavalry', tags: ['riders', 'counter', 'long-battle'],
-  short: 'Her spears stand in the ford where no horse can reach them. Riders cannot strike her spears at all; their charges find other targets, and with none left they break on the spearpoints.',
+  short: 'Enemy rider damage aimed at her spears is redirected to her other lines. Each redirected charge costs enemy riders, with double losses when she fields only spears.',
   tiers: {
     1: 'Kills enemy riders would land on her spears go to her other lines, and each turned charge costs them riders; with only spears, it costs them double.',
-    3: 'Riders who miss tire: their whole host hits softer for a round, the more so the more riders they field.',
-    5: 'Engines cannot reach the ford either: siege kills on her spears are turned too.',
-    6: 'A day and a night: if her host still holds 40% at round 12, the enemy gives up the crossing.',
+    3: 'Redirected rider attacks weaken the enemy for a round, scaled by their rider share.',
+    5: 'Enemy siege damage aimed at her spears is also redirected.',
+    6: 'If her host retains 40% strength at round 12, the enemy yields.',
   },
   hit(K, e) {
     const rs = K.foeShare('rider') + (K.at(5) ? K.foeShare('siege') : 0); if (rs <= 0) return; const inc = K.incoming(e); let moved = 0;
@@ -411,12 +411,12 @@ defSig('saoirlaith', {
 /* ---------------- Rares ---------------- */
 defSig('saoirse', {
   name: 'Three Crowns Refused', icon: '🏹', tag: 'Refusal', tags: ['boons', 'theft', 'burst'],
-  short: 'Takes no gifts. The first three boons laid on her host she refuses, and each becomes a free arrow worth what it would have given, loosed into their largest line.',
+  short: 'The first three allied boons become arrows aimed at the enemy\'s largest line. Each arrow deals damage proportional to the refused boon\'s strength.',
   tiers: {
-    1: 'The first 3 boons on her host (any source) are refused and loosed as arrows (losses by the boon\'s worth). Two quiet rounds bring a free arrow.',
+    1: 'Convert the first 3 allied boons from any source into damage based on their strength. Two quiet rounds grant a free arrow.',
     3: 'Each arrow marks the enemy twice where it lands.',
-    5: 'Unbound after the third crown: each later boon on her host is kept, and still looses a small arrow.',
-    6: 'A refused crown is shared: her partner\'s blows grow by half the crown\'s worth for two rounds.',
+    5: 'After the third refused boon, retain subsequent boons and fire a small arrow for each.',
+    6: 'Each refused boon strengthens her partner\'s strikes by half its value for two rounds.',
   },
   arrow(K, worth) { const l = LINES.slice().sort((a, b) => lineCount(K.theirs, b) - lineCount(K.theirs, a))[0]; const n = K.hit(Math.min(.09, .03 + worth * .1), { line: l }); if (K.at(3)) K.mark(2); if (K.at(6)) K.rally(Math.min(.3, worth * .5), 2); return n; },
   round(K) {
@@ -434,12 +434,12 @@ defSig('saoirse', {
 
 defSig('gwilym', {
   name: 'Thornwall Overnight', icon: '🌹', tag: 'Thorns', tags: ['reflect', 'opening', 'marks'],
-  short: 'Opens with a thornwall that grows a layer every round. Whatever the enemy takes from his host, the thorns take back from them. Riders tear it down a layer at a time.',
+  short: 'Gwilym raises a thornwall that gains a layer each round. The wall reflects a share of allied losses onto the enemy. Rider-heavy enemies remove layers.',
   tiers: {
-    1: 'Opening: the wall grows to 5 layers. Each round, enemy losses equal to part of his own, more per layer. A rider-heavy enemy strips a layer each round.',
-    3: 'Every thorn-torn round marks the enemy.',
-    5: 'At 5 layers the wall closes on their riders: losses and weakened attack.',
-    6: 'Briar crown: every enemy move fired against a full wall costs them blood.',
+    1: 'The wall grows to 5 layers. Each round, reflect part of allied losses onto the enemy, more per layer. Rider-heavy enemies remove a layer per round.',
+    3: 'Each round of reflected losses marks the enemy.',
+    5: 'At 5 layers, strike enemy riders and weaken the enemy.',
+    6: 'Each enemy move against a full wall inflicts additional enemy losses.',
   },
   openName: 'The Thornwall Rises', openText: 'thorns grow across the field',
   open(K) { K.m.l = Math.max(K.m.l || 0, 1); },
@@ -456,12 +456,12 @@ defSig('gwilym', {
 
 defSig('cadwgan', {
   name: 'Growth Rings', icon: '🪵', tag: 'Slow Oak', tags: ['moves', 'hexes', 'lines'],
-  short: 'Cadwgan moves only every other round. Between, his host stands as bark, giving and taking less. Each enemy move or curse he weathers adds a ring, and each move he makes strikes every enemy line.',
+  short: 'On odd rounds, Cadwgan\'s host deals and takes reduced damage. On even rounds, he strikes every enemy line. Enemy moves and hexes strengthen these strikes.',
   tiers: {
-    1: 'Odd rounds are bark: his host deals and takes 15% less. Even rounds: a blow on every enemy line, heavier per ring. Rings: enemy moves and curses.',
-    3: 'A hard year: a round costing him {.08}+ grows two rings.',
-    5: 'Ironbark: bark rounds no longer slow his own blows.',
-    6: 'At 12 rings the oak is ancient: each strike round captures their best move for 2 rounds.',
+    1: 'Odd rounds: deal and take 15% less damage. Even rounds: strike each enemy line, stronger per ring. Enemy moves and hexes add rings.',
+    3: 'A round costing {.08}+ adds two rings.',
+    5: 'Odd rounds retain their protection without reducing allied damage.',
+    6: 'At 12 rings, each strike round captures the enemy\'s strongest move for 2 rounds.',
   },
   start(K) { K.m.rg = 0; },
   move(K, e) { if (!e.ally && !e.echo) K.m.rg++; },
@@ -480,12 +480,12 @@ defSig('cadwgan', {
 
 defSig('blodwen', {
   name: 'Foxglove', icon: '🌸', tag: 'Poison', tags: ['delay', 'hexes', 'cleanse'],
-  short: 'Slips a slow dose into the enemy\'s water: it grows every round until it takes, then she brews the next. Curses laid on her own host she turns into remedies.',
+  short: 'Blodwen prepares poison that grows stronger for each of three rounds before striking. Allied hexes are removed and converted into healing.',
   tiers: {
     1: 'A dose grows for 3 rounds, then lands as losses, and the next is brewed. Hexes on her host are cleansed each round, and each cure raises a few.',
-    3: 'Overdose: a dose that lands on an exposed enemy strikes double.',
-    5: 'Every curse she cures goes into the next dose.',
-    6: 'While a dose waits, the enemy sickens: their attack falls with its size.',
+    3: 'Poison deals double damage to an exposed enemy.',
+    5: 'Each removed allied hex strengthens the next dose.',
+    6: 'While poison is pending, enemy attack falls according to its strength.',
   },
   start(K) { K.m.d = 0; this.brew(K, 2); },
   brew(K, n) { K.m.pot = K.later(n, (K2, x) => this.land(K2, x), 'The Dose Takes', 'their water was never clean', '🌸'); },
@@ -503,12 +503,12 @@ defSig('blodwen', {
 
 defSig('fionn', {
   name: 'Against the Current', icon: '🐟', tag: 'Comeback', tags: ['comeback', 'smother', 'replicate'],
-  short: 'Every round the fight goes against his side, he gathers himself like a salmon below the falls. The moment the current turns, he leaps, and the more he gathered, the harder he lands.',
+  short: 'Each round his host loses more troops builds a leap. The first round the enemy loses more triggers a strike powered by the accumulated leaps.',
   tiers: {
-    1: 'A leap gathers each round his side loses more (up to 5). The first round the enemy loses more, he leaps behind them: losses by leaps gathered.',
-    3: 'He lands among their archers and engines: the leap falls on whichever rear line is larger.',
-    5: 'The first leap he tastes the enemy\'s best move, and fires it as his own.',
-    6: 'A leap of 4 or more lands twice.',
+    1: 'Gain a leap each round his host loses more troops, up to 5. When the enemy loses more, strike based on stored leaps.',
+    3: 'The strike targets the larger of the enemy\'s archer and siege lines.',
+    5: 'The first leap repeats the enemy\'s strongest move for his side.',
+    6: 'A leap powered by 4 or more stored leaps strikes twice.',
   },
   losses(K) {
     if (K.lost > K.foeLost) { K.m.g = Math.min(5, (K.m.g || 0) + 1); K.gauge('Leaps', K.m.g, 5); return; }
@@ -523,12 +523,12 @@ defSig('fionn', {
 
 defSig('deirdre', {
   name: 'Grey Confusion', icon: '🌫', tag: 'Mist', tags: ['opening', 'misdirect', 'surprise'],
-  short: 'Opens with four rounds of mist. Inside it, each enemy move has an even chance to lose its way: blows fall on empty fog, war-cries rally her side, curses settle on their own.',
+  short: 'For the first four rounds, Deirdre\'s mist can misdirect enemy moves: bursts deal reduced damage, boons benefit her host and hexes return to the enemy.',
   tiers: {
-    1: 'Opening: 4 rounds of mist. An enemy move fired in it may go astray: a burst hits less, a boon lands on her host, a curse on theirs. Lifting: a strike.',
-    3: 'Voices in the grey: each stray move also turns a few of them around for a round.',
-    5: 'Her side\'s delayed effects gather in the mist and grow when it lifts.',
-    6: 'The mist has never failed: if her host falls below 40%, it comes down again.',
+    1: '4 opening rounds of mist. Enemy moves may misfire: reduced burst damage, boons applied to her host, or hexes to theirs. Strike when it lifts.',
+    3: 'Each misdirected move recruits enemy troops for a round.',
+    5: 'Allied delayed effects grow stronger when the mist lifts.',
+    6: 'The mist returns below 40% allied strength.',
   },
   openName: 'The Mist Comes Down', openText: 'grey mist rolls off the hills',
   open(K) { K.m.until = Math.max(K.m.until || 0, K.r + 4); K.m.lifted = false; },
@@ -555,12 +555,12 @@ defSig('deirdre', {
 
 defSig('gruffydd', {
   name: 'Down Like Water', icon: '🏔', tag: 'Cascade', tags: ['opening', 'smother', 'lines'],
-  short: 'His riders come off the mountain before the enemy can move: their first move is smothered. Then the flood finds every line in turn, one each round.',
+  short: 'Gruffydd opens with a charge that smothers the enemy\'s next move. His riders then strike each enemy line in succession.',
   tiers: {
     1: 'Opening (needs a quarter of his host mounted): the enemy\'s next move is smothered. Rounds 2-5: the flood strikes each enemy line in turn.',
-    3: 'Every line the flood strikes is marked.',
-    5: 'When enemy morale falls below 50, the flood comes round again.',
-    6: 'Where his riders outnumber the line they strike, it is struck twice.',
+    3: 'Each struck line marks the enemy.',
+    5: 'Repeat the cascade when enemy morale falls below 50.',
+    6: 'Strike a line twice if his riders outnumber it.',
   },
   openName: 'Down from the Heights', openText: 'riders pour off the high cantref',
   open(K) { if (K.share('rider') >= .25) K.silence(1); K.m.i = 0; K.m.on = true; },
@@ -578,12 +578,12 @@ defSig('gruffydd', {
 
 defSig('seren', {
   name: 'Named by the Stars', icon: '🌠', tag: 'Stars', tags: ['lines', 'spill', 'marks'],
-  short: 'Pins a star on the enemy\'s largest unnamed line every round. Three stars name it, and from then every loss that line suffers spills onto the lines beside it.',
+  short: 'Each round, Seren adds a star to the enemy\'s largest unnamed line. At three stars, the named line shares part of its losses with neighbouring lines as extra damage.',
   tiers: {
     1: 'A star a round on their largest unnamed line. At 3 stars it is named: half of the kills it takes spill onto the neighbouring lines as extra losses.',
-    3: 'The naming star falls: losses on the named line at once.',
-    5: 'Every naming marks the enemy twice.',
-    6: 'With two lines named, the sky turns: named lines spill onto every enemy line.',
+    3: 'Naming a line immediately strikes it.',
+    5: 'Each naming places two marks on the enemy.',
+    6: 'Once two lines are named, their losses spill onto every enemy line.',
   },
   round(K) {
     K.m.s = K.m.s || {}; K.m.named = K.m.named || [];
@@ -605,12 +605,12 @@ defSig('seren', {
 
 defSig('emrhys', {
   name: 'The Well That Never Runs Dry', icon: '⛲', tag: 'Offering', tags: ['heal', 'sacrifice', 'fallen'],
-  short: 'Draws from the sacred well whenever his host is hurt badly, and the fallen rise. When the well runs dry, he pours an offering of his own into it. Curses on his host foul the water.',
+  short: 'Heavy allied losses spend a draw from the sacred well to raise fallen troops. Sacrifices refill an empty well, and allied hexes spoil draws.',
   tiers: {
-    1: 'The well holds 3 draws: a round costing {.06}+ raises some fallen. Dry, he offers a few of his own to refill it. Each hex on his host spoils a draw.',
-    3: 'Offerings go in with a curse on the enemy: their morale falls.',
-    5: 'Any sacrifice on his side, his partner\'s too, refills a draw.',
-    6: 'Each offering wakes the well-wardens: twice as many as were offered stand guard for 2 rounds.',
+    1: 'The well holds 3 draws; a round costing {.06}+ spends one to raise fallen. Empty, he sacrifices a few troops to refill it. Allied hexes spoil draws.',
+    3: 'Each offering lowers enemy morale.',
+    5: 'Every allied sacrifice restores a draw.',
+    6: 'Each offering summons twice as many well-wardens as troops sacrificed, for 2 rounds.',
   },
   start(K) { K.m.w = 3; },
   losses(K) {
@@ -626,12 +626,12 @@ defSig('emrhys', {
 /* ---------------- Epics ---------------- */
 defSig('niamh', {
   name: 'Every Oak Answers', icon: '🌳', tag: 'Grove', tags: ['summon', 'opening', 'extend'],
-  short: 'Opens by waking a grove of oak-guards. Every summoned company on her side, whoever called it, takes root when it should leave and stays two rounds longer.',
+  short: 'Niamh begins with oak-guards. All allied temporary troops receive a one-time extension of two rounds when their service would end.',
   tiers: {
-    1: 'Opening: oak-guards join for 4 rounds. Any temporary troops on her side (partner\'s too) are rooted once: they stay 2 more rounds.',
-    3: 'Rooted troops do not simply leave: they fall on the enemy like felled oaks.',
-    5: 'Below half strength, the Thousand Oaks answer: a great grove.',
-    6: 'Whenever her partner summons, the forest sends half as many again.',
+    1: 'At the opening, oak-guards join for 4 rounds. Allied temporary troops, partner\'s included, stay 2 extra rounds once.',
+    3: 'Rooted troops strike the enemy when they leave.',
+    5: 'Below half strength, summon a large grove of oak-guards.',
+    6: 'Each partner summon adds half as many additional troops.',
   },
   openName: 'The Oaks Wake', openText: 'the trees step forward',
   open(K) { K.summon(.11, 4, 'Oak-guard', { line: 'spear' }); },
@@ -648,12 +648,12 @@ defSig('niamh', {
 
 defSig('emrys', {
   name: 'Seeds in Their Boons', icon: '🌰', tag: 'Rooting', tags: ['boons', 'delay', 'capture'],
-  short: 'Emrys roots every boon the enemy raises. When it runs out, the root sprouts into a strike for him, stronger the bigger the boon. A foe with no boons gets a seed of his own planted instead.',
+  short: 'Each enemy boon receives a root. When the boon ends or is taken, the root strikes the enemy according to the boon\'s strength. Quiet rounds grow seeds of his own.',
   tiers: {
-    1: 'Each enemy boon is rooted; when it ends or is taken, it sprouts as losses for them. With nothing to root for 2 rounds, he plants a seed of his own.',
-    3: 'Root and branch: while 2+ of their boons are rooted, their strongest move is captured.',
-    5: 'Boons on his own side root too, and sprout at half when they end.',
-    6: 'A sprout that lands on a twice-hexed enemy plants a new seed where it fell.',
+    1: 'Root each enemy boon. When it expires or is taken, strike the enemy. After 2 rounds without a boon to root, plant a seed.',
+    3: 'While 2+ enemy boons are rooted, hold their strongest move captive.',
+    5: 'Allied boons also root and strike at half strength when they expire.',
+    6: 'A sprout striking an enemy with two hexes plants another seed.',
   },
   round(K) {
     K.m.roots = K.m.roots || []; let fresh = 0;
@@ -675,11 +675,11 @@ defSig('emrys', {
 
 defSig('maelona', {
   name: 'The Turning Year', icon: '🍂', tag: 'Seasons', tags: ['long-battle', 'seasons', 'hexes'],
-  short: 'The battle turns through the year, three rounds a season: spring raises the fallen, summer strikes, autumn strips them bare, winter slows the killing. Once, the forest leans her way.',
+  short: 'Seasons last three rounds each. Spring raises fallen troops, summer strikes, autumn exposes the enemy and winter protects her host while tiring the enemy.',
   tiers: {
-    1: 'Spring raises, summer strikes, autumn exposes, winter shields hers and tires theirs. Once: summer lingers if she leads; spring comes early if not.',
-    3: 'At every turning, curses on her host fall like leaves and land on the enemy.',
-    5: 'Hibernation: when winter comes, part of her host withdraws, safe from harm, and returns with spring.',
+    1: 'Spring raises, summer strikes, autumn exposes, winter protects allies and tires enemies. Once, extend summer if ahead or hasten spring if behind.',
+    3: 'Each season change reflects allied hexes onto the enemy.',
+    5: 'At winter\'s start, part of her host withdraws safely and returns in spring.',
     6: 'Each spring raises more than the one before.',
   },
   S: ['Spring', 'Summer', 'Autumn', 'Winter'],
@@ -707,12 +707,12 @@ defSig('maelona', {
 
 defSig('brannoc', {
   name: 'The Wild Hunt', icon: '📯', tag: 'Hunt', tags: ['morale', 'summon', 'pursuit'],
-  short: 'Opens with the horns; marauders hear them and quail. When enemy morale sags, the Hunt rides, and while it rides, every round they lose troops it runs down the stragglers.',
+  short: 'Brannoc\'s opening horns lower enemy morale. Whenever enemy morale falls sufficiently, the Hunt rides and inflicts additional losses each round the enemy loses troops.',
   tiers: {
     1: 'Opening horns shake the enemy (camps most). Below 55 enemy morale the Hunt rides for 3 rounds (3 rides at most), running down stragglers.',
-    3: 'The Hunt names a quarry: it marks the enemy, and spends marks when it runs them down.',
-    5: 'Those the Hunt runs down ride with it for two rounds.',
-    6: 'While the Hunt rides, enemy morale never rests.',
+    3: 'The Hunt marks the enemy and spends marks on its strikes.',
+    5: 'Troops taken by the Hunt join his host for two rounds.',
+    6: 'While the Hunt rides, enemy morale continues to fall.',
   },
   openName: 'Horns of the Hunt', openText: 'horns across a stormy sky',
   open(K) { K.shake(K.foeS.cmd ? 5 : 12); },
@@ -734,12 +734,12 @@ defSig('brannoc', {
 
 defSig('aranrhod', {
   name: 'The Silver Wheel Turns', icon: '☸', tag: 'Reversal', tags: ['boons', 'hexes', 'reversal'],
-  short: 'When the battle turns against her (or on round 4), the silver wheel turns: the enemy\'s boons become hers and the curses on her host become theirs.',
+  short: 'When her host falls behind or round 4 arrives, Aranrhod steals enemy boons, reflects allied hexes and weakens the enemy.',
   tiers: {
-    1: 'When her side falls behind (or on round 4): up to 3 enemy boons are hers, every hex on her host is thrown back, and their attack sours 3 rounds.',
-    3: 'The wheel turns hearts too: if her morale is lower, the two sides\' morale swaps.',
-    5: 'The wheel keeps turning, four rounds later; if she leads then, she holds it still once, and it turns the round after.',
-    6: 'Each turning pins the enemy\'s strongest move under the wheel until it turns again.',
+    1: 'When behind or in round 4, steal up to 3 enemy boons, reflect all allied hexes and weaken the enemy for 3 rounds.',
+    3: 'If her morale is lower, each turning also swaps the hosts\' morale.',
+    5: 'Turn the wheel again four rounds later. Once, if ahead, postpone that turning by a round.',
+    6: 'Each turning captures the strongest enemy move until the next turning.',
   },
   round(K) {
     const behind = K.frac < K.foeFrac - .08;
@@ -764,12 +764,12 @@ defSig('aranrhod', {
 
 defSig('tadhg', {
   name: 'Inside the Ring', icon: '🗿', tag: 'Timeless', tags: ['duration', 'boons', 'delay'],
-  short: 'Raises a standing stone each round. At three the ring closes and time stops inside: boons on his host do not run out, it does not tire, enemy delays wait. A crushing round topples a stone.',
+  short: 'Tadhg raises a standing stone each round. Three stones form a protective ring that preserves boons, prevents fatigue and delays enemy effects. Heavy losses topple a stone.',
   tiers: {
-    1: 'At 3 stones the ring closes: softer blows, no curses, boons held up to 2 rounds more, no fatigue, enemy delays wait. {.12}+ lost topples a stone.',
-    3: 'A toppling stone takes part of the blow that toppled it.',
-    5: 'Inside the ring his side\'s delayed effects grow every round they wait.',
-    6: 'The round the ring closes, nothing can touch his host.',
+    1: 'At 3 stones: reduced losses, hex immunity, boons last up to 2 extra rounds, fatigue immunity and enemy delays. Losing {.12}+ topples a stone.',
+    3: 'A toppling stone absorbs part of the triggering damage.',
+    5: 'Allied delayed effects grow each round they wait inside the ring.',
+    6: 'His host is untouchable in the round the ring closes.',
   },
   round(K) {
     if (!K.m.closed) { K.m.st = Math.min(3, (K.m.st || 0) + 1); K.gauge('Stones', K.m.st, 3);
@@ -792,12 +792,12 @@ defSig('tadhg', {
 
 defSig('cerys', {
   name: 'The Falcon\'s Stoop', icon: '🦅', tag: 'Focus', tags: ['focus', 'lines', 'marks'],
-  short: 'Her falcons pick the enemy line closest to breaking, and her host\'s blows follow them there. Every line that breaks shakes the whole enemy host.',
+  short: 'Cerys directs a share of allied damage toward the enemy line nearest destruction. Each destroyed line lowers enemy morale.',
   tiers: {
-    1: 'Opening: falcons aloft (a mark). Each round a share of her side\'s kills shifts to the enemy line nearest to breaking. A broken line shakes the enemy.',
-    3: 'The falcons stoop on the target line themselves every round.',
-    5: 'A broken line blinds their captain: the enemy\'s strongest move is lost for 3 rounds.',
-    6: 'When a line breaks, the falcons are already on the next one: an immediate stoop.',
+    1: 'Open with a mark. Each round, shift part of allied damage to the enemy line nearest destruction. Each destroyed line shakes the enemy.',
+    3: 'Her falcons also strike the targeted line each round.',
+    5: 'Each destroyed line captures the enemy\'s strongest move for 3 rounds.',
+    6: 'Destroying a line triggers an immediate falcon strike on the next target.',
   },
   openName: 'Falcons Aloft', openText: 'she sees the field through their eyes',
   open(K) { K.mark(1); },
@@ -826,12 +826,12 @@ defSig('cerys', {
 
 defSig('oisin', {
   name: 'Never Touch the Ground', icon: '🐎', tag: 'Geas', tags: ['taboo', 'transform', 'long-battle'],
-  short: 'Ever-young while the geas holds: his host never tires and grows stronger as the battle runs long. Lose too much in one round and he touches the ground: three hundred years land at once, on the enemy.',
+  short: 'While his geas holds, Oisín\'s host ignores fatigue and gains attack over time. A heavy round breaks the geas, permanently weakening the enemy for each round of youth.',
   tiers: {
-    1: 'Ever-young: no fatigue, and from round 4 his blows grow. A round costing {.09}+ breaks the geas: each round of youth weakens the enemy for the battle.',
-    3: 'Below 35% he steps down by choice, to land the years while they still matter.',
-    5: 'The years fall on their captain: their strongest move is captured until he is young again.',
-    6: 'Three rounds after the fall, the young land calls him back: ever-young again (once).',
+    1: 'While young, ignore fatigue and gain attack from round 4. Losing {.09}+ breaks the geas and weakens the enemy for the battle, more per round young.',
+    3: 'Below 35% strength, break the geas voluntarily.',
+    5: 'Breaking the geas captures the enemy\'s strongest move until his youth returns.',
+    6: 'Once, regain his youthful form three rounds after losing it.',
   },
   start(K) { K.form('Ever-Young', 'he has not aged a day'); K.m.young = true; K.m.yrs = 0; },
   round(K) {
@@ -851,12 +851,12 @@ defSig('oisin', {
 /* ---------------- Legendaries ---------------- */
 defSig('branwen', {
   name: 'The Silver Tree', icon: '🌳', tag: 'Otherworld', tags: ['stand', 'fallen', 'transform'],
-  short: 'A silver tree grows where she stands: each round her side clearly out-kills the enemy it grows, each worse round it withers. Sapling, then a bough that raises the fallen, then the tree.',
+  short: 'Winning rounds grows Branwen\'s silver tree, while losing rounds sets it back. Its stages unlock strikes and the return of fallen troops.',
   tiers: {
-    1: 'Good rounds grow the tree, bad ones set it back. Her fallen are kept beneath it; the bough raises them and strikes; the tree raises a few each round.',
-    3: 'Each stage reached sheds silver leaves as arrows.',
-    5: 'The full tree shelters her partner: their last signature act fires again.',
-    6: 'The Otherworld gate: enemies drift under the silver boughs and fight for her to the end.',
+    1: 'Strong rounds grow the tree; losing rounds set it back. The bough raises stored fallen and strikes. The full tree raises fallen each round.',
+    3: 'Each new growth stage triggers an arrow strike.',
+    5: 'Reaching the full tree repeats her partner\'s last signature move.',
+    6: 'Enemy troops join her host permanently through the Otherworld gate.',
   },
   move(K, e) { notePartner(K, e); },
   losses(K) {
@@ -885,12 +885,12 @@ defSig('branwen', {
 
 defSig('gwenhwyfar', {
   name: 'Geasa of Sovereignty', icon: '👑', tag: 'Geasa', tags: ['taboo', 'moves', 'crown'],
-  short: 'Binds herself with three geasa. While kept, each gives her side a rule: no smothers, no rout, curses returned. Each broken costs her host its nerve. Hold two to round 3 and she is crowned.',
+  short: 'Three geasa grant immunity to smothering, immunity to routing and reflected hexes while their conditions hold. Broken geasa cost morale. If two still hold in round 3, she is crowned.',
   tiers: {
-    1: 'Answer every enemy move within a round: answers strike back, no smothers. Never bleed two rounds running: no rout. Never fall behind: curses go back.',
-    3: 'She lays a geas on the enemy: never move two rounds running. Each breach shakes them.',
-    5: 'A broken geas passes to the enemy and binds them in turn.',
-    6: 'Crowned, each geas still kept brings her partner\'s last act again.',
+    1: 'Answer enemy moves within a round: counter-strikes and smother immunity. Avoid two bleeding rounds in a row: rout immunity. Stay ahead: reflect hexes.',
+    3: 'Consecutive enemy moves breach a geas and lower enemy morale.',
+    5: 'A broken geas transfers to the enemy and binds them.',
+    6: 'While crowned, each kept geas repeats her partner\'s last signature move.',
   },
   openName: 'The Geasa Are Laid', openText: 'three bonds of sovereignty',
   open(K) { K.m.g = { answer: true, bleed: true, behind: true }; K.m.q = []; K.gauge('Geasa', 3, 3); },
@@ -928,12 +928,12 @@ defSig('gwenhwyfar', {
 
 defSig('cernach', {
   name: 'Lord of Beasts', icon: '🦌', tag: 'Beasts', tags: ['summon', 'marks', 'transform'],
-  short: 'Every other round the beast the moment calls for answers him: the bear when he bleeds, wolves when the enemy falters or is marked, else boar, ravens or stags. Four beasts: the antlered form.',
+  short: 'Every other round, Cernach summons a beast suited to the battle: bear when wounded, wolves against marked or wavering enemies, otherwise boar, ravens or stags. Four beasts unlock his antlered form.',
   tiers: {
-    1: 'A beast every 2nd round. Bear: guards. Wolves: a pack joins, hunting the marked. Boar: losses and exposure. Ravens: marks and fear. Stags: heart.',
-    3: 'After four beasts he becomes the Horned One: for three rounds a beast answers every round.',
-    5: 'Troops summoned or turned on his side by others count as his herd: when they stand in numbers, an extra beast comes.',
-    6: 'Once, when his host would rout, every beast answers at once and the host stands.',
+    1: 'Every 2nd round, summon a beast: bear guards, wolves join and hunt marks, boar strikes and exposes, ravens mark and shake, stags cheer.',
+    3: 'After four beasts, become the Horned One and summon a beast every round for three rounds.',
+    5: 'Large numbers of allied summons or turncoats call an additional beast.',
+    6: 'Once, when his host would rout, summon every beast and prevent the rout.',
   },
   B: {
     bear: ['The Bear', '🐻', K => { K.guard(.25, 2); return 'stands over the wounded'; }],
@@ -967,12 +967,12 @@ defSig('cernach', {
 
 defSig('rhiannon', {
   name: 'The Mare No One Catches', icon: '🐴', tag: 'Pursuit', tags: ['evasion', 'weaken', 'counter'],
-  short: 'Her host never falls behind: whenever a round would cost her side a larger share than the enemy, much of the difference never lands. The enemy chases what it cannot catch, and tires.',
+  short: 'Whenever her host would lose a larger share than the enemy, reduce the difference. Avoided losses build a gap that weakens the enemy while maintained.',
   tiers: {
     1: 'Losses beyond the enemy\'s own share each round are cut by up to {.28}. The distance kept is the gap; while it is open, the enemy\'s attack falls.',
-    3: 'With a wide gap, the mare turns: she spends it in one charge.',
-    5: 'Curses cannot keep up: hexes on her host fall away each round.',
-    6: 'While the gap is open her host cannot be routed or run down to the last.',
+    3: 'When the gap is wide enough, spend it on a charge.',
+    5: 'Remove allied hexes each round.',
+    6: 'While the gap is open, her host cannot rout or be wiped out.',
   },
   hit(K, e) {
     const inc = K.incoming(e), out = K.outgoing(e), ti = tot(inc), mi = ti / Math.max(1, K.n), fo = tot(out) / Math.max(1, K.foeN);

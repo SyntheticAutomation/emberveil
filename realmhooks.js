@@ -190,7 +190,7 @@ function rtAfterAttack(m, t, res, snap, camp0, wasMarches) {
     for (const k of TT) { G.wounded[k] = Math.max(0, (G.wounded[k] || 0) - (per[k] || 0)); m.troops[k] = Math.max(0, (snap[k] || 0) - Math.round(lost[k] / 2)); }
     const live = G.camps.find(c => c.id === t.id) || t; if (camp0) live.troops = { ...camp0 };
     if (!G.marches.includes(m)) { G.marches.push(m); if (m.cmd && cmdState(m.cmd)) cmdState(m.cmd).busy = true; if (m.cmd2 && cmdState(m.cmd2)) cmdState(m.cmd2).busy = true; }
-    m.phase = 'out'; m.p = 1; rtLS('a_destiny', 'Battles fought again', 1); notify('Parallel Destiny: in another sky, the battle is fought again.', 'season');
+    m.phase = 'out'; m.p = 1; rtLS('a_destiny', 'Battles fought again', 1); notify('Parallel Destiny: the lost battle is fought again.', 'season');
     arrive(m); return;
   }
   // grudges

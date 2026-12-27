@@ -47,12 +47,12 @@ const F = n => typeof fmt === 'function' ? fmt(Math.round(n)) : String(Math.roun
 /* ============ COMMON ============ */
 defSig('haru', {
   name: 'Harbour Blockade', icon: '⛵', tag: 'Boon denial', tags: ['opening', 'sacrifice', 'boons'],
-  short: 'At the start he scuttles a few of his own skiffs across their harbour mouth. For 5 rounds every boon they raise is sunk before it lands, and the wreckage marks them.',
+  short: 'Haru sacrifices riders to establish a blockade. For 5 rounds, it cancels enemy boons before they take effect and marks the enemy.',
   tiers: {
-    1: 'Opening: a few riders are scuttled (a sacrifice). For 5 rounds every enemy attack or guard boon is sunk, and each wreck marks them.',
-    3: 'Nothing sails in: enemy troops summoned, raised or turned while the blockade holds are run down.',
-    5: 'Each boon sunk keeps the blockade up a round longer (up to 3 more). If nothing is sunk, the skiffs are refloated.',
-    6: 'The harbour is closed to their couriers too: while it holds, the enemy\'s delayed effects wait a round each round.',
+    1: 'Sacrifice riders at the opening. For 5 rounds, cancel each enemy attack or guard boon and mark the enemy.',
+    3: 'Enemy summons, raised troops and turncoats suffer losses on arrival while the blockade holds.',
+    5: 'Each cancelled boon extends the blockade by a round, up to 3 more. If zero boons are cancelled, return the sacrificed riders.',
+    6: 'While the blockade holds, delay pending enemy effects by a round each round.',
   },
   openName: 'Harbour Blockade', openText: x => `${F(x || 0)} skiffs go down across the harbour mouth`,
   open(K, echo) {
@@ -79,12 +79,12 @@ defSig('haru', {
 });
 defSig('hoshi', {
   name: 'Tsumikae Reload', icon: '📦', tag: 'Reload', tags: ['boons', 'duration', 'moves'],
-  short: 'When a boon on her side runs out, she loads it back on at 70% strength for its full length. Each boon rides once.',
+  short: 'Expired allied attack and guard boons are restored at 70% strength for their full duration, once per boon.',
   tiers: {
-    1: 'Expired attack and guard boons on her side return at 70% for their full length, once each. After 3 idle rounds she opens a spare crate (a rally).',
-    3: 'She loads the enemy\'s burdens back on too: expired weakenings and exposures on them return at half.',
-    5: 'Cargo swap: an expired guard is loaded back on as attack, and an expired attack boon as guard.',
-    6: 'Each reload also brings her side\'s delayed effects a round sooner.',
+    1: 'Restore expired allied attack and guard boons at 70% for their full duration, once each. After 3 idle rounds, rally.',
+    3: 'Restore expired enemy weaken and expose hexes at half strength.',
+    5: 'Reload expired guard boons as attack boons, and attack boons as guard.',
+    6: 'Each reload hastens allied delayed effects by a round.',
   },
   start(K) { K.m.quiet = 0; },
   round(K) {
@@ -105,12 +105,12 @@ defSig('hoshi', {
 
 defSig('amara', {
   name: 'Relay Line', icon: '📡', tag: 'Relay', tags: ['moves', 'delay', 'copy'],
-  short: 'When an ally move fires, a runner carries it down the line and it fires again 2 rounds later. A round costing her host {.10} or more catches a runner and the message is lost.',
+  short: 'Each allied move is relayed to fire again 2 rounds later. A round costing her host {.10} or more cancels a relay.',
   tiers: {
-    1: 'Ally moves, signatures included, are relayed: they fire again 2 rounds later and the line surges. Two runners at a time; a heavy round catches one.',
-    3: 'Crossed lines: the enemy\'s first move is carried into their own camp and fires there as a weakening on them.',
-    5: 'Forged orders: every third enemy move is carried off and turned on them the same way.',
-    6: 'A caught runner lights a signal fire: the relay fires at once and the enemy is marked.',
+    1: 'Repeat allied moves, including signatures, 2 rounds later and grant a surge. Hold two relays at once; a heavy round cancels one.',
+    3: 'Convert the enemy\'s first move into a weaken effect on their host.',
+    5: 'Convert every third enemy move into weaken on their host.',
+    6: 'When a relay would be cancelled, fire it immediately and mark the enemy.',
   },
   move(K, e) {
     if (!e.ally && !e.sig && !e.echo) { K.m.fm = (K.m.fm || 0) + 1; const ab = K.O.lastAb; if (ab && ((K.at(3) && K.m.fm === 1) || (K.at(5) && K.m.fm % 3 === 0))) K.later(1, K2 => K2.act('Crossed Lines', K3 => K3.copyAbility({ ...clone(K3, ab, 'Sabotage · ' + ab.name), fx: 'weaken', dur: 2, extra: null, p: ab.p * .6, ult: 0, rally: 0, morale: 0 }), `${ab.name} is carried into their own camp`), 'Crossed Lines', `a runner carries off ${ab.name}`, '🏃'); return; }
@@ -133,12 +133,12 @@ defSig('amara', {
 
 defSig('killa', {
   name: 'Terrace Weather', icon: '🌦', tag: 'Weather', tags: ['lines', 'rotation', 'sacrifice'],
-  short: 'Each of her troop lines works its own terrace, and the weather turns every round: sun on one line strikes, rain on another heals, frost on a third guards it. Line order decides who gets what.',
+  short: 'Weather rotates across Killa\'s troop lines each round: sun triggers a strike, rain raises fallen and frost reduces losses. Line order determines each effect.',
   tiers: {
     1: 'Each round one line gets sun (a strike), one rain (its fallen rise), one frost (it takes {.22} less). The weather turns every round.',
-    3: 'Reading the sky: frost settles on the line hit hardest last round.',
-    5: 'Hailstorm: when frost falls on the line that the enemy\'s largest line beats, the hail strikes back at them.',
-    6: 'Plough under: on round 4 she sacrifices {.03} of her host to the terraces, and every weather doubles for 3 rounds.',
+    3: 'Frost protects the line that suffered the greatest losses last round.',
+    5: 'If frost protects the line countered by the enemy\'s largest line, strike the enemy with hail.',
+    6: 'In round 4, sacrifice {.03} of her host and double every weather effect for 3 rounds.',
   },
   start(K) { K.m.ls = LINES.filter(l => K.share(l) > 0); K.m.hurt = null; },
   round(K) {
@@ -161,12 +161,12 @@ defSig('killa', {
 });
 defSig('ravi', {
   name: 'Torch Seam', icon: '🔥', tag: 'Hex cutter', tags: ['hexes', 'city', 'breaker'],
-  short: 'Every weakness on the enemy is a seam. While any hex lies on them, his torch cuts through each round, harder for every hex. Gates count as a seam; with none, he scores one himself.',
+  short: 'Ravi strikes the enemy each round they have a hex, dealing more damage per hex. City gates count as a hex for the strike. After quiet rounds, he exposes the enemy.',
   tiers: {
-    1: 'Cuts every round the enemy carries a hex, deeper for each. Against cities the gate is a seam. Idle 2 rounds, he scores a seam (expose).',
-    3: 'Each cut leaves slag: the enemy is exposed for 2 rounds.',
-    5: 'A cut through 4 or more seams splits the hull: enemy morale is shaken.',
-    6: 'Through the hull: against cities and guarded hosts, every cut goes twice as deep.',
+    1: 'Strike each round the enemy has a hex, stronger per hex. City gates count as seams. After 2 idle rounds, expose the enemy.',
+    3: 'Each strike exposes the enemy for 2 rounds.',
+    5: 'A strike through 4 or more seams lowers enemy morale.',
+    6: 'Deal double strike damage against cities and guarded hosts.',
   },
   start(K) { K.m.idle = 0; },
   round(K) {
@@ -181,12 +181,12 @@ defSig('ravi', {
 
 defSig('sora', {
   name: 'Endless Drizzle', icon: '🌧', tag: 'Marks', tags: ['marks', 'unstoppable', 'archers'],
-  short: 'The rain never lets her stop: every round she marks the enemy, and nothing can smother it. While 4 or more marks lie on them, their bowstrings are soaked and their attack falls.',
+  short: 'Sora marks the enemy every round, immune to smothering. At 4 or more marks, enemy attack falls.',
   tiers: {
-    1: 'A mark on the enemy every round, never smothered. At 4+ marks the enemy\'s attack falls by {.10}.',
-    3: 'From round 6 the rain doubles: 2 marks a round.',
-    5: 'When an ally spends marks, the rain puts back half of them.',
-    6: 'At 10 marks the cloudburst comes down: every mark is spent in one volley.',
+    1: 'Mark the enemy every round; this cannot be smothered. At 4+ marks, enemy attack falls by {.10}.',
+    3: 'From round 6, place 2 marks each round.',
+    5: 'When an ally spends marks, restore half the marks spent.',
+    6: 'At 10 marks, spend every mark on a volley.',
   },
   round(K) {
     const spent = Math.max(0, (K.m.last || 0) - K.marks);
@@ -202,12 +202,12 @@ defSig('sora', {
 /* ============ UNCOMMON ============ */
 defSig('zawadi', {
   name: 'Wardlight Beam', icon: '🗼', tag: 'Foresight', tags: ['foresight', 'counter', 'guard'],
-  short: 'She sees the enemy\'s timed moves coming. The round one lands, the beam warns her host and it braces: damage taken falls by {.20} that round.',
+  short: 'Whenever an enemy timed move is due, Zawadi braces her host, reducing damage taken by {.20} that round.',
   tiers: {
     1: 'Every round an enemy timed move is due, her host braces: damage taken −{.20} that round.',
-    3: 'The first foreseen move of the battle is smothered by the beam.',
-    5: 'With nothing foreseen, the beam sweeps the field and marks the enemy.',
-    6: 'Wardlight answers: the round after enduring a foreseen move, her side fires a copy of it.',
+    3: 'Smother the first foreseen enemy move.',
+    5: 'Each round without a foreseen move marks the enemy.',
+    6: 'The round after enduring a foreseen move, fire a copy for her side.',
   },
   round(K) {
     if (K.m.answer) { const ab = K.m.answer; K.m.answer = null; K.act('Wardlight Answer', K2 => K2.copyAbility(clone(K2, ab, 'Wardlight · ' + ab.name)), `the beam throws ${ab.name} back`); }
@@ -223,12 +223,12 @@ defSig('zawadi', {
 
 defSig('juma', {
   name: 'Bait Line', icon: '🎯', tag: 'Trap', tags: ['sacrifice', 'line', 'trap'],
-  short: 'He stakes out his smallest troop line as bait, giving a few up each round. When the bait breaks (or on round 5), the enemy line that preys on it falls in the pit: it takes {.30} more and their next move is held.',
+  short: 'Juma sacrifices troops from his smallest line each round as bait. When it breaks or round 5 arrives, its countering enemy line takes {.30} more damage and their next move is held.',
   tiers: {
     1: 'Each round {.015} of the bait line is staked out (a sacrifice). When it breaks, the predator line falls in: +{.30} damage, and their next move is held.',
-    3: 'The pit is staked: the predator line loses a slice of itself as it falls in.',
-    5: 'Re-baited: after the pit springs, his next-smallest line becomes bait for a second pit.',
-    6: 'Nothing gets through: while a pit holds, enemy troops summoned, raised or turned fall into it.',
+    3: 'When the trap springs, also inflict direct losses on the targeted line.',
+    5: 'After the first trap springs, use his next-smallest line as bait for another.',
+    6: 'While a trap holds, enemy summons, raised troops and turncoats suffer losses on arrival.',
   },
   start(K) { K.m.pits = []; K.m.used = []; bait(K); },
   round(K) {
@@ -254,12 +254,12 @@ function spring(K) {
 }
 defSig('yuki', {
   name: 'Kōri Mirror', icon: '❄', tag: 'Reflect', tags: ['opening', 'reflect', 'siege'],
-  short: 'Her ice walls are polished to a mirror: {.15} of the losses that strike each of her troop types are thrown back onto the same type in the enemy host. A round costing her {.10}+ cracks it for 2 rounds.',
+  short: 'Reflect {.15} of each allied line\'s losses onto the matching enemy line. A round costing her {.10}+ disables the mirror for 2 rounds.',
   tiers: {
-    1: 'Losses on each of her troop types are mirrored onto that type in the enemy host ({.15}). Enemy engines see their shots doubled. Heavy rounds crack it.',
-    3: 'A cracking mirror sprays shards: the enemy is exposed for 3 rounds.',
-    5: 'Quiet rounds (under 3% lost) refreeze a crack at once.',
-    6: 'Nothing thaws: while the mirror is whole, the enemy\'s delayed effects wait a round each round.',
+    1: 'Reflect losses onto matching enemy lines ({.15}). Reflected enemy siege shots are doubled. Heavy rounds crack the mirror.',
+    3: 'A cracked mirror exposes the enemy for 3 rounds.',
+    5: 'A quiet round (under 3% lost) immediately repairs the mirror.',
+    6: 'While the mirror is intact, delay enemy pending effects by a round each round.',
   },
   openName: 'Kōri Mirror', openText: 'the ice walls rise, polished to a mirror',
   open(K) { K.m.crack = -1; },
@@ -278,12 +278,12 @@ defSig('yuki', {
 });
 defSig('tupaq', {
   name: 'Quipu Knots', icon: '🧶', tag: 'Knotting', tags: ['delay', 'merge', 'raise'],
-  short: 'Every second round he ties a knot: a message that lands 3 rounds later. When two delayed effects on his side would land apart, he ties them together: the early one waits for the late one, and both land stronger.',
+  short: 'Every second round, Tupaq prepares an effect that lands 3 rounds later. Pending allied effects are paired, delaying the earlier one to strengthen both on their shared arrival round.',
   tiers: {
-    1: 'Every 2nd round a knot (a delayed strike with medicine). Two pending effects on his side are tied into one round, each {.35} stronger.',
-    3: 'A knot in their cord: an enemy delayed effect due before his next knot waits for it.',
-    5: 'Cut the cord: when his host falls below 40%, every knot on his side lands at once.',
-    6: 'Three-strand cord: each tie binds three effects into one round.',
+    1: 'Every 2nd round, prepare a delayed strike with healing. Pair two pending allied effects to land together, each {.35} stronger.',
+    3: 'Any enemy effect due before his next knot is delayed until the knot lands.',
+    5: 'Below 40% strength, trigger every allied knot immediately.',
+    6: 'Each knot pairs three effects into one arrival round.',
   },
   start(K) { K.m.kn = 0; },
   round(K) {
@@ -301,12 +301,12 @@ defSig('tupaq', {
 });
 defSig('priya', {
   name: 'Triage', icon: '⚕', tag: 'Loss shifting', tags: ['lines', 'counter', 'sacrifice'],
-  short: 'She decides who is treated first. The troop line that beats the enemy\'s largest line is spared: {.60} of the losses meant for it are carried by her largest other line, and a third of those are saved outright.',
+  short: 'Redirect {.60} of losses aimed at the line countering the enemy\'s largest line to her largest other line, reducing the redirected losses by about a third.',
   tiers: {
     1: 'The line that counters their largest line passes {.60} of its losses to her largest other line, which takes only 65% of them.',
-    3: 'Recovery tent: every third round, a few of the spared line\'s fallen return to it.',
-    5: 'Two patients: her partner\'s own troop line is spared as well, though fewer of the shifted losses are saved.',
-    6: 'Hard choice: once, when the spared line falls below a quarter, she sacrifices part of her largest line and more of the spared line get back up.',
+    3: 'Every third round, raise fallen troops from the protected line.',
+    5: 'Also protect her partner\'s troop line, preventing a smaller share of redirected losses.',
+    6: 'Once, when the protected line falls below a quarter strength, sacrifice troops from her largest line to raise more of its fallen.',
   },
   start(K) { K.m.tri = 0; },
   round(K) {
@@ -327,12 +327,12 @@ defSig('priya', {
 });
 defSig('kofi', {
   name: 'Ngoma Cadence', icon: '🥁', tag: 'Rhythm', tags: ['rhythm', 'moves', 'copy'],
-  short: 'His drums beat a bar of four. On the downbeat the host strikes in step, and every ally move that lands on it fires twice. A round costing {.10}+ breaks the rhythm and the bar starts over.',
+  short: 'Every fourth beat, Kofi strikes the enemy and repeats allied moves that land on the downbeat. A round costing {.10}+ resets the rhythm.',
   tiers: {
-    1: 'Every 4th beat: a strike, and ally moves that land that round fire again. Heavy losses reset the bar.',
-    3: 'Outnumbered, the bar shortens to 3 beats.',
-    5: 'Enemy moves due on the downbeat are drowned out (smothered).',
-    6: 'The host never tires; after 3 unbroken bars every beat is a downbeat for one bar.',
+    1: 'Every 4th beat, strike and repeat allied moves that land that round. Heavy losses reset the count.',
+    3: 'When outnumbered, shorten the rhythm to 3 beats.',
+    5: 'Smother enemy moves due on the downbeat.',
+    6: 'Ignore fatigue. After 3 uninterrupted bars, trigger a downbeat every beat for one bar.',
   },
   start(K) { K.m.beat = 1; K.m.bars = 0; if (K.at(6)) K.rest(); },
   round(K) {
@@ -356,12 +356,12 @@ defSig('kofi', {
 
 defSig('haruki', {
   name: 'Thermal Drop', icon: '🪂', tag: 'Ally dive', tags: ['partner', 'back-line', 'meter'],
-  short: 'His gliders climb a little every round. When an ally move fires, he drops out of the sky onto the enemy\'s archers and engines; the higher he climbed, the harder he lands.',
+  short: 'Haruki\'s altitude rises each round. Each allied move triggers a dive against enemy archers and siege, dealing more damage at higher altitude.',
   tiers: {
     1: 'Altitude +1 each round (max 6). When an ally move fires, he dives on the enemy back line, harder for each level.',
-    3: 'A dive from 5 or higher scatters the enemy: three marks on them, and their attack falls for 2 rounds.',
-    5: 'He catches a thermal after landing and keeps half his height.',
-    6: 'Landing on a host mid-move: if the enemy acted this round, the dive hits twice as hard.',
+    3: 'A dive from altitude 5 or higher places three marks and weakens the enemy for 2 rounds.',
+    5: 'After diving, retain half the accumulated altitude.',
+    6: 'If the enemy moved that round, the dive deals double damage.',
   },
   start(K) { K.m.alt = 0; },
   round(K) { K.m.alt = Math.min(6, K.m.alt + 1); K.m.foeMv = false; K.gauge('Altitude', K.m.alt, 6); },
@@ -378,12 +378,12 @@ defSig('haruki', {
 /* ============ RARE ============ */
 defSig('akari', {
   name: 'Tsuki Reckoning', icon: '🌙', tag: 'Moon cycle', tags: ['cycle', 'marks', 'moves'],
-  short: 'Her volleys follow the moon. Waxing, she marks; full, she looses a volley that grows with every mark; waning, the enemy weakens; new, her host hides. Every ally move turns the moon faster.',
+  short: 'Akari follows the moon: waxing marks the enemy, full strikes based on marks, waning weakens the enemy and new protects her host. Allied moves advance the cycle.',
   tiers: {
     1: 'An 8-phase moon, +1 phase a round and +1 for each ally move (up to +2 more). Full moon looses a volley that grows with marks.',
-    3: 'Eclipse: a full moon in a round an enemy move is due smothers it.',
-    5: 'Moon and tide: each full moon brings her side\'s delayed effects 2 rounds sooner.',
-    6: 'Harvest moon: the full moon spends every mark on the enemy, and the volley kills more for each one.',
+    3: 'A full moon smothers any enemy move due that round.',
+    5: 'Each full moon hastens allied delayed effects by 2 rounds.',
+    6: 'The full moon spends all available marks, increasing volley damage per mark.',
   },
   start(K) { K.m.p = 7; K.m.mv = 0; },
   move(K, e) { if (allyMove(K, e)) K.m.mv++; },
@@ -403,13 +403,13 @@ defSig('akari', {
 });
 
 defSig('arjun', {
-  name: 'Same Anvil', icon: '⚒', tag: 'Engine', tags: ['summon', 'temp', 'city'],
-  short: 'Every round his host holds its own, he forges a piece of a siege engine; a crushing round cools the forge and costs a piece. With three pieces, the Star Engine rolls out and fights to the end.',
+  name: 'The Star Engine', icon: '⚒', tag: 'Engine', tags: ['summon', 'temp', 'city'],
+  short: 'Each round his host holds its own, Arjun builds a siege engine part; a crushing round costs one. Three parts assemble the Star Engine, which fights until destroyed.',
   tiers: {
-    1: 'A piece for each even round, one lost on a crushing round. Three pieces build the Star Engine: siege crews for the rest of the battle.',
-    3: 'The engine fires as it rolls out; twice as hard against cities.',
-    5: 'If the engine is wrecked, its pieces are salvaged: the forge restarts from one.',
-    6: 'Each round the engine stands, it fires again.',
+    1: 'Gain a part each round his host holds its own; lose one after a round costing 10%+. At three parts, the Star Engine\'s crews join until destroyed.',
+    3: 'The engine strikes when assembled, at double strength against cities.',
+    5: 'If the engine is destroyed, begin rebuilding with one salvaged part.',
+    6: 'The engine strikes every round it stands.',
   },
   start(K) { K.m.pc = 0; },
   round(K) {
@@ -431,12 +431,12 @@ defSig('arjun', {
 
 defSig('neema', {
   name: 'Never Short', icon: '📋', tag: 'Stockpile', tags: ['quiet', 'morale', 'resupply'],
-  short: 'Every round her side makes no move, she stocks a crate (up to 4). Crates open by themselves when something runs short: morale under 45, a troop type under a quarter, or an ally move smothered.',
+  short: 'Each round without an allied move adds a crate, up to 4. Crates restore morale below 45, reinforce a line below a quarter strength or repeat a smothered allied move.',
   tiers: {
-    1: 'Quiet rounds stock crates. A crate covers a shortfall: morale +20, a troop type under 25% refilled by {.15}, or a smothered ally move resent.',
-    3: 'A quiet round with light losses stocks two crates.',
-    5: 'Full stores slow the enemy: with 4 crates, their delayed effects wait a round each round.',
-    6: 'The last crate is the station\'s reserve: with a crate left, the host\'s first rout is refused and the crate is spent.',
+    1: 'Quiet rounds add crates. Spend a crate for +20 morale, reinforce a line below 25% by {.15}, or repeat a smothered allied move.',
+    3: 'A quiet round with light losses adds two crates.',
+    5: 'With 4 crates stored, delay enemy pending effects by a round each round.',
+    6: 'Spend a stored crate to prevent the first allied rout.',
   },
   start(K) { K.m.c = 1; K.m.mv = 0; },
   move(K, e) { if (e.ally && !e.echo) K.m.mv++; },
@@ -453,12 +453,12 @@ defSig('neema', {
 });
 defSig('arjan', {
   name: 'Orbital Lance Queue', icon: '🛰', tag: 'Delays', tags: ['delay', 'marks', 'pipeline'],
-  short: 'From the edge of space he fires every round at the enemy\'s largest line; each shot lands 2 rounds later. If the target line has melted away by then, the shot misses. A mark on the enemy guides a shot home.',
+  short: 'Arjan fires at the enemy\'s largest line each round, landing 2 rounds later. Shots miss if their target has disappeared. Marks improve shot damage.',
   tiers: {
     1: 'One shot a round at the largest enemy line, landing 2 rounds later. A spent mark makes it land harder; a vanished target is a miss.',
-    3: 'A guided shot (spending a mark) never misses and strikes every line.',
-    5: 'The long shot: on round 1 he also fires a lance that lands on round 6, growing with every enemy move.',
-    6: 'A missed lance cratters the largest line left: it is struck, and fresh enemy troops sent into it for 3 rounds are cut down.',
+    3: 'Shots that spend a mark hit every enemy line and are guaranteed to land.',
+    5: 'In round 1, also fire a lance due on round 6, strengthened by each enemy move.',
+    6: 'A missed lance strikes the largest surviving enemy line and destroys troops sent to reinforce it for 3 rounds.',
   },
   start(K) { K.m.f = 0; K.m.hit = 0; K.m.miss = 0; },
   round(K) {
@@ -484,12 +484,12 @@ function shot(K, line, again) {
 
 defSig('chiyo', {
   name: 'Iaido Draw', icon: '🌸', tag: 'Pre-emption', tags: ['foresight', 'duel', 'risk'],
-  short: 'When an enemy timed move is due, she draws in the instant before it. A clean draw cuts them and the move fizzles; a late draw leaves her host open that round. Each round she waits sharpens the next draw.',
+  short: 'Before an enemy timed move fires, Chiyo attempts a draw. Success strikes the enemy and cancels their move. Failure exposes her host that round. Waiting improves her draw.',
   tiers: {
-    1: 'Before each due enemy move, a draw: clean, a cut lands and the move fizzles; late, her host takes {.15} more. Waiting and partner moves sharpen her.',
-    3: 'Fallen petals: after three fizzled moves, the enemy\'s strongest live move is held for the battle.',
-    5: 'Riposte: every enemy signature move is answered with a cut.',
-    6: 'No sheath: after a clean draw she cuts again the next round, without waiting for a move.',
+    1: 'Before each due enemy move, attempt a draw. Success strikes and cancels it; failure adds {.15} damage taken. Waiting and partner moves improve it.',
+    3: 'After cancelling three moves, hold the enemy\'s strongest available move for the battle.',
+    5: 'Each enemy signature move triggers a counter-strike.',
+    6: 'After a successful draw, strike again next round without requiring an enemy move.',
   },
   start(K) { K.m.st = 0; K.m.pet = 0; },
   move(K, e) {
@@ -509,12 +509,12 @@ defSig('chiyo', {
 });
 defSig('mosi', {
   name: 'Iron Beetle Hold', icon: '🪲', tag: 'Carrier', tags: ['position', 'withdraw', 'lines'],
-  short: 'The Iron Beetle carries part of one troop line in its hull, the line the enemy\'s largest line beats. Those inside cannot be hurt. Every second round they burst out at the line they beat, and a fresh group climbs in.',
+  short: 'The Iron Beetle protects troops from the allied line countered by the enemy\'s largest line. Every second round, they emerge to strike their own countered line and a fresh group boards.',
   tiers: {
     1: 'Every 2nd round {.08} of his most threatened line rides inside, then bursts out at the line it beats. The hull blunts blows ({.10} less damage).',
-    3: 'Ram: a burst aimed at the enemy\'s largest line hits twice as hard.',
-    5: 'Repairs on the move: troops riding inside patch up a few of their fallen.',
-    6: 'Double hull: the Beetle carries two lines at once.',
+    3: 'An emerging strike deals double damage when aimed at the enemy\'s largest line.',
+    5: 'Troops inside the Beetle raise some of their fallen.',
+    6: 'The Beetle carries troops from two lines at once.',
   },
   start(K) { K.m.outs = 0; },
   round(K) {
@@ -530,13 +530,13 @@ defSig('mosi', {
   sum: K => `The Beetle burst open ${pl(K.m.outs, 'time')}`,
 });
 defSig('inkasisa', {
-  name: 'Condor Takes the Soul', icon: '🦅', tag: 'Soul carrier', tags: ['smother', 'capture', 'morale'],
-  short: 'Every third round the condors\' shadow passes over the enemy and smothers their next move. Any enemy move smothered or held by anyone is carried off by the condors for good, and each soul taken costs them blood.',
+  name: 'The Condor\'s Shadow', icon: '🦅', tag: 'Soul Capture', tags: ['smother', 'capture', 'morale'],
+  short: 'Every third round, the condors smother the enemy\'s next move. All enemy moves smothered or held by her side are permanently captured and each capture inflicts losses.',
   tiers: {
-    1: 'Rounds 2, 5, 8…: the shadow smothers their next move. Enemy moves smothered or held by any kit are held for the battle; each one strikes them.',
-    3: 'They respect her: every soul taken shakes enemy morale.',
-    5: 'Each soul taken brings the next shadow a round sooner.',
-    6: 'The condor king: at three souls the whole flock dives on the enemy\'s largest line.',
+    1: 'Rounds 2, 5, 8…: smother the next enemy move. Any enemy move smothered or held by an ally is permanently captured and strikes the enemy.',
+    3: 'Each captured move lowers enemy morale.',
+    5: 'Each captured move hastens the next shadow by a round.',
+    6: 'At three captures, strike the enemy\'s largest line.',
   },
   start(K) { K.m.next = 1; K.m.souls = 0; },
   round(K) {
@@ -551,13 +551,13 @@ function take(K, ab) {
   K.act('Soul Taken', K2 => { K2.hit(.035); if (K2.at(3)) K2.shake(8); if (K2.at(5)) K2.m.next = Math.max(K2.r + 1, K2.m.next - 1); if (K2.at(6) && K2.m.souls === 3) K2.hit(.08, { line: bigLine(K2) }); }, `the condors carry ${ab.name} away for good`);
 }
 defSig('lakshmi', {
-  name: 'Belt Ledger', icon: '💎', tag: 'Shop', tags: ['currency', 'summon', 'raise'],
-  short: 'Every 4% of the enemy host that falls is a gem in her ledger. She spends them on whatever the moment needs: buying back her fallen, hiring mercenaries, or paying off a move that is about to land.',
+  name: 'Belt Ledger', icon: '💎', tag: 'Treasury', tags: ['currency', 'summon', 'raise'],
+  short: 'Every 4% of enemy strength lost earns a gem. Lakshmi spends gems on returning fallen troops, recruiting mercenaries or smothering an upcoming enemy move.',
   tiers: {
-    1: 'Gems from enemy fallen. Below 60%: 2 buy back fallen. With an enemy move due: 3 pay it off (smothered). Otherwise 4 hire mercenaries for 3 rounds.',
-    3: 'Resale: when her side\'s temporary troops leave, she sells their kit for a gem.',
-    5: 'Interest: every second round, unspent gems earn one more for every three held, up to 8.',
-    6: 'Half the belt: with 6+ gems, a purchase is made twice.',
+    1: 'Enemy fallen earn gems. Below 60%: spend 2 to raise fallen. Enemy move due: spend 3 to smother. Otherwise spend 4 to hire troops for 3 rounds.',
+    3: 'Each departing allied temporary company earns a gem.',
+    5: 'Every second round, gain one gem per three unspent gems, up to 8.',
+    6: 'With 6+ gems, each purchase applies its effect twice.',
   },
   start(K) { K.m.g = 0; K.m.got = 0; K.m.pools = new Set(); },
   losses(K) {
@@ -577,12 +577,12 @@ defSig('lakshmi', {
 });
 defSig('takeshi', {
   name: 'Airlock Purge', icon: '🚪', tag: 'Purge', tags: ['boons', 'temp', 'cycle'],
-  short: 'Nothing comes in without asking. Every third round the airlock cycles and vents: every boon the enemy raised and every temporary company they gained since the last cycle is blown out.',
+  short: 'Every third round, Takeshi removes enemy boons, summons and turncoats gained since the previous purge. Each removal exposes the enemy.',
   tiers: {
     1: 'Rounds 3, 6, 9…: enemy boons since the last cycle end and their new summons and turncoats leave; each one vented exposes them.',
-    3: 'Vacuum: each vent also pulls some of the enemy host out with it.',
-    5: 'Pressure door: each thing vented braces his host ({.06} less damage for 2 rounds).',
-    6: 'Emergency cycle: whenever the enemy raises two boons in one round, the airlock vents at once.',
+    3: 'Each removed effect also inflicts enemy losses.',
+    5: 'Each removed effect reduces allied damage taken by {.06} for 2 rounds.',
+    6: 'Purge immediately when the enemy raises two boons in one round.',
   },
   start(K) { K.m.last = -1; K.m.seen = new Set(); K.m.v = 0; },
   move(K, e) { if (!K.at(6) || e.ally) return; const n = K.O.buf.filter(b => !b.hex && (b.k === 'atk' || b.k === 'guard') && b.from === K.r && b.until > K.r).length; if (n >= 2 && K.m.last < K.r) vent(K, true); },
@@ -600,12 +600,12 @@ function vent(K, emer) {
 /* ============ EPIC ============ */
 defSig('nyokabi', {
   name: 'Station Shield', icon: '🛡', tag: 'Line shield', tags: ['line', 'charge', 'partner'],
-  short: 'Her shield projector covers one troop line, always the one hit hardest last round, and soaks {.35} of its losses into a charge. When her partner moves, it opens over every line for that round.',
+  short: 'Nyokabi shields the line hit hardest last round, absorbing {.35} of its losses as charge. Each partner move extends the shield to all allied lines that round.',
   tiers: {
     1: 'The hardest-hit line takes {.35} less, the soaked losses building charge. A partner move spreads the shield over every line that round.',
-    3: 'A full charge vents into the enemy as a shield blast.',
-    5: 'Charge reflects hexes: with half a charge, every hex on her host is thrown back.',
-    6: 'Five stations: the shield covers the two hardest-hit lines.',
+    3: 'At full charge, strike the enemy with a shield blast.',
+    5: 'At half charge, reflect all incoming allied hexes.',
+    6: 'The shield covers the two hardest-hit lines.',
   },
   start(K) { K.m.ch = 0; K.m.lines = [LINES.find(l => K.share(l) > 0 && K.foeShare(l === 'spear' ? 'archer' : l === 'archer' ? 'rider' : 'spear') > .2) || LINES.find(l => K.share(l) > 0)]; },
   move(K, e) { if (byPartner(K, e)) K.m.all = K.r; },
@@ -625,13 +625,13 @@ defSig('nyokabi', {
 });
 
 defSig('raiden', {
-  name: 'Thunder Follows', icon: '⚡', tag: 'Strikes→Morale', tags: ['strikes', 'morale', 'opening'],
-  short: 'Lightning first, then thunder: every strike his side makes rolls back as thunder the next round, shaking the enemy\'s nerve. He opens the battle with a lightning charge.',
+  name: 'Thunder Follows', icon: '⚡', tag: 'Thunder', tags: ['strikes', 'morale', 'opening'],
+  short: 'Each allied strike triggers thunder the next round, lowering enemy morale. Raiden begins with a lightning charge.',
   tiers: {
     1: 'He opens with a charge. Each strike or burst by his side returns next round as thunder: enemy morale falls for every bolt.',
-    3: 'He counts the bolts: every fifth bolt of his side calls a lightning charge of his own.',
-    5: 'Below 30 enemy morale he becomes the Thunder: each roll also cuts down the enemy.',
-    6: 'The storm feeds itself: each thunderclap is also a strike, and so rolls once more.',
+    3: 'Every fifth allied bolt triggers another lightning charge.',
+    5: 'Below 30 enemy morale, become the Thunder. Each thunderclap also inflicts enemy losses.',
+    6: 'Each thunderclap counts as a strike and triggers another thunderclap.',
   },
   openName: 'Lightning Charge', openText: 'the riders hit like lightning',
   start(K) { K.m.charges = 0; },
@@ -654,12 +654,12 @@ defSig('raiden', {
 
 defSig('anahi', {
   name: 'Moon Prayers', icon: '🌕', tag: 'Ledger', tags: ['delay', 'raise', 'silence'],
-  short: 'Every round she offers a prayer shaped by that round: for healing after heavy losses, for silence after enemy moves, for calm otherwise. At moonrise (round 6) every prayer is answered at once.',
+  short: 'Each round earns a prayer: healing after heavy losses, silence after an enemy move, or calm otherwise. All prayers take effect at moonrise on round 6.',
   tiers: {
     1: 'A prayer per round (healing, silence or calm). At moonrise on round 6 all are answered: fallen rise, enemy moves are smothered, morale returns.',
     3: 'If her host falls below 40% before moonrise, the moon rises at once.',
-    5: 'After moonrise the moon stays up: each new prayer is answered the round it is made, at half.',
-    6: 'Eclipse: at moonrise, prayers for silence also hold the enemy\'s strongest move for 3 rounds.',
+    5: 'After moonrise, each new prayer takes effect immediately at half strength.',
+    6: 'At moonrise, prayers for silence also capture the enemy\'s strongest move for 3 rounds.',
   },
   start(K) { K.m.pr = []; K.m.x = K.later(5, K2 => moonrise(K2), 'Moonrise', 'the moon clears the ridge', '🌕'); },
   move(K, e) { if (!e.ally && !e.echo) K.m.foeMv = true; },
@@ -688,12 +688,12 @@ function answer(K, pr, f) {
 
 defSig('devraj', {
   name: 'Chosen Losses', icon: '⛴', tag: 'Sacrifice', tags: ['sacrifice', 'fallen', 'partner'],
-  short: 'He never loses a ship he did not choose to lose. Every third round he sends a fireship: some of his own host burn with it, and the blaze kills far more of the enemy. Chosen losses never shake morale.',
+  short: 'Every third round, Devraj sacrifices allied troops in a fireship strike that inflicts much greater enemy losses. His sacrifices never lower morale.',
   tiers: {
     1: 'Rounds 3, 6, 9…: {.035} of his host are spent as a fireship that strikes the enemy far harder.',
-    3: 'The burning wreck leaves the enemy exposed for 2 rounds.',
-    5: 'Broadside: ally moves in a fireship round fire twice.',
-    6: 'The flagship: the first time his host falls below 20%, it rams the enemy and his host refuses one rout.',
+    3: 'Each fireship exposes the enemy for 2 rounds.',
+    5: 'Allied moves during a fireship round fire twice.',
+    6: 'The first time his host falls below 20%, launch a flagship strike and prevent one rout.',
   },
   round(K) {
     if (K.r % 3 !== 2) return; K.m.fire = K.r; K.m.dbl = 0;
@@ -706,12 +706,12 @@ defSig('devraj', {
 
 defSig('fumiko', {
   name: 'Kagenui Stitch', icon: '🪡', tag: 'Pin', tags: ['marks', 'capture', 'hexes'],
-  short: 'Each round she pins a needle (a mark) into the enemy\'s shadow. At two needles she pulls the thread: the enemy\'s strongest move is pinned. If her needles are pulled out or she loses {.09} in a round, the thread snaps.',
+  short: 'Fumiko marks the enemy each round. At two marks, she captures their strongest move. The capture ends if marks fall below two or she loses {.09} in a round.',
   tiers: {
-    1: 'A mark each round. At 2 she pins the strongest enemy move, and it bleeds (exposed). It frees if their marks drop below 2 or she loses heavily.',
-    3: 'Backward thread: a snapped thread unwinds slowly; the move stays pinned as many rounds again as it was held.',
-    5: 'At 5 needles she pins a second shadow.',
-    6: 'A thread that holds 4 rounds pulls the body: the pinned move fires once for her side.',
+    1: 'Mark each round. At 2 marks, hold the strongest enemy move and expose the enemy. The capture ends below 2 marks or after heavy allied losses.',
+    3: 'When the capture would end, extend it by its elapsed duration.',
+    5: 'At 5 marks, capture a second move.',
+    6: 'A move held for 4 rounds fires once for her side.',
   },
   start(K) { K.m.pins = []; },
   round(K) {
@@ -733,12 +733,12 @@ defSig('fumiko', {
 
 defSig('babajide', {
   name: 'Seven Systems Chart', icon: '🧭', tag: 'Prediction', tags: ['prediction', 'lines', 'delay'],
-  short: 'Each round he names the enemy line he predicts will bleed most. A true reading lights a star on his chart and steadies the host; two misses in a row dim one. Four stars complete the chart.',
+  short: 'Each round, Babajide predicts the enemy line that will lose the most troops. Correct predictions earn stars and strengthen his host. Two consecutive misses cost a star. Four complete the chart.',
   tiers: {
-    1: 'Each round he names an enemy line. Hit: a star (+{.08} attack, 3 rounds); two misses dim one. Four stars: his delays land at once and morale floods back.',
-    3: 'A true reading also marks the enemy twice.',
-    5: 'Taught half the navigators: an ally move in a round he misses rescues the reading.',
-    6: 'He names two lines; either one bleeding most lights the star, and the chart can be completed again.',
+    1: 'Predict the most damaged enemy line each round. Right: a star (+{.08} attack, 3 rounds). Two misses cost one. Four stars: delays and morale.',
+    3: 'Each correct prediction marks the enemy twice.',
+    5: 'An allied move during a missed prediction counts it as correct.',
+    6: 'Predict two lines; either taking the most losses earns a star. The completed chart can begin again.',
   },
   start(K) { K.m.lit = 0; K.m.miss = 0; K.m.done = 0; },
   move(K, e) { if (K.at(5) && allyMove(K, e)) K.m.mv = K.r; },
@@ -763,13 +763,13 @@ defSig('babajide', {
   sum: K => K.m.done ? `Completed ${pl(K.m.done, 'chart')}` : `${K.m.lit} of 4 stars lit`,
 });
 defSig('zuberi', {
-  name: 'Second Take', icon: '⏱', tag: 'Re-fight', tags: ['tempo', 'chance', 'haste'],
-  short: 'He rides so fast that time runs slow for him: every second round he fights the round twice and keeps the better result, his losses from one take and the enemy\'s from the other.',
+  name: 'Second Take', icon: '⏱', tag: 'Time Shift', tags: ['tempo', 'chance', 'haste'],
+  short: 'Every second round is fought twice. Zuberi\'s host keeps its lower losses from either result, while the enemy keeps its higher losses.',
   tiers: {
     1: 'Rounds 2, 4, 6…: the round is fought twice; his host keeps the lighter of its two losses and the enemy the heavier.',
-    3: 'Time runs faster on his side: each re-fought round brings his delayed effects a round sooner.',
-    5: 'Clean take: if both halves of a re-fight came out better, the enemy is shaken.',
-    6: 'He chooses the round: an enemy move fired outside a re-fight makes the next round a second take.',
+    3: 'Each repeated round hastens all allied delayed effects by a round.',
+    5: 'If both results improve during a repeated round, lower enemy morale.',
+    6: 'An enemy move outside a repeated round makes the following round a repeated round.',
   },
   move(K, e) { if (K.at(6) && !e.ally && !e.echo && K.r % 2 !== 1) K.m.pick = K.r + 1; },
   hit(K, e) {
@@ -783,12 +783,12 @@ defSig('zuberi', {
 });
 defSig('kenji', {
   name: 'Sunspear Games', icon: '🏅', tag: 'Contest', tags: ['contest', 'moves', 'morale'],
-  short: 'The battle is his tournament. Round 2: the javelin (out-kill them). Round 4: the footrace (more moves made). Round 6: endurance (higher morale). Each win brings a prize; all three crown him champion.',
+  short: 'Kenji contests three events: javelin in round 2 (more kills), footrace in round 4 (more moves), endurance in round 6 (higher morale). Each victory grants a reward.',
   tiers: {
-    1: 'Three events, each with a prize: a javelin strike, a sprint that hastens, an endurance rally against fatigue. All three: their best move is held.',
-    3: 'Three summers: a lost event is run again the next round.',
-    5: 'The crowd roars at every win: enemy morale falls.',
-    6: 'Rival\'s challenge: on round 8, short of the crown, he duels their leader; a win counts every lost event as won.',
+    1: 'Win events to earn a javelin strike, sprint hastening or endurance rally against fatigue. Winning all three captures the enemy\'s strongest move.',
+    3: 'Repeat each lost event next round.',
+    5: 'Each event victory lowers enemy morale.',
+    6: 'In round 8, if uncrowned, duel the enemy leader. Winning converts every lost event into a victory.',
   },
   start(K) { K.m.won = 0; K.m.ev = 0; K.m.retry = null; },
   round(K) {
@@ -811,12 +811,12 @@ defSig('kenji', {
 /* ============ LEGENDARY ============ */
 defSig('inti', {
   name: 'Sun Ultimatum', icon: '☀', tag: 'Ultimatum', tags: ['delay', 'morale', 'win'],
-  short: 'He lights a sun over the field and offers terms. Each round it climbs, the enemy\'s nerve fails; on round 5 it falls on them. If their morale breaks below 25 first, they accept terms and yield the field.',
+  short: 'Inti prepares a sun strike that lands on round 5, lowering enemy morale each round before impact. If enemy morale falls below 25 first, they yield.',
   tiers: {
     1: 'A sun that lands on round 5, shaking the enemy each round it climbs. Enemy morale under 25 before it lands: they yield.',
-    3: 'Every ally move feeds the sun: it lands harder.',
-    5: 'Sunfall blinds: the enemy\'s next two moves are smothered.',
-    6: 'Suns between the stars: when the first falls, a second is lit, landing in 2 rounds.',
+    3: 'Each allied move strengthens the pending sun strike.',
+    5: 'The sun strike smothers the enemy\'s next two moves.',
+    6: 'After the first sun strikes, prepare a second that lands in 2 rounds.',
   },
   openName: 'Sun Ultimatum', openText: 'a sun is lit over the field; terms are offered',
   open(K, echo) { if (K.m.sun && K.m.sun.at > K.r) { K.m.sun.amp += .3; return; } lightSun(K, 4); },
@@ -835,12 +835,12 @@ function lightSun(K, rounds, amp) {
 
 defSig('meera', {
   name: 'Sky\'s Verdict', icon: '⚖', tag: 'Verdict', tags: ['moves', 'capture', 'copy'],
-  short: 'The sky hears every enemy move. After the first, her verdict falls: their strongest move is condemned, held captive, and each time it would have fired, it fires for her side instead.',
+  short: 'After the enemy\'s first move, Meera captures their strongest move. Whenever it would fire, it fires for her side.',
   tiers: {
-    1: 'After their first move, their strongest live move is condemned: held, and fired for her side when due. Later moves draw arrows of judgement.',
-    3: 'The verdict is read aloud: enemy morale falls for every move on the record.',
-    5: 'A second verdict after 4 enemy moves.',
-    6: 'The sky answers at once: every delayed effect on her side lands the moment a verdict falls.',
+    1: 'After the first enemy move, capture their strongest available move and fire it for her side when due. Later enemy moves trigger arrow strikes.',
+    3: 'Each verdict lowers enemy morale based on the number of enemy moves recorded.',
+    5: 'Issue a second verdict after 4 enemy moves.',
+    6: 'Each verdict immediately triggers all pending allied effects.',
   },
   start(K) { K.m.rec = 0; K.m.cond = []; },
   move(K, e) {
@@ -866,12 +866,12 @@ defSig('meera', {
 
 defSig('hikari', {
   name: 'First Light', icon: '🌅', tag: 'Rewind', tags: ['rewind', 'raise', 'silence'],
-  short: 'Once a battle, after her host\'s first crushing round, she calls the dawn and the day begins again: most of that round\'s fallen stand back up, her host\'s hexes burn away, and the enemy\'s moves of that round go quiet.',
+  short: 'Once per battle, after her host\'s first crushing round, Hikari raises most of its fallen, clears allied hexes and smothers upcoming enemy moves based on the moves used that round.',
   tiers: {
-    1: 'After a round costing {.07}+: 80% of it is undone, her host is cleansed, and the enemy\'s next moves are smothered, one per move they made that round.',
-    3: 'A second dawn can break later in the battle.',
-    5: 'Each dawn is a new morning: every opening move on her side rises again.',
-    6: 'The dawn turns back their clock too: every enemy delayed effect waits 3 more rounds.',
+    1: 'After a round costing {.07}+, restore 80% of its fallen and clear allied hexes. Smother one upcoming enemy move per move they used that round.',
+    3: 'A second dawn is available later in battle.',
+    5: 'Each dawn repeats all allied opening moves.',
+    6: 'Each dawn delays all pending enemy effects by 3 more rounds.',
   },
   start(K) { K.m.dawns = 0; },
   move(K, e) { if (!e.ally && !e.echo) K.m.fm = (K.m.fmR === K.r ? K.m.fm : 0) + 1, K.m.fmR = K.r; },
@@ -889,12 +889,12 @@ defSig('hikari', {
 
 defSig('makena', {
   name: 'Five Stations Stand', icon: '🏯', tag: 'Stations', tags: ['last-stand', 'summon', 'noRout'],
-  short: 'Her host holds five stations; each 14% of it that falls costs one, and each gives something as it falls: Dock reserves, a Beacon that shakes them, a Forge that arms, a Garden that heals, a Citadel that holds.',
+  short: 'Makena\'s five stations fall as her host loses strength. Each 14% lost releases another station\'s effect: reserves, morale damage, rally, healing or rout immunity.',
   tiers: {
     1: 'Stations fall at 86/72/58/44/30% strength: reserves, a beacon that shakes and marks, a forge rally, a garden that heals, a citadel that cannot rout.',
-    3: 'Two rounds in a row out-killing the enemy relight the last fallen station.',
-    5: 'When the Forge and the Citadel fall, the last ally move fires again.',
-    6: 'They have never fallen: her host refuses its first rout while two stations still stand.',
+    3: 'Two consecutive rounds with more allied kills restore the last fallen station.',
+    5: 'The fall of the Forge or Citadel repeats the latest allied move.',
+    6: 'While two stations remain, prevent the first allied rout.',
   },
   start(K) { K.m.fell = 0; K.m.good = 0; K.gauge('Stations', 5, 5); },
   rout(K) { if (K.at(6) && K.m.fell < 4 && (K.m.ref = (K.m.ref || 0) + 1) <= 1) { K.B.morale = Math.max(K.B.morale, 20); K.log('🏯', 'The Stations Hold', 'the stations have never fallen'); return true; } },
@@ -915,12 +915,12 @@ const STATION_FX = [K => K.summon(.06, 3, 'Dock Reserves'), K => { K.shake(10); 
 
 defSig('pachak', {
   name: 'Foam Tide', icon: '🌊', tag: 'Tide', tags: ['cycle', 'temp', 'boons'],
-  short: 'He walks with the tide. At flood tide (rounds 2, 6, 10…) his fallen walk back out of the sea foam to fight for two rounds. At ebb tide (rounds 4, 8…) the sea drags the enemy\'s finest boon under and it becomes his.',
+  short: 'At flood tide (rounds 2, 6, 10…), raise fallen as temporary foam-walkers for two rounds. At ebb tide (rounds 4, 8…), steal the enemy\'s strongest boon.',
   tiers: {
-    1: 'Flood: a share of his fallen return as foam-walkers for 2 rounds. Ebb: the enemy\'s best boon is taken and one hex on him washed off.',
-    3: 'The foam carries the enemy\'s fallen too: more walkers at every flood.',
-    5: 'Spring tide: if his partner acts on a flood round, the next flood is twice as strong and lasts 3 rounds.',
-    6: 'Walking ever since: on flood rounds his host cannot rout, and it stays on the field at the brink.',
+    1: 'Flood rounds raise some fallen as foam-walkers for 2 rounds. Ebb rounds steal the enemy\'s best boon and clear one allied hex.',
+    3: 'Enemy fallen also contribute to each flood\'s foam-walkers.',
+    5: 'A partner move on a flood round doubles the next flood\'s strength and extends it to 3 rounds.',
+    6: 'On flood rounds, his host cannot rout or be wiped out.',
   },
   move(K, e) { if (byPartner(K, e) && K.r % 4 === 1) K.m.spring = true; },
   round(K) {
@@ -939,12 +939,12 @@ defSig('pachak', {
 
 defSig('vikram', {
   name: 'Vajra Unbroken', icon: '🔱', tag: 'Pierce', tags: ['pierce', 'city', 'capture'],
-  short: 'Nothing holds against the thunderbolt: enemy guards keep only a third of their strength against his host. He hurls the Vajra on round 2; it returns to his hand 3 rounds later to be thrown again.',
+  short: 'Enemy guards retain only a third of their strength against Vikram\'s host. The Vajra strikes in round 2 and returns for another throw 3 rounds later.',
   tiers: {
     1: 'Enemy guards are mostly pierced. The Vajra is thrown on round 2 and every 3 rounds after; it hits harder for each guard it breaks, double on walls.',
-    3: 'The returning bolt strikes again on its way back.',
-    5: 'Each throw shatters the enemy\'s next move (smothered), and cannot itself be smothered.',
-    6: 'On the third throw he hurls it at their leader: the enemy\'s strongest move is broken for the battle.',
+    3: 'The Vajra also strikes on its return.',
+    5: 'Each throw is immune to smothering and smothers the enemy\'s next move.',
+    6: 'The third throw permanently captures the enemy\'s strongest move.',
   },
   start(K) { K.m.th = 0; },
   hit(K, e) { const g = enemyGuard(K); if (g <= 0) return; const out = K.outgoing(e), m = (1 - g / 3) / (1 - g); for (const t in out) out[t] *= m; K.m.pierced = (K.m.pierced || 0) + 1; },

@@ -32,14 +32,14 @@ const CAPS = {
   tier5early: 'Tier V troops from City Level 78 (instead of 81)',
 };
 const TECH_TABLE = `
-agri_rotation|Crop Rotation|agri|0||prod_food=.04|Three fields, one fallow. The soil remembers.
+agri_rotation|Crop Rotation|agri|0||prod_food=.04|Three fields, one left fallow each year.
 agri_plough|Heavy Plough|agri|1|agri_rotation,met_bloomery|prod_food=.05|An iron share that turns the river clay.
-agri_granary|Raised Granaries|agri|1|agri_rotation,civ_timber|prod_food=.03;hp=.01|Dry grain is a winter army.
+agri_granary|Raised Granaries|agri|1|agri_rotation,civ_timber|prod_food=.03;hp=.01|Dry granaries that keep grain through winter.
 agri_irrig|Irrigation Works|agri|2|agri_plough,civ_aqueduct|prod_food=.06|Channels and sluices carry the river to every furrow.
 agri_breeding|Selective Breeding|agri|3|agri_irrig,med_herbals|prod_food=.03;rider_atk=.04;rider_def=.04|Stronger oxen, faster horses, heavier fleeces.
 agri_estates|Estate Management|agri|4|agri_breeding,gov_estates|prod_food=.05;prod_gold=.02|Stewards, ledgers and long leases.
 agri_terraces|Sun Terraces|agri|5|agri_estates,civ_cranes|prod_food=.07|Hillsides turned into staircases of grain.
-agri_golden|*The Golden Harvest|agri|6|agri_terraces,ast_seasons|prod=.03;prod_food=.05|Sowing by the stars. Famine becomes a word in old books.
+agri_golden|*The Golden Harvest|agri|6|agri_terraces,ast_seasons|prod=.03;prod_food=.05|Sowing by the stars, for steady harvests.
 for_axes|Felling Axes|forest|0||prod_wood=.04|A better edge and a better swing.
 for_sawpit|Saw Pits|forest|1|for_axes,met_bloomery|prod_wood=.05|Two sawyers, one blade, twice the planks.
 for_charcoal|Charcoal Burning|forest|2|for_sawpit|prod_wood=.02;prod_stone=.02|Slow fires in earth mounds: fuel for every forge.
@@ -62,8 +62,8 @@ civ_aqueduct|Aqueducts|civil|2|civ_masons|prod_food=.02;bspeed=.02|Clean water f
 civ_vaults|Stone Vaulting|civil|2|civ_masons|bspeed=.03;bcost=.01|Arches that carry towers.
 civ_works|*Royal Works Office|civil|3|civ_vaults,gov_census|cap=works4|One office plans every scaffold in the realm.
 civ_cranes|Treadwheel Cranes|civil|4|civ_works,met_blast|bspeed=.04|Stone lifted by walking men, faster than horses.
-civ_monuments|Monumental Architecture|civil|5|civ_cranes|bcost=.02;prod=.01|Domes, colonnades and works meant to outlast you.
-civ_eternal|*The Eternal City|civil|6|civ_monuments,gov_imperium|bspeed=.04;bcost=.02|Every street a plan, every plan a century.
+civ_monuments|Monumental Architecture|civil|5|civ_cranes|bcost=.02;prod=.01|Domes, colonnades and great public works.
+civ_eternal|*The Eternal City|civil|6|civ_monuments,gov_imperium|bspeed=.04;bcost=.02|A city laid out street by street.
 mil_drill|Drill Manuals|mil|0||tspeed=.04|Every recruit learns the same steps.
 mil_pro|*Professional Soldiery|mil|1|mil_drill|cap=tier2early;tspeed=.03|Paid soldiers who stay through the harvest.
 mil_pikes|Pike and Shot Squares|mil|2|mil_pro,met_forge|spear_atk=.05;spear_def=.05|A hedge of iron that cavalry will not charge.
@@ -77,49 +77,49 @@ nav_rigging|Rigging Lofts|naval|2|nav_keels|shipcargo=.08|Sails cut for the void
 nav_dock|Dry Docks|naval|3|nav_rigging,civ_vaults|fleet=.04|Two hulls on the slips at once.
 nav_hulls|Ironclad Hulls|naval|4|nav_dock,met_blast|fleet=.05;shipspeed=.03|Iron plate over oak ribs.
 nav_lanes|Charted Lanes|naval|5|nav_hulls,exp_atlas|shipspeed=.05;shipcargo=.06|Safe lanes, marked and patrolled.
-nav_armada|*The Armada|naval|6|nav_lanes|fleet=.08|A fleet that wins by sailing.
+nav_armada|*The Armada|naval|6|nav_lanes|fleet=.08|A full war fleet under one command.
 com_coin|Honest Coinage|comm|0||prod_gold=.04|Coin of a known weight, trusted at every stall.
 com_ledger|Double-Entry Ledgers|comm|1|com_coin,med_scribes|prod_gold=.04|Every debt in two columns.
 com_fairs|Market Fairs|comm|1|com_coin,log_roads|mfee=.1;trade=.05|Seasonal fairs draw merchants from every crown.
 com_guildhall|Merchant Guildhall|comm|2|com_ledger|prod_gold=.05;trade=.05|Merchants who set their own standards.
 com_credit|Letters of Credit|comm|3|com_guildhall,gov_census|prod_gold=.05;gift=.05|Gold that travels without wagons.
 com_exchange|*The Royal Exchange|comm|4|com_credit,log_canals|mfee=.1;trade=.08|Your seal on every regional contract.
-com_bank|Crown Bank|comm|5|com_exchange|prod_gold=.07|The crown lends, and the crown collects.
+com_bank|Crown Bank|comm|5|com_exchange|prod_gold=.07|A crown bank that lends and collects.
 com_sovereign|*Sovereign Standard|comm|6|com_bank,gov_courts|prod_gold=.06;prod=.02|The Reach trades in your coin.
 gov_law|Codified Law|gov|0||rp=6|Written laws, read aloud in every square. Grants 6 Realm Points.
-gov_census|The Great Census|gov|1|gov_law,med_scribes|bcost=.01;tspeed=.02|Count the people and you know the realm.
+gov_census|The Great Census|gov|1|gov_law,med_scribes|bcost=.01;tspeed=.02|A count of every household in the realm.
 gov_charters|*Guild Charters|gov|2|gov_census,com_ledger|cap=retool;gift=.05|Guilds licensed by the crown retool at its word.
 gov_estates|Charter of Estates|gov|3|gov_charters|rp=10;prod=.01|Nobles, clergy and commons with written rights. Grants 10 Realm Points.
-gov_bureau|The Bureaucracy|gov|4|gov_estates|bspeed=.03;rspeed=.03|Clerks, seals and forms. Slow, but it never forgets.
+gov_bureau|The Bureaucracy|gov|4|gov_estates|bspeed=.03;rspeed=.03|Clerks, seals and forms.
 gov_courts|High Courts|gov|5|gov_bureau|rp=15;gift=.08|Justice the neighbours envy. Grants 15 Realm Points.
-gov_imperium|*Imperium|gov|6|gov_courts|prod=.02;def=.02|A crown over crowns.
-exp_maps|Road Maps|explore|0||gather=.05|Roads drawn as they are, not as legends tell them.
+gov_imperium|*Imperium|gov|6|gov_courts|prod=.02;def=.02|Rule over other crowns.
+exp_maps|Road Maps|explore|0||gather=.05|Accurate road maps.
 exp_scouts|Scout Companies|explore|1|exp_maps|march=.03;intel=5|Light riders who report back.
 exp_compass|Lodestone Compass|explore|2|exp_scouts|gather=.04;load=.05|North, even under cloud.
 exp_survey|Royal Survey|explore|3|exp_compass,civ_masons|intel=5;gather=.04|Every hill measured and every ford mapped.
 exp_expeditions|Expedition Charters|explore|4|exp_survey,nav_rigging|load=.06;metal=.04|Crown money for far journeys.
 exp_atlas|*The Grand Atlas|explore|5|exp_expeditions|march=.04;intel=5|The whole Reach on one table.
-exp_worldsend|Beyond World's End|explore|6|exp_atlas,ast_starborne|gather=.06;load=.06|Maps that run off the edge of the world.
+exp_worldsend|Beyond World's End|explore|6|exp_atlas,ast_starborne|gather=.06;load=.06|Maps of the lands past the known Reach.
 med_herbals|Herbal Lore|med|0||hp=.01|Willow bark, yarrow and clean linen.
 med_scribes|Scriptoria|med|1|med_herbals|rspeed=.05|Every book copied twice.
 med_collegium|*Collegium of Scholars|med|2|med_scribes|cap=scholar2|A college of scholars: two research projects at once.
 med_surgery|Field Surgery|med|3|med_collegium,met_steel|hp=.03|Clean blades and steady hands behind the line.
 med_univ|*University Charter|med|4|med_surgery,gov_bureau|cap=scholar3;rspeed=.04|A university with its own laws: three projects at once.
 med_anatomy|Anatomy|med|5|med_univ|hp=.03;tspeed=.03|Knowing the body, healing it faster.
-med_sanctum|The Sanctum of Learning|med|6|med_anatomy|rspeed=.06;hp=.02|Questions the old masters never asked.
+med_sanctum|The Sanctum of Learning|med|6|med_anatomy|rspeed=.06;hp=.02|The realm's highest school of learning.
 log_roads|Paved Roads|logi|0||march=.03|Stone roads for wheels and boots.
 log_wagons|Freight Wagons|logi|1|log_roads,for_axes|load=.06|Four wheels and a sprung bed.
 log_depots|Supply Depots|logi|2|log_wagons|tspeed=.02;march=.02|Bread and arrows waiting where the army will be.
 log_relays|Courier Relays|logi|3|log_depots,exp_scouts|march=.04|Fresh horses every ten leagues.
 log_canals|Canals and Locks|logi|4|log_relays,civ_works|load=.06;prod_stone=.02|Barges carry what wagons cannot.
-log_supply|Supply Trains|logi|5|log_canals|march=.03;hp=.02|An army that eats is an army that fights.
+log_supply|Supply Trains|logi|5|log_canals|march=.03;hp=.02|Wagons that feed an army on the march.
 log_grand|*The Grand Trunk|logi|6|log_supply|march=.04;load=.06|One road from coast to mountains.
 ast_stars|Star Charts|astral|1||rspeed=.02|The sky, written down.
 ast_lens|Ground Starglass|astral|2|ast_stars,med_scribes|rspeed=.04|Lenses that bring the moons close.
 ast_orrery|The Orrery|astral|3|ast_lens|rspeed=.03;shipspeed=.03|A brass sky that turns by clockwork.
 ast_metal|Astral Metallurgy|astral|4|ast_orrery,met_alloys|metal=.08|Starmetal, refined.
 ast_seasons|Celestial Seasons|astral|5|ast_metal|prod=.02|Planting and felling by the stars.
-ast_starborne|*Starborne|astral|6|ast_seasons|rspeed=.05;fleet=.04|Your scholars think in light-years.
+ast_starborne|*Starborne|astral|6|ast_seasons|rspeed=.05;fleet=.04|Scholars who study the stars beyond the Reach.
 `;
 // the nine original studies, now five-rank Masteries whose ranks open Age by Age
 const MASTERY = { plows: ['agri', 1, 'agri_rotation'], saws: ['forest', 1, 'for_axes'], masonry: ['civil', 1, 'civ_timber'], ledgers: ['comm', 1, 'com_coin'], banners: ['logi', 1, 'log_roads'], drill: ['mil', 1, 'mil_drill'], carto: ['explore', 1, 'exp_maps'], steel: ['metal', 2, 'met_forge'], aegis: ['mil', 2, 'mil_pikes'] };
