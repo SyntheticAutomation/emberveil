@@ -130,9 +130,9 @@ const Tut = (() => {
   ];
   const sigOpen = () => { closeModal(); setTab('cmd'); const c = G.cmds.slice().sort((a, b) => b.stars - a.stars || b.level - a.level)[0]; if (c) openCmd(c.id); };
   const SIG_TOUR = [
-    { title: 'Signature abilities', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'Each commander has one move of their own, marked ✦: a main effect and a follow-up.' },
-    { title: 'Grows with stars', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'It grows with <b>stars</b> and Ability power.' },
-    { title: 'Always in the fight', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'It fires even from the <b>second commander</b>, at 60%.', final: true },
+    { title: 'Signature abilities', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'Each commander brings a signature of their own, marked ✦: a rule of battle only they can bend.' },
+    { title: 'Grows with stars', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'New tiers open at <b>3★, 5★ and 6★</b>. Its numbers grow with stars and Ability power.' },
+    { title: 'Always in the fight', enter: sigOpen, target: () => card('#modalCard .abil.sig') || vis('#modalCard'), text: 'It works from the <b>second commander</b> too, and the two signatures play off each other. After a battle, the report shows what each one did.', final: true },
   ];
   const nuOpen = () => { closeModal(); const U = typeof nationUnit === 'function' && nationUnit(); if (U) { UI.tierSel = UI.tierSel || {}; UI.tierSel[TROOPS[U.key].line] = U.key; } if (typeof UI.asub !== 'undefined') UI.asub = 'train'; setTab('army'); };
   const NUNIT_T = [

@@ -22,6 +22,7 @@ const DocsData = {
     }
     return {
       v: 1,
+      sigs: typeof SIG_KITS === 'undefined' ? [] : COMMANDERS.filter(d => SIG_KITS[d.id]).map(d => { const D = sigDescribe(d.id, 6, 1); return { id: d.id, name: d.name, faction: (FACTIONS[d.faction] || { name: d.faction }).name, rarity: d.rarity, line: d.spec, sig: D.name, icon: D.icon, tag: D.tag, short: D.short, tiers: D.tiers.map(t => [t.at, t.text]) }; }),
       res: RES.map(r => ({ id: r, name: RES_NAME[r] })),
       ages: AGES.map(a => ({ name: a.name, from: a.from, to: a.to, motto: a.motto, gate: a.gate.map(([id, n]) => [BUILDINGS[id].name, n]), deeds: (typeof AGE_DEEDS !== 'undefined' && AGE_DEEDS[a.id]) || null, opens: a.opens })),
       buildings: bld,

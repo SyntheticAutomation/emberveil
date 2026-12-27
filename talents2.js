@@ -23,7 +23,7 @@ const ascChoice = tal => { for (const road in tal || {}) { const T = CMD_TREES[r
     if (S.myth_aegis && frac > .75) { o.guard += .3; if (!B.aegisLog) { B.aegisLog = true; log.push({ r, side, by: 'Mythic', name: 'Aegis', fx: 'keystone', text: 'the first blows break on them (damage taken −30% above three quarters strength)' }); } }
     if (S.myth_dread) { o.guard += .08; if (B.other) B.other.morale -= 2.5; if (r === 0) log.push({ r, side, by: 'Mythic', name: 'Dread', fx: 'keystone', text: 'the enemy loses heart every round (and lands 8% softer)' }); }
     if (S.myth_phoenix && !B.phoenix && frac < .3 && B.t0) {
-      B.phoenix = true; let k2 = 0; for (const k of TT) { const b = Math.floor(((B.t0[k] || 0) - (me[k] || 0)) * .2); if (b > 0) { me[k] += b; k2 += b; } }
+      B.phoenix = true; let k2 = 0; for (const k of TT) { const b = Math.floor(((B.t0[k] || 0) - (me[k] || 0) - (B.awayT && B.awayT[k] || 0)) * .2); if (b > 0) { me[k] += b; k2 += b; } }
       B.morale = Math.max(B.morale, 80); B.waver = false; log.push({ r, side, by: 'Mythic', name: 'Rise from the Ashes', fx: 'keystone', text: `${fmt(k2)} of the fallen rise again; morale returns` });
     }
     return o;

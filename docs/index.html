@@ -60,7 +60,7 @@
 </header>
 <nav>
   <a href="#start">Getting started</a><a href="#ages">Ages &amp; the Keep</a><a href="#buildings">Buildings</a><a href="#troops">Troops</a>
-  <a href="#commanders">Commanders</a><a href="#marauders">Marauders</a><a href="#crafting">Crafting</a><a href="#deposits">Deposits</a><a href="#road">The Road</a><a href="#speedups">Speedups</a><a href="#talents">Realm Talents</a><a href="#starborne">Starborne</a>
+  <a href="#commanders">Commanders</a><a href="#marauders">Marauders</a><a href="#crafting">Crafting</a><a href="#deposits">Deposits</a><a href="#road">The Road</a><a href="#speedups">Speedups</a><a href="#signatures">Signatures</a><a href="#talents">Realm Talents</a><a href="#starborne">Starborne</a>
 </nav>
 <main>
   <section id="start">
@@ -79,7 +79,7 @@
         <li>On a camp march, ★ Best picks the pair by simulated battles: abilities, signatures and how the two fight together decide most fights. Auto-expeditions on <b>Strongest first</b> do the same.</li>
         <li>The Heroes roster has a <b>Sort</b> menu: rarity, level, stars, Leadership, talent points to spend, ready first, name or newest. It remembers your choice and works with the troop-line filter.</li>
         <li>Below your roster, every commander you haven't recruited yet is shown greyed. Tap one for their line, duty, signature and how to recruit them, with your progress.</li>
-        <li>Gatherers (anyone with the Harvest Road among their roads, plus Foragers and Quartermasters) have a gathering signature instead of a battle move: more gathering speed, more load, or a <b>Bonus haul</b> (a chance a trip brings home half as much again).</li>
+        <li>Gatherers (anyone with the Harvest Road among their roads, plus Foragers and Quartermasters) also have a gathering signature for gathering marches: more gathering speed, more load, or a <b>Bonus haul</b> (a chance a trip brings home half as much again).</li>
         <li>Legendaries walk their own version of each road: its own name, every stop ×1.5, and a Summit of their own. Their Harvest Road gathers instead of fighting.</li>
       </ol></div>
       <div class="card"><h3>The realm map</h3><ol class="steps">
@@ -141,6 +141,21 @@
       <div class="card" id="cLead"></div>
     </div>
     <div class="card" id="cXP"></div>
+  </section>
+
+  <section id="signatures">
+    <h2>Signatures</h2>
+    <p class="lead">Every commander brings one signature to battle: a rule of combat that is theirs alone. Percentages shown at base power; they grow with stars and Ability power.</p>
+    <div class="card">
+      <ul>
+        <li><b>1★</b> opens the core of the signature. <b>3★</b>, <b>5★</b> and <b>6★</b> each add something new: a trigger, a twist or a final form.</li>
+        <li>Both commanders of a march bring their signature; the second at lower power. Signatures share the same battlefield: <b>marks</b> on the enemy, <b>hexes</b> (weakened, exposed, smothered or captive moves), the <b>fallen</b>, <b>temporary troops</b> and <b>turncoats</b>, <b>delayed</b> blows, <b>opening moves</b>, <b>morale</b>, and every <b>move</b> fired. One commander's signature can feed or answer another's.</li>
+        <li>Limits: raised troops are capped at half the starting host per battle; turncoats at a quarter of the enemy; untouchable rounds at two per side; a side's opening moves re-fire at most twice; no effect is pushed back more than 3 rounds in all; an echoed act is never echoed again; summoned troops and turncoats never count as survivors.</li>
+        <li>The battle report lists what each signature did, marks the rounds it acted on the replay, and shows a commander's new form on their portrait.</li>
+        <li>Gatherers also keep their gathering signature (gathering speed, carry load or a Bonus haul) on gathering marches.</li>
+      </ul>
+    </div>
+    <div class="card"><input id="sigq" type="search" placeholder="Search name, signature, tag or text" style="width:100%;margin-bottom:8px"><div id="sigList" class="tw"></div></div>
   </section>
 
   <section id="marauders">
@@ -319,6 +334,11 @@
 
   /* ---------- commanders ---------- */
   const C = D.commanders;
+  if (D.sigs && D.sigs.length) {
+    const RN = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'], draw = q => { q = (q || '').toLowerCase(); const rows = D.sigs.filter(s => !q || JSON.stringify(s).toLowerCase().includes(q));
+      $('#sigList').innerHTML = `<table><tr><th>Commander</th><th>Signature</th><th>What it does</th><th>Stars</th></tr>${rows.map(s => `<tr><td><b>${esc(s.name)}</b><div class="small">${RN[s.rarity]} · ${esc(s.faction)}</div></td><td>${esc(s.icon)} <b>${esc(s.sig)}</b><div class="small">${esc(s.tag)}</div></td><td>${esc(s.short)}</td><td class="small">${s.tiers.filter(t => t[0] > 1).map(t => `<div><b>${t[0]}★</b> ${esc(t[1])}</div>`).join('')}</td></tr>`).join('')}</table><div class="small">${rows.length} of ${D.sigs.length}</div>`; };
+    draw(''); $('#sigq').addEventListener('input', e => draw(e.target.value));
+  }
   $('#tRar').innerHTML = `<tr><th>Rarity</th><th class="n">Top level (6★)</th>${C.starFrac.map((_, i) => `<th class="n">${i + 1}★ cap</th>`).join('')}<th class="n">Talent points at Lv 1</th><th class="n">At top level</th><th class="n">Leadership ×</th><th class="n">Talent roads</th></tr>` +
     C.rarity.map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="n">${r.max}</td>${C.starFrac.map(f => `<td class="n">${Math.max(Math.min(C.capFloor || 20, r.max), Math.round(r.max * f))}</td>`).join('')}<td class="n">${r.start}</td><td class="n">${C.roadCost}</td><td class="n">×${r.lead}</td><td class="n">${r.trees}</td></tr>`).join('');
   lineChart($('#cTal'), { title: 'Talent points by level', note: `Every rarity reaches the Summit of its own road at its top level (Rare and up: plus a second road's first Act).`, series: C.rarity.map((r, i) => ({ name: r.name, v: C.talent[i] })), xs: L100.slice(0, C.xp.length) });

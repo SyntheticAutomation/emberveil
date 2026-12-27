@@ -17,7 +17,7 @@ for (const id of ids) {
   let battles = 0, fired = 0, firedB = 0, bad = new Set(), sample = [];
   try {
     for (const stars of [1, 3, 6]) for (const primary of [true, false]) for (const foe of ['camp', 'horde', 'archers', 'warlord', 'city']) for (const army of ['mixed', 'infantry', 'cavalry']) for (const k of [.7, 1.3, 2]) {
-      const p = PARTNERS[(battles) % PARTNERS.length]; const lead = primary ? id : p, second = primary ? p : id;
+      const pool = PARTNERS.filter(x => x !== id), p = pool[(battles) % pool.length]; const lead = primary ? id : p, second = primary ? p : id;
       if (lead === second) continue;
       SIM.withCmds([{ id, stars }, { id: p, stars: 3 }], () => {
         const A = makeSide('you', SIM.ARMIES[army], lead, second); A.seed = battles + 11; const D = SIM.FOES[foe](k);

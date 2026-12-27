@@ -585,14 +585,14 @@ function battle(A, D) {
     for (const k of TT) { if (!D.god) d[k] = Math.max(0, d[k] - (kd[k] || 0) * (1 - gd)); if (!A.god) a[k] = Math.max(0, a[k] - (ka[k] || 0) * (1 - ga)); }
     // reinforcements and supply lines
     for (const [S, me, B, side] of [[A, a, BA, 'A'], [D, d, BD, 'D']]) {
-      if (S.reinforce && r === 4) { let n = 0; for (const k of TT) { const b = Math.floor(((B.t0[k] || 0) - me[k]) * Math.min(.5, S.reinforce)); if (b > 0) { me[k] += b; n += b; } } if (n) log.push({ r, side, by: 'Reinforcements', name: 'Fresh companies', fx: 'field', text: `${fmt(n)} stragglers and reserves rejoin the line` }); }
+      if (S.reinforce && r === 4) { let n = 0; for (const k of TT) { const b = Math.floor(((B.t0[k] || 0) - me[k] - (B.awayT && B.awayT[k] || 0)) * Math.min(.5, S.reinforce)); if (b > 0) { me[k] += b; n += b; } } if (n) log.push({ r, side, by: 'Reinforcements', name: 'Fresh companies', fx: 'field', text: `${fmt(n)} stragglers and reserves rejoin the line` }); }
       // Legion of Echoes: the fallen of earlier battles join at a set round (they are taken back out of the survivors below)
       if (S.echo && r === (S.echoR || 0)) { let n = 0; B.echoIn = {}; for (const k of TT) { const e = Math.floor((S.echo[k] || 0) * (S.echoF || .6)); if (e > 0) { me[k] += e; B.echoIn[k] = e; n += e; } } if (n) log.push({ r, side, by: 'Realm talent', name: 'Legion of Echoes', fx: 'field', text: `${fmt(n)} echoes of the fallen join the line` }); }
       const sup = (S.ks_supply ? .015 : 0) + (S.doctrine && S.doctrine.supply || 0) + (S.wagon && r < 6 ? S.wagon : 0);
-      if (sup) for (const k of TT) me[k] += Math.max(0, ((B.t0[k] || 0) - me[k]) * sup);
+      if (sup) for (const k of TT) me[k] += Math.max(0, ((B.t0[k] || 0) - me[k] - (B.awayT && B.awayT[k] || 0)) * sup);
     }
     if (SG) SG.after(preA, preD);
-    const ta = sum(a), td = sum(d); tl.push([ta, td]); lostA = Math.max(0, pa - ta); lostD = Math.max(0, pd - td); log.push({ r, round: true, la: Math.round(lostA), ld: Math.round(lostD) });
+    const ta = sum(a), td = sum(d); tl.push([ta, td]); lostA = Math.max(0, pa - ta - (SG ? Math.max(0, SG.gone.A) : 0)); lostD = Math.max(0, pd - td - (SG ? Math.max(0, SG.gone.D) : 0)); log.push({ r, round: true, la: Math.round(lostA), ld: Math.round(lostD) });
     const fa = lostA / Math.max(1, A0), fd = lostD / Math.max(1, D0);
     const rA = moraleStep(A, BA, fa, fd, td > ta, log, 'A', r), rD = moraleStep(D, BD, fd, fa, ta > td, log, 'D', r);
     mtl.push([Math.max(0, BA.morale), Math.max(0, BD.morale)]);
@@ -777,7 +777,7 @@ function makeReport(m, t, res, loot, helpers = []) {
     title: youAtk ? `${t.kind === 'camp' ? `Marauder Camp Lv ${t.lvl}` : t.name}` : `Defense of ${CN()}`,
     att: { name: ownerName(m.owner), color: ownerColor(m.owner), cmd: m.cmd && m.cmd !== 'ai' ? m.cmd : null, warlord: m.cmd === 'ai' ? kingdomById(m.owner).warlord : null, t0: res.a0, t1: res.a1 },
     def: { cmd: m._ward || null, name: t.kind === 'camp' ? `Marauders (Lv ${t.lvl})` : t.name + (helpers.length ? ' + ' + helpers.map(h => h[0].short).join(', ') : ''), color: t.kind === 'camp' ? '#ff7a6b' : t.color, t0: res.d0, t1: res.d1 },
-    loot, tl: res.tl, rounds: res.rounds, rv: res.rv || 0, wound: m._wound || null, log: res.log, mtl: res.mtl || null, routed: res.routed || null, terrain: res.terrain || null, doctrine: res.doctrine || null,
+    loot, tl: res.tl, rounds: res.rounds, rv: res.rv || 0, wound: m._wound || null, log: res.log, sig: res.sig || null, mtl: res.mtl || null, routed: res.routed || null, terrain: res.terrain || null, doctrine: res.doctrine || null,
   };
   G.reports.unshift(rep); if (G.reports.length > 40) G.reports.pop();
   if (UI.onReport) UI.onReport(rep);

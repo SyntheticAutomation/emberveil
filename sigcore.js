@@ -15,7 +15,7 @@
 const SIG_KITS = {};
 function defSig(id, kit) { SIG_KITS[id] = kit; }
 const sigKit = id => SIG_KITS[id] || null;
-let BRNG = Math.random;                 // battle randomness; seeded when a side carries .seed
+let BRNG = () => Math.random();         // battle randomness; seeded when a side carries .seed (late-bound so seeded() wrappers reach it)
 const SIG_CAP = { perRound: 4, depth: 3, raise: .5, inv: 2, turn: .25, summon: .6 };
 
 // ---- text ----
@@ -30,17 +30,19 @@ const sigTierOpen = (tier, stars) => (stars || 1) >= +tier;
 function sigBattle(A, D, BA, BD, a, d, A0, D0, log) {
   const kits = [];
   const sideRT = (S, B, me, them, start, themStart, side) => {
-    Object.assign(B, { marks: 0, silence: 0, captured: new Map(), later: [], pools: [], fallen: 0, slain: 0, moves: 0, movesR: 0, raised: 0, invUsed: 0, inv: -1, hold: -1, noRout: 0, sgWin: false, forms: {}, flags: {}, lastAct: null, side, me, them, start, themStart, S });
+    Object.assign(B, { away: [], awayT: {}, marks: 0, silence: 0, captured: new Map(), later: [], pools: [], fallen: 0, slain: 0, moves: 0, movesR: 0, raised: 0, invUsed: 0, inv: -1, hold: -1, noRout: 0, sgWin: false, forms: {}, flags: {}, lastAct: null, side, me, them, start, themStart, S });
   };
   sideRT(A, BA, a, d, A0, D0, 'A'); sideRT(D, BD, d, a, D0, A0, 'D');
-  const ctl = { kits, r: 0, log, depth: 0, BA, BD, a, d, sumLines: [] };
+  const ctl = { kits, r: 0, log, depth: 0, BA, BD, a, d, gone: { A: 0, D: 0 }, leaving: {} };
   const add = (S, B, O, id, primary) => {
+    if (S.sigOnly && S.sigOnly !== id) return;
     const kit = sigKit(id), c = typeof cmdState === 'function' ? cmdState(id) : null, def = cmdDef(id); if (!kit || !def) return;
     const stars = S.sigStars && S.sigStars[id] || (c ? c.stars || 1 : (S.sigStars0 || 1));
     let pw = c && typeof abilityPower === 'function' ? abilityPower(id, { road: 'sig' }, primary) : (primary ? 1 : .6);
     if (S.sigPw) pw *= S.sigPw;
+    const asc = c && typeof ascChoice === 'function' ? ascChoice(c.tal) : null; if (asc) pw *= 1.25;
     const K = sigK(ctl, { id, kit, def, by: def.name.split(' ')[0], S, B, O, primary, stars, pw, side: B.side });
-    kits.push(K);
+    if (asc) K.asc = asc.name; kits.push(K);
   };
   for (const [S, B, O] of [[A, BA, BD], [D, BD, BA]]) {
     if (S.sigOff) continue;
@@ -50,7 +52,8 @@ function sigBattle(A, D, BA, BD, a, d, A0, D0, log) {
   if (!kits.length) return null;
   for (const B of [BA, BD]) { const side = B.side;
     B.sgMove = (ab, echo) => { B.moves++; B.movesR++; B.lastAb = echo ? B.lastAb : ab; ctl.emit('move', { side, sig: false, by: ab.byId || null, label: ab.name, echo: !!echo, opening: !!(ab.trig && ab.trig.at === 0), fx: ab.fx }); };
-    B.sgRout = () => ctl.rout(side); }
+    B.sgRout = () => ctl.rout(side);
+    B.sgSmother = ab => ctl.emit('smother', { side, sig: false, label: ab.name }); }
   ctl.emit = (ev, e, onlySide) => {
     if (ctl.depth >= SIG_CAP.depth) return false;
     ctl.depth++; let ret = false;
@@ -64,7 +67,7 @@ function sigBattle(A, D, BA, BD, a, d, A0, D0, log) {
     ctl.r = r; for (const K of kits) K.actsR = 0; BA.movesR = 0; BD.movesR = 0;
     for (const B of [BA, BD]) {
       const due = B.later.filter(x => x.at <= r); B.later = B.later.filter(x => x.at > r);
-      for (const x of due) { const K = x.K; K.log(x.icon || '⏳', x.label, typeof x.text === 'function' ? '' : x.text || '', 'clock'); safe(() => x.fn(K, x)); }
+      for (const x of due) { const K = x.K, f0 = K.fired, l0 = ctl.log.length; safe(() => x.fn(K, x)); if (K.fired === f0) ctl.log.splice(l0, 0, { r: ctl.r, side: K.side, by: K.by, name: x.label, fx: 'clock', icon: x.icon || '⏳', text: typeof x.text === 'function' ? '' : x.text || '', sigId: K.id }); }
     }
     ctl.emit('round', { r });
   };
@@ -80,9 +83,14 @@ function sigBattle(A, D, BA, BD, a, d, A0, D0, log) {
       // temporary troops share their type's losses
       for (const p of B.pools) { const k = p.k; p.n = pre[k] > 0 ? p.n * Math.min(1, me[k] / pre[k]) : 0; }
       const lost = Math.max(0, sum(pre) - sum(me)); B.fallen += lost; B.other.slain += lost; B.lostR = lost;
-      // pools whose time is up leave the field
-      for (const p of B.pools.filter(p => p.until <= ctl.r + 1)) poolLeave(ctl, B, p);
-      B.pools = B.pools.filter(p => !p.gone);
+      // pools whose time is up leave the field (not a loss: morale does not count them)
+      ctl.leaving = {}; let gone = 0;
+      for (const p of B.pools.filter(p => p.until <= ctl.r + 1)) gone += poolLeave(ctl, B, p);
+      B.pools = B.pools.filter(p => !p.gone); ctl.gone[B.side] = gone;
+      for (const g of Object.values(ctl.leaving)) if (g.n >= 1) kitLog(ctl, g.K, g.home ? '⇆' : '◌', g.label + (g.home ? ' · return' : ' · fade'), `${fmt(Math.round(g.n))} ${g.home ? 'go back to their own lines' : 'are gone'}`, 'sig');
+      // withdrawn troops come back
+      for (const w of B.away.filter(w => w.at <= ctl.r + 1)) { B.me[w.k] = (B.me[w.k] || 0) + w.n; B.awayT[w.k] -= w.n; w.back = true; ctl.gone[B.side] -= w.n; }
+      B.away = B.away.filter(w => !w.back);
     }
     ctl.emit('losses', { r: ctl.r, lostA: BA.lostR, lostD: BD.lostR });
     for (const B of [BA, BD]) for (const [ab, c] of B.captured) if (c.until <= ctl.r + 1 || (c.free && c.free(B.other))) { B.captured.delete(ab); kitLog(ctl, c.K, '⛓', c.label + ' · freed', c.freeText || 'the captive is recovered', 'sig'); }
@@ -91,9 +99,9 @@ function sigBattle(A, D, BA, BD, a, d, A0, D0, log) {
   ctl.holds = side => { const B = side === 'A' ? BA : BD, me = side === 'A' ? a : d; return B.hold >= ctl.r && sum(me) > 0; };
   ctl.forced = () => BA.sgWin ? 'A' : BD.sgWin ? 'D' : null;
   ctl.end = () => {
-    for (const B of [BA, BD]) { for (const p of B.pools) poolLeave(ctl, B, p, true); B.pools = []; }
+    for (const B of [BA, BD]) { for (const p of B.pools) poolLeave(ctl, B, p, true); B.pools = []; for (const w of B.away) B.me[w.k] = (B.me[w.k] || 0) + w.n; B.away = []; B.awayT = {}; }
     ctl.emit('end', {});
-    return kits.map(K => ({ id: K.id, side: K.side, by: K.by, name: K.kit.name, icon: K.kit.icon || '✦', primary: K.primary, stars: K.stars, fired: K.fired, form: K.form || null, meter: K.meter || null, stats: K.stats, moments: K.moments.slice(0, 4), sum: K.kit.sum ? safe(() => K.kit.sum(K)) : null }));
+    return kits.map(K => ({ id: K.id, side: K.side, by: K.by, name: K.kit.name, icon: K.kit.icon || '✦', primary: K.primary, stars: K.stars, fired: K.fired, form: K.formName || null, asc: K.asc || null, meter: K.meter || null, stats: K.stats, moments: K.moments.slice(0, 4), sum: K.kit.sum ? safe(() => K.kit.sum(K)) : null }));
   };
   return ctl;
 }
@@ -101,14 +109,15 @@ const safe = f => { try { return f(); } catch (e) { if (typeof console !== 'unde
 function kitLog(ctl, K, icon, name, text, fx = 'sig') { ctl.log.push({ r: ctl.r, side: K.side, by: K.by, name, fx, icon, text, sigId: K.id }); }
 // a pool of temporary troops leaves: summoned ones vanish, turncoats go home (or desert)
 function poolLeave(ctl, B, p, final) {
-  if (p.gone) return; p.gone = true; const n = Math.min(B.me[p.k] || 0, Math.round(p.n)); if (n <= 0) return;
-  B.me[p.k] -= n; if (p.home && !final) B.them[p.k] = (B.them[p.k] || 0) + n;
-  if (!final && p.K) kitLog(ctl, p.K, p.home ? '⇆' : '◌', p.label + (p.home ? ' · return' : ' · fade'), `${fmt(n)} ${p.home ? 'go back to their own lines' : 'are gone'}`, 'sig');
+  if (p.gone) return 0; p.gone = true; const n = Math.min(B.me[p.k] || 0, p.n); if (n <= 0) return 0;
+  B.me[p.k] = Math.max(0, B.me[p.k] - n); if (p.home && !final) B.them[p.k] = (B.them[p.k] || 0) + n;
+  if (!final && p.K) { const key = p.K.id + '|' + p.label + '|' + !!p.home; const g = ctl.leaving[key] || (ctl.leaving[key] = { K: p.K, label: p.label, home: p.home, n: 0 }); g.n += n; }
+  return n;
 }
 
 // ---- the kit's handle: everything a signature can do ----
 function sigK(ctl, o) {
-  const K = { ...o, ctl, m: {}, fired: 0, actsR: 0, stats: { dmg: 0, kills: 0, saved: 0, raised: 0, summoned: 0, turned: 0, hexed: 0, smothered: 0, stolen: 0, copied: 0, marks: 0, morale: 0, sacrificed: 0 }, moments: [], form: null };
+  const K = { ...o, ctl, m: {}, fired: 0, actsR: 0, stats: { dmg: 0, kills: 0, saved: 0, raised: 0, summoned: 0, turned: 0, hexed: 0, smothered: 0, stolen: 0, copied: 0, marks: 0, morale: 0, sacrificed: 0 }, moments: [], formName: null };
   const B = K.B, O = K.O;
   Object.defineProperties(K, {
     r: { get: () => ctl.r },
@@ -118,6 +127,7 @@ function sigK(ctl, o) {
     morale: { get: () => B.morale }, foeMorale: { get: () => O.morale },
     lost: { get: () => (B.lostR || 0) / Math.max(1, B.start) }, foeLost: { get: () => (O.lostR || 0) / Math.max(1, B.themStart) },
     fallen: { get: () => B.fallen }, slain: { get: () => B.slain }, moves: { get: () => B.moves }, foeMoves: { get: () => O.moves },
+    away: { get: () => B.away.reduce((s, w) => s + w.n, 0) },
     marks: { get: () => O.marks }, pending: { get: () => B.later.length }, temp: { get: () => B.pools.reduce((s, p) => s + p.n, 0) },
     partner: { get: () => ctl.kits.find(x => x.side === K.side && x !== K) || null },
     foeKits: { get: () => ctl.kits.filter(x => x.side !== K.side) },
@@ -125,6 +135,7 @@ function sigK(ctl, o) {
   });
   Object.assign(K, {
     p: v => v * K.pw,                     // a number scaled by power
+    t0: X => (X.abDone === ctl.r ? ctl.r + 1 : ctl.r),   // first round a new buff on side X can count
     rand: () => BRNG(),
     at: s => K.stars >= s,
     log: (icon, name, text, fx) => kitLog(ctl, K, icon || K.kit.icon, name || K.kit.name, text, fx || 'sig'),
@@ -135,15 +146,15 @@ function sigK(ctl, o) {
       if (K.actsR >= SIG_CAP.perRound) return false;
       K.actsR++; K.fired++; B.moves++; B.movesR++;
       const res = safe(() => fn(K)); K.log(o2.icon, label + (o2.echo ? ' · again' : ''), typeof text === 'function' ? text(res) : text || '', 'sig');
-      B.lastAct = { K, label, fn, text, icon: o2.icon }; if (!o2.quiet) K.moment(label + (o2.echo ? ' (again)' : ''));
+      B.lastAct = { K, label, fn, text, icon: o2.icon, echo: !!o2.echo }; if (!o2.quiet) K.moment(label + (o2.echo ? ' (again)' : ''));
       ctl.emit('move', { side: K.side, sig: true, by: K.id, label, echo: !!o2.echo, opening: !!o2.opening });
       return res == null ? true : res;
     },
     openAct: echo => K.kit.open ? K.act(K.kit.openName || K.kit.name, K2 => K.kit.open(K2, !!echo), K.kit.openText || '', { echo, opening: true }) : false,
     // --- force ---
-    strike: (v, label) => { B.buf.push({ k: 'atk', v: K.p(v), from: ctl.r, until: ctl.r + 1, src: K.id }); K.stats.dmg += v; ctl.emit('strike', { side: K.side, by: K.id, v }); return v; },
-    rally: (v, dur = 2) => { B.buf.push({ k: 'atk', v: K.p(v), from: ctl.r, until: ctl.r + dur, src: K.id }); return v; },
-    guard: (v, dur = 2) => { B.buf.push({ k: 'guard', v: K.p(v), from: ctl.r, until: ctl.r + dur, src: K.id }); return v; },
+    strike: (v, label) => { const f = K.t0(B); B.buf.push({ k: 'atk', v: K.p(v), from: f, until: f + 1, src: K.id }); K.stats.dmg += v; ctl.emit('strike', { side: K.side, by: K.id, v }); return v; },
+    rally: (v, dur = 2) => { const f = K.t0(B); B.buf.push({ k: 'atk', v: K.p(v), from: f, until: f + dur, src: K.id }); return v; },
+    guard: (v, dur = 2) => { const f = K.t0(B); B.buf.push({ k: 'guard', v: K.p(v), from: f, until: f + dur, src: K.id }); return v; },
     // direct losses to the enemy now (a fraction of their current host), spread over their troop types
     hit: (frac, o2 = {}) => {
       const tot = sum(B.them); if (tot <= 0) return 0; const f = Math.min(.35, o2.raw ? frac : K.p(frac)); let n = 0;
@@ -153,8 +164,8 @@ function sigK(ctl, o) {
       O.fallen += n; B.slain += n; K.stats.kills += n; ctl.emit('strike', { side: K.side, by: K.id, n, direct: true }); return Math.round(n);
     },
     // --- hexes on the enemy ---
-    weaken: (v, dur = 2) => { O.buf.push({ k: 'weak', v: K.p(v), from: ctl.r, until: ctl.r + dur, src: K.id, hex: 1 }); K.stats.hexed++; ctl.emit('hex', { side: K.side, by: K.id, kind: 'weak' }); return v; },
-    expose: (v, dur = 2) => { O.buf.push({ k: 'expose', v: K.p(v), from: ctl.r, until: ctl.r + dur, src: K.id, hex: 1 }); K.stats.hexed++; ctl.emit('hex', { side: K.side, by: K.id, kind: 'expose' }); return v; },
+    weaken: (v, dur = 2) => { const f = K.t0(O); O.buf.push({ k: 'weak', v: K.p(v), from: f, until: f + dur, src: K.id, hex: 1 }); K.stats.hexed++; ctl.emit('hex', { side: K.side, by: K.id, kind: 'weak' }); return v; },
+    expose: (v, dur = 2) => { const f = K.t0(O); O.buf.push({ k: 'expose', v: K.p(v), from: f, until: f + dur, src: K.id, hex: 1 }); K.stats.hexed++; ctl.emit('hex', { side: K.side, by: K.id, kind: 'expose' }); return v; },
     hexes: () => O.buf.filter(b => b.hex && b.from <= ctl.r && b.until > ctl.r).length + (O.silence > 0 ? 1 : 0) + O.captured.size + (O.marks > 0 ? 1 : 0),
     cleanse: (n = 9) => { let c = 0; B.buf = B.buf.filter(b => { if (b.hex && b.until > ctl.r && c < n) { c++; return false; } return true; }); return c; },
     // turn the enemy's hexes on you into their own medicine
@@ -163,8 +174,8 @@ function sigK(ctl, o) {
     spendMarks: (max = 99) => { const n = Math.min(max, O.marks); O.marks -= n; return n; },
     silence: n => { O.silence += n; K.stats.hexed++; ctl.emit('hex', { side: K.side, by: K.id, kind: 'silence' }); },
     // take one enemy ability out of the fight until a condition frees it (or `rounds` pass)
-    capture: (label, rounds, free, freeText) => {
-      const list = (K.foeS.abil || []).filter(ab => !O.captured.has(ab)); const ab = list.sort((x, y) => (y.p * (y.pw || 1)) - (x.p * (x.pw || 1)))[0];
+    capture: (label, rounds, free, freeText, pick) => {
+      const list = (K.foeS.abil || []).filter(ab => !O.captured.has(ab) && ab.fx !== 'passive' && !(ab.trig && ab.trig.at != null && (O.used.has(ab) || ab.trig.at < ctl.r)) && !(ab.trig && (ab.trig.below || ab.trig.enemyBelow) && O.used.has(ab))); const ab = pick ? pick(list) : list.sort((x, y) => (y.p * (y.pw || 1)) - (x.p * (x.pw || 1)))[0];
       if (!ab) return null; O.captured.set(ab, { until: ctl.r + rounds, free, freeText, K, label }); K.stats.hexed++; ctl.emit('hex', { side: K.side, by: K.id, kind: 'capture' }); return ab;
     },
     // the best active enemy boon becomes yours
@@ -175,7 +186,7 @@ function sigK(ctl, o) {
     // --- the living and the dead ---
     raise: frac => {
       const room = Math.max(0, B.start * SIG_CAP.raise - B.raised); let n = 0;
-      for (const t of TT) { const gone = Math.max(0, (B.t0[t] || 0) - B.me[t]); const back = Math.min(gone * Math.min(.6, K.p(frac)), room - n); if (back > 0) { B.me[t] += back; n += back; } }
+      for (const t of TT) { const gone = Math.max(0, (B.t0[t] || 0) - B.me[t] - (B.awayT[t] || 0)); const back = Math.min(gone * Math.min(.6, K.p(frac)), room - n); if (back > 0) { B.me[t] += back; n += back; } }
       B.raised += n; K.stats.raised += n; ctl.emit('raise', { side: K.side, by: K.id, n }); return Math.round(n);
     },
     summon: (frac, rounds, label, o2 = {}) => {
@@ -196,6 +207,10 @@ function sigK(ctl, o) {
       B.fallen += n; K.stats.sacrificed += n; ctl.emit('sacrifice', { side: K.side, by: K.id, n }); return Math.round(n);
     },
     // --- morale ---
+    // troops leave the field for a while (not a loss) and come back on their own; call from round/open hooks
+    withdraw: (frac, rounds, line) => { let n = 0; for (const t of TT) { if (line && TROOPS[t].line !== line) continue; const x = (B.me[t] || 0) * Math.min(.6, frac); if (x <= 0) continue; B.me[t] -= x; B.awayT[t] = (B.awayT[t] || 0) + x; B.away.push({ k: t, n: x, at: ctl.r + Math.max(1, rounds), by: K.id }); n += x; } return Math.round(n); },
+    recall: () => { let n = 0; for (const w of B.away) if (w.by === K.id) { B.me[w.k] = (B.me[w.k] || 0) + w.n; B.awayT[w.k] -= w.n; n += w.n; w.back = true; } B.away = B.away.filter(w => !w.back); return Math.round(n); },
+    cheerFoe: v => { O.morale = Math.min(100, O.morale + v); },
     cheer: v => { B.morale = Math.min(100, B.morale + v); K.stats.morale += v; },
     shake: v => { O.morale = Math.max(-1, O.morale - K.p(v)); K.stats.morale += K.p(v); ctl.emit('hex', { side: K.side, by: K.id, kind: 'morale' }); },
     noRout: (n = 1) => { B.noRout += n; },
@@ -206,16 +221,18 @@ function sigK(ctl, o) {
     later: (rounds, fn, label, text, icon) => { const x = { at: ctl.r + Math.max(1, rounds), fn, label: label || K.kit.name, text, icon, K, amp: 1 }; B.later.push(x); return x; },
     hasten: (n = 1) => { for (const x of B.later) x.at = Math.max(ctl.r + 1, x.at - n); return B.later.length; },
     amplify: v => { for (const x of B.later) x.amp += v; return B.later.length; },
-    delayFoe: n => { for (const x of O.later) x.at += n; return O.later.length; },
+    delayFoe: n => { let c = 0; for (const x of O.later) { const k = Math.min(n, 3 - (x.pushed || 0)); if (k > 0) { x.at += k; x.pushed = (x.pushed || 0) + k; c++; } } return c; },   // no effect is pushed back more than 3 rounds in all
     // --- other moves ---
     copyAbility: ab => { if (!ab) return false; (B.refire = B.refire || []).push(ab); K.stats.copied++; return true; },
-    copy: (act, mult = 1) => { if (!act || act.K === K && act.label === K.m._lastCopy) return false; K.stats.copied++; const save = act.K.pw; act.K.pw = save * mult; K.m._lastCopy = act.label; const r = act.K.act(act.label, act.fn, act.text, { echo: true, icon: act.icon }); act.K.pw = save; return r; },
+    copy: (act, mult = 1) => { if (!act || act.echo || act.K === K && act.label === K.m._lastCopy) return false;   // echoes are never echoed again
+      K.stats.copied++; const save = act.K.pw; act.K.pw = save * mult; K.m._lastCopy = act.label; const r = act.K.act(act.label, act.fn, act.text, { echo: true, icon: act.icon }); act.K.pw = save; return r; },
     refireOpeners: () => {
+      if ((B.refired = (B.refired || 0) + 1) > 2) return 0;   // a side re-fires its openers at most twice a battle
       let n = 0; for (const ab of (K.S.abil || [])) if (ab.trig && ab.trig.at === 0 && ab.fx !== 'passive') { B.refire = B.refire || []; B.refire.push(ab); n++; }
       for (const X of ctl.kits) if (X.side === K.side && X.kit.open && X !== K) { X.openAct(true); n++; }
       return n;
     },
-    form: (name, text) => { K.form = name; B.forms[K.id] = name; K.log('✧', name, text || '', 'sig'); K.moment(name); },
+    form: (name, text) => { K.formName = name; B.forms[K.id] = name; K.log('✧', name, text || '', 'sig'); K.moment(name); },
     duel: (edge = 1) => { const foe = Math.max(.5, (K.foeS.abil || []).reduce((s, ab) => Math.max(s, ab.pw || 1), 0) || 1); return K.rand() < Math.min(.9, Math.max(.1, .5 * (K.pw * edge) / foe + .25)); },
     lines: () => LINES.filter(l => TT.some(t => TROOPS[t].line === l && (B.me[t] || 0) > 0)).length,
     share: line => { const n = sum(B.me); return n > 0 ? TT.reduce((s, t) => s + (TROOPS[t].line === line ? B.me[t] || 0 : 0), 0) / n : 0; },

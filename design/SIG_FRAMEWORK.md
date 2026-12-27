@@ -63,17 +63,18 @@ Force:
 Hexes (debuffs on the enemy, all counted by `K.hexes()`):
 `K.weaken(v, dur)` enemy attack −v · `K.expose(v, dur)` enemy takes +v damage
 `K.mark(n)` / `K.spendMarks(max)` shared marks · `K.silence(n)` smother the enemy's next n moves
-`K.capture(label, rounds, freeFn, freeText)` hold the enemy's strongest move captive; `freeFn(O)` may free it early
+`K.capture(label, rounds, freeFn, freeText, pick)` hold the enemy's strongest live move captive (or `pick(list)`'s choice); `freeFn(O)` may free it early
 `K.steal()` take the enemy's best active boon · `K.cleanse(n)` drop hexes on you · `K.reflectHexes()` throw them back
 
 Living and dead:
 `K.raise(frac)` fallen get back up (battle cap: 50% of the starting host across all kits)
 `K.summon(frac, rounds, label, {line, raw})` temporary troops (they leave after `rounds`, never count as survivors)
 `K.turn(frac, rounds, label, {desert})` enemy troops fight for you, then go home (or desert); cap 25% of the enemy
+`K.withdraw(frac, rounds, line)` troops leave the field (not a loss) and return after `rounds`; `K.recall()` brings them back now; `K.away` how many are out (call from `round`/`open`)
 `K.sacrifice(frac, line)` spend your own troops (counts as fallen; emits `sacrifice`)
 
 Morale and ending:
-`K.cheer(v)` / `K.shake(v)` (shake is power-scaled) · `K.noRout(n)` survive n routs · `K.holdOn(rounds)` can't be ended at ≤6%
+`K.cheer(v)` / `K.shake(v)` (shake is power-scaled) / `K.cheerFoe(v)` (raise enemy morale) · `K.noRout(n)` survive n routs · `K.holdOn(rounds)` can't be ended at ≤6%
 `K.untouchable()` no losses this round (twice per side per battle) · `K.win()` the battle ends now in your favour
 `K.rest()` your host ignores fatigue
 
@@ -83,7 +84,7 @@ Time and others:
 `K.delayFoe(n)` the enemy's pending effects wait longer
 `K.copy(act, mult)` replay a signature act (`K.B.lastAct`, `K.O.lastAct`, `K.partner && K.partner.B.lastAct`)
 `K.copyAbility(ab)` fire an ordinary ability again (your side) · `K.refireOpeners()` every opening move on your side again
-`K.form(name, text)` a transformation (shown in the report and on the portrait) · `K.duel(edge)` leader duel, true if won
+`K.form(name, text)` a transformation (shown in the report and on the portrait); read it back as `K.formName` (never `K.form`, which is the function) · `K.duel(edge)` leader duel, true if won
 `K.gauge(label, n, max)` a visible resource counter (shown in the report) · `K.once(key)` true the first time only
 `K.rand()` the battle's random number (use it, never Math.random — battles can be seeded)
 

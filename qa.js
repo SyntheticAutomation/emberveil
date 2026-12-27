@@ -266,7 +266,7 @@ const QA = (() => {
   });
   test('Talents', 'Ascension transforms the signature; Mythic stops change battles', () => {
     const c = G.cmds.find(x => cmdDef(x.id).rarity >= 3) || G.cmds[0], d = cmdDef(c.id), road = d.trees[0], o = JSON.stringify(c.tal || {});
-    try { const asc = CMD_TREES[road].find(n => n.asc); c.tal = { [road]: { [asc.id]: 1 } }; const s = abilitiesFor(c.id).find(a => a.sig); if (!s || !s.asc || !s.name.includes(asc.name)) throw 'signature not ascended'; } finally { c.tal = JSON.parse(o); }
+    try { const asc = CMD_TREES[road].find(n => n.asc); c.tal = { [road]: { [asc.id]: 1 } }; if (typeof sigKit === 'function' && sigKit(c.id)) { const one = () => { const S = marchSide('you', { spear: 3000, archer: 2000 }, null, null, 'camp'); S.cmd = c.id; S.cmd2 = null; S.seed = 7; const res = battle(S, marchSide('you', { spear: 3000, archer: 2000 }, null, null, 'camp')); return (res.sig || []).find(k => k.id === c.id); }; const k = one(); if (!k || !k.asc || !k.asc.includes(asc.name)) throw 'signature not ascended'; } else { const s = abilitiesFor(c.id).find(a => a.sig); if (!s || !s.asc || !s.name.includes(asc.name)) throw 'signature not ascended'; } } finally { c.tal = JSON.parse(o); }
     const mk = (myth) => () => Object.assign(marchSide('you', { spear: 3000, archer: 2000 }, null, null, 'camp'), myth || {}), foe = () => marchSide('you', { spear: 3300, archer: 2200 }, null, null, 'camp');
     const base = oracle(mk(), mk(), 150).p; for (const k of ['myth_aegis', 'myth_phoenix', 'myth_echo', 'myth_tide', 'myth_dread', 'myth_conquest']) { const v = oracle(mk({ [k]: 1 }), mk(), 150).p; if (!(v > base + .2)) throw `${k} did not tip an even fight (${v.toFixed(2)} vs ${base.toFixed(2)})`; }
   });
@@ -1048,14 +1048,84 @@ const QA = (() => {
       G.nation = null; applyNationUnit(); if (TROOPS.spear.name !== NU_BASE.spear.name || TROOPS.spear.nat) throw 'swap not undone';
     } finally { G.nation = n0; G.b.barracks = b0; applyNationUnit(); }
   });
-  test('Abilities', 'Every commander has a unique signature ability that grows with stars and fires in battle', () => {
-    const names = new Set();
-    for (const d of COMMANDERS) { const s = signatureOf(d); if (!s || !s.sig || s.fx === 'passive' || !s.extra || !s.say) throw 'no signature for ' + d.id; if (!SIGNATURES[d.id]) throw 'signature not authored for ' + d.id; if (names.has(s.name)) throw 'duplicate signature ' + s.name; names.add(s.name); if (!FX_ICON[s.extra.fx]) throw 'bad follow-up ' + d.id; }
-    const c = G.cmds[0], s0 = c.stars, sig = abilitiesFor(c.id)[0]; if (!sig.sig) throw 'signature does not lead the list';
-    c.stars = 1; const p1 = abilityPower(c.id, sig); c.stars = 5; const p5 = abilityPower(c.id, sig); c.stars = s0; if (!(p5 > p1)) throw 'stars do not raise it';
-    const a = sideAbilities(c.id, null); if (!a.some(x => x.sig)) throw 'the leader does not bring it'; const c2 = G.cmds.find(x => x.id !== c.id); if (c2 && !sideAbilities(c.id, c2.id).some(x => x.sig && x.byId === c2.id)) throw 'the second commander does not bring it';
-    openStudio(c.id); const sh = document.body.innerHTML; closeStudio(); if (!sh.includes('cs-sig') || !sh.includes(sig.name)) throw 'the Studio does not show the signature';
+  test('Abilities', 'Every commander has a signature that leads their abilities, grows with stars and comes to battle', () => {
+    const c = G.cmds[0], d = cmdDef(c.id), kit = sigKit(c.id);
+    if (kit) {
+      if (abilitiesFor(c.id).some(x => x.sig && x.fx !== 'harvest')) throw 'a kit commander also carries an old signature';
+      const c2 = G.cmds.find(x => x.id !== c.id); const r = battle(makeSide('you', { spear: 2000, archer: 2000 }, c.id, c2 && c2.id), makeSide('camp', { spear: 2600, archer: 2600 }, null));
+      if (!r.sig || !r.sig.some(s => s.id === c.id)) throw 'the signature does not come to battle';
+      const p1 = sigDescribe(c.id, 1, 1), p6 = sigDescribe(c.id, 6, 1.5); if (p1.tiers.filter(t => t.open).length >= p6.tiers.filter(t => t.open).length && p6.tiers.length > 1) throw 'stars open nothing';
+      openStudio(c.id); const sh = document.body.innerHTML; closeStudio(); if (!sh.includes('kitcard') || !sh.includes(kit.name)) throw 'the Studio does not show the signature';
+    } else {
+      const sig = abilitiesFor(c.id)[0]; if (!sig.sig) throw 'signature does not lead the list';
+      const s0 = c.stars; c.stars = 1; const p1 = abilityPower(c.id, sig); c.stars = 5; const p5 = abilityPower(c.id, sig); c.stars = s0; if (!(p5 > p1)) throw 'stars do not raise it';
+    }
     if (COMMANDERS.some(d => d.rarity === 4 && !abilitiesFor(d.id).some(x => x.ult)) && G.cmds.some(x => cmdDef(x.id).rarity === 4)) throw 'a legendary lost its ultimate';
+  });
+  // ---------- signature kits ----------
+  const sgWith = (list, fn) => { const had = new Set(G.cmds.map(c => c.id)), saved = G.cmds.map(c => ({ ...c })); try { for (const [id, st] of list) { let c = G.cmds.find(c => c.id === id); if (!c) { c = { id, level: 30, xp: 0, busy: false, stars: st, tal: {}, builds: [], asc: 0, talV: 5 }; G.cmds.push(c); } c.stars = st; } return fn(); } finally { G.cmds = G.cmds.filter(c => had.has(c.id)); for (const c of G.cmds) Object.assign(c, saved.find(s => s.id === c.id)); } };
+  const sgProbe = (kit, fn, host = 'eadric', mate = 'wynn') => { const k0 = SIG_KITS[host], m0 = SIG_KITS[mate]; SIG_KITS[host] = kit; delete SIG_KITS[mate]; try { return sgWith([[host, 6], [mate, 3]], fn); } finally { SIG_KITS[host] = k0; if (m0) SIG_KITS[mate] = m0; } };
+  const sgFight = (o = {}) => { const A = makeSide('you', o.mine || { spear: 3000, archer: 3000, rider: 2000 }, 'eadric', 'wynn'); A.seed = o.seed || 5; const D = makeSide('camp', o.foe || { spear: 3600, archer: 3600, rider: 2400 }, null); D.abil = o.abil || campAbilities(20); return battle(A, D); };
+  test('Signatures', 'Every commander has a signature kit: a name, a tag, what it does and a 1★ core; names are unique', () => {
+    const names = new Map(), missing = [];
+    for (const d of COMMANDERS) { const k = sigKit(d.id); if (!k) { missing.push(d.id); continue; } if (!k.name || !k.tag || !k.short || !k.tiers || !k.tiers[1]) throw 'incomplete kit ' + d.id; if (names.has(k.name)) throw `${d.id} and ${names.get(k.name)} share ${k.name}`; names.set(k.name, d.id); }
+    if (missing.length) throw `${missing.length} without a kit: ${missing.slice(0, 6).join(', ')}`;
+    return names.size + ' signatures';
+  });
+  test('Signatures', 'Every kit acts in battle, throws nothing and prints no broken text', () => {
+    const warns = [], cw = console.warn; console.warn = (...a) => warns.push(a.join(' ').slice(0, 160)); const idle = [], bad = [];
+    try {
+      for (const d of COMMANDERS) { const k = sigKit(d.id); if (!k) continue; let fired = 0;
+        for (const D of [sigDescribe(d.id, 6, 1.2)]) if (/undefined|NaN|\[object/.test(D.short + D.tiers.map(t => t.text).join(''))) bad.push(d.id);
+        sgWith([[d.id, 6], ['wynn', 3], ['batu', 3]], () => { const mate = d.id === 'wynn' ? 'batu' : 'wynn';
+          for (let i = 0; i < 6 && !fired; i++) { const A = makeSide('you', [{ spear: 3000, archer: 3000, rider: 2000, siege: 400 }, { rider: 6000, spear: 2000 }][i % 2], i % 3 === 2 ? mate : d.id, i % 3 === 2 ? d.id : mate); A.seed = 31 + i; const Dd = makeSide('camp', SIM_FOE(i), null); Dd.abil = i % 2 ? warlordAbilities('Warlord', 12) : campAbilities(20); if (i === 4) Dd.isCity = true; const r = battle(A, Dd); const s = (r.sig || []).find(x => x.id === d.id); fired += s ? s.fired : 0; for (const e of r.log) if (e.sigId === d.id && /undefined|NaN|\[object/.test(e.name + e.text)) bad.push(d.id); } });
+        if (!fired) idle.push(d.id); }
+    } finally { console.warn = cw; }
+    if (warns.length) throw 'errors: ' + warns.slice(0, 2).join(' | ');
+    if (bad.length) throw 'broken text: ' + [...new Set(bad)].slice(0, 5).join(', ');
+    if (idle.length > COMMANDERS.length * .03) throw `${idle.length} kits never acted: ${idle.slice(0, 8).join(', ')}`;
+    return `${idle.length} idle in the sample${idle.length ? ': ' + idle.slice(0, 5).join(', ') : ''}`;
+  });
+  window.SIM_FOE = i => [{ spear: 3600, archer: 3600, rider: 3000, siege: 600 }, { spear: 7000, rider: 3500 }, { archer: 6000, spear: 3000 }, { spear: 2000, archer: 2000, rider: 1500 }, { spear: 4000, archer: 4000, rider: 3000, siege: 800 }, { spear: 5000, archer: 5000, rider: 4000 }][i % 6];
+  test('Signatures', 'A seeded battle plays out the same every time', () => {
+    const a = sgWith([['anastasia', 6], ['eadric', 6]], () => { const f = () => { const A = makeSide('you', { spear: 3000, archer: 3000, rider: 2000 }, 'anastasia', 'eadric'); A.seed = 99; const D = makeSide('camp', { spear: 4000, archer: 4000, rider: 3000 }, null); D.abil = campAbilities(20); const r = battle(A, D); return JSON.stringify([r.a1, r.d1, r.rounds, r.log.length]); }; return [f(), f()]; });
+    if (a[0] !== a[1]) throw 'two runs differ';
+  });
+  test('Signatures', 'Temporary troops and turncoats never count as survivors; raising and turning are capped', () => {
+    const kit = { name: 'Probe', icon: '?', tag: 't', short: 's', tiers: { 1: 'x' }, open(K) { K.summon(.6, 99, 'Probe levy', { raw: true }); K.turn(.3, 99, 'Probe turn', { raw: true }); }, round(K) { if (K.r === 3) { K.raise(5); K.raise(5); } } };
+    const r = sgProbe(kit, () => sgFight({ mine: { spear: 3000, archer: 3000 }, foe: { spear: 3000, archer: 3000 } }));
+    const mine = sum(r.a1), start = sum(r.a0); if (mine > start * 1.5 + 1) throw `raising ran away: ${mine} of ${start}`;
+    const s = r.sig.find(x => x.id === 'eadric'); if (!(s.stats.summoned > 0 && s.stats.turned > 0)) throw 'probe did not act';
+    if (s.stats.turned > start * .26) throw 'turning above its cap'; if (s.stats.raised > start * .51) throw 'raising above its cap';
+    for (const t of TT) if ((r.a1[t] || 0) > (r.a0[t] || 0) + (s.stats.raised || 0) + 1) throw 'summoned troops left as survivors';
+  });
+  test('Signatures', 'Smothered and captive enemy moves do not fire; the boon thief takes the best enemy boon', () => {
+    const kit = { name: 'Probe', icon: '?', tag: 't', short: 's', tiers: { 1: 'x' }, open(K) { K.silence(1); K.capture('Probe hold', 99); }, round(K) { if (K.r === 2) K.m.stole = K.steal(); } };
+    const abil = [{ name: 'Probe Opener', fx: 'burst', p: .5, trig: { at: 0 }, by: 'Foe', pw: 1 }, { name: 'Probe Big', fx: 'rally', p: .9, dur: 3, trig: { at: 1 }, by: 'Foe', pw: 1 }, { name: 'Probe Small', fx: 'rally', p: .2, dur: 4, trig: { at: 1 }, by: 'Foe', pw: 1 }];
+    const r = sgProbe(kit, () => sgFight({ abil }));
+    const fired = n => r.log.some(e => e.name === n);
+    if (fired('Probe Opener') || !fired('Probe Opener · smothered')) throw 'the smother missed'; if (fired('Probe Big')) throw 'the captive fired'; if (!fired('Probe Small')) throw 'the free move did not fire';
+    if (!r.sig.find(x => x.id === 'eadric').stats.stolen) throw 'no boon stolen';
+  });
+  test('Signatures', 'Loops are capped: a kit that copies every move, re-fires openers and raises on every event stays bounded', () => {
+    const kit = { name: 'Probe', icon: '?', tag: 't', short: 's', tiers: { 1: 'x' }, open(K) { K.strike(.1); }, move(K, e) { K.act('Echo', K2 => { K2.refireOpeners(); K2.copy(K2.B.lastAct); }); }, strike(K) { K.act('Echo2', K2 => K2.raise(.01)); } };
+    const t0 = performance.now(), r = sgProbe(kit, () => sgFight()); const ms = performance.now() - t0;
+    if (ms > 400) throw `slow: ${Math.round(ms)} ms`; if (r.log.length > 1500) throw 'log ran away: ' + r.log.length;
+    if (!(r.rounds > 0)) throw 'no battle';
+  });
+  test('Signatures', 'Untouchable twice at most; a rout can be refused; a kit can end the battle in its favour', () => {
+    const kit = { name: 'Probe', icon: '?', tag: 't', short: 's', tiers: { 1: 'x' }, round(K) { K.m.u = (K.m.u || 0) + (K.untouchable() ? 1 : 0); if (K.r === 0) K.noRout(1); if (K.r === 6) K.win(); } };
+    const r = sgProbe(kit, () => sgFight({ mine: { spear: 1500 }, foe: { spear: 6000, archer: 6000 } }));
+    const loss = r.tl.slice(1).map((p, i) => r.tl[i][0] - p[0]); if (loss.filter(x => x <= 0).length > 3) throw 'untouchable more than twice';
+    if (r.rounds > 7) throw 'win() did not end it';
+  });
+  test('Signatures', 'Born in the Purple: crowned below half strength, the opening moves fire again and the report shows the crown', () => {
+    if (!sigKit('anastasia')) return 'no kit yet';
+    let crowned = 0, again = 0;
+    sgWith([['anastasia', 3], ['eadric', 3]], () => { for (let i = 0; i < 12; i++) { const A = makeSide('you', { spear: 3000, archer: 3000, rider: 2000 }, 'anastasia', 'eadric'); A.seed = 70 + i; const D = makeSide('camp', { spear: 5000, archer: 5000, rider: 3000 }, null); D.abil = campAbilities(20); const r = battle(A, D); const s = r.sig.find(x => x.id === 'anastasia'); if (s.form) crowned++; if (r.log.some(e => / · (echo|again)$/.test(e.name))) again++;
+      if (s.form && i === 0) { G.reports.unshift({ id: -501, t: G.t, at: Date.now(), win: r.win, youAtk: true, title: 'QA', att: { name: 'You', color: '#fff', cmd: 'anastasia', t0: r.a0, t1: r.a1 }, def: { name: 'Foe', color: '#f00', t0: r.d0, t1: r.d1 }, loot: {}, tl: r.tl, rounds: r.rounds, rv: 2, log: r.log, sig: r.sig }); try { openReport(-501); const h = $('#modalCard').innerHTML; closeModal(); if (!h.includes('sigrep') || !h.includes('kitcrown')) throw 'report misses the coronation'; } finally { G.reports = G.reports.filter(x => x.id !== -501); } } } });
+    if (!crowned) throw 'never crowned in losing fights'; if (!again) throw 'no opening move fired again';
+    return `crowned in ${crowned}/12`;
   });
   test('Abilities', 'Road points make abilities stronger', () => { const c = G.cmds[0], d = cmdDef(c.id), ab = abilitiesOf(d)[0]; c.tal = {}; const p0 = abilityPower(c.id, ab); c.level = 30; const N = CMD_TREES[ab.road]; for (let i = 0; i < 3; i++) talentAdd(c.id, ab.road, N[0].id); if (!(abilityPower(c.id, ab) > p0)) throw 'no growth'; c.tal = {}; });
   test('Abilities', 'An idle commander leads the city defense', () => { for (const c of G.cmds) c.busy = false; if (!wardCommander()) throw 'none'; });

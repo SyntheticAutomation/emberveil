@@ -485,7 +485,7 @@ function battleLogHTML(r) {
   const an = r.att.name, dn = r.def.name, ac = r.att.color, dc = r.def.color, all = UI.logAll;
   const lines = r.log.filter(e => all || !e.round).map(e => e.round
     ? `<div class="bl round"><span class="br">R${e.r + 1}</span><span class="dim">${an} lost ${fmt(e.la)} · ${dn} lost ${fmt(e.ld)}</span></div>`
-    : `<div class="bl"><span class="br">R${e.r + 1}</span><span class="bi">${FX_ICON[e.fx] || '✧'}</span><span><b style="color:${e.side === 'A' ? ac : dc}">${e.by}</b> <i>${e.name}</i>: ${e.text}</span></div>`).join('');
+    : `<div class="bl ${e.fx === 'sig' ? 'sigl' : e.fx === 'clock' ? 'sigl clock' : ''}"><span class="br">R${e.r + 1}</span><span class="bi">${e.icon || FX_ICON[e.fx] || '✧'}</span><span><b style="color:${e.side === 'A' ? ac : dc}">${e.by}</b> <i>${e.name}</i>: ${e.text}</span></div>`).join('');
   const n = r.log.filter(e => !e.round).length;
   return `<div class="sect">Battle Log <span class="dim small">· ${n} ability${n === 1 ? '' : ' moves'} over ${plural(roundsOf(r), 'round')}</span> <button class="btn ghost sm" data-act="logall" style="float:right">${all ? 'Moves only' : 'Show every round'}</button></div>
     <div class="blog">${lines || '<div class="dim small">No abilities fired: neither side had a commander with battle moves.</div>'}</div>`;

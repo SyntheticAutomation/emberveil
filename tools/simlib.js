@@ -27,6 +27,8 @@ window.SIM = (() => {
   function fight(lead, second, o = {}) {
     const A = makeSide('you', scale(ARMIES[o.army || 'mixed'], 1), lead || null, second || null);
     if (o.sigOff) { A.sigOff = true; if (A.abil) A.abil = A.abil.filter(ab => !ab.sig); }
+    if (o.only) A.sigOnly = o.only;
+    if (o.oldOnly && A.abil) A.abil = A.abil.filter(ab => !ab.sig || ab.byId === lead);
     A.seed = o.seed;
     const D = FOES[o.foe || 'camp'](o.k || 1);
     return battle(A, D);
